@@ -46,4 +46,19 @@
 - 啟動 Vite 5185。執行 `FORGE=1 SHOTS=docs/armory7/ SEED=731 FLOORS=1 node tests/run.mjs` 重現掉落流程。另執行 tests/arsenal-film.mjs 錄影，需要 Chromium 與 ffmpeg。tests/atlas.mjs 驗證 197 個獨立像素圖格與一次圖集載入。
 - tests/smith.mjs 指定測試掉落，觸控取消、確認、連線及重載。另跑過 gear、armory、hall、forge-ui 和 touch，涵蓋滿格拖曳、個人頁、大廳、倉庫與快捷鍵。打造確認畫面可對照 [568×320](armory7/568-confirm.png)、[667×320](armory7/667-confirm.png)、[844×390](armory7/844-confirm.png)、[1280×720](armory7/1280-confirm.png)。
 - [換裝](armory7/check.json)測試包含舊有 243 套外觀差異及所有武器與空手的 4,992 個渲染採樣，檢查裁切界限與非空白。200 次長劍與傳奇短杖換裝含儲存及重繪，中位數 0.2 ms，p95 0.4 ms。
-- [弓箭實時測試](armory7/live.json)用 `BOW=1 node tests/weapon-live.mjs`，844×390 首房長按約六秒，平均 59.7 fps，p95 幀間隔 16.7 ms，11 次出手，7 次各回 7 能量。此為開發環境的短時間測量，未量測手機長時間發熱或記憶體峰值。實跑僅第一層通關及第二層開戰，未完整重跑所有樓層或長期掉率平衡。
+- [弓箭實時測試](armory7/live.json)用 `BOW=1 node tests/weapon-live.mjs`，844×390 首房長按約六秒，平均 59.7 fps，p95 幀間隔 16.7 ms，11 次出手，7 次各回 7 能量。此為開發環境的短時間測量，未量測手機長時間發熱或記憶體峰值。種子 731 的製裝實跑到第二層開戰。另見下方四層補測。
+
+## 四層通關補測
+
+在與 Pages 部署相同的提交 `eafe31a` 啟動本機 Vite，使用 Chromium 執行 `SHOTS=/tmp/aby-four/ FLOORS=4 SEED=627 node tests/run.mjs`。此輪使用自動鍵盤與指標、模擬時鐘和固定亂數，沿用預設戰鬥配置。上方的種子 731 另測傳奇穿戴與打造。
+
+| 首領實戰畫面 | 本層遊戲秒數 | 本層擊殺 | 累計拾取 |
+|---|---:|---:|---:|
+| [第一層](armory7/four/classic-boss-1.png) | 119.9 | 140 | 40 |
+| [第二層](armory7/four/classic-boss-2.png) | 112.4 | 164 | 75 |
+| [第三層](armory7/four/classic-boss-3.png) | 143.1 | 213 | 116 |
+| [第四層](armory7/four/classic-boss-4.png) | 131.8 | 180 | 157 |
+
+[通關畫面](armory7/four/classic-clear-4.png) · [測試報告](armory7/four/classic-run-4.json) · [武器拾取紀錄](armory7/four/weapons.txt)
+
+全程零死亡，回廳後重新載入，確認第 5 層已解鎖、初始 Q 技能仍有效且物品驗證通過。157 次拾取中有 36 件武器，其中 5 件帶專屬傳奇特性。紀錄依序列出傳奇索引（空白表示無）、品名、當時七種通貨的餘額與孔數。單次通關無法推論長期掉率，也未涵蓋 iPhone 真機。

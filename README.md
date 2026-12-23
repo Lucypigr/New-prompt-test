@@ -1,6 +1,6 @@
 # ABYSSFALL《永墜深淵》
 
-[進入潮汐會館](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/guild/classic-run-4.json)
+[進入潮汐會館](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/armory7/four/classic-run-4.json)
 
 [十種新武器試打](https://lucypigr.github.io/New-prompt-test/arsenal.mp4) · [傳奇、製裝與實測](docs/arsenal.md)
 
