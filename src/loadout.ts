@@ -1,7 +1,7 @@
 import { activeIds } from './codex'
 import { img, effect } from './art'
 import { cost, skills } from './combat'
-import { linked, slots } from './items'
+import { imbue, linked, slots } from './items'
 import type { Gear } from './gear'
 
 export function loadout(gear: Gear, buttons: HTMLButtonElement[], reset: () => void) {
@@ -32,7 +32,7 @@ export function loadout(gear: Gear, buttons: HTMLButtonElement[], reset: () => v
     gear.equipped.forEach((it, slot) => {
       if (!it) return
       it.sockets.forEach((s, i) => {
-        const b = linked(it, i)
+        const b = imbue(linked(it, i), gear.equipped[0])
         if (b.skill < 0 || !s.gem) return
         const old = gear.keys.indexOf(s.gem.id)
         const badge =

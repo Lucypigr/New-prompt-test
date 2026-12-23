@@ -96,11 +96,21 @@ export const gem = (n: number): Item => {
     pos: -1,
   }
 }
-type Base = { name: string; mod: Mod; cap: number; attack?: Weapon }
+type Base = { name: string; mod: Mod; cap: number; attack?: Weapon; art?: number; model?: number; unique?: number }
 export const bases: Base[][] = [
   [
     { name: '暮鋼長劍', attack: 'sword', mod: ['damage', 0.13], cap: 6 },
     { name: '迴聲法杖', attack: 'staff', mod: ['haste', 0.11], cap: 5 },
+    { name: '幽棘匕首', attack: 'dagger', mod: ['poison', 0.21], cap: 4, art: 192, model: 3, unique: 3 },
+    { name: '燼牙戰斧', attack: 'axe', mod: ['damage', 0.17], cap: 5, art: 193, model: 4, unique: 4 },
+    { name: '鐵誓重錘', attack: 'hammer', mod: ['armor', 0.06], cap: 4, art: 194, model: 5, unique: 5 },
+    { name: '霜棱槍', attack: 'spear', mod: ['crit', 0.065], cap: 5, art: 195, model: 6, unique: 6 },
+    { name: '月杉弓', attack: 'bow', mod: ['damage', 0.13], cap: 4, art: 196, model: 7, unique: 7 },
+    { name: '焰心短杖', attack: 'wand', mod: ['fire', 0.22], cap: 5, art: 197, model: 8, unique: 8 },
+    { name: '白鋼巨劍', attack: 'greatsword', mod: ['area', 0.14], cap: 4, art: 198, model: 9, unique: 9 },
+    { name: '暮鴉鐮', attack: 'scythe', mod: ['leech', 0.018], cap: 5, art: 199, model: 10, unique: 10 },
+    { name: '獄機弩', attack: 'crossbow', mod: ['crit', 0.055], cap: 4, art: 200, model: 11, unique: 11 },
+    { name: '金翎戟', attack: 'halberd', mod: ['area', 0.12], cap: 5, art: 201, model: 12, unique: 12 },
   ],
   [
     { name: '沉鐘盔', mod: ['armor', 0.05], cap: 3 },
@@ -158,7 +168,7 @@ export const rules = [
   rule('後', '復甦', 'regen', 'sustain', 16, all, 1, 0.36, 0.65),
   rule('後', '輕羽', 'speed', 'stride', 12, [2, 4, 5], 2, 0.03, 0.06),
 ]
-export const legends: { name: string; mods: Mod[]; desc: string }[] = [
+export const legends: { name: string; mods: Mod[]; desc: string; innate?: number; tags?: string }[] = [
   {
     name: '碎日',
     mods: [
@@ -184,13 +194,86 @@ export const legends: { name: string; mods: Mod[]; desc: string }[] = [
     ],
     desc: '半血以下直接命中增傷 20%，吸血 +1.6%，暴擊率 +5%，生命 −14',
   },
+  {
+    name: '蛇后遺齒',
+    mods: [['hp', -9]],
+    desc: '毒與近戰技能內建汲霧，首次命中中毒敵人回復 4 生命。生命 −9',
+    innate: 29,
+    tags: '毒|近戰',
+  },
+  {
+    name: '斷王遺恨',
+    mods: [['mp', -8]],
+    desc: '近戰／範圍相容技能內建擊殺觸發，擊殺引爆屍體。能量 −8',
+    innate: 10,
+    tags: '近戰|範圍',
+  },
+  {
+    name: '沉鐘',
+    mods: [['speed', -0.05]],
+    desc: '範圍相容技能內建埋火，首次命中埋下延時火雷。移速 −5%',
+    innate: 34,
+    tags: '範圍',
+  },
+  {
+    name: '逐雷者',
+    mods: [['hp', -7]],
+    desc: '位移／近戰相容技能內建躍電，閃避後一秒內首擊追加雷擊。生命 −7',
+    innate: 26,
+    tags: '位移|近戰',
+  },
+  {
+    name: '遠星弦',
+    mods: [['armor', -0.04]],
+    desc: '投射相容技能內建穿透，額外貫穿三敵。減傷 −4%',
+    innate: 1,
+    tags: '投射',
+  },
+  {
+    name: '燈下孿生',
+    mods: [['mp', -12]],
+    desc: '火／冰／雷相容技能內建重複施放，延遲再施放一次，威力62%。能量 −12',
+    innate: 5,
+    tags: '火|冰|雷',
+  },
+  {
+    name: '冬葬',
+    mods: [['speed', -0.04]],
+    desc: '近戰相容技能內建結霜，首擊冰緩，已冰緩則定身。移速 −4%',
+    innate: 35,
+    tags: '近戰',
+  },
+  {
+    name: '渡夜人',
+    mods: [['hp', -10]],
+    desc: '持續／詛咒相容技能內建殘響標記，首擊詛咒使敵人兩秒內承傷增加28%。生命 −10',
+    innate: 20,
+    tags: '持續|詛咒',
+  },
+  {
+    name: '碎鏡',
+    mods: [['mp', -9]],
+    desc: '投射相容技能內建分裂，首擊分岔，碎片威力58%。能量 −9',
+    innate: 3,
+    tags: '投射',
+  },
+  {
+    name: '群靈旗',
+    mods: [['hp', -8]],
+    desc: '召喚／圖騰相容技能內建急召，攻擊間隔及壽命縮短30%。生命 −8',
+    innate: 37,
+    tags: '召喚|圖騰',
+  },
 ]
 export function baseIndex(it: Item) {
   return Math.max(0, bases[it.slot]?.findIndex((b) => b.name === it.base) ?? 0)
 }
-export const artId = (it: Item) => (it.gem !== undefined ? stoneArt(it.gem) : 20 + it.slot * 2 + baseIndex(it))
+export const artId = (it: Item) =>
+  it.gem !== undefined
+    ? stoneArt(it.gem)
+    : (bases[it.slot]?.[baseIndex(it)]?.art ?? 20 + it.slot * 2 + baseIndex(it))
 const choose = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)]
-function rollAffix(r: Rule, l: number): Affix {
+export function rollAffix(r: Rule, l: number): Affix {
   const tier = r.key === 'projectiles' ? 3 : choose(l >= 10 ? [3, 2, 2, 1, 1] : l >= 5 ? [3, 2, 2] : [3])
   const scale = [0, 1.9, 1.4, 1][tier]
   const round = (v: number) => (flat(r.key) && r.key !== 'regen' ? Math.round(v) : +v.toFixed(3))
@@ -240,7 +323,7 @@ export function generate(depth: number, q: number, slot: number, builds: Build[]
   const elements = builds
     .filter((b) => b.skill >= 0)
     .map((b) => ['fire', 'cold', 'shock', '', 'poison'][element(b)])
-  const legend = rarity === 3 ? Math.floor(Math.random() * legends.length) : undefined
+  const legend = rarity === 3 ? (base.unique ?? Math.floor(Math.random() * 3)) : undefined
   const count = rarity === 0 ? 0 : rarity === 1 ? choose([1, 2]) : rarity === 2 ? choose([3, 4, 4, 5, 6]) : 3
   for (let i = 0; i < count; i++) {
     let pool = rules.filter(
@@ -300,12 +383,25 @@ export function validateSockets(it: Item) {
   }
   return ''
 }
+// Physical sockets stay authoritative. Built-ins never create inventory objects.
+export function imbue(b: Build, weapon: Item | null | undefined): Build {
+  const effect = weapon?.legend === undefined ? undefined : legends[weapon.legend]
+  if (
+    effect?.innate === undefined ||
+    !skills[b.skill] ||
+    !compatible(b.skill, effect.innate) ||
+    !new RegExp(effect.tags!).test(skills[b.skill].tags)
+  )
+    return b
+  if (b.supports.includes(effect.innate)) return { ...b, source: effect.name + '（同名已連線，不疊加）' }
+  return { ...b, supports: [...b.supports, effect.innate], free: (b.free ?? 0) + 1, source: effect.name }
+}
 export function resolve(equipped: (Item | null)[], keys: string[]): Build[] {
   return keys.map((id) => {
     for (const it of equipped)
       if (it) {
         const i = it.sockets.findIndex((s) => s.gem?.id === id)
-        if (i !== -1) return linked(it, i)
+        if (i !== -1) return imbue(linked(it, i), equipped[0])
       }
     return { skill: -1, supports: [] }
   })

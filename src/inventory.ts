@@ -1,3 +1,4 @@
+import { seals, craft, forgeReason } from './forge'
 import { isActive, activeIndex, supportIndex, gemIds } from './codex'
 import { type Build, type Stats, compatible } from './combat'
 import {
@@ -73,7 +74,7 @@ function frame(slot: number): Item {
 function check(ok: unknown): asserts ok {
   if (!ok) throw Error('存檔資料不完整')
 }
-function validMods(mods: Mod[]) {
+function validMods(mods: Mod[], fixed: Mod[] = []) {
   check(
     Array.isArray(mods) &&
       mods.every(
@@ -81,11 +82,51 @@ function validMods(mods: Mod[]) {
           Object.hasOwn(labels, k) &&
           Number.isFinite(v) &&
           Math.abs(v) < 100000 &&
-          (v >= 0 || ['damage', 'haste', 'hp'].includes(k)),
+          (v >= 0 ||
+            ['damage', 'haste', 'hp'].includes(k) ||
+            fixed.some(([key, value]) => key === k && v === value)),
       ),
   )
 }
 export class Inventory {
+  wallet: number[] = seals.map(() => 0)
+  collect(n: number) {
+    if (this.readOnly || !Number.isInteger(n) || !seals[n] || this.wallet[n] >= Number.MAX_SAFE_INTEGER)
+      return false
+    this.wallet[n]++
+    this.save()
+    if (this.failed) {
+      this.wallet[n]--
+      return false
+    }
+    return true
+  }
+  forge(it: Item, n: number) {
+    if (
+      this.readOnly ||
+      !Number.isInteger(n) ||
+      !seals[n] ||
+      !this.wallet[n] ||
+      (!this.equipped.includes(it) && !this.bag.includes(it)) ||
+      forgeReason(it, n)
+    )
+      return false
+    const next = craft(it, n)
+    if (!next) return false
+    const before = { ...it }
+    Object.assign(it, next)
+    this.wallet[n]--
+    try {
+      this.verify()
+      this.refresh()
+      this.save()
+      if (!this.failed) return true
+    } catch {}
+    Object.assign(it, before)
+    this.wallet[n]++
+    this.refresh()
+    return false
+  }
   embers = 12
   record = ''
   deposit(it: Item) {
@@ -115,6 +156,14 @@ export class Inventory {
         const data = JSON.parse(raw)
         check(data.version === 2)
         this.progress(data)
+        if (data.wallet !== undefined) {
+          check(
+            Array.isArray(data.wallet) &&
+              data.wallet.length === seals.length &&
+              data.wallet.every((n: number) => Number.isSafeInteger(n) && n >= 0),
+          )
+          this.wallet = data.wallet.slice()
+        }
         if (data.hall) {
           check(
             Number.isSafeInteger(data.hall.embers) &&
@@ -236,7 +285,7 @@ export class Inventory {
       check(Number.isInteger(it.slot) && Array.isArray(it.sockets))
       check(it.legend === undefined || (Number.isInteger(it.legend) && legends[it.legend] && it.rarity === 3))
       check(it.relic === undefined || (Number.isInteger(it.relic) && it.relic >= 1 && it.relic <= 4))
-      validMods(it.mods)
+      validMods(it.mods, it.legend === undefined ? [] : legends[it.legend].mods)
       check(it.sockets.length <= 6 && Array.isArray(it.affixes) && !validateSockets(it))
       if (it.slot === -1)
         check(
@@ -272,6 +321,7 @@ export class Inventory {
       for (const side of ['前', '後'])
         check(it.affixes.filter((a) => a.side === side).length <= [0, 1, 3, 3][it.rarity])
       const base = bases[it.slot]?.find((b) => b.name === it.base)
+      if ((it.legend ?? 0) >= 3) check(!it.legacy && it.slot === 0 && base?.unique === it.legend)
       if (base && !it.legacy) {
         const expected = [
           base.mod,
@@ -317,6 +367,7 @@ export class Inventory {
         key,
         JSON.stringify({
           version: 2,
+          ...(this.wallet.some(Boolean) ? { wallet: this.wallet } : {}),
           ...(this.embers !== 12 || this.record ? { hall: { embers: this.embers, record: this.record } } : {}),
           level,
           xp,
@@ -347,7 +398,9 @@ export class Inventory {
   }
   roll(depth: number, q: number, chest = false) {
     const empty = chest ? slots.map((_, i) => i).filter((i) => !this.equipped[i]) : []
-    const slot = empty.length ? empty[Math.floor(Math.random() * empty.length)] : Math.floor(Math.random() * 7)
+    const slot = empty.length
+      ? empty[Math.floor(Math.random() * empty.length)]
+      : Math.max(0, Math.floor(Math.random() * 8) - 1)
     return generate(depth, q, slot, this.builds)
   }
   relic(depth: number) {

@@ -1124,3 +1124,47 @@
 #vault .gcols .side .detail .info {
   overscroll-behavior: contain;
 }
+#vault .tools {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.36em;
+  align-content: center;
+}
+#vault .tools button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 0.34em;
+  padding: 0.45em;
+}
+#vault .tools small {
+  display: block;
+  margin-top: 0.25em;
+}
+#vault .tools .art,
+#vault .smith .identity .art {
+  width: min(3.25em, 10vh);
+  height: min(3.25em, 10vh);
+}
+#vault .smith .terms p {
+  border-top: 1px solid #856738;
+  padding-top: 0.48em;
+  color: #efdbb4;
+}
+#vault .smith .info {
+  font-size: 0.94em;
+}
+#vault .gear .detail nav {
+  flex-wrap: nowrap;
+}
+#vault .gear .detail nav button {
+  padding-inline: 0.2em;
+  min-width: 0;
+}
+#vault .smith .terms {
+  font-size: 0.94em;
+  line-height: 1.35;
+}
+#vault .smith .terms p {
+  margin: 0 0 0.3em;
+}

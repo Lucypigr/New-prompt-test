@@ -1,4 +1,4 @@
-import { weapons, muzzle, type Weapon } from './weapons'
+import { basicDamage, ranged, weapons, muzzle, type Weapon } from './weapons'
 import { spells, runes } from './codex'
 import { realm } from './realms'
 import { Effects, colors, tau, type Pt } from './combatFx'
@@ -23,7 +23,7 @@ export type Stats = {
   area: number
   projectiles: number
 }
-export type Build = { skill: number; supports: number[]; free?: number; tax?: boolean }
+export type Build = { skill: number; supports: number[]; source?: string; free?: number; tax?: boolean }
 export const skills = [
   { name: '火焰彈', desc: '熾焰飛彈命中爆燃，留下灼傷。', tags: '投射 範圍 火', cd: 0.48, cost: 10 },
   { name: '冰爆', desc: '以自身為中心綻開冰刺，凍緩周圍敵人。', tags: '範圍 冰', cd: 1.08, cost: 17 },
@@ -161,7 +161,6 @@ class Unit {
 }
 type Cast = {
   basic?: Weapon
-  recovered?: boolean
   flight?: { origin: Pt; tip: Pt; distance: number }
   k: number
   s: number[]
@@ -376,9 +375,9 @@ export class Combat {
         e.poisonCap = Math.max(e.poisonCap, d * 1.4)
         e.poison = Math.min(e.poison + d * 0.36, e.poisonCap)
       }
-      if (z.basic && !z.recovered) {
+      if (z.basic && !z.used?.has(-1)) {
         this.hero.mp = Math.min(st.mp, this.hero.mp + weapons[z.basic].energy + (st.gift === 1 ? 5 : 0))
-        z.recovered = true
+        z.used?.add(-1)
       }
       const drain = this.contract === 1 ? 0 : Math.min(d * st.leech, this.leechBudget)
       this.hero.hp = Math.min(st.hp, this.hero.hp + drain)
@@ -411,7 +410,7 @@ export class Combat {
         this.hitSound = 0.075
         this.sound(crit ? 'crit' : 'hit')
       }
-      if ((k < 0 && z.basic !== 'staff') || crit) {
+      if ((k < 0 && !ranged(z.basic ?? 'sword')) || crit) {
         this.freeze = z.heavy ? 0.062 : crit ? 0.047 : 0.032
         this.shake = z.heavy ? 3 : crit ? 2 : 1.2
       }
@@ -557,15 +556,68 @@ export class Combat {
     const speed = s.includes(9) ? 1.32 : 1,
       time = (s.includes(8) ? 1.7 : 1) * (s.includes(37) ? 0.7 : 1)
     if (s.includes(17)) this.shoot(h, a + Math.PI, 195, { ...z, d: d * 0.7 }, false, true)
-    if (z.basic === 'staff') {
-      const tip = muzzle(a)
-      z.flight = { origin: { x: h.x, y: h.y }, tip: { x: tip.x, y: tip.y + 9 }, distance: 0 }
-      const b = this.shoot(h, a, 270, z)
-      if (b) {
-        this.sound('lance')
+    if (z.basic && ranged(z.basic)) {
+      const kind = z.basic,
+        swing = this.swing
+      if (kind === 'wand') z.volley = new Set()
+      const launch = (angle: number) => {
+        if (this.swing !== swing || h.hp <= 0 || h.mode !== 'attack') return
+        const tip = muzzle(a, kind)
+        const b = this.shoot(
+          h,
+          angle,
+          kind === 'bow' ? 385 : kind === 'crossbow' ? 342 : kind === 'wand' ? 245 : 270,
+          { ...z, flight: { origin: { x: h.x, y: h.y }, tip: { x: tip.x, y: tip.y + 9 }, distance: 0 } },
+        )
+        if (!b) return
+        if (kind === 'staff') this.sound('lance')
         this.advanceBolt(b, Math.hypot(tip.x, tip.y + 9))
-        if (b.life > 0) this.fx.put('ring', b.x, b.y - 9, a, 9, 6, 0.14)
+        if (b.life > 0) this.fx.put('ring', b.x, b.y - 9, angle, 9, e, 0.14)
       }
+      launch(a)
+      if (kind === 'wand') {
+        launch(a - 0.32)
+        launch(a + 0.32)
+      }
+      if (kind === 'crossbow') this.after(0.085 / this.stats.haste, () => launch(a))
+    } else if (z.basic && !['sword', 'dagger', 'fist'].includes(z.basic)) {
+      const kind = z.basic,
+        reach = weapons[kind].range,
+        center = offset(h, a, this.line(h, a, 26))
+      if (kind === 'hammer') this.fx.put('ring', center.x, center.y, a, 25, e, 0.24)
+      else if (kind === 'spear') this.fx.put('beam', h.x, h.y - 10, a, this.line(h, a, reach), 1, 0.13)
+      else this.fx.put(kind === 'halberd' ? 'spin' : 'blade', h.x, h.y - 11, a, reach - 4, e, 0.22)
+      for (const t of this.grid.near(h, reach)) {
+        const angle = dir(h, t),
+          len = dist(h, t),
+          dot = Math.cos(angle - a)
+        if (this.line(h, angle, len) < len - 2) continue
+        if (
+          kind === 'hammer'
+            ? dist(center, t) > 25
+            : kind === 'spear'
+              ? dot <= 0 || Math.abs(Math.sin(angle - a)) * len > 10
+              : kind !== 'halberd' && dot < (kind === 'greatsword' ? -0.55 : 0)
+        )
+          continue
+        const factor =
+          kind === 'axe' && t.kind !== 6 && t.hp < t.maxHp * 0.3 ? 2 : kind === 'spear' && len >= 40 ? 1.5 : 1
+        this.hit(t, { ...z, d: d * factor }, angle, false)
+        if (t.kind === 6) continue
+        if (kind === 'hammer') t.root = 0.5
+        if (kind === 'scythe' || kind === 'halberd') {
+          const force = kind === 'scythe' ? -Math.min(200, len * 4) : 210
+          t.vx = force * Math.cos(angle)
+          t.vy = force * Math.sin(angle)
+        }
+      }
+    } else if (z.basic === 'dagger') {
+      const t = this.grid
+        .near(h, weapons.dagger.range)
+        .filter((t) => Math.cos(dir(h, t) - a) > 0.53 && this.line(h, dir(h, t), dist(h, t)) >= dist(h, t) - 2)
+        .sort((a, b) => dist(a, h) - dist(b, h))[0]
+      this.fx.put('beam', h.x, h.y - 12, a, this.line(h, a, 31), 4, 0.09)
+      if (t) this.hit(t, z, a, false)
     } else if (z.basic === 'fist') {
       const t = this.grid
         .near(h, weapons.fist.range)
@@ -855,7 +907,7 @@ export class Combat {
   private advanceBolt(b: Shot, amount: number) {
     const { origin, tip, distance } = b.src.flight!
     const length = Math.hypot(tip.x, tip.y),
-      limit = weapons.staff.range
+      limit = weapons[b.src.basic!].range
     const end = Math.min(limit, distance + amount)
     for (let d = distance; d < end; ) {
       d = Math.min(end, d + 2)
@@ -871,18 +923,27 @@ export class Combat {
       b.y = y
       const target = this.grid
         .near(b, 10)
-        .find((t) => dist(t, origin) <= limit + 1e-6 && this.line(b, dir(b, t), dist(b, t)) >= dist(b, t))
+        .find(
+          (t) =>
+            !b.hit.has(t) &&
+            !b.src.volley?.has(t) &&
+            dist(t, origin) <= limit + 1e-6 &&
+            this.line(b, dir(b, t), dist(b, t)) >= dist(b, t),
+        )
       if (target) {
         this.hit(target, b.src, b.a, false)
         this.sound('spark')
-        this.fx.put('ring', b.x, b.y - 9, b.a, 14, 6, 0.17)
+        this.fx.put('ring', b.x, b.y - 9, b.a, 14, b.src.e, 0.17)
+        b.hit.add(target)
+        b.src.volley?.add(target)
+        if (b.src.basic === 'bow' && b.hit.size === 1) continue
         b.life = 0
         break
       }
     }
     b.src.flight!.distance = end
     if (end >= limit) b.life = 0
-    if (b.life <= 0) this.fx.burst(b.x, b.y - 9, 6, 6)
+    if (b.life <= 0) this.fx.burst(b.x, b.y - 9, b.src.e, 6)
   }
   private updateShot(b: Shot, dt: number) {
     if (b.src.flight) {
@@ -1195,10 +1256,26 @@ export class Combat {
         ) {
           const k = basic ? -1 : b.skill,
             s = basic ? [] : [...b.supports]
-          const e = basic ? (kind === 'staff' ? 6 : 9) : element(b)
+          const e = basic
+            ? kind === 'dagger'
+              ? 4
+              : kind === 'staff'
+                ? 6
+                : kind === 'wand'
+                  ? 0
+                  : kind === 'bow'
+                    ? 3
+                    : kind === 'scythe'
+                      ? 7
+                      : kind === 'hammer' || kind === 'halberd'
+                        ? 5
+                        : 9
+            : element(b)
           this.accepted = true
           const heavy = basic && kind === 'sword' && this.combo === 2
-          const d = basic ? (heavy ? 32 : profile.power) * stats.damage : directDamage(b, stats)
+          const d = basic
+            ? (heavy ? 32 * stats.damage : basicDamage(kind, stats)) * (kind === 'greatsword' && !moving ? 1.4 : 1)
+            : directDamage(b, stats)
           const paid = basic ? 0 : cost(b, h.hp < stats.hp * 0.5)
           if (s.includes(13)) h.hp -= 6
           if (s.includes(36) && this.ghosts.length) {
@@ -1222,7 +1299,7 @@ export class Combat {
             r: (s.includes(21) ? 0.65 : 1) * (heavy ? 1.23 : 1) * stats.area * (s.includes(4) ? 1.4 : 1),
           }
           this.basicCast = basic
-          this.casting = !basic || kind === 'staff'
+          this.casting = !basic || ranged(kind)
           h.a = aim
           h.set('attack', (heavy ? 0.34 : basic ? profile.duration : 0.25) / stats.haste)
           this.lock = (basic ? (heavy ? 0.43 : profile.interval) : 0.22) / stats.haste
@@ -1234,7 +1311,7 @@ export class Combat {
           this.sound(basic ? (heavy ? 'cleave' : profile.sound) : (sound[k] ?? 'rune' + k))
           const swing = ++this.swing
           this.after(dt + (basic ? (heavy ? 0.136 : profile.contact) : 0.065) / stats.haste, () => {
-            if (!basic || (this.swing === swing && (kind !== 'staff' || h.mode === 'attack'))) this.cast(aim, z)
+            if (!basic || (this.swing === swing && (!ranged(kind) || h.mode === 'attack'))) this.cast(aim, z)
           })
           if (s.includes(5)) this.after(0.29, () => this.cast(aim, { ...z, d: z.d * 0.62 }))
         }
@@ -1530,6 +1607,22 @@ export class Combat {
       const offset = this.freeze > 0 ? 0 : (blend * b.speed) / 60,
         x = b.x - Math.cos(b.a) * offset,
         y = b.y - Math.sin(b.a) * offset - 9
+      if (!b.enemy && (b.src.basic === 'bow' || b.src.basic === 'crossbow')) {
+        c.save()
+        c.translate(x, y)
+        c.rotate(b.a)
+        c.fillStyle = '#4a2724'
+        c.fillRect(-14, -1, 17, 3)
+        c.fillStyle = '#ffdc88'
+        c.fillRect(-14, 0, 18, 1)
+        c.fillStyle = b.src.basic === 'bow' ? '#56efd9' : '#ff6954'
+        c.fillRect(-14, -2, 4, 5)
+        c.fillStyle = '#f3fffc'
+        c.fillRect(1, -2, 3, 5)
+        c.fillRect(4, -1, 2, 3)
+        c.restore()
+        continue
+      }
       if (!b.enemy && [16, 17, 21, 26].includes(b.src.k)) {
         c.save()
         c.translate(x, y)

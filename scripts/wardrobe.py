@@ -301,6 +301,24 @@ def grip(n):
             if vertical:
                 u = 9
                 r = yaw + 0.32 * sy
+    if n in (4, 5, 9, 10, 12) and strike:
+        r += [-0.16, -0.32, 0, 0.34, 0.26, 0][i]
+        if n == 5:
+            v += [-2, -2, 3, 3, 1, 0][i]
+    if n == 6 and strike:
+        r = yaw + (0.24 * sy if vertical else 0)
+        u += [-2, -5, 2, 1, -2, 0][i]
+    if n in (7, 11):
+        r = yaw if cast else 0.17 + r * 0.24
+        if cast:
+            u = round(6 + cx * [3, 5, 9, 7, 5, 4][i])
+            v = round(7 * sy) - 1
+    if n == 3 and strike:
+        u += [-2, -4, 3, 0, -3, 0][i]
+        v += [4, 5, 0, -1, 0, 0][i]
+    if n in (6, 9, 10, 12):
+        u = min(u, 17 - x)
+        v = min(v, -6 - y) if sin(r) > 0.85 else v
     return x + u, y + v, r
 
 
@@ -319,7 +337,76 @@ def arm(n):
     def at(dist, side=0):
         return round(u + dist * cos(r) - side * sin(r)), round(v + dist * sin(r) + side * cos(r))
 
-    if n == 1:
+    if n == 3:
+        l('74234b', *at(-4), *at(9), w=3)
+        p('22524e', *at(3, -3), *at(11, -2), *at(15, -4), *at(11, 1), *at(3, 3))
+        l('96ff86', *at(3, 2), *at(11, 0), *at(15, -4))
+        l('faffcc', *at(4, -2), *at(10, -2))
+        l(gold, *at(3, -4), *at(4), *at(3, 4))
+        o('a9ff3f', *at(-4), 1)
+    elif n >= 4:
+        tone = {
+            4: 'ff7246',
+            5: gold,
+            6: ice,
+            7: teal,
+            8: 'ff551e',
+            9: '98dfff',
+            10: 'df86ff',
+            11: 'ff4255',
+            12: gold,
+        }[n]
+        length = {4: 16, 5: 15, 6: 24, 7: 4, 8: 13, 9: 24, 10: 20, 11: 13, 12: 21}[n]
+        l('633040', *at(-5), *at(length), w=3)
+        l('da9253', *at(-5, -1), *at(length, -1))
+        o(gold, *at(-5), 1)
+        if n in (7, 11):
+            k = 0 if n == 7 else 9
+            height = 14 if n == 7 else 10
+            for sign in [-1, 1]:
+                end = at(k - 5, height * sign)
+                l(rust, *at(k), *at(k + 1, 6 * sign), *end, w=3)
+                l(gold, *at(k + 1), *at(k + 2, 6 * sign), *end)
+                l(ice, *end, *at(k - (10 if cast and i == 1 else 6)))
+                o(tone, *end, 1)
+            if cast and i <= 2:
+                l(snow, *at(k - 8), *at(k + 7))
+                p(tone, *at(k + 4, -2), *at(k + 8), *at(k + 4, 2))
+        elif n == 8:
+            for sign in (-1, 1):
+                l(gold, *at(8), *at(12, sign * 4), *at(16, sign * 3))
+            o('9c1729', *at(13), 3)
+            o(tone, *at(14), 2)
+            o('fff899', *at(14, -1), 1)
+        elif n == 5:
+            p(steel, *at(12, -7), *at(19, -7), *at(19, 7), *at(12, 7))
+            for j in (-6, 5):
+                l(gold, *at(12, j), *at(19, j), w=2)
+                l(snow, *at(12, j - 1), *at(19, j - 1))
+            l(ice, *at(19, -4), *at(19, 4))
+        elif n == 10:
+            p('5e478e', *at(17, -3), *at(22, -2), *at(20, 6), *at(12, 12), *at(16, 5))
+            l(snow, *at(22, -2), *at(20, 6), *at(12, 12))
+            l(tone, *at(17, 2), *at(16, 6), *at(12, 12))
+        elif n in (4, 12):
+            for sign in ([1, -1] if n == 4 else [1]):
+                k = length - 3
+                p(steel, *at(k - 3, sign * 8), *at(k), *at(k + 4), *at(k + 7, sign * 7), *at(k + 1, sign * 9))
+                l(snow, *at(k - 3, sign * 8), *at(k + 1, sign * 9), *at(k + 7, sign * 7))
+                l(tone, *at(k, sign * 6), *at(k + 5, sign * 5))
+            if n == 12:
+                p(gold, *at(16, -2), *at(26), *at(16, 2))
+                l(snow, *at(17, -2), *at(26))
+        else:
+            start = 5 if n == 9 else 15
+            width = 4 if n == 9 else 3
+            p(steel, *at(start, -width), *at(20, -width + 1), *at(25), *at(19, width), *at(start, width))
+            p('a6c9dc', *at(start, -width), *at(20, -width + 1), *at(25), *at(start))
+            l(snow, *at(start, -width), *at(20, -width + 1), *at(25))
+            l(tone, *at(start + 1, 1), *at(22, 1))
+            l(gold, *at(start, -width - 1), *at(start, width + 1), w=2)
+        o(tone, *at(length if n not in (9, 6, 7) else 5), 1)
+    elif n == 1:
         length = 21 if strike else 18
         l('593347', *at(-4), *at(5), w=3)
         p(steel, *at(4, -2), *at(length - 4, -2), *at(length), *at(length - 3, 2), *at(4, 2))
@@ -343,7 +430,7 @@ def arm(n):
         o(teal, tx, ty - 1, 2)
         o(ice, tx + 1, ty - 2, 1)
         o(snow, tx + 1, ty - 2, 0)
-    if cast and i in (1, 2, 3):
+    if cast and n not in (7, 11) and i in (1, 2, 3):
         tx, ty = at(17)
         l(ice, tx - 5, ty, tx + 5, ty)
         l(snow, tx, ty - 5, tx, ty + 5)
@@ -418,6 +505,7 @@ def save(key, fn, *args):
 
 
 tips = []
+extra = {k: [] for k in ('wand', 'crossbow', 'bow')}
 for facing in range(-2, 3):
     yaw = facing * pi / 4
     cx, sy = cos(yaw), sin(yaw)
@@ -445,11 +533,15 @@ for facing in range(-2, 3):
             if death:
                 y = -13
             if cast and i == 2:
+                for key, n, length in [('wand', 8, 14), ('crossbow', 11, 17), ('bow', 7, 8)]:
+                    u, v, r = grip(n)
+                    extra[key].append([round(u + length * cos(r)), round(v + length * sin(r))])
                 u, v, r = grip(2)
                 tips.append([round(u + 16 * cos(r)), round(v + 16 * sin(r))])
             for n in range(3):
                 save('cape' + str(n), cloak, n)
                 save('body' + str(n), body, n)
+            for n in range(13):
                 save('weapon' + str(n), arm, n)
                 for g in range(3):
                     save('grip' + str(n) + str(g), glove, g, *grip(n)[:2])
@@ -465,3 +557,4 @@ with open('public/wardrobe.json', 'w') as f:
 with open('src/staffTips.ts', 'w') as f:
     f.write('// Generated by scripts/wardrobe.py at cast frame 2, relative to the foot pivot.\n')
     f.write('export const staffTips = ' + json.dumps(tips) + ' as const\n')
+    f.write('export const extraTips = ' + json.dumps(extra) + ' as const\n')

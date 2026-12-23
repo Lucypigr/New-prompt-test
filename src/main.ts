@@ -1,5 +1,6 @@
+import { seals } from './forge'
 import { dressed } from './wardrobe'
-import { attackInfo } from './weapons'
+import { ranged, attackInfo } from './weapons'
 import { stations, drawGuild, guildReady, counter, omens } from './hall'
 import { activeIds, gemIds } from './codex'
 import { artId, gem } from './items'
@@ -149,7 +150,8 @@ function setText(el: Element, value: string) {
   if (el.textContent !== value) el.textContent = value
 }
 function say(s: string) {
-  $('toast').textContent = s
+  $('toast').textContent = currencyNotice ? currencyNotice + '　·　' + s : s
+  currencyNotice = ''
   notice = 2
 }
 function clear() {
@@ -344,12 +346,20 @@ function bonusBuilds() {
       const n = contracts[bargain][2]
       if (!supports.includes(n) && compatible(b.skill, n)) supports.push(n)
     }
-    return { ...b, supports, tax: bargain === 0, free: supports.length - b.supports.length }
+    return { ...b, supports, tax: bargain === 0, free: (b.free ?? 0) + supports.length - b.supports.length }
   })
 }
+let currencyNotice = ''
 function bounty() {
   if (claimed.has(room.id)) return
   claimed.add(room.id)
+  const count = room.id === 8 ? 3 : risks[room.id] === 1 || hard ? 2 : 1
+  const drops: string[] = []
+  for (let i = 0; i < count; i++) {
+    const id = Math.floor(Math.random() * seals.length)
+    if (gear.collect(id)) drops.push(seals[id][0])
+  }
+  if (drops.length) currencyNotice = '獲得 ' + drops.join('、')
   if (claimed.size === 2) offered = Math.floor(Math.random() * contracts.length)
   const n = (hard ? 2 : 1) + (room.id === 8 ? 4 : risks[room.id] === 1 ? 2 : 0)
   gear.embers += n
@@ -956,7 +966,7 @@ stick.onlostpointercapture = () => {
     }
     const directional =
       i === 0
-        ? gear.stats.weapon === 'staff'
+        ? ranged(gear.stats.weapon ?? 'sword')
         : ![-1, 1, 3, 6, 14, 17, 21, 23, 28].includes(gear.builds[i - 1].skill)
     const delay = e.pointerType === 'touch' && directional ? 105 : 0
     pointers.set(code, { action: i - 1, id: e.pointerId, ready: performance.now() + delay, aim: NaN })
@@ -1152,8 +1162,8 @@ function hud() {
   const key = [st.weapon, st.haste, st.gift, st.area, st.damage].join('/')
   if (basic.dataset.weapon !== key) {
     basic.dataset.weapon = key
-    basic.dataset.label = st.weapon === 'staff' ? '彈' : st.weapon === 'fist' ? '拳' : '斬'
     const w = attackInfo(st)
+    basic.dataset.label = w.name.split('·')[1].trim()[0]
     basic.querySelector('.art')!.outerHTML = artwork(w.icon)
     basic.title = w.name + ' · ' + w.style + ' · 命中回能 ' + w.gain
     basic.setAttribute('aria-label', basic.title)

@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: node tests/combat.mjs
       - run: node tests/weapons.mjs
+      - run: node tests/forge.mjs
       - run: node tests/inventory.mjs
       - run: node tests/guild.mjs
       - run: node tests/build-review.mjs

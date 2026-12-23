@@ -191,9 +191,9 @@ try {
         if (G.used > 35) {
           tap('KeyI')
           while (G.used > 19) {
-            const i = G.bag.findIndex((o) => o.slot >= 0 && !o.sockets.some((s) => s.gem))
+            const i = G.bag.findIndex((o) => o.slot >= 0 && o.legend !== 3 && !o.sockets.some((s) => s.gem))
             const n = G.bag.length
-            cmds('item:' + (i < 0 ? 0 : i))
+            cmds('item:' + (i < 0 ? G.bag.findIndex((o) => o.gem >= 8) : i))
             cmds('drop')
             cmds('drop')
             if (n === G.bag.length) throw Error('cleanup failed')
@@ -207,6 +207,7 @@ try {
           if (G.bag.length === count) continue
           loots++
           const o = G.bag[0]
+          if (o.slot === 0) log('loot', o.legend, o.name, G.wallet.join(','), o.sockets.length)
           if (o.gem !== undefined) gemDrops.push(o.gem)
           if (o.slot >= 3 && score(o) > score(G.equipped[o.slot])) {
             tap('KeyI')
@@ -408,6 +409,77 @@ try {
   assert.ok(
     await page.evaluate(() => !game.gear.failed && game.gear.builds[0].skill === 0 && game.gear.verify().size > 0),
   )
+  if (process.env.FORGE) {
+    const snapshot = () =>
+      page.evaluate(() => ({
+        wallet: game.gear.wallet,
+        weapon: game.gear.equipped[0],
+        skill: game.gear.builds[1],
+      }))
+    const tap = (k) => page.click('[data-cmd="' + k + '"]', { timeout: 2500 })
+    const cap = (n) => page.screenshot({ path: out + n + '.png' })
+    await page.evaluate(() => window.testFrames.shift()(100))
+    const i = await page.evaluate(() => game.gear.bag.findIndex((o) => o.legend === 3))
+    console.log('dagger index', i, (await snapshot()).wallet)
+    assert.ok(i >= 0)
+    await page.click('#bag')
+    await tap('item:' + i)
+    await cap('legend')
+    await page.locator('#vault .info details:last-of-type summary').click()
+    await page.evaluate(() => {
+      const e = document.querySelector('#vault .info')
+      e.scrollTop = e.scrollHeight
+    })
+    await cap('compare-weapon')
+    await tap('equip')
+    await tap('forge')
+    const before = await snapshot()
+    await tap('strike')
+    await cap('confirm')
+    await tap('strike')
+    await cap('tempered')
+    await tap('back')
+    await tap('gems')
+    await tap('slot:2')
+    await tap('socket:0')
+    await tap('gem:4')
+    await tap('link')
+    await cap('innate')
+    await tap('close')
+    const after = await snapshot()
+    assert.equal(after.skill.source, '蛇后遺齒')
+    assert.equal(
+      after.wallet.reduce((x, y) => x + y),
+      before.wallet.reduce((x, y) => x + y) - 1,
+    )
+    assert.notDeepEqual(after.weapon, before.weapon)
+    await page.reload()
+    await page.waitForFunction(() => window.testFrames.length && window.game)
+    assert.deepEqual(await snapshot(), after)
+    await page.evaluate(() => window.testFrames.shift()(100))
+    await page.click('#enter')
+    const hits = await page.evaluate(async () => {
+      let t = 100
+      for (let i = 0; i < 360; i++) {
+        window.testFrames.shift()((t += 1000 / 60))
+        if (i % 30 === 0) {
+          const k = i % 60 ? 'KeyE' : 'Space'
+          if (k === 'KeyE')
+            for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: k }))
+          else
+            for (const type of ['pointerdown', 'pointerup', 'lostpointercapture'])
+              document
+                .querySelector('#sword')
+                .dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', pointerId: 1 }))
+        }
+        if (i === 135 || i === 270) await capture('reenter' + i)
+      }
+      return game.combat.dealt
+    })
+    console.log('return damage', hits)
+    assert.ok(hits > 0)
+    result.forge = { before, after, hits }
+  }
   writeFileSync(
     out + 'run-' + result.reports.length + '.json',
     JSON.stringify(

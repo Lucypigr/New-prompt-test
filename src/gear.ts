@@ -1,3 +1,4 @@
+import { forgeReason, seals, socketLimit, previewJoin } from './forge'
 import type { dressed } from './wardrobe'
 import { attackInfo } from './weapons'
 import { isActive, activeIndex, supportIndex, activeIds } from './codex'
@@ -5,6 +6,7 @@ import { img, effect, packed } from './art'
 import { cost, skills, supports, compatible, directDamage, type Build } from './combat'
 import { realm } from './realms'
 import {
+  imbue,
   artId,
   labels,
   colors,
@@ -39,7 +41,13 @@ const hot = 'QER'
 const summary = (b: Build) =>
   b.skill < 0
     ? '空格'
-    : [skills[b.skill].name, ...b.supports.map((i) => supports[i].name)].join('・') + '  ◇' + cost(b)
+    : [
+        skills[b.skill].name,
+        ...b.supports.map((i, j) => (b.free && j === b.supports.length - 1 ? '內建 ' : '') + supports[i].name),
+      ].join('・') +
+      '  ◇' +
+      cost(b) +
+      (b.source ? ' · 來自' + b.source : '')
 function chain(it: Item, focus = -1, interactive = false) {
   return (
     '<div class="chain">' +
@@ -83,7 +91,7 @@ function compare(it: Item, equipped: (Item | null)[], keys: string[], level: num
   const unbound = it.sockets
     .map((s, i) =>
       s.gem && isActive(s.gem.gem) && !keys.includes(s.gem.id)
-        ? '<div>可指派 ' + summary(linked(it, i)) + '</div>'
+        ? '<div>可指派 ' + summary(imbue(linked(it, i), set[0])) + '</div>'
         : '',
     )
     .join('')
@@ -114,7 +122,9 @@ function compare(it: Item, equipped: (Item | null)[], keys: string[], level: num
         chain(lost) +
         lost.sockets
           .map((s, i) =>
-            s.gem && isActive(s.gem.gem) ? '<div class="loss">卸下 ' + summary(linked(lost, i)) + '</div>' : '',
+            s.gem && isActive(s.gem.gem)
+              ? '<div class="loss">卸下 ' + summary(imbue(linked(lost, i), equipped[0])) + '</div>'
+              : '',
           )
           .join('') +
         (lost.legend !== undefined ? legends[lost.legend].desc : '') +
@@ -125,6 +135,7 @@ function compare(it: Item, equipped: (Item | null)[], keys: string[], level: num
 export class Gear extends Inventory {
   opened = false
   private panel = document.createElement('div')
+  private die = 0
   private tab = 'gear'
   private query = ''
   private category = 'socket'
@@ -310,6 +321,25 @@ export class Gear extends Inventory {
       confirm = this.warning === cmd
     this.warning = this.message = ''
     switch (action) {
+      case 'forge':
+        if (it && it.slot >= 0) {
+          this.tab = 'forge'
+          this.die = seals.findIndex((_, i) => this.wallet[i] && !forgeReason(it, i))
+          if (this.die === -1) this.die = 0
+        }
+        break
+      case 'back':
+        this.tab = 'gear'
+        break
+      case 'die':
+        this.die = n
+        break
+      case 'strike':
+        if (it && this.wallet[this.die] && !forgeReason(it, this.die)) {
+          if (!confirm) this.warning = cmd
+          else this.message = this.forge(it, this.die) ? seals[this.die][1] + '完成' : '未變更，通貨已保留'
+        }
+        break
       case 'close':
         return this.close()
       case 'character':
@@ -469,7 +499,10 @@ export class Gear extends Inventory {
         .join('') +
       '</div>'
     const traits = this.equipped
-      .map((it) => (it?.relic ? realm(it.relic).trait : it?.legend !== undefined ? legends[it.legend].desc : ''))
+      .flatMap((it) => [
+        it?.relic ? realm(it.relic).trait : '',
+        it?.legend !== undefined ? legends[it.legend].name + ' · ' + legends[it.legend].desc : '',
+      ])
       .filter(Boolean)
     return `<section class="portrait"><div class="stage"><canvas width="76" height="64" aria-label="目前穿戴外觀"></canvas></div>${this.equippedList()}</section>
       <section class="sheet"><div class="profile">${img(w.icon)}<div><strong>${w.name}</strong>　${w.style}<br>傷害 ${w.hit}　射程 ${w.reach}　間隔 ${w.seconds} 秒　回能 ${w.gain}</div></div>
@@ -583,9 +616,20 @@ export class Gear extends Inventory {
       (stone
         ? btn('match', '找孔鑲嵌', true)
         : btn('edit', '鑲嵌') + btn(worn ? 'remove' : 'equip', worn ? '卸裝' : '穿戴', true)) +
+      (!stone && !it.legacy ? btn('forge', '打造') : '') +
       btn('lock', it.locked ? '解鎖' : '保護') +
       (!worn ? btn('drop', this.warning === 'drop' ? '確定銷毀' : '丟棄', false, !canDrop(it)) : '')
     return `<section class="detail"><h3>${stone ? esc(it.base) : slots[it.slot] + (worn ? ' · 已穿戴' : ' · 比較')}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · Lv.' + it.level} · ${shape(it).join('×')}</small></div></div>${attrs}</div><nav>${actions}</nav></section>`
+  }
+  private smith(it: Item) {
+    const n = this.die
+    const reason = forgeReason(it, n) || (!this.wallet[n] ? '通貨不足，清理地城房間可取得' : '')
+    return `<section class="tools">${seals.map(([name, action], i) => btn('die:' + i, img(240 + i) + '<span>' + action + '<small>' + name + ' × ' + this.wallet[i] + '</small></span>', i === n)).join('')}</section>
+    <section class="detail smith"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${rares[it.rarity]} · Lv.${it.level}　孔 ${it.sockets.length}/${socketLimit(it)}</small></div></div>
+    <div class="info">${chain(it)}${it.legend !== undefined ? '<div class="gold">固有 · ' + legends[it.legend].name + '（保留）</div>' : ''}
+    ${it.affixes.map((a) => '<span class="gain">' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + '</span> ').join('') || '無隨機詞綴'}
+    </div><div class="terms"><p>${seals[n][2]} ${n === 6 ? previewJoin(it) : ''}</p><div class="loss">${reason || (this.warning === 'strike' ? '消耗 1 枚' + seals[n][0] + '，無法還原。' : '每次消耗 1 枚' + seals[n][0])}</div></div>
+    <nav>${btn('back', this.warning ? '取消' : '返回背包')}${btn('strike', this.warning ? '確定消耗 ×1' : seals[n][1] + ' ×1', true, !!reason)}</nav></section>`
   }
   private gems() {
     const it = this.selected,
@@ -636,7 +680,7 @@ export class Gear extends Inventory {
       ? { ...it, sockets: it.sockets.map((o, i) => (i === this.socket ? { ...o, gem: this.stone } : o)) }
       : it
     const primary = sample.sockets.findIndex((o) => o.group === s.group && isActive(o.gem?.gem))
-    const b = primary < 0 ? undefined : linked(sample, primary)
+    const b = primary < 0 ? undefined : imbue(linked(sample, primary), it.slot === 0 ? it : this.equipped[0])
     const row = this.keys.indexOf(s.gem?.id ?? '-')
     const worn = this.equipped.includes(it)
     const group = sample.sockets.filter((o) => o.group === s.group)
@@ -662,11 +706,13 @@ export class Gear extends Inventory {
     const p = this.panel
     const old = p.querySelector('.glist')?.scrollTop ?? 0
     const content =
-      this.tab === 'character'
-        ? this.character()
-        : this.tab === 'gear'
-          ? this.grid() + '<div class="side">' + this.equippedList() + this.detail() + '</div>'
-          : this.gems()
+      this.tab === 'forge' && this.selected
+        ? this.smith(this.selected)
+        : this.tab === 'character'
+          ? this.character()
+          : this.tab === 'gear'
+            ? this.grid() + '<div class="side">' + this.equippedList() + this.detail() + '</div>'
+            : this.gems()
     p.innerHTML = `<article><header>${btn('gear', '背包', this.tab === 'gear')}${btn('character', '角色資訊', this.tab === 'character')}${btn('gems', '寶石', this.tab === 'gems')}<em>◇　A B Y S S F A L L　◇</em><b>${this.failed ? '存檔異常 · 暫停寫入' : 'Lv. ' + this.level + '　' + this.xp + ' / ' + this.next}</b>${btn('close', '返回 ×')}</header><div class="gcols ${this.tab}">${content}</div></article>`
     for (const el of p.querySelectorAll<HTMLElement>('.info,.sheet,.glist')) {
       const hint = () => el.classList.toggle('moreBelow', el.scrollTop + el.clientHeight < el.scrollHeight - 5)

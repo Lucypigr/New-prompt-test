@@ -1,4 +1,6 @@
 // Real clock, real first room. Only the test drop and initial energy are supplied.
+const bow = process.env.BOW === '1'
+const out = bow ? 'docs/armory7/' : 'docs/weapons/'
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -16,14 +18,14 @@ try {
   })
   await page.goto('http://localhost:5185')
   await page.waitForSelector('#loading', { state: 'hidden' })
-  await page.evaluate(async () => {
+  await page.evaluate(async (bow) => {
     const { generate, baseIndex } = await import('/src/items.ts')
     let w
     do {
       w = generate(1, 0, 0, game.gear.builds)
-    } while (baseIndex(w) !== 1 || w.rarity !== 0)
-    if (!game.gear.take(w)) throw Error('staff')
-  })
+    } while (baseIndex(w) !== (bow ? 6 : 1) || w.rarity !== 0)
+    if (!game.gear.take(w)) throw Error('weapon')
+  }, bow)
   await page.tap('#bag')
   for (const command of ['item:0', 'equip', 'close']) await page.tap('[data-cmd="' + command + '"]')
   await page.tap('#enter')
@@ -81,13 +83,13 @@ try {
   assert.ok(
     result.mana.length > 0 &&
       result.mana.length <= result.casts &&
-      result.mana.every((g) => g === 5) &&
+      result.mana.every((g) => g === (bow ? 7 : 5)) &&
       result.peak > 0 &&
       result.damage > 0 &&
       !result.combo,
   )
-  writeFileSync('docs/weapons/live.json', JSON.stringify(result, null, 2))
-  await page.screenshot({ path: 'docs/weapons/live.png' })
+  writeFileSync(out + 'live.json', JSON.stringify(result, null, 2))
+  await page.screenshot({ path: out + 'live.png' })
 } finally {
   await browser.close()
 }

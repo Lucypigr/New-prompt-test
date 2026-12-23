@@ -2,6 +2,8 @@
 
 [進入潮汐會館](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/guild/classic-run-4.json)
 
+[十種新武器試打](https://lucypigr.github.io/New-prompt-test/arsenal.mp4) · [傳奇、製裝與實測](docs/arsenal.md)
+
 [武器普攻對照影片](https://lucypigr.github.io/New-prompt-test/weapons.mp4) · [三頁整備與試打](docs/weapons.md)
 
 [動態換裝實錄](https://lucypigr.github.io/New-prompt-test/outfit.mp4) · [裝備外觀對照與測試](docs/outfit.md)
@@ -15,6 +17,8 @@
 點設施或靠近按 F。左上晶石工坊可製作 30 種主動、40 種輔助寶石，每顆花費 3 餘燼。初始 12 餘燼可先試「燈塔哨衛＋雙生＋急召」。把三顆鑲到武器同一組連孔，到左下試煉木樁看傷害。右上可存取物品，右下可看上次結果。中央傳送門可選標準或殘酷，底部按鈕直接進入標準難度。
 
 清場可得餘燼。獵團會多出精英，清場加得 2 餘燼。寶庫會多掉裝備和寶石。點「選印記」挑選本層免費輔助。「契約」會附帶代價，拒絕可收取 2 餘燼。換層、死亡或回廳會重置本層強化，已入袋的物品和餘燼保留。
+
+每間房首次清場還會獲得隨機製裝通貨。在背包選取掉落裝備後點「打造」，選一種工法，再確認消耗。傳奇武器的內建輔助會套用到全身已連線的相容主動技能。例如果你拿到蛇后遺齒，把毒液投射鑲在護甲上也能觸發汲霧。換下武器時，護甲上的技能可以繼續用，汲霧則會消失。
 
 ## 選擇探索路線
 
@@ -47,7 +51,7 @@
 
 自動儲存在瀏覽器當前網站的 localStorage，保留等級、經驗、裝備、背包、技能連結與最高解鎖層數。重新整理、回廳或死亡會重置本層，地面未撿戰利品不保留。無跨裝置同步，清除網站資料會一併清除紀錄。
 
-[160 張像素圖示總覽](docs/weapons/overview.png) · [晶石、技能與裝備的遊戲畫面對照](docs/pixel.md)
+[197 張像素圖示總覽](docs/armory7/overview.png) · [晶石、技能與裝備的遊戲畫面對照](docs/pixel.md)
 
 ## 開發與交接
 

@@ -1,11 +1,11 @@
-import { baseIndex, type Item } from './items'
+import { bases, baseIndex, type Item } from './items'
 
 const atlas = new Image()
-atlas.src = './wardrobe.png?v=2'
+atlas.src = './wardrobe.png?v=3'
 let tracks: Record<string, number[]>
 export const wardrobeReady = Promise.all([
   atlas.decode(),
-  fetch('./wardrobe.json?v=2')
+  fetch('./wardrobe.json?v=3')
     .then((r) => r.json())
     .then((data) => {
       tracks = data
@@ -38,7 +38,7 @@ function variant(gear: (Item | null)[] | undefined, i: number) {
   if (!gear) return i < 3 ? 1 : 0
   const item = gear[i]
   // Legacy items share the first base, as in the inventory icon mapping.
-  const id = item ? baseIndex(item) + 1 : 0
+  const id = item ? (bases[i]?.[baseIndex(item)]?.model ?? baseIndex(item) + 1) : 0
   return tracks[['weapon', 'head', 'body', 'free', 'boots'][i] + id] ? id : 1
 }
 export function dressed(sector: number, pose: number, step: number, gear?: (Item | null)[]) {

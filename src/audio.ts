@@ -177,6 +177,55 @@ export function sound(id: string) {
     return
   }
   switch (id) {
+    case 'axe':
+      voice('air', 704, 220, 0.15, 0.14)
+      voice('triangle', 176, 44, 0.39 * 0.62, 0.12)
+      bell(352 * r, 0.038, 0.15, 0.16)
+      break
+    case 'hammer':
+      voice('air', 336, 220, 0.19, 0.14)
+      voice('triangle', 84, 21, 0.48 * 0.62, 0.12)
+      bell(168 * r, 0.038, 0.19, 0.16)
+      break
+    case 'spear':
+      voice('air', 3720, 220, 0.11, 0.14)
+      voice('triangle', 930, 232, 0.31 * 0.62, 0.12)
+      bell(1860 * r, 0.038, 0.11, 0.16)
+      break
+    case 'bow':
+      voice('air', 4960, 220, 0.16, 0.14)
+      voice('triangle', 1240, 310, 0.43 * 0.62, 0.12)
+      bell(2480 * r, 0.038, 0.16, 0.16)
+      break
+    case 'wand':
+      voice('air', 2920, 220, 0.12, 0.14)
+      voice('triangle', 730, 182, 0.33 * 0.62, 0.12)
+      bell(1460 * r, 0.038, 0.12, 0.16)
+      break
+    case 'greatsword':
+      voice('air', 484, 220, 0.18, 0.14)
+      voice('triangle', 121, 30, 0.46 * 0.62, 0.12)
+      bell(242 * r, 0.038, 0.18, 0.16)
+      break
+    case 'scythe':
+      voice('air', 2040, 220, 0.13, 0.14)
+      voice('triangle', 510, 127, 0.35 * 0.62, 0.12)
+      bell(1020 * r, 0.038, 0.13, 0.16)
+      break
+    case 'crossbow':
+      voice('air', 7480, 220, 0.16, 0.14)
+      voice('triangle', 1870, 467, 0.48 * 0.62, 0.12)
+      bell(3740 * r, 0.038, 0.16, 0.16)
+      break
+    case 'halberd':
+      voice('air', 1360, 220, 0.16, 0.14)
+      voice('triangle', 340, 85, 0.42 * 0.62, 0.12)
+      bell(680 * r, 0.038, 0.16, 0.16)
+      break
+    case 'sting':
+      voice('air', 5600, 900, 0.105, 0.17)
+      bell(2070 * r, 0.041, 0.04, 0.1)
+      break
     case 'charge':
       voice('sine', 260, 850, 0.16, 0.14)
       break

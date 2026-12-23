@@ -39,7 +39,10 @@ try {
     const c = document.createElement('canvas')
     c.width = c.height = 96
     const ctx = c.getContext('2d', { willReadFrequently: true })
-    const set = (n) => Array.from({ length: 5 }, (_, slot) => (n ? { slot, base: bases[slot][n - 1].name } : null))
+    const set = (n) =>
+      Array.from({ length: 5 }, (_, slot) =>
+        n ? { slot, base: bases[slot][(n - 1) % bases[slot].length].name } : null,
+      )
     const states = ['idle', 'run', 'wind', 'attack', 'dash', 'hurt', 'dead', 'cast']
     const render = (gear, j = 0, state = 'idle', s = 0) => {
       ctx.clearRect(0, 0, 96, 96)
@@ -65,7 +68,7 @@ try {
     }
     let frames = 0
     const reach = [100, 100]
-    for (const n of [0, 1, 2]) {
+    for (let n = 0; n <= bases[0].length; n++) {
       const gear = set(n)
       for (let j = 0; j < 8; j++)
         for (const state of states)
@@ -74,7 +77,7 @@ try {
             const data = pixels()
             if (!data.some(Boolean)) throw Error([n, j, state, s].join(':'))
             frames++
-            if (state === 'attack' && s === 2 && n) {
+            if (state === 'attack' && s === 2 && n && n <= 2) {
               let extent = 0
               data.forEach((v, k) => {
                 if (v === (n === 1 ? 0xfff5fa72 : 0xffbac626))
@@ -91,8 +94,8 @@ try {
     const g = game.gear
     let staff
     do {
-      staff = generate(3, 1, 0, g.builds)
-    } while (staff.base !== bases[0][1].name)
+      staff = generate(3, 2, 0, g.builds)
+    } while (staff.legend !== 8)
     if (!g.take(staff)) throw Error('fixture')
     const idx = g.bag.indexOf(staff)
     const ms = []
@@ -114,9 +117,9 @@ try {
   })
   console.log(report)
   assert.equal(report.variants, 243)
-  assert.equal(report.frames, 1152)
+  assert.equal(report.frames, 4992)
   assert.ok(Math.min(...report.reach) > 22)
-  writeFileSync('docs/weapons/check.json', JSON.stringify(report, null, 2) + '\n')
+  writeFileSync('docs/armory7/check.json', JSON.stringify(report, null, 2) + '\n')
 } finally {
   await b.close()
 }

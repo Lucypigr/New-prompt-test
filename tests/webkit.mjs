@@ -19,7 +19,7 @@ try {
     let i = 0;
     i < 5 &&
     !(await page.evaluate(() =>
-      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/relics-v6.png')),
+      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/relics-v7.png')),
     ));
     i++
   ) {
