@@ -13,7 +13,7 @@ p.on('pageerror', (e) => {
   errors.push(String(e))
   console.log(e.message)
 })
-p.setDefaultTimeout(6800)
+p.setDefaultTimeout(ios ? 26000 : 6800)
 const ready = () => p.waitForSelector('#loading', { state: 'hidden' }),
   tap = (k) => p.tap('[data-cmd="' + k + '"]'),
   shot = async (n) => {
@@ -115,14 +115,18 @@ try {
   await shot('link')
   await tap('close')
   await p.tap('#enter')
-  await p.waitForTimeout(1350)
+  await p.waitForFunction(() => game.runTime > 0 && game.combat.enemies.length > 0)
   await p.keyboard.down('q')
-  await p.waitForTimeout(1170)
+  await p.waitForFunction(() => game.combat.dealt > 0)
+  await p.waitForTimeout(220)
   await shot('cast')
   await p.keyboard.up('q')
   assert.ok(await p.evaluate(() => game.combat.dealt > 0 && game.gear.builds[0].supports.length === 5))
   assert.deepEqual(errors, [])
   console.log('legacy accessory, seven balances, cancellation, magic→rare→six-link, reload and cast passed')
+} catch (e) {
+  console.error('::error::' + String(e.stack).replaceAll('\n', '%0A').slice(0, 1400))
+  throw e
 } finally {
   await shot('last')
   await b.close()

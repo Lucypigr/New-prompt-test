@@ -210,7 +210,7 @@ try {
   await check('#choices button')
   await p.tap('[data-exit]')
   await p.tap('#enter')
-  await wait(900)
+  await p.waitForFunction(() => game.runTime > 0 && game.combat.enemies.length > 0)
   await p.evaluate(() => {
     window.references = [game.room, game.combat.hero, ...game.combat.enemies]
     window.begin = game.runTime
