@@ -42,12 +42,14 @@ try {
       const sword = document.querySelector('#sword')
       const slash = () => {
         sword.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', pointerId: 1 }))
+        sword.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse', pointerId: 1 }))
         sword.dispatchEvent(new PointerEvent('lostpointercapture', { pointerId: 1 }))
       }
       const cmds = (cmd) => document.querySelector('[data-cmd="' + cmd + '"]')?.click()
       const score = (item) =>
         item
-          ? item.rarity * 3 +
+          ? (item.relic ? 4 : 0) +
+            item.rarity * 3 +
             item.level +
             item.mods.reduce(
               (a, [k, v]) =>
@@ -73,12 +75,14 @@ try {
         slashes = 0,
         casts = 0,
         dashes = 0
-      const reports = []
+      const reports = [],
+        encounters = [],
+        thrones = {}
       let bossImage = null
       function log(...args) {
         console.log('RUN ' + args.join(' '))
       }
-      for (let f = 0; f < 13500; f++) {
+      for (let f = 0; f < 19500; f++) {
         const h = C.hero,
           r = game.room
         const step = window.testFrames.shift()
@@ -86,6 +90,12 @@ try {
         t += 83.333333333
         step(t)
         if (game.paused) {
+          if (r.site && r.cleared) {
+            encounters.push([game.depth, r.site])
+            log('site', game.depth, r.site)
+            tap('Enter')
+            continue
+          }
           if (game.won) {
             const msg = document.querySelector('#dialog p').innerText
             const report = {
@@ -157,7 +167,7 @@ try {
           }
           cmds('close')
         }
-        if (game.won) {
+        if (game.won && !loot) {
           tap('KeyF')
           continue
         }
@@ -166,8 +176,11 @@ try {
           evade = false
         if (foe) {
           const d = dist(foe)
-          if (!bossImage && foe.kind === 6 && foe.mode === 'wind' && foe.timer < 0.42)
-            bossImage = document.querySelector('#view').toDataURL()
+          const king = C.enemies.find((e) => e.kind === 6)
+          if (!thrones[game.depth] && king?.phase === 1 && king.mode === 'wind' && king.timer < 0.6) {
+            thrones[game.depth] = document.querySelector('#view').toDataURL()
+            if (!bossImage) bossImage = thrones[game.depth]
+          }
           target = foe
           stop = 25
           evade =
@@ -204,7 +217,25 @@ try {
           if (loot && G.bag.length < 47) target = loot
           else if (r.chest) target = { x: 312, y: 194 }
           else {
-            const d = game.path()
+            // Seek both marked branches before following the normal route to the throne.
+            const queue = [{ id: r.id, first: -1 }],
+              seen = new Set([r.id])
+            let d = -1
+            while (queue.length) {
+              const cur = queue.shift(),
+                room = game.rooms[cur.id]
+              if (room.site) {
+                d = cur.first
+                break
+              }
+              room.exits.forEach((id, i) => {
+                if (id >= 0 && id !== 8 && !seen.has(id)) {
+                  seen.add(id)
+                  queue.push({ id, first: cur.first < 0 ? i : cur.first })
+                }
+              })
+            }
+            if (d < 0) d = game.path()
             if (d < 0) throw Error('No route from ' + r.id)
             const [x, y] = doors[d]
             target = { x, y }
@@ -240,12 +271,26 @@ try {
         if (f % 500 === 0)
           log('tick', f, 'hero', h.x | 0, h.y | 0, 'toward', target.x | 0, target.y | 0, 'stuck', stuck)
       }
-      return { reports, visited, deaths, loots, gear, depth: G.depth, bossImage }
+      return {
+        reports,
+        encounters,
+        thrones,
+        elapsed: +(t / 1000).toFixed(1),
+        visited,
+        deaths,
+        loots,
+        gear,
+        depth: G.depth,
+        bossImage,
+      }
     },
     +(process.env.FLOORS || 4),
   )
   if (result.bossImage)
     writeFileSync('docs/evidence/boss-canvas.png', Buffer.from(result.bossImage.split(',')[1], 'base64'))
+  for (const [id, png] of Object.entries(result.thrones))
+    writeFileSync('docs/realms/boss-' + id + '.png', Buffer.from(png.split(',')[1], 'base64'))
+  delete result.thrones
   delete result.bossImage
   console.log(result)
   assert.equal(result.reports.length, +(process.env.FLOORS || 4))

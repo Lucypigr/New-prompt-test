@@ -1,3 +1,4 @@
+import { realm, type Site } from './realms'
 import { decorate } from './decor'
 import type { Item } from './gear'
 export const W = 624,
@@ -40,6 +41,8 @@ export type Room = {
   chest: boolean
   seen: boolean
   id: number
+  site?: Site
+  trial?: boolean
   group: number
 }
 export function dungeon(seed: number) {
@@ -95,6 +98,18 @@ export function dungeon(seed: number) {
     }
     rooms.push(room)
   }
+  rooms[2].site = 'shrine'
+  rooms[5].site = 'trial'
+  // Keep the throne a dead end. Adjacent branches can reconnect without backtracking.
+  for (const r of rooms.slice(0, 8))
+    for (const d of [1, 2]) {
+      if (r.exits[d] >= 0) continue
+      const other = rooms.find((o) => o.id !== 8 && o.x === r.x + dirs[d][0] && o.y === r.y + dirs[d][1])
+      if (other) {
+        r.exits[d] = other.id
+        other.exits[(d + 2) % 4] = r.id
+      }
+    }
   return rooms
 }
 export function walk(room: Room, x: number, y: number, r: number, locked: boolean) {
@@ -125,7 +140,7 @@ const buffer = (w: number, h: number) => {
 }
 const layers: HTMLCanvasElement[] = []
 export const ready = Promise.all([bossImg.decode(), roomImg.decode(), props.decode()]).then(() => {
-  for (const hue of [0, -42, 42, 137]) {
+  for (const hue of [0, -58, 162, 52]) {
     const layer = buffer(W, H),
       g = layer.getContext('2d')!
     if (hue) g.filter = 'hue-rotate(' + hue + 'deg) saturate(.79)'
@@ -196,8 +211,46 @@ export function scenery(
   locked: boolean,
   camp: boolean,
 ) {
-  c.drawImage(room.id === 8 ? bossImg : layers[(depth - 1) % 4], 0, 0, W, H)
+  c.drawImage(room.id === 8 ? bossImg : layers[camp ? 0 : (depth - 1) % 4], 0, 0, W, H)
   decorate(c, camp ? -1 : room.id, depth)
+  if (!camp) {
+    if (depth % 4 === 2)
+      for (let j = 0; j < 15; j++) {
+        const v = (j * 0.23 + t * 0.55) % 1
+        c.strokeStyle = 'rgba(153,252,204,' + 0.45 * (1 - v) + ')'
+        c.beginPath()
+        c.ellipse(
+          (j % 2 ? 464 : 137) + Math.sin(j * 45) * 63,
+          j % 4 < 2 ? 128 : 267,
+          12 * v,
+          5 * v,
+          0,
+          0,
+          Math.PI * 2,
+        )
+        c.stroke()
+      }
+    if (depth % 4 === 3)
+      for (const x of [106, 212, 412, 518])
+        for (const y of [105, 300]) {
+          glow(c, x, y, 46, '#fb420e', 0.33 + 0.07 * Math.sin(x + y + t * 6))
+          for (let i = 0; i < 6; i++) {
+            const v = (i / 6 + t * 0.67 + x * 0.15) % 1
+            c.fillStyle = i % 2 ? '#ffec80' : '#ff792a'
+            c.fillRect(x + Math.sin(i * 3 + t + x) * 10, y - v * 37, 1, 2)
+          }
+        }
+    if (depth % 4 === 0)
+      for (let j = 0; j < 8; j++) {
+        const a = t * 0.15 + (Math.PI * j) / 4,
+          x = 312 + Math.cos(a) * 117,
+          y = 194 + Math.sin(a) * 79
+        glow(c, x, y, 19, '#994dff', 0.42)
+        c.fillStyle = '#ffe3b7'
+        c.fillRect(x - 3, y, 7, 1)
+        c.fillRect(x, y - 3, 1, 7)
+      }
+  }
   for (const [x, y] of [
     [268, 67],
     [356, 67],
@@ -221,7 +274,7 @@ export function scenery(
       x,
       x < 150 || x > 480 ? 142 : 58,
       63,
-      room.id === 8 ? '#e72e04' : '#12b9fc',
+      camp ? '#12b9fc' : realm(depth).hue,
       0.17 + 0.05 * Math.sin(t * 2 + x),
     )
   for (let i = 0; i < 65; i++) {

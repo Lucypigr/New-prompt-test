@@ -303,3 +303,52 @@ for (let i = 0; i < 100; i++) {
   assert.equal(item.slot, 4, 'Prioritize the empty boot slot')
   assert.equal(item.mods[1][0], 'cold', 'Match converted element when generating a boss reward')
 }
+
+// Campaign relics must change combat independently of their randomly rolled mods.
+function strike({ relics = 0, slow = 0, depth = 1, guard = false, dash = false } = {}) {
+  Math.random = () => 0.15
+  const { c, h, step } = scene(7, [], { ...base, relics })
+  if (dash) {
+    step(-2, 1, 0, 0, true)
+    for (let n = 0; n < 15; n++) step()
+  }
+  c.spawn(6, h.x + 58, h.y, depth)
+  const king = c.enemies[0]
+  king.slow = slow
+  king.set('hurt', 2)
+  if (guard) c.spawn(3, h.x - 90, h.y, 2)
+  for (let n = 0; n < 11; n++) step(n === 0 ? 0 : -2, 0, 0, 0)
+  return +(king.maxHp - king.hp).toFixed(2)
+}
+assert.equal(strike(), 24)
+assert.equal(strike({ relics: 2 }), 24)
+assert.equal(strike({ relics: 2, slow: 1 }), 28.32)
+assert.equal(strike({ relics: 4 }), 27.36)
+assert.equal(strike({ relics: 8, dash: true }), 46.8)
+assert.equal(strike({ depth: 2, guard: true }), 14.4)
+assert.equal(strike({ depth: 2 }), 24)
+assert.equal(strike({ depth: 3 }), 13.92)
+assert.equal(strike({ depth: 3, slow: 1 }), 21.12)
+{
+  Math.random = () => 0.8
+  const { c, h, step } = scene(7, [], { ...base, relics: 1, gift: 1 })
+  h.hp = h.mp = 50
+  c.spawn(6, h.x + 18, h.y, 1)
+  c.enemies[0].set('hurt', 10)
+  for (let i = 0; i < 58; i++) step(-1)
+  assert.equal(h.hp, 54)
+  assert.ok(h.mp > 90)
+}
+for (let d = 1; d <= 4; d++) {
+  const { c, h, step } = scene(7, [], { ...base, hp: 2000 })
+  c.spawn(6, h.x + 60, h.y, d)
+  const king = c.enemies[0]
+  king.hp *= 0.6
+  step()
+  assert.equal(king.phase, 1)
+  assert.equal(c.enemies.length, d === 1 ? 1 : 3)
+  for (let i = 0; i < 65; i++) step()
+  assert.equal(king.exposed > 0, d === 3)
+  assert.ok(c.shots.length > 0)
+}
+console.log('Relic damage, third strike healing, tether defence and four throne encounters passed')

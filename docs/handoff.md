@@ -19,17 +19,27 @@
 
 | 測試 | 結果 |
 |---|---|
-| node tests/run.mjs | [四層連跑](evidence/run-4.json)，種子 627，實際瀏覽器以合成鍵盤與指標操作，靜音並加速遊戲時鐘。成功各層 140.8、143.7、147.5、179.6 秒，合計 611.6 秒、759 次擊殺，不計第四層首次陣亡的那輪。包含重試共記錄 136 次拾取操作、33 次換裝操作、等級 19，重載解鎖第五層。選裝由腳本立即完成，不能推定真人通關時間。 |
+| node tests/run.mjs | [種子 627](evidence/run-4.json) 四層 130.4、103.4、109.1、113 秒，共 455.9 秒，630 次擊殺，99 次拾取操作、26 次換裝操作。 |
+| SEED=918 node tests/run.mjs | [種子 918](realms/seed-918.json) 四層 116.2、106.3、124.4、163.9 秒，共 510.8 秒，605 次擊殺，104 次拾取操作、24 次換裝操作。 |
+| node tests/realms-mobile.mjs | 1,000 張地圖雙向通路與王座連接檢查、v1 舊格式樣本讀寫、844×390 四層入場與觸控、568×320 [祈福](realms/shrine.png)、[試煉](realms/trial.png)、[穿戴](realms/relic.png)、重載。以指定存檔進入各層，事件排版測試另置已清場房間。 |
 | node tests/build-review.mjs | [構築交叉測試](build-review.md)，含連鎖、正面投射、異常與裝備搭配。 |
 | node tests/feel.mjs | 844×390 雙指移動與向上甩射。首輪三發的中心角由 [−0.35](director/before.json) 修正為 [−1.57](director/after.json) 弧度。時間欄包含測試觸控派送與瀏覽器排程。另見[小螢幕審查](director-visual.md)。 |
 | node tests/motion.mjs | [八方向出劍與步態](motion.md)。 |
 | node tests/combat.mjs | 8 顆主動與 12 顆輔助之間的相容配對抽測、各怪攻擊、群體戰和首領。並未窮舉所有排列。 |
 | node tests/touch.mjs | 844×390 雙指搖桿、施法、閃避、暫停、寶石。[實際畫面](evidence/cast.png) |
-| node tests/session.mjs | 更換射線、重載、實際施法、死亡後重試。[6 秒取樣](evidence/frames.json) 平均 58.8 FPS，幀間隔第 95 百分位約 16.8 ms。僅代表這次雲端 Chromium 短測。 |
+| node tests/session.mjs | 更換射線、重載、實際施法、死亡後重試。[6 秒取樣](evidence/frames.json) 平均 59.8 FPS，幀間隔第 95 百分位約 16.7 ms。僅代表這次雲端 Chromium 短測。 |
 | node tests/desktop.mjs | 實際鍵鼠、暫停，另在場景放入三件測試用掉落物，以檢查拾取、換裝、重載。[裝備](evidence/inventory.png) |
 | node tests/gear.mjs http://localhost:5185 | 獨立模組，以測試物品確認滿背包、窄幅捲動、換裝、寶石互斥與保存。 |
 | node tests/actors-audio.mjs | 動畫格、音效解碼、觸控解鎖及靜音。 |
 | node tests/decor.mjs | 輸出房間畫面對照。 |
 | GAME_URL=http://localhost:5185 node tests/combatVisual.mjs | 獨立戰場檢查技能光效與角色。 |
 
-尚待真機核對 iOS Safari 的安全區、音效切換、持續運行熱降頻及手指遮擋。地圖為同一遺跡的隨機組合，四層後沿用同一首領並提高難度。存檔限同瀏覽器同來源，清除網站資料後無雲端復原。
+尚待真機核對 iOS Safari 的安全區、音效切換、持續運行熱降頻及手指遮擋。地圖為同一遺跡的隨機組合，四層後依序循環四套遭遇並提高難度。存檔限同瀏覽器同來源，清除網站資料後無雲端復原。
+
+## 戰役重測
+
+兩輪都從等級一出發，以靜音、加速遊戲時鐘及合成鍵盤與指標輸入在 Chromium 中進行。腳本每層先找兩處事件，選擇祝福並接受試煉，之後依指引前往王座，通關時皆為等級 15，零死亡。刷新後皆保留第五層解鎖。分層合計不含結算切換，JSON 的 elapsed 包含切換。裝備選擇和路徑計算由腳本完成，不能視為真人遊玩時間或通關率。
+
+首輪試作的星庭曾出現單間清理約 40 秒的情況。縮短部分房間的波次，加入懸賞優先擊殺，並修正測試腳本缺少放開滑鼠事件的問題。後續觀察到鑄獄王的重擊反攻期太短，增加可被凍緩削弱的護甲，將破綻延長至 1.85 秒。兩項改動之間的通關時間差也受腳本和隨機裝備影響。
+
+[聖堂](realms/boss-1.png) · [水道](realms/boss-2.png) · [熔爐](realms/boss-3.png) · [星庭](realms/boss-4.png) 為戰役轉階時的畫布截圖。四層使用既有角色與聖堂圖集，新增裝飾由 src/decor.ts 以像素繪製並快取，動態光效和漣漪由 src/world.ts 繪製。沒有外部素材下載或新增服務。src/realms.ts 定義樓層、危險落點與波數。祝福僅在本層有效，遺物存於裝備的可選 relic 欄位。

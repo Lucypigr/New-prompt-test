@@ -4,60 +4,95 @@
   "reports": [
     {
       "floor": 1,
-      "secs": 140.8,
-      "hp": 164,
+      "secs": 130.4,
+      "hp": 170,
       "lvl": 6,
       "deaths": 0,
-      "loots": 18,
-      "gear": 12,
-      "slashes": 159,
-      "casts": 147,
-      "dashes": 23,
-      "msg": "第 1 層　·　擊殺 137　·　歷時 2 分 20 秒\n新深度與裝備已儲存。"
+      "loots": 21,
+      "gear": 11,
+      "slashes": 68,
+      "casts": 170,
+      "dashes": 21,
+      "msg": "第 1 層　·　擊殺 132　·　歷時 2 分 10 秒\n新深度與裝備已儲存。"
     },
     {
       "floor": 2,
-      "secs": 143.7,
-      "hp": 174,
+      "secs": 103.4,
+      "hp": 205,
       "lvl": 10,
       "deaths": 0,
-      "loots": 38,
-      "gear": 20,
-      "slashes": 363,
-      "casts": 291,
-      "dashes": 53,
-      "msg": "第 2 層　·　擊殺 157　·　歷時 2 分 23 秒\n新深度與裝備已儲存。"
+      "loots": 47,
+      "gear": 19,
+      "slashes": 108,
+      "casts": 314,
+      "dashes": 32,
+      "msg": "第 2 層　·　擊殺 153　·　歷時 1 分 43 秒\n新深度與裝備已儲存。"
     },
     {
       "floor": 3,
-      "secs": 147.5,
-      "hp": 98,
+      "secs": 109.1,
+      "hp": 188,
       "lvl": 13,
       "deaths": 0,
-      "loots": 68,
-      "gear": 27,
-      "slashes": 520,
-      "casts": 441,
-      "dashes": 81,
-      "msg": "第 3 層　·　擊殺 208　·　歷時 2 分 27 秒\n新深度與裝備已儲存。"
+      "loots": 73,
+      "gear": 23,
+      "slashes": 169,
+      "casts": 462,
+      "dashes": 48,
+      "msg": "第 3 層　·　擊殺 183　·　歷時 1 分 49 秒\n新深度與裝備已儲存。"
     },
     {
       "floor": 4,
-      "secs": 179.6,
-      "hp": 100,
-      "lvl": 19,
-      "deaths": 1,
-      "loots": 136,
-      "gear": 33,
-      "slashes": 1078,
-      "casts": 819,
-      "dashes": 171,
-      "msg": "第 4 層　·　擊殺 257　·　歷時 2 分 59 秒\n你已走出沉水聖堂。更深處仍在呼喚。"
+      "secs": 113,
+      "hp": 189,
+      "lvl": 15,
+      "deaths": 0,
+      "loots": 99,
+      "gear": 26,
+      "slashes": 243,
+      "casts": 609,
+      "dashes": 76,
+      "msg": "第 4 層　·　擊殺 162　·　歷時 1 分 53 秒\n你已走出沉水聖堂。更深處仍在呼喚。"
     }
   ],
-  "visited": 57,
-  "deaths": 1,
-  "loots": 136,
-  "gear": 33,
+  "encounters": [
+    [
+      1,
+      "trial"
+    ],
+    [
+      1,
+      "shrine"
+    ],
+    [
+      2,
+      "trial"
+    ],
+    [
+      2,
+      "shrine"
+    ],
+    [
+      3,
+      "shrine"
+    ],
+    [
+      3,
+      "trial"
+    ],
+    [
+      4,
+      "trial"
+    ],
+    [
+      4,
+      "shrine"
+    ]
+  ],
+  "elapsed": 457.2,
+  "visited": 39,
+  "deaths": 0,
+  "loots": 99,
+  "gear": 26,
   "depth": 5
 }

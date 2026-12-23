@@ -1,5 +1,8 @@
+import { realm } from './realms'
 import { Effects, colors, tau, type Pt } from './combatFx'
 export type Stats = {
+  relics?: number
+  gift?: number
   hp: number
   mp: number
   damage: number
@@ -77,6 +80,7 @@ class Unit {
   wait = 0
   life = 0
   phase = 0
+  exposed = 0
   flash = 0
   slow = 0
   shock = 0
@@ -196,7 +200,7 @@ export class Combat {
     this.fx.clear()
     this.grid.cells.clear()
     this.lock = this.shake = this.dashCd = this.inv = this.freeze = this.dashBuffer = 0
-    this.combo = this.comboTime = 0
+    this.starTime = this.combo = this.comboTime = 0
     this.cds.fill(0)
   }
   spawn(k: number, x: number, y: number, level: number, elite = false) {
@@ -207,6 +211,7 @@ export class Combat {
     this.enemies.push(e)
     this.fx.put('ring', x, y, 0, k === 6 ? 40 : 14, 8, 0.39)
   }
+  private starTime = 0
   private after(t: number, fn: () => void) {
     this.events.push({ t, fn })
   }
@@ -233,7 +238,7 @@ export class Combat {
     this.inv = 0.46
     this.shake = 3.5
     this.freeze = 0.044
-    if (slow) h.slow = 1.25
+    if (slow && this.stats.gift !== 2) h.slow = 1.25
     h.vx = Math.cos(a) * 99
     h.vy = Math.sin(a) * 99
     h.set(h.hp ? 'hurt' : 'dead', h.hp ? 0.14 : 0.65)
@@ -245,9 +250,15 @@ export class Combat {
     if (e.hp <= 0 || this.hero.hp <= 0) return
     const { s, k } = z,
       st = this.stats
-    const crit = !dot && Math.random() < st.crit
+    const relics = st.relics ?? 0
+    const crit = !dot && Math.random() < st.crit + (relics & 8 && this.starTime > 0 ? 0.2 : 0)
+    const forged = e.kind === 6 && e.level % 4 === 3 && !dot
+    const tethered = e.kind === 6 && e.level % 4 === 2 && this.enemies.some((t) => t !== e && t.hp > 0)
     const d =
       z.d *
+      (!dot && relics & 2 && (e.tox > 0 || e.slow > 0) ? 1.18 : 1) *
+      (!dot && relics & 4 && (e.kind === 6 || e.elite) ? 1.14 : 1) *
+      (tethered ? 0.6 : e.exposed > 0 ? 1.45 : forged ? (e.slow > 0 ? 0.88 : 0.58) : 1) *
       (e.kind === 6 && e.mode === 'wind' && e.cycle === 2 ? 0.58 : 1) *
       (crit ? 1.95 : 1) *
       (e.shock > 0 ? 1.24 : 1) *
@@ -269,7 +280,7 @@ export class Combat {
         e.poisonCap = Math.max(e.poisonCap, d * 1.4)
         e.poison = Math.min(e.poison + d * 0.36, e.poisonCap)
       }
-      if (k < 0) this.hero.mp = Math.min(st.mp, this.hero.mp + 6)
+      if (k < 0) this.hero.mp = Math.min(st.mp, this.hero.mp + (st.gift === 1 ? 11 : 6))
       const drain = Math.min(d * st.leech, this.leechBudget)
       this.hero.hp = Math.min(st.hp, this.hero.hp + drain)
       this.leechBudget -= drain
@@ -392,6 +403,7 @@ export class Combat {
         )
       this.combo = targets.length && !z.heavy ? this.combo + 1 : 0
       this.comboTime = 0.82
+      if (z.heavy && targets.length && (this.stats.relics ?? 0) & 1) h.hp = Math.min(this.stats.hp, h.hp + 4)
       if (z.heavy) this.fx.put('arc', h.x, h.y - 9, a, 35 * r, 3, 0.25)
       this.fx.put('arc', h.x, h.y - 9, a, 43 * r, e, 0.2)
       for (const t of targets) this.hit(t, z, dir(h, t))
@@ -495,8 +507,19 @@ export class Combat {
       phase = k === 6 ? (e.hp < e.maxHp * 0.33 ? 2 : e.hp < e.maxHp * 0.66 ? 1 : 0) : 0
     if (k === 6 && phase > e.phase) {
       e.phase = phase
+      if (e.level % 4 === 0) {
+        // Blink across the central seal before winding up. Keep the destination in sight.
+        const x = h.x < 312 ? Math.min(464, h.x + 136) : Math.max(160, h.x - 136)
+        const y = h.y < 194 ? 228 : 160
+        if (this.walk(x, y, 11)) {
+          this.fx.put('bolt', e.x, e.y - 19, dir(e, { x, y }), dist(e, { x, y }), 7, 0.4)
+          this.fx.burst(e.x, e.y - 19, 7, 24)
+          e.x = x
+          e.y = y
+        }
+      }
       e.cycle = 2
-      e.a = a
+      e.a = dir(e, h)
       e.set('wind', 1.04)
       this.sound('warning')
       this.fx.put('ring', e.x, e.y, 0, 51, 8, 0.88)
@@ -506,7 +529,8 @@ export class Combat {
         for (const side of [-1, 1]) {
           const x = 312 + side * 155,
             y = phase === 1 ? 135 : 255
-          if (this.walk(x, y, 9)) this.spawn(phase === 1 ? 1 : 4, x, y, e.level, e.level >= 4 && side === 1)
+          if (this.walk(x, y, 9))
+            this.spawn(realm(e.level).escort[phase - 1], x, y, e.level, e.level >= 4 && side === 1)
         }
       }
     }
@@ -514,6 +538,7 @@ export class Combat {
     e.move = false
     e.timer -= rate
     e.wait -= rate
+    e.exposed -= dt
     e.flash -= dt
     e.shock -= dt
     e.slow -= dt
@@ -557,7 +582,12 @@ export class Combat {
         this.fx.put('ice', e.tx, e.ty, 0, r, 8, 0.41)
         if (Math.hypot(h.x - e.tx, h.y - e.ty) < r) this.hurt(damage, e.a, true)
       } else if (k === 6 && e.cycle % 3 === 2) {
-        this.shootRadial(e, 12 + phase * 4, damage * 0.73, e.a)
+        if (e.level % 4 === 3) {
+          e.exposed = 1.85
+          e.wait = Math.max(1.85, e.wait)
+          this.fx.put('text', e.x, e.y - 50, 0, 0, 9, 1.35, '破綻 +45%')
+          this.shootRadial(e, 8, damage * 0.73, e.a)
+        } else this.shootRadial(e, e.level % 4 === 0 ? 10 + phase * 2 : 12 + phase * 4, damage * 0.73, e.a)
         this.fx.put('boom', e.x, e.y, 0, 55, 8, 0.54)
         if (d < 55) this.hurt(damage, e.a)
       } else if (k !== 2 && k !== 6) {
@@ -568,9 +598,9 @@ export class Combat {
         this.shake = 4
         this.sound('roar')
         if (phase && e.cycle % 3 !== 2) this.shootRadial(e, 7 + phase * 2, damage * 0.6, e.a)
-        if (phase === 2 && e.cycle % 3 === 2)
+        if ((phase === 2 || e.level % 4 === 0) && e.cycle % 3 === 2)
           this.after(0.45, () => {
-            if (e.hp > 0) this.shootRadial(e, 16, damage * 0.6, e.a + 0.2)
+            if (e.hp > 0) this.shootRadial(e, e.level % 4 === 0 ? 10 + phase * 2 : 16, damage * 0.6, e.a + 0.23)
           })
       }
       return
@@ -631,6 +661,7 @@ export class Combat {
     if ((this.comboTime -= dt) <= 0) this.combo = 0
     this.fx.update(dt)
     this.lock -= dt
+    this.starTime -= dt
     this.inv -= dt
     this.hitSound -= dt
     this.dashCd = Math.max(0, this.dashCd - dt)
@@ -663,7 +694,8 @@ export class Combat {
       h.set('dash', 0.19)
       h.a = moving ? direction : nearest ? aim + Math.PI : aim
       this.inv = 0.31
-      this.dashCd = 0.88
+      this.starTime = 1
+      this.dashCd = stats.gift === 4 ? 0.616 : 0.88
       this.lock = 0.16
       this.sound('dash')
     }
@@ -773,6 +805,20 @@ export class Combat {
   ) {
     c.save()
     for (const e of this.enemies) {
+      if (e.kind === 6 && e.level % 4 === 2) {
+        for (const guard of this.enemies)
+          if (guard !== e && guard.hp > 0) {
+            c.save()
+            c.strokeStyle = '#72ff9a'
+            c.setLineDash([4, 3])
+            c.lineDashOffset = -this.time * 23
+            c.beginPath()
+            c.moveTo(guard.x, guard.y - 12)
+            c.lineTo(e.x, e.y - 24)
+            c.stroke()
+            c.restore()
+          }
+      }
       if (e.mode !== 'wind') continue
       const u = Math.min(1, 1 - e.timer / e.duration),
         k = e.kind
@@ -870,6 +916,10 @@ export class Combat {
           c.fillRect(x, y, Math.max(1, Math.round((w * e.hp) / e.maxHp)), 2)
         }
         if (e.kind === 6) {
+          if (e.level % 4 === 3) {
+            c.fillStyle = e.exposed > 0 ? '#ffdc6f' : e.slow > 0 ? '#69e9ff' : '#cac2ac'
+            c.fillRect(x, y + 4, w * (e.exposed > 0 ? e.exposed / 1.85 : 1), 2)
+          }
           c.fillStyle = '#110e1d'
           for (const f of [0.33, 0.66]) c.fillRect(Math.round(x + w * f), y - 1, 1, 4)
         }

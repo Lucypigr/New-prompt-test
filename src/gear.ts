@@ -1,3 +1,4 @@
+import { realm } from './realms'
 import { directDamage, element, cost, skills, supports, compatible, type Stats, type Build } from './combat'
 import './gear.css'
 
@@ -5,7 +6,7 @@ const slots = ['武器', '頭盔', '護甲', '手套', '鞋', '戒指', '護符'
 const bases = ['斷刃', '鐵盔', '鎖甲', '護手', '旅靴', '指環', '聖印']
 const rares = ['普通', '魔法', '稀有', '傳奇']
 const colors = ['#e2e2d4', '#8acafa', '#ffdd79', '#ff9556']
-const labels: Record<keyof Stats, string> = {
+const labels: Record<Exclude<keyof Stats, 'gift' | 'relics'>, string> = {
   hp: '最大生命',
   mp: '最大能量',
   damage: '傷害',
@@ -22,8 +23,8 @@ const labels: Record<keyof Stats, string> = {
   area: '範圍',
   projectiles: '額外投射',
 }
-type Mod = [keyof Stats, number]
-export type Item = { slot: number; name: string; rarity: number; level: number; mods: Mod[] }
+type Mod = [keyof typeof labels, number]
+export type Item = { relic?: number; slot: number; name: string; rarity: number; level: number; mods: Mod[] }
 const basic: Mod[] = [
   ['damage', 0.12],
   ['mp', 12],
@@ -62,6 +63,7 @@ function display(k: keyof Stats, v: number) {
 }
 
 export class Gear {
+  gift = 0
   level = 1
   depth = 1
   xp = 0
@@ -110,9 +112,9 @@ export class Gear {
     return 12 + this.level * 6
   }
   get stats(): Stats {
-    return Gear.calculate(this.level, this.equipped)
+    return Gear.calculate(this.level, this.equipped, this.gift)
   }
-  private static calculate(level: number, equipped: (Item | null)[]) {
+  private static calculate(level: number, equipped: (Item | null)[], gift = 0) {
     const l = level - 1
     const a: Stats = {
       hp: 100 + l * 8,
@@ -138,6 +140,9 @@ export class Gear {
     a.leech = Math.min(0.035, a.leech)
     a.crit = Math.min(0.65, a.crit)
     a.projectiles = Math.min(3, a.projectiles)
+    a.gift = gift
+    if (gift === 3) a.damage *= 1.15
+    a.relics = equipped.reduce((mask, it) => (it?.relic ? mask | (1 << (it.relic - 1)) : mask), 0)
     return a
   }
   save() {
@@ -225,6 +230,12 @@ export class Gear {
       )
     }
     return { slot, name, rarity, mods, level }
+  }
+  relic(depth: number) {
+    const item = this.roll(depth, 2, true)
+    item.relic = ((depth - 1) % 4) + 1
+    item.name = realm(depth).relic + '・' + bases[item.slot]
+    return item
   }
   take(it: Item) {
     if (this.bag.length >= 48) return false
@@ -328,6 +339,7 @@ export class Gear {
       next = Gear.calculate(
         this.level,
         this.equipped.map((v, i) => (i === item.slot ? item : v)),
+        this.gift,
       )
     const delta = (label: string, value: number, unit = '') =>
       value
@@ -348,7 +360,7 @@ export class Gear {
   }
   private itemInfo(it?: Item | null) {
     if (!it) return '<small>尚未裝備</small>'
-    return `<strong style="color:${colors[it.rarity]}">${it.name}</strong><small>${rares[it.rarity]} ${slots[it.slot]} · 等級 ${it.level}</small><div>${it.mods.map(([k, v]) => `<span class="gmod${v < 0 ? ' neg' : ''}">${labels[k]} ${v > 0 ? '+' : ''}${display(k, v)}</span>`).join('')}</div>`
+    return `<strong style="color:${colors[it.rarity]}">${it.name}</strong>${it.relic ? '<small style="color:#ffcf80">' + realm(it.relic).trait + '（同名不疊加）</small>' : ''}<small>${rares[it.rarity]} ${slots[it.slot]} · 等級 ${it.level}</small><div>${it.mods.map(([k, v]) => `<span class="gmod${v < 0 ? ' neg' : ''}">${labels[k]} ${v > 0 ? '+' : ''}${display(k, v)}</span>`).join('')}</div>`
   }
   private gear() {
     const it = this.bag[this.selected],
@@ -356,12 +368,12 @@ export class Gear {
       old = this.equipped[slot],
       a = this.stats
     return `<section><h3>已穿戴</h3><div class="geq">${slots.map((s, i) => btn('slot:' + i, `${img(20 + i)}<span style="color:${colors[this.equipped[i]?.rarity ?? 0]}">${s} ${this.equipped[i] ? '◆' : '·'}</span>`, slot === i)).join('')}</div>
-  <p>${(Object.keys(a) as (keyof Stats)[])
-    .filter((k) => a[k] > 0)
-    .map((k) => `<span class="gmod">${labels[k]} ${display(k, a[k])}</span>`)
+  <p>${(Object.keys(labels) as (keyof typeof labels)[])
+    .filter((k) => (a[k] ?? 0) > 0)
+    .map((k) => `<span class="gmod">${labels[k]} ${display(k, a[k] ?? 0)}</span>`)
     .join('')}</p></section>
   <section><h3>背包　${this.bag.length} / 48</h3>${this.bag.length >= 12 && this.bag.some((it) => it.rarity < 2) ? btn('tidy', this.cleanup ? '確定銷毀全部白、藍裝？' : '清理白、藍裝') : ''}<div class="gstash">${this.bag.map((v, i) => btn('item:' + i, `<div style="border-color:${colors[v.rarity]}">${img(v.slot + 20)}<small>${v.level}</small></div>`, this.selected === i)).join('')}</div>${this.bag.length ? '' : '<p>擊敗敵人或開啟寶箱，拾取戰利品後在此換裝。</p>'}</section>
-  <section><h3>${slots[slot]} · 比較</h3><div class="ginfo">${it ? this.itemInfo(it) + this.itemChanges(it) : ''}<h4>已穿戴</h4>${this.itemInfo(old)}</div>
+  <section class="compare"><h3>${slots[slot]} · 比較</h3><div class="ginfo">${it ? this.itemInfo(it) + this.itemChanges(it) : ''}<h4>已穿戴</h4>${this.itemInfo(old)}</div>
   <div class="gbottom">${it ? btn('drop', this.warn ? '確認銷毀' : '丟棄') + btn('equip', '穿戴', true) : old ? btn('remove', '卸下', true, this.bag.length >= 48) : ''}</div></section>`
   }
   private gems() {

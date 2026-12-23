@@ -265,5 +265,115 @@ function paint(id: number, depth: number) {
         remains(x, 276, 7)
       }
   }
+  // Pixel ornaments are baked into the room cache. Preserve the passages and centre seal.
+  if (id >= 0 && depth % 4 === 2) {
+    for (const side of [-1, 1]) {
+      for (const y of [128, 266]) {
+        for (let j = 0; j < 39; j++) {
+          const x = 312 + side * r(130, 249),
+            v = y + r(-22, 22)
+          g.fillStyle = '#03292762'
+          g.beginPath()
+          g.ellipse(x, v, r(10, 25), r(4, 11), 0, 0, Math.PI * 2)
+          g.fill()
+          dot(x, v, pick(['3f9e9367', '6cd6ad52', '1978786b']), r(2, 10))
+          if (j % 3 === 0) {
+            dot(x - 2, v - 1, '08232a', 7, 4)
+            dot(x - 1, v - 2, '377958', 5, 4)
+            dot(x, v - 2, '8dc36e', 3)
+            dot(x + 2, v, '0e4840', 2)
+            if (j % 2 === 0) {
+              dot(x, v - 4, 'ffa9bc', 2, 3)
+              dot(x - 1, v - 3, 'fff7bc', 4)
+            }
+          }
+        }
+      }
+      for (let i = 0; i < 21; i++) {
+        const start = 312 + side * r(53, 258),
+          len = r(17, 74)
+        let x = start
+        for (let y = 12; y < len + 24; y++) {
+          x += r(-1, 1)
+          dot(x, y, '092336', 3)
+          dot(x, y, '437448')
+          if (y % 5 === 0) {
+            const d = r(0, 1) ? 1 : -1
+            stroke(x, y, x + d * 4, y + 3, '1d543f')
+            dot(x + d * 3 - 1, y + 1, '539555', 3, 3)
+            dot(x + d * 3, y + 1, '9fcc72', 2)
+          }
+        }
+      }
+    }
+  }
+  if (id >= 0 && depth % 4 === 3) {
+    for (const x of [106, 212, 412, 518]) {
+      for (const y of [97, 292]) {
+        dot(x - 16, y - 2, '131020', 32, 23)
+        dot(x - 15, y - 1, '956142', 30, 20)
+        for (let v = 0; v < 17; v++)
+          for (let u = -14; u <= 13; u++) dot(x + u, y + v, pick(['d14012', 'ff7922', 'ffbf4c', '9a250b']))
+        for (let i = -13; i < 14; i += 5) {
+          dot(x + i, y - 1, '1d1220', 3, 20)
+          dot(x + i, y, '824736', 1, 17)
+        }
+        for (const k of [0, 8, 16]) dot(x - 15, y + k, '291f2c', 30, 2)
+      }
+      let y = 0
+      const n = r(6, 13)
+      for (let j = 0; j < n; j++) {
+        dot(x - 3, y, '140f1e', 7, 8)
+        dot(x - 2, y + 1, 'ab7656', 5, 6)
+        dot(x - 1, y + 2, '261729', 3, 4)
+        dot(x, y + 4, 'cb9564', 1, 6)
+        y += 8
+      }
+      for (let j = 0; j < 3; j++) {
+        let u = x,
+          v = j ? 291 : 117
+        for (let i = 0; i < 36; i++) {
+          const dx = r(-2, 2)
+          u += dx
+          v += j ? -1 : 1
+          dot(u - 2, v, '451624b8', 5)
+          dot(u - 1, v, i < 14 ? 'ff8233' : 'd13c1e', 2)
+          if (i % 4 === 0) dot(u, v, 'ffdda2')
+        }
+      }
+    }
+  }
+  if (id >= 0 && depth % 4 === 0) {
+    for (const x of [144, 480]) {
+      for (let i = 0; i < 5; i++) {
+        let u = x + r(-75, 75),
+          v = r(89, 301)
+        for (let j = 0; j < 4; j++) {
+          const a = x + r(-75, 75),
+            b = r(85, 307)
+          stroke(u, v, a, b, 'bf91ff42')
+          u = a
+          v = b
+          dot(u - 2, v, 'e6c2ff', 5)
+          dot(u, v - 2, 'b878ff', 1, 5)
+          dot(u, v, 'fff9eb')
+        }
+      }
+    }
+    for (const radius of [68, 73, 96, 105, 109]) {
+      for (let j = 0; j < 950; j++) {
+        const a = (j * Math.PI) / 475
+        dot(312 + Math.cos(a) * radius * 1.32, 194 + Math.sin(a) * radius * 0.89, j % 3 ? 'c0a7ee88' : 'f7ca84a1')
+        if (j % 19 === 0 && radius === 105)
+          stroke(
+            312 + Math.cos(a) * 126,
+            194 + Math.sin(a) * 85,
+            312 + Math.cos(a) * 138,
+            194 + Math.sin(a) * 93,
+            'e8b56eac',
+          )
+      }
+    }
+  }
   return out
 }

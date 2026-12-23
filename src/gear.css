@@ -302,3 +302,17 @@
     min-height: 36px;
   }
 }
+#vault section.compare {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#vault .compare .ginfo {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#vault .compare .gbottom {
+  margin-top: 0.45em;
+  border-top: 1px solid #554535;
+  padding-top: 0.4em;
+}
