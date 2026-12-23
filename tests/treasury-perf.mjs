@@ -1,3 +1,4 @@
+import { rifts } from './visit.mjs'
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -49,7 +50,7 @@ try {
             if (!g.take(stone) || !g.insert(g.equipped[0], 0, stone)) throw Error('shock')
           }
         }, look)
-      await p.tap('#riftGate')
+      await rifts(p)
       await p.tap('[data-rift="1"]')
       await p.tap('#embark')
       await p.waitForFunction(() => game.combat.enemies.length > 0)

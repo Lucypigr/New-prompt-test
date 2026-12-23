@@ -51,12 +51,12 @@ function join(it: Item) {
     if (a === b) continue
     const sockets = it.sockets.map((s) => ({ ...s, group: s.group === b ? a : s.group }))
     const merged = sockets.filter((s) => s.group === a)
-    const skill = merged.map((s) => activeIndex(s.gem?.gem)).find((k) => k >= 0)
+    const skill = merged.map((s) => activeIndex(s.gem?.gem)).filter((k) => k >= 0)
     if (
-      skill !== undefined &&
+      skill.length &&
       merged.some((s) => {
         const id = supportIndex(s.gem?.gem)
-        return id >= 0 && !compatible(skill, id)
+        return id >= 0 && !skill.some((k) => compatible(k, id))
       })
     )
       continue
@@ -126,8 +126,8 @@ export function craft(it: Item, n: number): Item | undefined {
           skill = a
             .filter((o) => o.group === s.group)
             .map((o) => activeIndex(o.gem?.gem))
-            .find((i) => i >= 0)
-        if (!main && skill !== undefined && !compatible(skill, supportIndex(stone.gem))) return
+            .filter((i) => i >= 0)
+        if (!main && skill.length && !skill.some((k) => compatible(k, supportIndex(stone.gem)))) return
         s.gem = stone
         if (validateSockets(next)) delete s.gem
       })

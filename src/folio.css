@@ -294,3 +294,44 @@
 #vault .gems .grow nav button:only-of-type {
   max-width: 48%;
 }
+#dialog h1 select,
+#vault select {
+  font: inherit;
+  font-size: 0.78em;
+  color: #ffdf96;
+  background: #122030;
+  border: 1px solid #766346;
+  padding: 0.25em;
+  border-radius: 0.25em;
+}
+#vault .findRow {
+  display: flex;
+  min-width: 0;
+  gap: 0.18em;
+}
+#vault .findRow select {
+  font-size: 0.93em;
+  max-width: 42%;
+  padding: 0;
+}
+#vault .gems .findRow input {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+}
+:root[data-tall] #vault .findRow {
+  width: 44%;
+}
+#vault .chain .shared {
+  outline: 1px solid #efc47a;
+  outline-offset: 1px;
+}
+#vault .route {
+  color: #ffe2a1;
+  line-height: 1.48;
+  padding: 0.35em;
+  background: #63412244;
+}
+#vault .glist button span {
+  overflow-wrap: anywhere;
+}

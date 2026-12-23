@@ -4,7 +4,7 @@ import { origins, valid, effects, points } from './stars'
 import { activeIds, supportIds } from './codex'
 import { socketLimit, seals, craft, forgeReason } from './forge'
 import { isActive, activeIndex, supportIndex, gemIds } from './codex'
-import { type Build, type Stats, compatible } from './combat'
+import { type Build, type Stats, compatible, mismatch } from './combat'
 import {
   type Item,
   type Mod,
@@ -756,50 +756,147 @@ export class Inventory {
     this.keys[row] = ''
     return this.commit()
   }
-  reason(it: Item, index: number, stone: Item) {
-    const s = it.sockets[index]
+  atCamp = false
+  owned() {
+    const entries: { o: Item; parent?: Item; index: number; place: string; label: string }[] = []
+    const scan = (items: (Item | null)[], place: string) => {
+      for (const it of items) {
+        if (!it) continue
+        if (it.gem !== undefined) entries.push({ o: it, index: -1, place, label: place })
+        it.sockets.forEach(({ gem }, index) => {
+          if (gem)
+            entries.push({ o: gem, parent: it, index, place, label: place + '・' + it.base + ' #' + (index + 1) })
+        })
+      }
+    }
+    scan(this.bag, '行囊')
+    scan(this.equipped, '穿戴')
+    if (this.atCamp) scan(this.reserve, '倉庫')
+    return entries
+  }
+  plan(it: Item, index: number, stone: Item, entries = this.owned()) {
+    const dest = it.sockets[index],
+      source = entries.find((e) => e.o === stone)
+    if (!dest || !source || stone.gem === undefined || (!this.bag.includes(it) && !this.equipped.includes(it)))
+      return '無法存取'
+    const { parent, index: from, place, label } = source,
+      old = dest.gem
+    if (old === stone) return '目前孔位'
+    if (this.readOnly || this.failed) return '存檔異常'
+    if (parent?.locked || it.locked || stone.locked || old?.locked) return '受保護'
+    const clone = (item: Item) => ({ ...item, sockets: item.sockets.map((s) => ({ ...s })) })
+    const target = clone(it),
+      origin = parent === it ? target : parent ? clone(parent) : undefined
+    if (origin) delete origin.sockets[from].gem
+    target.sockets[index].gem = stone
+    function problem(item: Item, i: number) {
+      const err = validateSockets(item)
+      if (err) return err
+      const socket = item.sockets[i],
+        sid = supportIndex(socket.gem?.gem)
+      if (sid < 0) return ''
+      const main = item.sockets.filter((o) => o.group === socket.group && isActive(o.gem?.gem))
+      if (!main.length || main.some((o) => compatible(activeIndex(o.gem!.gem), sid))) return ''
+      return mismatch(sid)
+    }
+    let swap = false
+    if (origin && old) {
+      origin.sockets[from].gem = old
+      swap = !problem(origin, from) && !problem(target, index)
+      if (!swap) delete origin.sockets[from].gem
+    }
+    const err = problem(target, index)
+    if (err) return err
+    const keys = this.keys.slice()
     if (
-      !s ||
-      stone.gem === undefined ||
-      !this.bag.includes(stone) ||
-      (!this.bag.includes(it) && !this.equipped.includes(it))
+      old &&
+      (!swap ||
+        (parent &&
+          !this.equipped.includes(parent) &&
+          this.equipped.includes(it) &&
+          isActive(stone.gem) &&
+          !keys.includes(stone.id))) &&
+      keys.includes(old.id)
     )
-      return '無法鑲嵌'
-    const copy = { ...it, sockets: it.sockets.map((o, i) => (i === index ? { ...o, gem: stone } : o)) }
-    const invalid = validateSockets(copy)
-    if (invalid) return invalid
-    const active = copy.sockets.find((o) => o.group === s.group && isActive(o.gem?.gem))?.gem?.gem
-    if (active !== undefined && !isActive(stone.gem) && !compatible(activeIndex(active), supportIndex(stone.gem)))
-      return '輔助與主動不相容'
-    return ''
+      keys[keys.indexOf(old.id)] = isActive(stone.gem) && !keys.includes(stone.id) ? stone.id : ''
+    const loose = place === '倉庫' ? this.reserve : this.bag
+    const returnTo = swap ? label : origin ? '倉庫' : place
+    const worn = this.equipped.map((o) => (o === it ? target : o === parent ? origin! : o))
+    const builds = resolve(worn, keys)
+    const changed = builds
+      .map((b, i) =>
+        JSON.stringify(b) !== JSON.stringify(this.builds[i]) ||
+        keys[i] !== this.keys[i] ||
+        keys[i] === stone.id ||
+        keys[i] === old?.id
+          ? i
+          : -1,
+      )
+      .filter((i) => i >= 0)
+    return { target, origin, keys, parent, loose, old, swap, label, returnTo, builds, changed }
+  }
+  reason(it: Item, index: number, stone: Item) {
+    const p = this.plan(it, index, stone)
+    return typeof p === 'string' ? p : ''
+  }
+  private socketChange(items: Item[], apply: () => void) {
+    const before = items.map((o) => ({ ...o })),
+      bag = this.bag,
+      reserve = this.reserve,
+      keys = this.keys
+    this.bag = bag.slice()
+    this.reserve = reserve.slice()
+    try {
+      apply()
+      this.verify()
+      this.refresh()
+      this.save()
+      if (!this.failed) return true
+    } catch {}
+    items.forEach((o, i) => Object.assign(o, before[i]))
+    Object.assign(this, { bag, reserve, keys })
+    this.refresh()
+    return false
   }
   insert(it: Item, index: number, stone: Item) {
-    if (this.reason(it, index, stone)) return false
-    const s = it.sockets[index],
-      old = s.gem,
-      i = this.bag.indexOf(stone)
-    if (old) {
-      old.pos = stone.pos
-      this.bag[i] = old
-    } else this.bag.splice(i, 1)
-    stone.pos = -1
-    s.gem = stone
-    if (old && this.keys.includes(old.id)) {
-      const row = this.keys.indexOf(old.id)
-      this.keys[row] = isActive(stone.gem) && !this.keys.includes(stone.id) ? stone.id : ''
-    }
-    return this.commit()
+    const p = this.plan(it, index, stone)
+    if (typeof p === 'string') return false
+    const { target, origin, keys, parent, loose, old, swap } = p
+    const bag = loose === this.bag
+    return this.socketChange([it, stone, ...(parent ? [parent] : []), ...(old ? [old] : [])], () => {
+      if (parent && origin) {
+        parent.sockets = origin.sockets
+        if (old && !swap) {
+          old.pos = -1
+          this.reserve.unshift(old)
+        }
+      } else {
+        if (old) old.pos = stone.pos
+        ;(bag ? this.bag : this.reserve).splice(loose.indexOf(stone), 1, ...(old ? [old] : []))
+      }
+      it.sockets = target.sockets
+      stone.pos = -1
+      this.keys = keys
+    })
   }
   extract(it: Item, index: number) {
-    const s = it.sockets[index],
-      stone = s?.gem
-    if (!stone || (!this.bag.includes(it) && !this.equipped.includes(it))) return false
+    const stone = it.sockets[index]?.gem
+    if (
+      !stone ||
+      it.locked ||
+      stone.locked ||
+      this.failed ||
+      this.readOnly ||
+      (!this.bag.includes(it) && !this.equipped.includes(it))
+    )
+      return false
     const pos = first(this.bag, stone)
     if (pos < 0) return false
-    delete s.gem
-    stone.pos = pos
-    this.bag.unshift(stone)
-    return this.commit()
+    return this.socketChange([it, stone], () => {
+      it.sockets = it.sockets.map((s, i) => (i === index ? { ...s, gem: undefined } : s))
+      stone.pos = pos
+      this.bag.unshift(stone)
+    })
   }
   discard(it: Item) {
     const i = this.bag.indexOf(it)

@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 // Serve 2a3526b on 5199 and current on 5185. Alternate order to reduce warm-up bias.
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
@@ -17,7 +18,7 @@ try {
     await page.routeWebSocket('**/*', () => {})
     await page.goto('http://127.0.0.1:' + port + '/')
     await page.waitForSelector('#loading', { state: 'hidden' })
-    await page.tap('#enter')
+    await campaign(page)
     await page.waitForTimeout(550)
     const q = await page.locator('.skill').first().boundingBox()
     const c = await page.context().newCDPSession(page)

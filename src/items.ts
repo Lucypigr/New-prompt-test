@@ -441,7 +441,7 @@ export function validateSockets(it: Item) {
     if (n === undefined) continue
     if (isActive(n) ? s.type === '輔' : s.type === '主') return '孔型不符'
     const group = socketsOf(it, s.group)
-    if (isActive(n) && group.some((o) => o !== s && isActive(o.gem?.gem))) return '每組限一顆主動'
+
     if (!isActive(n) && group.some((o) => o !== s && o.gem?.gem === n)) return '同組輔助不可重複'
   }
   return ''

@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 // Serve the unmodified 2fd9fa8 checkout on port 5198 and the current source on port 5185.
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -39,7 +40,7 @@ try {
       await p.evaluate(() => JSON.parse(localStorage.getItem('abyssfall.gear.v2'))),
       JSON.parse(save),
     )
-    await p.tap('#enter')
+    await campaign(p)
     await p.waitForTimeout(800)
     await p.screenshot({ path: 'docs/pixel/' + name + '-hud.png' })
     await p.close()

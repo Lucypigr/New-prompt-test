@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] })
@@ -15,7 +16,7 @@ try {
     assert.ok(
       r.y >= top && r.x >= left && r.x + r.width <= width - right + 0.5 && r.y + r.height <= height - bottom + 0.5,
     )
-    for (const s of ['#tools button', '#commands button', '#stick', '#enter']) {
+    for (const s of ['#tools button', '#commands button', '#stick']) {
       for (const el of await p.locator(s).all()) {
         const r = await el.boundingBox()
         assert.ok(
@@ -41,7 +42,7 @@ try {
   await set(390, 844, 47, 34, 0, 0)
   await set(844, 390, 0, 21, 47, 47)
   await set(390, 720, 47, 34, 0, 0)
-  await p.tap('#enter')
+  await campaign(p)
   await p.waitForTimeout(800)
   await p.evaluate(() => window.dispatchEvent(new Event('blur')))
   await p.waitForSelector('#dialog')

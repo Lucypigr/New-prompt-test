@@ -1,3 +1,4 @@
+import { campaign, rifts } from './visit.mjs'
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -45,10 +46,10 @@ try {
       })
     }
     if (process.env.RIFT) {
-      await p.tap('#riftGate')
+      await rifts(p)
       await p.tap('[data-rift="' + process.env.RIFT + '"]')
       await p.tap('#embark')
-    } else await p.tap('#enter')
+    } else await campaign(p)
     await p.waitForTimeout(800)
     const c = await p.context().newCDPSession(p)
     const r = await p.locator('.skill').first().boundingBox()

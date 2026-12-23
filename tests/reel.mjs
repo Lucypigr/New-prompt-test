@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 // Deterministic play capture. No video frames are drawn outside the actual game.
 import { chromium } from 'playwright'
 import { mkdtempSync, writeFileSync } from 'node:fs'
@@ -75,7 +76,7 @@ try {
     assert.equal(await p.evaluate(() => game.gear.builds[0].skill), ids[0] - 92)
     await cmd('close')
     await advance(6)
-    await p.tap('#enter')
+    await campaign(p)
     await advance(47)
     await p.keyboard.down('q')
     await frame(12, 1, '施放')

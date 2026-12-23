@@ -1,3 +1,4 @@
+import { campaign, rifts, salon } from './visit.mjs'
 // Synthetic player on Vite development build. Only the clock and RNG change;
 // movement, damage, progression, loot and navigation go through in-game inputs.
 import { chromium } from 'playwright'
@@ -73,11 +74,11 @@ try {
     await page.evaluate(() => window.testFrames.shift()(220))
   }
   if (region >= 0) {
-    await page.click('#riftGate', { timeout: 3000 })
+    await rifts(page)
     await page.click('[data-rift="' + region + '"]')
     await page.screenshot({ path: out + 'gate.png' })
     await page.click('#embark')
-  } else await page.locator('#enter').click()
+  } else await campaign(page)
   const result = await page.evaluate(
     async (maxDepth) => {
       let cycle = false
@@ -489,7 +490,7 @@ try {
     await page.waitForSelector('#loading', { state: 'hidden' })
     assert.equal(await page.evaluate(() => game.gear.stones), 1)
     if (result.reports[0].msg.includes('獲得時裝')) {
-      await page.click('#silkGate')
+      await salon(page)
       await page.locator('[data-suit]').filter({ hasText: '已收藏' }).first().click()
       await page.click('#wear')
       await page.waitForTimeout(350)
@@ -498,13 +499,13 @@ try {
       await page.evaluate(() => window.testFrames.shift()(performance.now() + 3000))
       await page.screenshot({ path: out + 'outfit.png' })
     }
-    await page.click('#riftGate')
+    await rifts(page)
     await page.click('[data-rift="' + region + '"]')
     for (let i = 0; i < 2; i++) await page.click('[data-branch="0"]')
     await page.screenshot({ path: out + 'upgrade.png' })
     await page.reload()
     await page.waitForSelector('#loading', { state: 'hidden' })
-    await page.click('#riftGate')
+    await rifts(page)
     await page.click('[data-rift="' + region + '"]')
     await page.click('#embark')
     assert.deepEqual(
@@ -617,7 +618,7 @@ try {
     await page.waitForFunction(() => window.testFrames.length && window.game)
     assert.deepEqual(await snapshot(), after)
     await page.evaluate(() => window.testFrames.shift()(100))
-    await page.click('#enter')
+    await campaign(page)
     const hits = await page.evaluate(async () => {
       let t = 100
       for (let i = 0; i < 360; i++) {

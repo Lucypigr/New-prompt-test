@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium } from 'playwright'
 const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] })
 try {
@@ -27,7 +28,7 @@ try {
       await tap('study:203')
       await snap('book', 760)
       await tap('close')
-      await p.tap('#enter')
+      await campaign(p)
       await snap('play', 950)
       await p.tap('#pause')
       await snap('pause')

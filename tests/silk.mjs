@@ -215,7 +215,11 @@ for (const n of [13, 14, 15]) {
   db.full = false
   assert.ok(g.forge(it, n))
   Math.random = oldRandom
-  assert.ok(g.reserve.length > 0 && !validateSockets(it))
+  assert.ok(!validateSockets(it))
+  if (n === 14) {
+    assert.equal(g.reserve.length, 0)
+    assert.equal(g.keys[2], it.sockets[5].gem.id)
+  } else assert.ok(g.reserve.length > 0)
   if (n === 13 || n === 15) assert.equal(g.keys[2], '')
   assert.deepEqual([...new Inventory(db).verify()].sort(), before)
 }

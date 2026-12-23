@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 // One running game. Preserve the native 390×844 and 844×390 renders with padding.
 import { chromium } from 'playwright'
 import { mkdtempSync, writeFileSync } from 'node:fs'
@@ -78,7 +79,7 @@ try {
   await press('gem:9', 450)
   await press('link', 1350)
   await press('close')
-  await p.tap('#enter')
+  await campaign(p)
   await wait(820)
   await p.evaluate(() => {
     window.roomRef = game.room

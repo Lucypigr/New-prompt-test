@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 // Real browser input on a fresh development profile. Fixture drops use the game's item generator.
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -37,7 +38,7 @@ try {
     await touch('touchEnd')
     await p.waitForTimeout(80)
   }
-  await p.tap('#enter')
+  await campaign(p)
   await p.waitForTimeout(850)
   await p.tap('#bag')
   const mana = await p.evaluate(() => game.combat.hero.mp)

@@ -1,6 +1,10 @@
 # 永墜深淵 · 交接
 
-## 最新更新 · 潮市與核心傳奇
+## 最新更新 · 大廳與寶石連線
+
+基準 main 4af5d2a。[前後瀏覽器畫面、操作錄影、連線數值及測試方法](links.md)。只改入口、連線結算與寶石管理。保留 v2，未改寶石 ID。新增輔助時同步檢查 compatible、mismatch、命中來源和圖鑑數值。移轉須走 Inventory.plan 與 insert，避免分兩次存檔。測試用 tests/visit.mjs 操作新入口，觸控裝置須以手指點傳送門，避免殘留滑鼠瞄準。
+
+## 潮市與核心傳奇
 
 基準 main 219e5b8。[流派、來源、素材重建與交易驗收](treasury.md)。新增底材與傳奇時保留 src/regalia.ts 的 code、seal 及圖集順序。同步更新戰鬥、預演與 tests/treasury.mjs，並重新產生 treasury、inlay 圖集。市場批次依實際通關計算。舊 legend 編號、寶石及時裝保持相容。
 

@@ -349,8 +349,19 @@ function station(i: number) {
         start()
       },
     ],
+    ['異境', openRifts],
     ['返回', () => {}],
   ])
+  $('options').children[0].id = 'enter'
+  $('options').children[2].id = 'riftGate'
+  const floor = document.createElement('select')
+  floor.setAttribute('aria-label', '戰役層數')
+  for (let n = 1; n <= gear.depth; n++)
+    floor.add(new Option(realm(n).name + ' · 第 ' + n + ' 層', String(n), false, n === depth))
+  floor.onchange = () => {
+    depth = Number(floor.value)
+  }
+  $('dialog').querySelector('h1')!.append(' ', floor)
 }
 function draft() {
   if (offered >= 0) return contract()
@@ -469,17 +480,8 @@ function base() {
   full()
   depth = gear.depth
   clear()
-  setDepth()
 }
-function setDepth() {
-  $('enter').textContent = zone().name + '　·　第 ' + depth + ' 層'
-  show('prev', gear.depth > 1)
-  show('more', gear.depth > 1)
-  ;($('prev') as HTMLButtonElement).disabled = depth === 1
-  ;($('more') as HTMLButtonElement).disabled = depth === gear.depth
-  $('hint').textContent = '點商人購物 · 晶石工坊製作寶石'
-}
-$('silkGate').onclick = () => {
+gear.onSilk = () => {
   if (!camp || training || paused || gear.opened) return
   if (!collection) return say('瀏覽器未開放本機儲存')
   clear()
@@ -490,7 +492,7 @@ $('silkGate').onclick = () => {
     clear()
   })
 }
-$('riftGate').onclick = () => {
+function openRifts() {
   if (!camp || training || paused || gear.opened) return
   clear()
   paused = true
@@ -796,6 +798,7 @@ function open(t: 'gear' | 'gems' | 'character') {
   if (dead || paused) return
   clear()
   sound('click')
+  gear.atCamp = camp && !training
   gear.open(t)
 }
 function path() {
@@ -945,7 +948,7 @@ function interact() {
   if (camp) {
     contextual()
     if (use) use()
-    else if (!training) start()
+    else if (!training) station(4)
     else station(2)
   } else {
     contextual()
@@ -1262,16 +1265,7 @@ stick.onlostpointercapture = (e) => {
   }
 })
 $('use').onclick = interact
-$('enter').onclick = () => (training ? station(2) : start())
 $('fate').onclick = draft
-$('prev').onclick = () => {
-  depth--
-  setDepth()
-}
-$('more').onclick = () => {
-  depth++
-  setDepth()
-}
 $('starsButton').onclick = () => {
   if (config.active) config.finish()
   if (!paused && !gear.opened && !dead) starsPage()
@@ -1391,12 +1385,8 @@ function hud() {
     $('title').innerHTML = title
     lastTitle = title
   }
-  show('camp', camp)
-  show('silkGate', camp && !training)
-  show('riftGate', camp && !training)
-  if (camp) setText($('enter'), training ? '結束試煉' : zone().name + '　·　第 ' + depth + ' 層')
+  show('camp', training)
   if (training) setText($('hint'), '累積傷害 ' + Math.round(combat.dealt) + ' · 再點木樁結束')
-  if (camp && !training) setText($('hint'), '點商人購物 · 晶石工坊製作寶石')
   show(
     'fate',
     !camp && (gear.boons.length > 0 || offered >= 0 || choices.length > 0 || traits.length > 0 || bargain >= 0),

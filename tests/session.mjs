@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -32,7 +33,7 @@ try {
   await page.reload()
   await page.waitForSelector('#loading', { state: 'hidden', timeout: 15000 })
   await page.waitForSelector(prism ? '.skill[title="聚星稜鏡"]' : '.skill[title="奧術射線"]', { timeout: 5000 })
-  await tap('#enter')
+  await campaign(page)
   await page.waitForTimeout(1050)
   await page.evaluate(() => {
     const samples = (window.samples = [])

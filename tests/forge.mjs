@@ -119,7 +119,10 @@ it.sockets = [
 assert.ok(g.take(it))
 while (g.used < 56) assert.ok(g.take(gem(4)))
 for (let i = 0; i < 7; i++) assert.ok(g.collect(i))
-assert.equal(g.forge(it, 6), false)
+assert.equal(g.forge(it, 6), true)
+assert.equal(it.sockets[1].group, 0)
+it.sockets[1].group = 1
+assert.ok(g.collect(6))
 it.sockets[1].gem = gem(225)
 assert.equal(g.forge(it, 6), false)
 it.sockets[1].gem = gem(8)

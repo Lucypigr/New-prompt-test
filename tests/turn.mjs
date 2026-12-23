@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium, webkit, devices } from 'playwright'
 import assert from 'node:assert/strict'
 const ios = !!process.env.IOS,
@@ -112,7 +113,7 @@ try {
   await opt(2)
   await opt(0)
   await opt(0)
-  await check('#tools button,#commands button,#stick,#enter')
+  await check('#tools button,#commands button,#stick')
   // Project the actual workshop coordinates, including the vertical offset.
   const station = async () => {
     const [x, y] = await p.evaluate(() => {
@@ -209,7 +210,7 @@ try {
   await rotate(portrait, 'skills')
   await check('#choices button')
   await p.tap('[data-exit]')
-  await p.tap('#enter')
+  await campaign(p)
   await p.waitForFunction(() => game.runTime > 0 && game.combat.enemies.length > 0)
   await p.evaluate(() => {
     window.references = [game.room, game.combat.hero, ...game.combat.enemies]

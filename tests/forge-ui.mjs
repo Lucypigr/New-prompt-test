@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch({
@@ -125,7 +126,7 @@ try {
     await p.reload()
     await p.waitForSelector('#loading', { state: 'hidden' })
     assert.equal(await p.evaluate(() => game.gear.builds[0].skill), 7)
-    await tap('#enter')
+    await campaign(p)
     await p.waitForTimeout(800)
     const configure = async (row, sel) => {
       await tap('#configure')

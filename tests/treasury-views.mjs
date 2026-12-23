@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -97,7 +98,7 @@ try {
     await shot('link' + i)
     await p.tap('[data-cmd="close"]')
   }
-  await p.tap('#enter')
+  await campaign(p)
   await p.waitForFunction(() => game.combat.enemies.length)
   await p.keyboard.down('q')
   await p.waitForFunction(() => game.combat.dealt > 0)

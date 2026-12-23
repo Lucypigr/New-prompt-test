@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -56,7 +57,7 @@ try {
   await wait(350)
   const rotated = await measure()
   await page.screenshot({ path: 'docs/display/' + tag + '.png', scale: 'css' })
-  await page.tap('#enter')
+  await campaign(page)
   await wait(1000)
   const f = await page.locator('.skill').first().boundingBox()
   await touch('touchStart', { x: f.x + f.width / 2, y: f.y + f.height / 2, id: 1 })
@@ -95,7 +96,7 @@ try {
     await touch('touchStart', { x: 289, y: 196, id: 1 }, { x: 561, y: 196, id: 2 })
     await touch('touchEnd')
     await wait(150)
-    assert.ok(await page.locator('#enter').isVisible())
+    assert.ok(await page.locator('#view').isVisible())
     await page.touchscreen.tap(289, 196)
     await page.locator('#vault .grow').first().waitFor({ timeout: 3000 })
   }

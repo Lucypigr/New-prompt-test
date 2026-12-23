@@ -1,3 +1,4 @@
+import { rifts } from './visit.mjs'
 // Live game capture with seeded item fixtures and three paired encounters.
 import { chromium } from 'playwright'
 import { mkdtempSync, writeFileSync } from 'node:fs'
@@ -101,7 +102,7 @@ try {
       await wait(900)
       await snap(seal + Number(on) + '-wear')
       await tap('[data-cmd="close"]')
-      await tap('#riftGate')
+      await rifts(p)
       await tap('[data-rift="1"]')
       await tap('#embark')
       await p.waitForFunction(() => game.combat.enemies.length > 0)

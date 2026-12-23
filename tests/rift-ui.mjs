@@ -1,3 +1,4 @@
+import { campaign, rifts } from './visit.mjs'
 import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 const ios = process.env.IOS,
@@ -36,7 +37,7 @@ try {
     await page.setViewportSize({ width, height })
     await page.waitForTimeout(420)
     await step(4)
-    await tap('#riftGate')
+    await rifts(page)
     await tap('[data-rift="7"]')
     await page.waitForTimeout(180)
     const view = await page.evaluate(() =>
@@ -53,7 +54,7 @@ try {
     await tap('#riftBack')
     await step(2)
   }
-  await tap('#riftGate')
+  await rifts(page)
   await tap('[data-rift="7"]')
   await tap('#embark')
   await step(405)
@@ -76,7 +77,7 @@ try {
   await step(410)
   await page.locator('#options button').last().tap()
   await step(5)
-  await tap('#enter')
+  await campaign(page)
   await step(20)
   assert.deepEqual(
     await page.evaluate(() => [game.region, game.gear.stones, game.depth, game.gear.boons.length]),

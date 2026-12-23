@@ -1,0 +1,80 @@
+[
+  {
+    "look": false,
+    "supports": [],
+    "skill": 6,
+    "width": 390,
+    "height": 844,
+    "buffer": [
+      728,
+      831
+    ],
+    "enemies": 10,
+    "frames": 244,
+    "seconds": 4.08,
+    "damage": 102.30000000000001,
+    "fps": 59.5,
+    "intervalP95": 16.8,
+    "loopMsP95": 4.2
+  },
+  {
+    "look": false,
+    "supports": [],
+    "skill": 6,
+    "width": 844,
+    "height": 390,
+    "buffer": [
+      1178,
+      544
+    ],
+    "enemies": 11,
+    "frames": 245,
+    "seconds": 4.1,
+    "damage": 72.60000000000001,
+    "fps": 59.8,
+    "intervalP95": 16.8,
+    "loopMsP95": 5.7
+  },
+  {
+    "look": true,
+    "supports": [
+      9,
+      32
+    ],
+    "skill": 6,
+    "width": 390,
+    "height": 844,
+    "buffer": [
+      728,
+      831
+    ],
+    "enemies": 9,
+    "frames": 245,
+    "seconds": 4.1,
+    "damage": 269.94,
+    "fps": 59.8,
+    "intervalP95": 16.7,
+    "loopMsP95": 4.1
+  },
+  {
+    "look": true,
+    "supports": [
+      9,
+      32
+    ],
+    "skill": 6,
+    "width": 844,
+    "height": 390,
+    "buffer": [
+      1178,
+      544
+    ],
+    "enemies": 10,
+    "frames": 244,
+    "seconds": 4.1,
+    "damage": 196.85600000000002,
+    "fps": 59.3,
+    "intervalP95": 16.8,
+    "loopMsP95": 8.9
+  }
+]

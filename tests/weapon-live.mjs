@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 // Real clock, real first room. Only the test drop and initial energy are supplied.
 const bow = process.env.BOW === '1'
 const out = bow ? 'docs/armory7/' : 'docs/weapons/'
@@ -28,7 +29,7 @@ try {
   }, bow)
   await page.tap('#bag')
   for (const command of ['item:0', 'equip', 'close']) await page.tap('[data-cmd="' + command + '"]')
-  await page.tap('#enter')
+  await campaign(page)
   await page.waitForTimeout(970)
   const session = await page.context().newCDPSession(page)
   const rect = await page.locator('#sword').boundingBox()

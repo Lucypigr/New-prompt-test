@@ -1,3 +1,4 @@
+import { salon } from './visit.mjs'
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -21,7 +22,7 @@ try {
   const stats = () =>
     p.evaluate(() => JSON.stringify([game.gear.stats, game.gear.equipped, game.gear.builds, game.gear.wallet]))
   const before = await stats()
-  await p.tap('#silkGate')
+  await salon(p)
   assert.ok(await p.locator('#wear').isDisabled())
   await shot('locked')
   await p.tap('#silkBack')
@@ -75,7 +76,7 @@ try {
   assert.equal(report.count, 18432)
   writeFileSync('docs/silk/classes.png', Buffer.from(report.url.split(',')[1], 'base64'))
   writeFileSync('docs/silk/motion.png', Buffer.from(report.motion.split(',')[1], 'base64'))
-  await p.tap('#silkGate')
+  await salon(p)
   for (let j = 0; j < 8; j++) {
     await p.tap('[data-suit="' + j + '"]')
     await p.tap('#wear')
@@ -100,7 +101,7 @@ try {
   await p.tap('[data-cmd="close"]')
   await p.setViewportSize({ width: 320, height: 568 })
   await p.waitForTimeout(420)
-  await p.tap('#silkGate')
+  await salon(p)
   await shot('small')
   await p.tap('#wear')
   await p.tap('#silkBack')

@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 // Synthetic refresh timestamps let us count distinct camera positions, not hardware FPS.
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -23,7 +24,7 @@ try {
     window.ms = 100
     tick(ms)
   })
-  await p.tap('#enter')
+  await campaign(p)
   await p.keyboard.down('d')
   const measurements = await p.evaluate(() => {
     const c = document.querySelector('#view'),

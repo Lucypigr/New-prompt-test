@@ -1,6 +1,7 @@
 import { byId } from './regalia'
 import {
   Combat,
+  attackInterval,
   skills,
   supports,
   compatible,
@@ -98,7 +99,10 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (s.includes(19)) put('冰爆', '64%')
   if (s.includes(26)) put('閃避雷擊', '85%')
   if (s.includes(28)) put('額外毒素', '42%')
-  if (s.includes(32)) put('星芒', '4 × 26%')
+  if (s.includes(32)) {
+    put('星芒', '4 × 26%')
+    put('首擊感電 秒', s.includes(8) ? 2.55 : 1.5)
+  }
   if (s.includes(34)) put('延時火雷', '65% / 0.7秒')
   if (s.includes(36)) put('獻祭爆炸', '125%')
   if (s.includes(38)) put('起點爆炸', '65%')
@@ -132,33 +136,20 @@ export function numbers({ build: b, stats: st, low }: Example) {
     25: 4,
   }
   if (duration[k]) put('持續 秒', duration[k] * t)
-  const interval: Record<number, number> = {
-    3: 0.17,
-    6: 0.64,
-    8: 0.5,
-    13: 0.5,
-    14: 0.5,
-    17: 0.8,
-    19: 0.5,
-    25: 0.65,
-  }
-  if (interval[k])
-    put(
-      '間隔 秒',
-      (interval[k] * (s.includes(37) ? 0.7 : 1)) /
-        ((k === 6 || k === 17) && st.cores?.includes('heir') ? Math.max(1, Math.min(1.6, st.haste)) : 1),
-    )
-  if (skills[k].tags.includes('投射')) {
+  if ([3, 6, 8, 13, 14, 17, 19, 25].includes(k)) put('間隔 秒', attackInterval(k, s, st))
+  if (k === 17 || skills[k].tags.includes('投射')) {
     put('正向／環射', missiles(k, s, st) + ' 枚')
     put(
       '飛速',
-      (k === 0 ? 222 : k === 4 ? 205 : k === 27 ? 245 : 200) *
+      (k === 0 ? 222 : k === 4 ? 205 : k === 27 ? 245 : k === 17 ? 248 : 200) *
         (s.includes(9) ? 1.32 : 1) *
         (s.includes(16) ? 0.85 : 1),
     )
     put(
       '穿透',
-      (k === 27 ? 5 : k === 4 ? 1 : 0) + (s.includes(1) ? 3 : 0) + (st.cores?.includes('piercer') ? 2 : 0),
+      (k === 27 ? 5 : k === 4 ? 1 : 0) +
+        (s.includes(1) ? 3 : 0) +
+        (k !== 17 && st.cores?.includes('piercer') ? 2 : 0),
     )
   }
   if (k === 6 || k === 17) put('追擊速度', s.includes(9) ? 171 : 117)
@@ -180,7 +171,7 @@ export function numbers({ build: b, stats: st, low }: Example) {
     put('跳躍次數', jumps)
   }
   if (st.cores?.includes('bloodwell') && !low) put('施法後', '生命 −4，能量 +5')
-  if (skills[k].tags.includes('投射')) put('齊射再中', k === 4 ? '45%' : '23%')
+  if (k === 17 || skills[k].tags.includes('投射')) put('齊射再中', k === 4 ? '45%' : '23%')
   if (k === 15 || k === 22) put('詛咒承傷', '+28%')
   if (k === 23) put('收割加成', '最多 200%')
   if (k === 28) put('屍爆', '最多 5 × 70%')

@@ -38,8 +38,8 @@ export function drawGuild(c: CanvasRenderingContext2D, t: number, x: number, y: 
   for (const [i, spot] of stations.entries()) {
     const near = Math.hypot(x - spot.x, y - spot.y) < 48
     glow(c, spot.x, spot.y, near ? 50 : 32, spot.light, 0.22 + 0.08 * Math.sin(t * 4 + i) + (near ? 0.22 : 0))
-    if (i !== 4)
-      label(c, (near ? '◆ ' : '') + spot.name, spot.x, spot.y - (i < 2 ? 56 : 32), near ? '#ffffff' : '#ffe4ad')
+    if (i === 4) label(c, '戰役・異境', 312, 90, '#aef6ff')
+    else label(c, (near ? '◆ ' : '') + spot.name, spot.x, spot.y - (i < 2 ? 56 : 32), near ? '#ffffff' : '#ffe4ad')
     for (let j = 0; j < 5; j++) {
       const age = (t * 0.38 + j * 0.21 + i * 0.07) % 1
       c.fillStyle = spot.light

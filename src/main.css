@@ -200,7 +200,6 @@ body {
 #camp {
   bottom: 1.5rem;
 }
-#ui #enter,
 #options button:first-child,
 #ui #use {
   background: linear-gradient(#195361, #0c2337);

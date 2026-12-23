@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import {chromium} from 'playwright'
 import {writeFileSync} from 'node:fs'
 const b=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--no-sandbox']})
@@ -36,7 +37,7 @@ try{
  }
  await p.tap('[data-cmd="gear"]');await snap('small-inventory')
  await p.tap('[data-cmd="close"]')
- await p.tap('#enter');await p.waitForTimeout(1050)
+ await campaign(p);await p.waitForTimeout(1050)
  const coord=async(s,id)=>{let r=await p.locator(s).first().boundingBox();return {id,x:r.x+r.width/2,y:r.y+r.height/2}}
  const stick=await coord('#stick',1),fire=await coord('.skill',2)
  await sample('start')

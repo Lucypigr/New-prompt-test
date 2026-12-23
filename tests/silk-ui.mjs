@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 const ios = !!process.env.IOS
@@ -114,7 +115,7 @@ try {
   await p.waitForTimeout(460)
   await shot('link')
   await tap('close')
-  await p.tap('#enter')
+  await campaign(p)
   await p.waitForFunction(() => game.runTime > 0 && game.combat.enemies.length > 0)
   await p.keyboard.down('q')
   await p.waitForFunction(() => game.combat.dealt > 0)

@@ -48,7 +48,7 @@ export const supports = [
   { name: '元素轉換', desc: '轉成冰霜並凍緩，冰爆則轉成烈焰灼燒。' },
   { name: '暴擊觸發', desc: '暴擊時迸發次級雷弧，波及鄰敵。' },
   { name: '持續時間', desc: '異常、連斬與幽魂延續至 1.7 倍。' },
-  { name: '加速', desc: '縮短 26% 冷卻，投射物或幽魂速度加快。' },
+  { name: '加速', desc: '縮短 26% 冷卻，投射與追擊加快，召喚物及圖騰攻擊間隔縮短 26%。' },
   { name: '擊殺觸發', desc: '擊殺後以屍體為中心引爆同元素餘波。' },
   { name: '延遲爆炸', desc: '命中後 0.52 秒在落點產生二次爆炸。' },
   ...runes.map(([, name, desc]) => ({ name, desc })),
@@ -56,21 +56,29 @@ export const supports = [
 export function compatible(k: number, s: number) {
   if (!skills[k] || !supports[s]) return false
   const tags = skills[k].tags
-  if ([16, 17, 33].includes(s)) return tags.includes('投射')
-  if (s === 21) return tags.includes('範圍')
-  if (s === 32) return tags.includes('雷')
+  if ([0, 1, 3, 16, 17, 33].includes(s)) return k === 17 || tags.includes('投射')
+  if (s === 4 || s === 21) return k === 7 || tags.includes('範圍')
+  if (s === 32) return /雷|圖騰|陷阱|召喚/.test(tags)
   if (s === 37) return /圖騰|召喚/.test(tags)
   if (s === 38) return tags.includes('位移')
-  if (s === 15) return /圖騰|陷阱/.test(tags)
-  if (k >= 8) {
-    if ([0, 1, 3].includes(s)) return tags.includes('投射')
-    if (s === 4) return tags.includes('範圍')
-    if (s === 8) return tags.includes('持續')
-    if (s === 5 && tags.includes('位移')) return false
-  }
-  if ([0, 1, 3].includes(s)) return k === 0 || k === 4
-  if (s === 4) return [0, 1, 3, 5, 7].includes(k)
-  return s !== 8 || ![5, 7].includes(k)
+  if (s === 15) return /召喚|圖騰|陷阱/.test(tags) || k === 13 || k === 19
+  if (s === 8) return k === 3 || /持續|召喚|火|冰|雷|毒/.test(tags)
+  return s !== 5 || !tags.includes('位移')
+}
+export function mismatch(s: number) {
+  if ([0, 1, 3, 16, 17, 33].includes(s)) return '需投射物'
+  if (s === 4 || s === 21) return '需範圍或射線'
+  if (s === 32) return '需雷、召喚、陷阱或圖騰'
+  if (s === 37) return '需召喚或圖騰'
+  if (s === 38) return '需位移'
+  if (s === 15) return '需召喚或可複製的布置技能'
+  return s === 8 ? '無持續效果' : '位移無法重複'
+}
+export function attackInterval(k: number, s: number[], st: Stats) {
+  const base = k === 17 ? 0.8 : k === 6 ? 0.64 : k === 25 ? 0.65 : k === 3 ? 0.17 : 0.5
+  if (![6, 8, 17, 25].includes(k)) return base
+  const heir = (k === 6 || k === 17) && st.cores?.includes('heir') ? Math.max(1, Math.min(1.6, st.haste)) : 1
+  return (base * (s.includes(9) ? 0.74 : 1) * (s.includes(37) ? 0.7 : 1)) / heir
 }
 export function element(b: Build) {
   const e = spells[b.skill - 8]?.[7] ?? b.skill
@@ -189,6 +197,7 @@ class Unit {
   }
 }
 type Cast = {
+  star?: boolean
   basic?: Weapon
   flight?: { origin: Pt; tip: Pt; distance: number }
   k: number
@@ -621,7 +630,12 @@ export class Combat {
           this.inv = Math.max(this.inv, 0.18)
           this.shelter = 2
         }
-        if (z.e === 2 && once(32)) this.shootRadialFriendly(e, z)
+        if (once(32)) {
+          e.shock = Math.max(e.shock, 1.5 * time)
+          this.fx.put('ring', e.x, e.y - 9, 0, 22, 2, 0.25)
+          this.shootRadialFriendly(e, { ...z, e: 2, star: true, used: undefined, volley: undefined })
+          this.sound('spark')
+        }
         if (once(34)) secondary(0, 0.65, 0.7, 42)
         if (once(35)) {
           if (chilled && e.kind !== 6) e.root = 0.6
@@ -714,7 +728,32 @@ export class Combat {
     if (h.hp <= 0) return
     const speed = s.includes(9) ? 1.32 : 1,
       time = durationScale(s)
-    if (s.includes(17)) this.shoot(h, a + Math.PI, 195, { ...z, d: d * 0.7 }, false, true)
+    if (k !== 17 && s.includes(17)) this.shoot(h, a + Math.PI, 195, { ...z, d: d * 0.7 }, false, true)
+    if (k === 6 || k === 17) {
+      // Each volley has its own hit list. Twins and echoes share the original cast's trigger budget.
+      for (const side of s.includes(15) ? [-1, 1] : [0]) {
+        const pos = offset(h, a + (side * Math.PI) / 2, side ? 14 : 0)
+        const start = this.walk(pos.x, pos.y, 6) ? pos : h
+        const g = new Unit(this.serial++, 7, start.x, start.y)
+        g.life = (k === 17 ? 7 : 8) * time
+        g.src = z
+        const cap = this.stats.rules?.includes('host') ? 4 : 3
+        if (k === 17) {
+          g.wait = 0.12
+          if (this.ghosts.length >= cap) this.ghosts.shift()
+          this.fx.put('spin', g.x, g.y - 12, a, 24, e, 0.35)
+        } else this.fx.put('ring', g.x, g.y, 0, 28, e, 0.4)
+        this.ghosts.push(g)
+        if (this.stats.cores?.includes('lantern'))
+          this.blast(g, 57, { d: z.d * 0.85, k: 30, s: [], r: 1, e: 1 }, false)
+        if (this.ghosts.length > cap) {
+          const weakest = this.ghosts.reduce((a, b) => (a.src!.d * a.life <= b.src!.d * b.life ? a : b))
+          this.ghosts.splice(this.ghosts.indexOf(weakest), 1)
+          if (weakest === g) for (const ally of this.ghosts) ally.wait = Math.max(0, ally.wait - 0.32)
+        }
+      }
+      return
+    }
     if (z.basic && ranged(z.basic)) {
       const kind = z.basic,
         swing = this.swing
@@ -832,19 +871,6 @@ export class Combat {
           this.shake = 2.3
         })
       }
-    } else if (k === 6) {
-      const g = new Unit(this.serial++, 7, h.x, h.y)
-      g.life = 8 * time
-      g.src = z
-      this.ghosts.push(g)
-      if (this.stats.cores?.includes('lantern'))
-        this.blast(g, 57, { d: z.d * 0.85, k: 30, s: [], r: 1, e: 1 }, false)
-      if (this.ghosts.length > (this.stats.rules?.includes('host') ? 4 : 3)) {
-        const weakest = this.ghosts.reduce((a, b) => (a.src!.d * a.life <= b.src!.d * b.life ? a : b))
-        this.ghosts.splice(this.ghosts.indexOf(weakest), 1)
-        if (weakest === g) for (const ally of this.ghosts) ally.wait = Math.max(0, ally.wait - 0.32)
-      }
-      this.fx.put('ring', h.x, h.y, 0, 28, e, 0.4)
     } else {
       const len = this.line(h, a, 214)
       this.fx.put('beam', h.x, h.y - 10, a, len, e, 0.22)
@@ -941,17 +967,6 @@ export class Combat {
         this.shoot(h, a + theta, (k === 27 ? 245 : 200) * (s.includes(9) ? 1.32 : 1), z)
       }
     }
-    if (k === 17) {
-      const g = new Unit(this.serial++, 7, h.x, h.y)
-      g.life = 7 * time
-      g.src = z
-      g.wait = 0.12
-      if (this.ghosts.length >= (this.stats.rules?.includes('host') ? 4 : 3)) this.ghosts.shift()
-      this.ghosts.push(g)
-      if (this.stats.cores?.includes('lantern'))
-        this.blast(g, 57, { d: z.d * 0.85, k: 30, s: [], r: 1, e: 1 }, false)
-      this.fx.put('spin', g.x, g.y - 12, a, 24, e, 0.35)
-    }
     if (k === 18) {
       const p = targets(h, 158).find((t) => Math.cos(dir(h, t) - a) > 0.64) ?? point(110)
       const mark = { x: p.x, y: p.y }
@@ -1034,7 +1049,7 @@ export class Combat {
           }
           continue
         }
-        f.tick = (z.k === 25 ? 0.65 : 0.5) * (z.s.includes(37) ? 0.7 : 1)
+        f.tick = attackInterval(z.k, z.s, this.stats)
         this.fx.put(z.k === 25 ? 'ice' : z.k === 14 ? 'spin' : 'ring', f.x, f.y - 4, this.time, radius, z.e, 0.44)
         for (const t of list) {
           this.hit(t, z, dir(f, t))
@@ -1052,7 +1067,7 @@ export class Combat {
       if (!list.length) continue
       if (z.k === 8) {
         const t = list[0]
-        f.tick = z.s.includes(37) ? 0.35 : 0.5
+        f.tick = attackInterval(z.k, z.s, this.stats)
         this.fx.put('bolt', f.x, f.y - 14, dir(f, t), dist(f, t), z.e, 0.19)
         this.hit(t, z, dir(f, t))
         this.sound('spark')
@@ -1153,7 +1168,7 @@ export class Combat {
       b.hit.add(e)
       const repeat = z.volley?.has(e)
       z.volley?.add(e)
-      this.hit(e, repeat ? { ...z, d: z.d * (z.k === 4 ? 0.45 : 0.23) } : z, b.a, !repeat)
+      this.hit(e, repeat ? { ...z, d: z.d * (z.k === 4 ? 0.45 : 0.23) } : z, b.a, !repeat && !z.star)
       if (z.k === 0) {
         this.fx.put('boom', b.x, b.y - 7, 0, 25 * z.r, z.e, 0.26)
         for (const n of this.grid.near(b, 28 * z.r))
@@ -1572,12 +1587,13 @@ export class Combat {
         g.y += step * Math.sin(g.a)
       } else if (n && g.wait <= 0) {
         g.set('attack', 0.24)
-        g.wait =
-          ((z.k === 17 ? 0.8 : 0.64) /
-            (stats.cores?.includes('heir') ? Math.max(1, Math.min(1.6, stats.haste)) : 1)) *
-          (z.s.includes(37) ? 0.7 : 1)
+        g.wait = attackInterval(z.k, z.s, stats)
         if (z.k === 17) {
-          this.shoot(g, g.a, 248, z)
+          const volley = { ...z, volley: new Set<Unit>() },
+            speed = 248 * (z.s.includes(9) ? 1.32 : 1)
+          for (let j = 0; j < missiles(17, z.s, stats); j++)
+            this.shoot(g, g.a + Math.ceil(j / 2) * (j % 2 ? 1 : -1) * 0.17, speed, volley)
+          if (z.s.includes(17)) this.shoot(g, g.a + Math.PI, speed, { ...volley, d: z.d * 0.7 }, false, true)
           this.fx.put('ring', g.x, g.y - 9, 0, 13, 6, 0.22)
           continue
         }

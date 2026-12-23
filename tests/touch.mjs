@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { verifyArtwork } from './artwork.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
@@ -36,7 +37,7 @@ try {
   await p.locator('.skill').first().tap()
   await p.tap('[data-skill="0"]')
   await p.locator('.skill[title="火焰彈"]:nth-child(3)').waitFor()
-  await p.tap('#enter')
+  await campaign(p)
   await p.waitForTimeout(1200)
   await snap('mob')
   const session = await p.context().newCDPSession(p)

@@ -31,6 +31,7 @@ jobs:
       - run: node tests/weapons.mjs
       - run: node tests/forge.mjs
       - run: node tests/inventory.mjs
+      - run: node tests/links.mjs
       - run: node tests/stars.mjs
       - run: node tests/rifts.mjs
       - run: node tests/silk.mjs
@@ -124,7 +125,7 @@ jobs:
           cmp public/turn.mp4 /tmp/turn.mp4
           curl -fsSL --retry 3 "${GAME_URL%/}/stars.mp4" -o /tmp/stars.mp4
           cmp public/stars.mp4 /tmp/stars.mp4
-          for asset in regions.png denizens.png scatter.png boons.png rifts.mp4 silk.png silk.json mint.png silk.mp4 dealer.png treasury.png inlay.png inlay.json treasury.mp4; do
+          for asset in regions.png denizens.png scatter.png boons.png rifts.mp4 silk.png silk.json mint.png silk.mp4 dealer.png treasury.png inlay.png inlay.json treasury.mp4 links.mp4; do
             curl -fsSL --retry 3 "${GAME_URL%/}/$asset" -o "/tmp/$asset"
             cmp "public/$asset" "/tmp/$asset"
           done

@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch({
@@ -62,7 +63,7 @@ try {
       if (width === 320 || width === 568) await p.screenshot({ path: 'docs/stars/hud-' + width + '.png' })
     }
   }
-  await p.tap('#enter')
+  await campaign(p)
   await p.waitForTimeout(800)
   await p.tap('#bag')
   const item = await p.locator('[data-tile="0"]').boundingBox()

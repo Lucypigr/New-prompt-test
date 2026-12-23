@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 // Live Chromium capture. A new profile loads between the first and second clips. Preserve the native 390×844 and 844×390 renders with padding.
 import { chromium } from 'playwright'
 import { mkdtempSync, writeFileSync } from 'node:fs'
@@ -63,7 +64,7 @@ try {
   await wait(720)
   await p.tap('#leaveStars')
   await wait(480)
-  await p.tap('#enter')
+  await campaign(p)
   await wait(820)
   await p.evaluate(() => {
     window.roomRef = game.room

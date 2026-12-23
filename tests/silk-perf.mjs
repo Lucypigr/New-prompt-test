@@ -1,3 +1,4 @@
+import { rifts } from './visit.mjs'
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -39,7 +40,7 @@ try {
           if (!game.collection.wear(i)) throw Error('wear')
           game.collection.cycle()
         }, look)
-      await p.tap('#riftGate')
+      await rifts(p)
       await p.tap('[data-rift="1"]')
       await p.tap('#embark')
       await p.waitForTimeout(800)

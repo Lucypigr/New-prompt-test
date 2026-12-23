@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 const b = process.env.IOS
@@ -85,7 +86,7 @@ try {
   await tap('#purchase')
   assert.equal(await p.evaluate(() => game.gear.embers), 81)
   await tap('#leaveShop')
-  await tap('#enter')
+  await campaign(p)
   await p.waitForFunction(() => game.combat.enemies.length > 0)
   await p.keyboard.down('q')
   await p.waitForTimeout(1500)

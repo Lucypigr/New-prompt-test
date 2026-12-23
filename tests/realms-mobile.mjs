@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 // Render each biome using an existing-format campaign save. Only the event layout test below uses a fixture.
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -76,7 +77,7 @@ try {
     }, depth)
     await p.reload()
     await p.waitForFunction(() => window.game)
-    await p.tap('#enter')
+    await campaign(p)
     await p.waitForFunction(() => game.combat.enemies.length > 0)
     assert.equal(await p.evaluate(() => game.depth), depth)
     await p.waitForTimeout(2400)

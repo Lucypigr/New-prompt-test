@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -27,7 +28,7 @@ try {
   const a = await pt('#stick', 1),
     f = await pt('.skill', 2)
   const wait = (ms) => p.waitForTimeout(ms)
-  await p.tap('#enter')
+  await campaign(p)
   await p.waitForFunction(() => game.combat.enemies.length > 0)
   await p.evaluate(() => {
     window.historyCast = []

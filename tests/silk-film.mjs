@@ -1,3 +1,4 @@
+import { rifts, salon } from './visit.mjs'
 // Live game capture with a test collection and a crafted six-link.
 import { chromium } from 'playwright'
 import { mkdtempSync, writeFileSync } from 'node:fs'
@@ -59,7 +60,7 @@ try {
   })
   await record(land)
   await wait(420)
-  await p.tap('#silkGate')
+  await salon(p)
   for (const id of [0, 1, 2, 3, 4, 5, 6, 7]) {
     await p.tap('[data-suit="' + id + '"]')
     await wait(1200)
@@ -72,7 +73,7 @@ try {
   await p.tap('[data-cmd="slot:2"]')
   await wait(1550)
   await p.tap('[data-cmd="close"]')
-  await p.tap('#riftGate')
+  await rifts(p)
   await p.tap('[data-rift="7"]')
   await wait(1240)
   await p.tap('#embark')

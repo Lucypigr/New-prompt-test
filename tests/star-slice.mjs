@@ -1,3 +1,4 @@
+import { campaign } from './visit.mjs'
 import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 const ios = !!process.env.IOS,
@@ -29,7 +30,7 @@ try {
   assert.equal(await p.evaluate(() => game.gear.origin), 0)
   assert.equal(await p.evaluate(() => localStorage['abyssfall.gear.v2']), original)
   await shot('hall')
-  await tap('#enter')
+  await campaign(p)
   await p.waitForTimeout(700)
   await p.locator('.skill').first().tap()
   await p.waitForTimeout(420)
