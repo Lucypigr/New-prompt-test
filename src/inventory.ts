@@ -1,3 +1,4 @@
+import { isActive, activeIndex, supportIndex, gemIds } from './codex'
 import { type Build, type Stats, compatible } from './combat'
 import {
   type Item,
@@ -85,6 +86,16 @@ function validMods(mods: Mod[]) {
   )
 }
 export class Inventory {
+  embers = 12
+  record = ''
+  deposit(it: Item) {
+    const i = this.bag.indexOf(it)
+    if (i < 0) return false
+    this.bag.splice(i, 1)
+    it.pos = -1
+    this.reserve.unshift(it)
+    return this.commit()
+  }
   gift = 0
   level = 1
   xp = 0
@@ -104,6 +115,15 @@ export class Inventory {
         const data = JSON.parse(raw)
         check(data.version === 2)
         this.progress(data)
+        if (data.hall) {
+          check(
+            Number.isSafeInteger(data.hall.embers) &&
+              data.hall.embers >= 0 &&
+              typeof data.hall.record === 'string',
+          )
+          this.embers = data.hall.embers
+          this.record = data.hall.record
+        }
         this.keys = data.keys
         this.bag = data.bag
         this.reserve = data.reserve
@@ -203,7 +223,7 @@ export class Inventory {
     function visit(it: Item) {
       check(typeof it.id === 'string' && it.id.length && !ids.has(it.id))
       ids.add(it.id)
-      if (it.gem !== undefined && it.gem < 8) actives.add(it.id)
+      if (it.gem !== undefined && isActive(it.gem)) actives.add(it.id)
       check(
         typeof it.name === 'string' &&
           typeof it.base === 'string' &&
@@ -223,7 +243,7 @@ export class Inventory {
           it.gem !== undefined &&
             Number.isInteger(it.gem) &&
             it.gem >= 0 &&
-            it.gem < 20 &&
+            gemIds.includes(it.gem) &&
             it.sockets.length === 0,
         )
       else check(slots[it.slot] && it.gem === undefined)
@@ -293,7 +313,20 @@ export class Inventory {
     if (this.readOnly) return
     const { level, xp, depth, equipped, bag, reserve, keys } = this
     try {
-      this.storage!.setItem(key, JSON.stringify({ version: 2, level, xp, depth, equipped, bag, reserve, keys }))
+      this.storage!.setItem(
+        key,
+        JSON.stringify({
+          version: 2,
+          ...(this.embers !== 12 || this.record ? { hall: { embers: this.embers, record: this.record } } : {}),
+          level,
+          xp,
+          depth,
+          equipped,
+          bag,
+          reserve,
+          keys,
+        }),
+      )
       this.failed = false
     } catch {
       this.failed = true
@@ -377,7 +410,7 @@ export class Inventory {
   assign(id: string, row: number) {
     if (
       ![0, 1, 2].includes(row) ||
-      !this.equipped.some((o) => o?.sockets.some((s) => s.gem?.id === id && (s.gem.gem ?? 99) < 8))
+      !this.equipped.some((o) => o?.sockets.some((s) => s.gem?.id === id && isActive(s.gem.gem)))
     )
       return false
     const i = this.keys.indexOf(id)
@@ -402,8 +435,9 @@ export class Inventory {
     const copy = { ...it, sockets: it.sockets.map((o, i) => (i === index ? { ...o, gem: stone } : o)) }
     const invalid = validateSockets(copy)
     if (invalid) return invalid
-    const active = copy.sockets.find((o) => o.group === s.group && (o.gem?.gem ?? 99) < 8)?.gem?.gem
-    if (active !== undefined && stone.gem >= 8 && !compatible(active, stone.gem - 8)) return '輔助與主動不相容'
+    const active = copy.sockets.find((o) => o.group === s.group && isActive(o.gem?.gem))?.gem?.gem
+    if (active !== undefined && !isActive(stone.gem) && !compatible(activeIndex(active), supportIndex(stone.gem)))
+      return '輔助與主動不相容'
     return ''
   }
   insert(it: Item, index: number, stone: Item) {
@@ -419,7 +453,7 @@ export class Inventory {
     s.gem = stone
     if (old && this.keys.includes(old.id)) {
       const row = this.keys.indexOf(old.id)
-      this.keys[row] = stone.gem! < 8 && !this.keys.includes(stone.id) ? stone.id : ''
+      this.keys[row] = isActive(stone.gem) && !this.keys.includes(stone.id) ? stone.id : ''
     }
     return this.commit()
   }

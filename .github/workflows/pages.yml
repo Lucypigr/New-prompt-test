@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: node tests/combat.mjs
       - run: node tests/inventory.mjs
+      - run: node tests/guild.mjs
       - run: node tests/build-review.mjs
       - run: npm run build
       - name: Smoke test compiled build

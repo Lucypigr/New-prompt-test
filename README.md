@@ -1,10 +1,18 @@
 # ABYSSFALL《永墜深淵》
 
-[進入沉水聖堂](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/evidence/run-4.json)
+[進入潮汐會館](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/guild/classic-run-4.json)
 
 [動態換裝實錄](https://lucypigr.github.io/New-prompt-test/outfit.mp4) · [裝備外觀對照與測試](docs/outfit.md)
 
 守夜人，循著沉水聖堂的金色路標逐層下行。每層淨化至少六座廳室，擊退各層的三階段守門人。第四層完成第一段旅途，之後可以挑戰更高難度。每次重返地城都會重新生成通路、敵群、柱位與戰利品。
+
+## 在潮汐會館準備出發
+
+[四套構築實錄](https://lucypigr.github.io/New-prompt-test/guild.mp4) · [大廳與實測紀錄](docs/guild.md) · [寶石圖鑑](docs/guild/overview.png)
+
+點設施或靠近按 F。左上晶石工坊可製作 30 種主動、40 種輔助寶石，每顆花費 3 餘燼。初始 12 餘燼可先試「燈塔哨衛＋雙生＋急召」。把三顆鑲到武器同一組連孔，到左下試煉木樁看傷害。右上可存取物品，右下可看上次結果。中央傳送門可選標準或殘酷，底部按鈕直接進入標準難度。
+
+清場可得餘燼。獵團會多出精英，清場加得 2 餘燼。寶庫會多掉裝備和寶石。點「選印記」挑選本層免費輔助。「契約」會附帶代價，拒絕可收取 2 餘燼。換層、死亡或回廳會重置本層強化，已入袋的物品和餘燼保留。
 
 ## 選擇探索路線
 
@@ -35,9 +43,9 @@
 
 首次升級自動保留原裝備與三組技能。背包放不下的舊物品可從「暫存」取回。詳見[裝備與寶石操作、實測畫面](docs/gear.md)。
 
-自動儲存在瀏覽器當前網站的 localStorage，保留等級、經驗、裝備、背包、技能連結與最高解鎖層數。重新整理、回營或死亡會重置本層，地面未撿戰利品不保留。無跨裝置同步，清除網站資料會一併清除紀錄。
+自動儲存在瀏覽器當前網站的 localStorage，保留等級、經驗、裝備、背包、技能連結與最高解鎖層數。重新整理、回廳或死亡會重置本層，地面未撿戰利品不保留。無跨裝置同步，清除網站資料會一併清除紀錄。
 
-[58 張像素圖示總覽](docs/pixel/overview.png) · [晶石、技能與裝備的遊戲畫面對照](docs/pixel.md)
+[158 張像素圖示總覽](docs/guild/overview.png) · [晶石、技能與裝備的遊戲畫面對照](docs/pixel.md)
 
 ## 開發與交接
 

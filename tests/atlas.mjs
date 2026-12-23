@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 const manifest = JSON.parse(readFileSync('scripts/pixel/manifest.json'))
 const checksum = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
-assert.equal(checksum('public/relics-v4.png'), manifest.sha256)
+assert.equal(checksum('public/relics-v5.png'), manifest.sha256)
 for (const [key, value] of Object.entries(manifest.sources)) assert.equal(checksum(key), value)
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
@@ -26,9 +26,13 @@ try {
     const ctx = c.getContext('2d', { willReadFrequently: true })
     const errors = []
     const unique = new Set()
-    for (let n = 0; n < 58; n++) {
+    const { activeIds, supportIds, gemIds, stoneArt, effectArt } = await import('/src/codex.ts')
+    for (const n of [
+      ...Array.from({ length: 58 }, (_, i) => i),
+      ...gemIds.filter((i) => i >= 100).flatMap((n) => [stoneArt(n), effectArt(n)]),
+    ]) {
       ctx.clearRect(0, 0, 32, 32)
-      ctx.drawImage(atlas, (n % 8) * 32, Math.floor(n / 8) * 32, 32, 32, 0, 0, 32, 32)
+      ctx.drawImage(atlas, (n % 16) * 32, Math.floor(n / 16) * 32, 32, 32, 0, 0, 32, 32)
       const data = ctx.getImageData(0, 0, 32, 32).data
       unique.add(data.join(','))
       if (data.some((v, i) => i % 4 === 3 && v !== 0 && v !== 255)) errors.push(n)
@@ -44,12 +48,12 @@ try {
     }
     const board = document.createElement('main')
     board.innerHTML =
-      '<style>main{position:absolute;top:0;left:0;right:0;z-index:10000;background:radial-gradient(ellipse at top,#213747,#07111c 75%);padding:36px 50px;color:#e8d7b1;font:19px Georgia,"Noto Serif TC",serif}main h1{letter-spacing:.25em;font:28px Georgia;text-align:center;color:#f6d698;margin:0}main h2{color:#8cd5d1;font-size:19px;letter-spacing:.15em;border-bottom:1px solid #75909455;padding-bottom:10px;margin:24px 0 14px}main section{display:grid;text-align:center;row-gap:16px}main .art{display:inline-block;width:96px;height:96px;margin:0 6px 6px}</style><h1>ABYSSFALL　 /　聖堂藏品</h1>'
+      '<style>main{position:absolute;top:0;left:0;right:0;z-index:10000;background:radial-gradient(ellipse at top,#213747,#07111c 75%);padding:36px 50px;color:#e8d7b1;font:19px Georgia,"Noto Serif TC",serif}main h1{letter-spacing:.25em;font:28px Georgia;text-align:center;color:#f6d698;margin:0}main h2{color:#8cd5d1;font-size:19px;letter-spacing:.15em;border-bottom:1px solid #75909455;padding-bottom:10px;margin:24px 0 14px}main section{display:grid;text-align:center;row-gap:16px}main .art{display:inline-block;width:64px;height:64px;margin:0 6px 6px}</style><h1>ABYSSFALL　 /　聖堂藏品</h1>'
     const names = [...Array.from({ length: 20 }, (_, i) => nameOf(i)), ...bases.flat().map((b) => b.name)]
     for (const [title, start, count, cols] of [
       ['裝備底材　14', 20, 14, 7],
-      ['主動　08 組　／　左・晶石　右・施法', 0, 8, 4],
-      ['輔助　12 組　／　左・晶石　右・效果', 8, 12, 4],
+      ['主動　30 組　／　左・晶石　右・施法', 0, 30, 5],
+      ['輔助　40 組　／　左・晶石　右・效果', 8, 40, 5],
       ['行囊直向武器　／　基礎動作', 54, 4, 4],
     ]) {
       board.innerHTML +=
@@ -59,13 +63,13 @@ try {
         cols +
         ',1fr)">' +
         Array.from({ length: count }, (_, i) => {
-          const id = start + i
+          const id = start === 0 ? activeIds[i] : start === 8 ? supportIds[i] : start + i
           return (
             '<div>' +
-            img(id) +
-            (id < 20 ? img(id + 34) : '') +
+            img(start < 20 ? stoneArt(id) : id) +
+            (start < 20 ? img(effectArt(id)) : '') +
             '<br>' +
-            (names[id] ?? [names[20], names[21], '普攻', '閃避'][i]) +
+            (start < 20 ? nameOf(id) : (names[id] ?? [names[20], names[21], '普攻', '閃避'][i])) +
             '</div>'
           )
         }).join('') +
@@ -77,16 +81,16 @@ try {
       atlas.height,
       unique.size,
       errors,
-      performance.getEntriesByType('resource').filter((e) => e.name.includes('relics-v4.png')).length,
+      performance.getEntriesByType('resource').filter((e) => e.name.includes('relics-v5.png')).length,
       getComputedStyle(board.querySelector('.art')).imageRendering,
       board.offsetHeight,
     ]
   })
   const height = result.pop()
   console.log(result)
-  assert.deepEqual(result, [256, 256, 58, [], 1, 'pixelated'])
+  assert.deepEqual(result, [512, 512, 158, [], 1, 'pixelated'])
   await p.setViewportSize({ width: 1220, height })
-  await p.screenshot({ path: 'docs/pixel/overview.png' })
+  await p.screenshot({ path: 'docs/guild/overview.png' })
 } finally {
   await browser.close()
 }

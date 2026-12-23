@@ -39,7 +39,7 @@ tile(0, () => {
   d(f[5], 17, 15)
 })
 // Growth planes. Tips, shoulders, waist and foot are set independently for each prism.
-function shard(c, x, y, u, h, t) {
+export function shard(c, x, y, u, h, t) {
   const a = x - u,
     z = x + u,
     q = y + Math.floor(h * 0.29),
@@ -84,7 +84,7 @@ const lilac = ramp('20143f 422369 64449f 8460d4 b499ff dec8ff fffaff')
 const mint = ramp('082039 125050 15815a 3cb96b 88ee86 c6ffac f0fff1')
 // Lapidary cuts. Each inner table is offset from the centre of its girdle.
 // Adjacent facets alternate between the reflected sky and the dark rear of the stone.
-function cut(c, outline, cx, cy, scale, phase = 0) {
+export function cut(c, outline, cx, cy, scale, phase = 0) {
   const pts = []
   for (let i = 0; i < outline.length; i += 2) pts.push(outline.slice(i, i + 2))
   const table = pts.map(([x, y]) => [Math.round(cx + (x - cx) * scale), Math.round(cy + (y - cy) * scale)])

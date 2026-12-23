@@ -350,14 +350,6 @@ export function scenery(
     }
     c.restore()
   }
-  if (camp) {
-    prop(c, 9, 219, 190, 55)
-    prop(c, 10, 409, 190, 52)
-    prop(c, 8, 312, 151, 64)
-    glow(c, 312, 124, 45, '#1ae9ff', 0.32 + 0.12 * Math.sin(t * 3))
-    label(c, '寶石', 219, 133, '#ffdc93')
-    label(c, '裝備', 410, 135, '#ffdc93')
-  }
   for (const p of room.props) {
     if ([2, 3, 7, 11].includes(p.k))
       glow(

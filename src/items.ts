@@ -1,3 +1,4 @@
+import { isActive, activeIndex, supportIndex, gemIds, stoneArt } from './codex'
 import { compatible, element, skills, supports, type Build, type Stats } from './combat'
 import { realm } from './realms'
 
@@ -77,9 +78,9 @@ export const shape = (it: Item) => shapes[it.slot] ?? [1, 1]
 export const flat = (k: Key) => ['hp', 'mp', 'projectiles', 'regen'].includes(k)
 export const value = (k: Key, v: number) => +(v * (flat(k) ? 1 : 100)).toFixed(2) + (flat(k) ? '' : '%')
 export const signed = (k: Key, v: number) => (v > 0 ? '+' : '') + value(k, v)
-export const nameOf = (n: number) => (n < 8 ? skills[n].name : supports[n - 8].name)
+export const nameOf = (n: number) => (isActive(n) ? skills[activeIndex(n)].name : supports[supportIndex(n)].name)
 export const gem = (n: number): Item => {
-  if (!Number.isInteger(n) || n < 0 || n >= 20) throw Error('寶石編號無效')
+  if (!Number.isInteger(n) || !gemIds.includes(n)) throw Error('寶石編號無效')
   return {
     id: uid(),
     slot: -1,
@@ -87,7 +88,7 @@ export const gem = (n: number): Item => {
     name: nameOf(n),
     rarity: 1,
     level: 1,
-    base: n < 8 ? '主動寶石' : '輔助寶石',
+    base: isActive(n) ? '主動寶石' : '輔助寶石',
     mods: [],
     affixes: [],
     sockets: [],
@@ -186,7 +187,7 @@ export const legends: { name: string; mods: Mod[]; desc: string }[] = [
 export function baseIndex(it: Item) {
   return Math.max(0, bases[it.slot]?.findIndex((b) => b.name === it.base) ?? 0)
 }
-export const artId = (it: Item) => it.gem ?? 20 + it.slot * 2 + baseIndex(it)
+export const artId = (it: Item) => (it.gem !== undefined ? stoneArt(it.gem) : 20 + it.slot * 2 + baseIndex(it))
 const choose = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 function rollAffix(r: Rule, l: number): Affix {
   const tier = r.key === 'projectiles' ? 3 : choose(l >= 10 ? [3, 2, 2, 1, 1] : l >= 5 ? [3, 2, 2] : [3])
@@ -278,11 +279,11 @@ export function relic(it: Item, depth: number) {
 export const socketsOf = (it: Item, g: number) => it.sockets.filter((s) => s.group === g)
 export function linked(it: Item, index: number): Build {
   const socket = it.sockets[index],
-    skill = socket.gem?.gem ?? -1
-  if (skill < 0 || skill >= 8 || socket.type === '輔') return { skill: -1, supports: [] }
+    skill = activeIndex(socket.gem?.gem)
+  if (skill < 0 || socket.type === '輔') return { skill: -1, supports: [] }
   const list = new Set<number>()
   for (const s of socketsOf(it, socket.group)) {
-    const n = (s.gem?.gem ?? -1) - 8
+    const n = supportIndex(s.gem?.gem)
     if (s.type !== '主' && compatible(skill, n)) list.add(n)
   }
   return { skill, supports: [...list] }
@@ -291,10 +292,10 @@ export function validateSockets(it: Item) {
   for (const s of it.sockets) {
     const n = s.gem?.gem
     if (n === undefined) continue
-    if (n < 8 ? s.type === '輔' : s.type === '主') return '孔型不符'
+    if (isActive(n) ? s.type === '輔' : s.type === '主') return '孔型不符'
     const group = socketsOf(it, s.group)
-    if (n < 8 && group.some((o) => o !== s && (o.gem?.gem ?? 99) < 8)) return '每組限一顆主動'
-    if (n >= 8 && group.some((o) => o !== s && o.gem?.gem === n)) return '同組輔助不可重複'
+    if (isActive(n) && group.some((o) => o !== s && isActive(o.gem?.gem))) return '每組限一顆主動'
+    if (!isActive(n) && group.some((o) => o !== s && o.gem?.gem === n)) return '同組輔助不可重複'
   }
   return ''
 }

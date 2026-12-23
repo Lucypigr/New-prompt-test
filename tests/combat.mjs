@@ -142,3 +142,46 @@ for (let depth = 1; depth <= 4; depth++) {
     game.kills,
   )
 }
+
+// Check behavior, not only damage, while holding the same skill in the training scene.
+for (const [skill, links, expected] of [
+  [8, [15, 37], 2],
+  [20, [15, 12], 6],
+  [11, [20], 0],
+  [17, [37, 5], 0],
+  [21, [0, 3, 16, 33], 0],
+]) {
+  const { C, step } = run([{ skill, supports: links }])
+  C.training = true
+  for (let i = 0; i < 480; i++) {
+    C.hero.mp = 100
+    step(sample(0), { ...stats, haste: 2, projectiles: 3 })
+    if (i === 10) assert.equal(C.fields.length, expected)
+    assert.ok(C.events.length <= 192 && C.fields.length <= 8 && C.ghosts.length <= 3 && C.shots.length <= 112)
+  }
+  if (skill === 11) {
+    assert.equal(C.focus, 4)
+    step()
+    assert.equal(C.focus, 0)
+  }
+  if (skill === 17) assert.ok(C.ghosts.length > 0)
+  C.reset(0, 0)
+  assert.equal(C.events.length + C.ghosts.length + C.fields.length + C.shots.length, 0)
+}
+{
+  const { C, step } = run([
+    { skill: 13, supports: [] },
+    { skill: 23, supports: [] },
+  ])
+  C.training = true
+  C.spawn(0, 39, 0, 1)
+  C.hero.hp = 60
+  step(sample(0))
+  for (let i = 0; i < 20; i++) step()
+  assert.ok(C.enemies[0].tox > 0)
+  step(sample(1))
+  for (let i = 0; i < 8; i++) step()
+  assert.ok(C.enemies[0].tox <= 0)
+  assert.equal(C.hero.hp, 63)
+}
+console.log('Constructs, channel reset, projectile limits and poison harvest passed')

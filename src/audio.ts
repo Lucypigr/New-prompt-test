@@ -168,6 +168,14 @@ export function sound(id: string) {
   if (now - (recent.get(id) ?? -5) < (id === 'warning' ? 0.28 : id === 'loot' ? 0.18 : 0.065)) return
   recent.set(id, now)
   const r = random()
+  if (id.startsWith('rune')) {
+    const k = Number(id.slice(4)),
+      f = 130 + ((k * 157) % 620)
+    voice('air', f * 3, 110, 0.13, 0.16)
+    voice(k % 2 ? 'triangle' : 'sine', f * 0.48, f, 0.24, 0.21)
+    bell(f * 1.5, 0.055, 0.05, 0.23)
+    return
+  }
   switch (id) {
     case 'cleave':
       voice('air', 3100, 92, 0.37, 0.38, 0, 0.09)

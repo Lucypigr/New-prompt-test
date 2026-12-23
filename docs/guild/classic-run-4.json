@@ -1,0 +1,99 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 627,
+  "cycle": true,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 116.6,
+      "hp": 169,
+      "lvl": 7,
+      "deaths": 0,
+      "loots": 39,
+      "gear": 8,
+      "slashes": 28,
+      "casts": 144,
+      "dashes": 10,
+      "msg": "第 1 層　·　擊殺 142　·　歷時 1 分 56 秒\n新深度與裝備已儲存。"
+    },
+    {
+      "floor": 2,
+      "secs": 135.7,
+      "hp": 199,
+      "lvl": 11,
+      "deaths": 0,
+      "loots": 82,
+      "gear": 10,
+      "slashes": 53,
+      "casts": 328,
+      "dashes": 24,
+      "msg": "第 2 層　·　擊殺 185　·　歷時 2 分 15 秒\n新深度與裝備已儲存。"
+    },
+    {
+      "floor": 3,
+      "secs": 169.3,
+      "hp": 135,
+      "lvl": 14,
+      "deaths": 0,
+      "loots": 131,
+      "gear": 12,
+      "slashes": 141,
+      "casts": 557,
+      "dashes": 48,
+      "msg": "第 3 層　·　擊殺 191　·　歷時 2 分 49 秒\n新深度與裝備已儲存。"
+    },
+    {
+      "floor": 4,
+      "secs": 168,
+      "hp": 128,
+      "lvl": 17,
+      "deaths": 0,
+      "loots": 187,
+      "gear": 17,
+      "slashes": 224,
+      "casts": 785,
+      "dashes": 79,
+      "msg": "第 4 層　·　擊殺 210　·　歷時 2 分 48 秒\n你已走出沉水聖堂。更深處仍在呼喚。"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "trial"
+    ],
+    [
+      1,
+      "shrine"
+    ],
+    [
+      2,
+      "shrine"
+    ],
+    [
+      2,
+      "trial"
+    ],
+    [
+      3,
+      "trial"
+    ],
+    [
+      3,
+      "shrine"
+    ],
+    [
+      4,
+      "trial"
+    ],
+    [
+      4,
+      "shrine"
+    ]
+  ],
+  "elapsed": 590.5,
+  "visited": 55,
+  "deaths": 0,
+  "loots": 187,
+  "gear": 17,
+  "depth": 5
+}

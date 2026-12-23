@@ -1,7 +1,7 @@
 .art {
   display: inline-block;
   background-image: var(--atlas);
-  background-size: 800% 800%;
+  background-size: 1600% 1600%;
   image-rendering: pixelated;
   background-repeat: no-repeat;
   pointer-events: none;

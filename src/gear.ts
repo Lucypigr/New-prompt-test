@@ -1,3 +1,4 @@
+import { isActive, activeIndex, supportIndex, activeIds } from './codex'
 import { img, effect, packed } from './art'
 import { cost, skills, supports, compatible, directDamage, type Build } from './combat'
 import { realm } from './realms'
@@ -28,7 +29,7 @@ const btn = (cmd: string, txt: string, on = false, disabled = false, extra = '')
 const tone = (it: Item) => (it.relic ? '#72e8d4' : colors[it.rarity])
 function desc(it: Item) {
   const n = it.gem!
-  const info = n < 8 ? skills[n] : supports[n - 8]
+  const info = isActive(n) ? skills[activeIndex(n)] : supports[supportIndex(n)]
   return '<div class="effect">' + img(effect(n)) + '<span>' + esc(info.desc) + '</span></div>'
 }
 const hot = 'QER'
@@ -42,8 +43,9 @@ function chain(it: Item, focus = -1, interactive = false) {
     it.sockets
       .map((s, i) => {
         const wire = i && s.group === it.sockets[i - 1].group ? '<i></i>' : i ? '<u></u>' : ''
-        const lead = it.sockets.find((t) => t.group === s.group && (t.gem?.gem ?? 99) < 8)?.gem
-        const off = s.gem && s.gem.gem! >= 8 && (!lead || !compatible(lead.gem!, s.gem.gem! - 8))
+        const lead = it.sockets.find((t) => t.group === s.group && isActive(t.gem?.gem))?.gem
+        const off =
+          s.gem && !isActive(s.gem.gem) && (!lead || !compatible(activeIndex(lead.gem), supportIndex(s.gem.gem)))
         const dot = `<span class="${off ? 'dormant' : s.gem ? 'filled' : ''}" data-type="${s.type}" title="${s.type}孔">${s.gem ? img(artId(s.gem)) : s.type}</span>`
         return wire + (interactive ? btn('socket:' + i, dot, i === focus) : dot)
       })
@@ -75,7 +77,7 @@ function compare(it: Item, equipped: (Item | null)[], keys: string[], level: num
   const lost = equipped[it.slot]
   const unbound = it.sockets
     .map((s, i) =>
-      s.gem && s.gem.gem! < 8 && !keys.includes(s.gem.id)
+      s.gem && isActive(s.gem.gem) && !keys.includes(s.gem.id)
         ? '<div>可指派 ' + summary(linked(it, i)) + '</div>'
         : '',
     )
@@ -89,7 +91,7 @@ function compare(it: Item, equipped: (Item | null)[], keys: string[], level: num
         chain(lost) +
         lost.sockets
           .map((s, i) =>
-            s.gem && s.gem.gem! < 8 ? '<div class="loss">卸下 ' + summary(linked(lost, i)) + '</div>' : '',
+            s.gem && isActive(s.gem.gem) ? '<div class="loss">卸下 ' + summary(linked(lost, i)) + '</div>' : '',
           )
           .join('') +
         (lost.legend !== undefined ? legends[lost.legend].desc : '') +
@@ -367,7 +369,7 @@ export class Gear extends Inventory {
       (gems
         ? '<div class="bindings">' +
           this.builds
-            .map((b, i) => '<span>' + hot[i] + (b.skill < 0 ? ' —' : img(effect(b.skill))) + '</span>')
+            .map((b, i) => '<span>' + hot[i] + (b.skill < 0 ? ' —' : img(effect(activeIds[b.skill]))) + '</span>')
             .join('') +
           '</div>'
         : fold('角色屬性', this.statsHTML())) +
@@ -477,11 +479,11 @@ export class Gear extends Inventory {
     const it = this.selected,
       s = it?.sockets[this.socket]
     if (!it || !s) return '<section>請先穿戴裝備，或在行囊選裝備後按「鑲嵌」。</section><section></section>'
-    const active = (s.gem?.gem ?? 99) < 8
+    const active = isActive(s.gem?.gem)
     const preview = this.stone ?? s.gem
     const list = this.bag
       .map((o, i) => ({ o, i }))
-      .filter(({ o }) => o.gem !== undefined && (s.type === '通' || (s.type === '主') === o.gem < 8))
+      .filter(({ o }) => o.gem !== undefined && (s.type === '通' || (s.type === '主') === isActive(o.gem)))
       .sort((a, b) => a.o.gem! - b.o.gem!)
     const shelf = list
       .map(({ o, i }, j) => {
@@ -498,12 +500,14 @@ export class Gear extends Inventory {
     const sample = this.stone
       ? { ...it, sockets: it.sockets.map((o, i) => (i === this.socket ? { ...o, gem: this.stone } : o)) }
       : it
-    const primary = sample.sockets.findIndex((o) => o.group === s.group && (o.gem?.gem ?? 99) < 8)
+    const primary = sample.sockets.findIndex((o) => o.group === s.group && isActive(o.gem?.gem))
     const b = primary < 0 ? undefined : linked(sample, primary)
     const row = this.keys.indexOf(s.gem?.id ?? '-')
     const worn = this.equipped.includes(it)
     const group = sample.sockets.filter((o) => o.group === s.group)
-    const inactive = group.filter((o) => o.gem && o.gem.gem! >= 8 && (!b || !compatible(b.skill, o.gem.gem! - 8)))
+    const inactive = group.filter(
+      (o) => o.gem && !isActive(o.gem.gem) && (!b || !compatible(b.skill, supportIndex(o.gem.gem))),
+    )
     const bind = !this.stone && active && worn && row >= 0 ? '<kbd>' + hot[row] + '</kbd>' : ''
     const actions =
       (s.gem ? btn('clear', '取下') : '') + (this.stone ? btn('link', s.gem ? '交換' : '鑲入', true) : '')

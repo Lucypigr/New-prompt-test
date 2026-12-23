@@ -1,3 +1,4 @@
+import { activeIds } from './codex'
 import { img, effect } from './art'
 import { cost, skills } from './combat'
 import { linked, slots } from './items'
@@ -43,7 +44,7 @@ export function loadout(gear: Gear, buttons: HTMLButtonElement[], reset: () => v
                 ? '移自 ' + keys[old]
                 : '交換 ' + keys[old]
         list.push(
-          `<button data-source="${slot}:${i}" data-skill="${b.skill}">${img(effect(b.skill))}<span>${skills[b.skill].name}<small>${slots[slot]} · 第 ${s.group + 1} 組　◇${cost(b)}</small></span><b>${badge}</b></button>`,
+          `<button data-source="${slot}:${i}" data-skill="${b.skill}">${img(effect(activeIds[b.skill]))}<span>${skills[b.skill].name}<small>${slots[slot]} · 第 ${s.group + 1} 組　◇${cost(b)}</small></span><b>${badge}</b></button>`,
         )
       })
     })

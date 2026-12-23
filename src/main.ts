@@ -1,10 +1,12 @@
+import { stations, drawGuild, guildReady, counter, omens } from './hall'
+import { activeIds, gemIds } from './codex'
 import { artId, gem } from './items'
 import { Display } from './display'
 import { realm, pattern, waves } from './realms'
 import './main.css'
 import { actor, actorReady } from './actors'
 import { sound, unlock, mute } from './audio'
-import { Combat, skills, cost } from './combat'
+import { Combat, skills, cost, compatible } from './combat'
 import { Gear } from './gear'
 import { sheet, cells, position, effect, img as artwork } from './art'
 import { loadout } from './loadout'
@@ -112,7 +114,19 @@ let stickX = 0,
   buffer = 0
 const held = new Map<string, number>(),
   keys = new Set<string>()
-const combat = new Combat((x, y, r) => walk(room, x, y, r, !room.cleared), killed, sound)
+const combat = new Combat(
+  (x, y, r) => {
+    if (
+      camp &&
+      !training &&
+      stations.some((s, i) => Math.abs(x - s.x) < (i < 2 ? 33 : 19) + r && Math.abs(y - s.y - 7) < 10 + r)
+    )
+      return false
+    return walk(room, x, y, r, !room.cleared)
+  },
+  killed,
+  sound,
+)
 const hero = () => combat.hero
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
 const atlas = new Image()
@@ -182,12 +196,183 @@ function drop(x: number, y: number, q: number, chest = false) {
   const item = q === 2 ? gear.relic(depth) : gear.roll(depth, q, chest)
   room.items.push({ x, y, item })
   if (chest || q === 2 || (q === 1 && Math.random() < 0.18)) {
-    const stone = gem(Math.floor(Math.random() * 20))
+    const stone = gem(gemIds[Math.floor(Math.random() * gemIds.length)])
     room.items.push({ x: x + (x > cx ? -19 : 19), y, item: stone })
   }
   if (item.rarity > 1) sound('loot')
 }
+let hard = false,
+  training = false,
+  lootCount = 0,
+  earned = 0,
+  recorded = false,
+  bargain = -1
+const contracts = [
+  ['燼債', '技能附帶延時火雷，施法多消耗 25% 能量。', 34],
+  ['冬饑', '首擊冰緩，命中冰緩可定身。生命再生與吸血歸零。', 35],
+  ['雷祭', '閃避後首擊引雷，敵人加速。', 26],
+  ['舊神', '命中附帶詛咒，受傷時額外失去 6 能量。', 20],
+] as const
+let offered = -1
+function contract() {
+  const offer = contracts[offered]
+  menu('沉沒契約', offer[0] + ' · ' + offer[1] + '\n本層有效。拒絕可拿取 2 餘燼。', [
+    [
+      '立約',
+      () => {
+        bargain = offered
+        offered = -1
+        say('契約 · ' + offer[0])
+      },
+    ],
+    [
+      '拒絕',
+      () => {
+        gear.embers += 2
+        earned += 2
+        gear.save()
+        offered = -1
+        say('所得 ◇2')
+      },
+    ],
+    ['稍後', () => {}],
+  ])
+}
+let choices: number[][] = [],
+  traits: number[] = [],
+  risks: number[] = []
+const claimed = new Set<number>()
+function record(result: string) {
+  if (camp || recorded) return
+  recorded = true
+  gear.record =
+    result +
+    ' · ' +
+    realm(depth).name +
+    ' ' +
+    depth +
+    'F' +
+    (hard ? ' · 殘酷' : '') +
+    '\n擊殺 ' +
+    kills +
+    '　拾取 ' +
+    lootCount +
+    '　餘燼 +' +
+    earned +
+    '　' +
+    Math.floor(runTime) +
+    ' 秒\n' +
+    traits.map((i) => omens[i][0]).join('、')
+  gear.save()
+}
+function station(i: number) {
+  sound('click')
+  if (i === 0 || i === 1) return counter(gear, menu, i === 0, () => open(i === 0 ? 'gems' : 'gear'))
+  if (i === 2) {
+    training = !training
+    combat.reset(cx, cy + 20)
+    combat.training = training
+    if (training)
+      for (const [x, y] of [
+        [360, 213],
+        [392, 187],
+        [412, 216],
+      ])
+        combat.spawn(0, x, y, 1)
+    say(training ? '試煉開始 · 點木樁結束' : '試煉結束')
+    return
+  }
+  if (i === 3)
+    return menu(
+      '冒險紀錄',
+      (gear.record || '尚未出發') + '\n庫存餘燼 ◇ ' + gear.embers + ' · 裝備與寶石永久保留',
+      [['返回', () => {}]],
+    )
+  menu('深淵之門', '殘酷 · 敵人升一級，額外精英，每房多得 1 餘燼。\n本層印記僅在此次冒險有效。', [
+    [
+      '標準出發',
+      () => {
+        hard = false
+        start()
+      },
+    ],
+    [
+      '殘酷出發',
+      () => {
+        hard = true
+        start()
+      },
+    ],
+    ['返回', () => {}],
+  ])
+}
+function draft() {
+  if (offered >= 0) return contract()
+  const ids = choices[0]?.filter((i) => !traits.includes(i))
+  const info =
+    (bargain >= 0 ? contracts[bargain][0] + ' · ' + contracts[bargain][1] + '\n' : '') +
+    '已啟用 · ' +
+    (traits.map((i) => omens[i][0]).join('、') || '無') +
+    '\n本層免費輔助，僅套用相容技能，重複不疊加。'
+  if (!ids) return menu('本層印記', info, [['返回', () => {}]])
+  const actions: [string, () => void][] = ids.map((i) => [
+    omens[i][0],
+    () => {
+      traits.push(i)
+      choices.shift()
+      choices = choices.filter((set) => set.some((j) => !traits.includes(j)))
+      say('獲得 ' + omens[i][0])
+    },
+  ])
+  menu('選擇印記', info + '\n' + ids.map((i) => omens[i][0] + ' · ' + omens[i][1]).join('\n'), [
+    ...actions,
+    ['稍後', () => {}],
+  ])
+}
+function bonusBuilds() {
+  if (!traits.length && bargain < 0) return gear.builds
+  return gear.builds.map((b) => {
+    const supports = b.supports.slice()
+    for (const i of traits) {
+      const n = omens[i][2]
+      if (!supports.includes(n) && compatible(b.skill, n)) supports.push(n)
+    }
+    if (bargain >= 0) {
+      const n = contracts[bargain][2]
+      if (!supports.includes(n) && compatible(b.skill, n)) supports.push(n)
+    }
+    return { ...b, supports, tax: bargain === 0, free: supports.length - b.supports.length }
+  })
+}
+function bounty() {
+  if (claimed.has(room.id)) return
+  claimed.add(room.id)
+  if (claimed.size === 2) offered = Math.floor(Math.random() * contracts.length)
+  const n = (hard ? 2 : 1) + (room.id === 8 ? 4 : risks[room.id] === 1 ? 2 : 0)
+  gear.embers += n
+  earned += n
+  gear.save()
+  if (risks[room.id] === 2) drop(cx, cy, 1, true)
+  if (room.id !== 8 && [1, 3, 5, 7].includes(claimed.size)) {
+    const available = omens
+      .map((_, i) => i)
+      .filter(
+        (i) =>
+          !traits.includes(i) &&
+          gear.builds.some((b) => compatible(b.skill, omens[i][2]) && !b.supports.includes(omens[i][2])),
+      )
+    const options: number[] = []
+    for (let j = 0; j < 3 && available.length; j++)
+      options.push(available.splice(Math.floor(Math.random() * available.length), 1)[0])
+    if (options.length) choices.push(options)
+  }
+}
 function base() {
+  record(won ? '通關' : dead ? '陣亡' : '撤離')
+  training = hard = false
+  traits = []
+  choices = []
+  offered = bargain = combat.contract = -1
   marks.length = 0
   camp = true
   gear.gift = 0
@@ -211,13 +396,21 @@ function setDepth() {
   show('more', gear.depth > 1)
   ;($('prev') as HTMLButtonElement).disabled = depth === 1
   ;($('more') as HTMLButtonElement).disabled = depth === gear.depth
-  $('hint').textContent = touch
-    ? '可先配置寶石與裝備　·　拖曳技能瞄準'
-    : 'WASD 移動　·　滑鼠瞄準　·　Q E R 施法　·　空白鍵閃避'
+  $('hint').textContent = '點設施互動 · 點傳送門選難度'
 }
 function start() {
+  record(won ? '通關' : '陣亡')
+  training = false
+  choices = []
+  traits = []
+  offered = bargain = combat.contract = -1
+  claimed.clear()
+  lootCount = earned = 0
+  recorded = false
+
   clear()
   rooms = dungeon(Math.random() * 4294967296)
+  risks = rooms.map((r) => (r.id === 0 || r.id === 8 || r.site || r.id === 3 ? 0 : Math.random() < 0.5 ? 1 : 2))
   kills = 0
   gear.gift = 0
   runTime = 0
@@ -240,6 +433,7 @@ function enter(id: number, from: number) {
   combat.reset(cx + dx * 188, cy + (dy < 0 ? -64 : dy > 0 ? 86 : 0))
   if (!walk(room, hero().x, hero().y, 7, true)) combat.reset(cx, cy)
   sound('portal')
+  if (risks[id]) say(risks[id] === 1 ? '獵團 · 每波額外精英，清場多得 2 餘燼' : '寶庫 · 清場後中央掉落裝備與寶石')
   if (hunt) say('懸賞 · 前四殺擊敗精英，阻止援軍')
   if (id === 0) say(realm(depth).intro)
   if (room.site) say(room.site === 'trial' ? '血色試煉 · 可選挑戰換取遺物' : realm(depth).site + ' · 清場後可祈福')
@@ -249,6 +443,11 @@ function spawnWave() {
   wave++
   if (room.id === 8) {
     combat.spawn(6, cx + (hero().x > cx ? -109 : 109), cy, depth)
+    if (hard) {
+      const boss = combat.enemies[0]
+      boss.hp = boss.maxHp *= 1.45
+      combat.spawn(realm(depth).pack[0], cx + 64, cy + 46, depth, true)
+    }
     sound('roar')
     return
   }
@@ -272,18 +471,28 @@ function spawnWave() {
     }
     if (!valid) continue
     const pack = realm(depth).pack
-    const k = pack[(room.group + n + wave * 3) % pack.length]
+    const k =
+      risks[room.id] === 1 && n === 2
+        ? Math.floor(Math.random() * 6)
+        : pack[(room.group + n + wave * 3) % pack.length]
     combat.spawn(
       k,
       x,
       y,
-      depth,
-      room.trial ? n < 2 : hunt > 0 ? n === 0 : (n === 0 && wave === 2 && room.id > 0) || (wave === 3 && n < 2),
+      depth + Number(hard),
+      (hard && n === 1) || (risks[room.id] === 1 && n === 2)
+        ? true
+        : room.trial
+          ? n < 2
+          : hunt > 0
+            ? n === 0
+            : (n === 0 && wave === 2 && room.id > 0) || (wave === 3 && n < 2),
     )
   }
 }
 const cleared = () => rooms.filter((r) => r.cleared && r.id < 8).length
 function finish() {
+  bounty()
   room.cleared = true
   heal(20, 36)
   if (room.id === 8) {
@@ -302,6 +511,7 @@ function finish() {
   else say(room.chest ? '封印解除　·　寶箱已解鎖' : '封印解除　·　沿青光前進')
 }
 function menu(title: string, info: string, choices: [string, () => void][]) {
+  $('counter')?.remove()
   clear()
   paused = true
   show('ui', false)
@@ -313,6 +523,7 @@ function menu(title: string, info: string, choices: [string, () => void][]) {
       const b = document.createElement('button')
       b.textContent = name
       b.onclick = () => {
+        $('counter')?.remove()
         paused = false
         show('dialog', false)
         clear()
@@ -330,7 +541,7 @@ function pause() {
     (camp ? '' : titles[room.id] + ' · ' + (gear.gift ? realm(depth).gift : '金菱祈福，紅菱試煉') + '\n') +
       '淨化六座廳室，再沿金色箭頭前往王座。\n長按連發，揮劍回能。連中兩劍後金光亮起，第三劍重斬。\n' +
       (touch ? '左側移動，右側拖曳瞄準。點按自動選敵。' : '左鍵揮劍　Q E R 技能　F 拾取　I 裝備　G 寶石') +
-      '\n角色、裝備與解鎖層數自動儲存。回營會重置本層。',
+      '\n角色、裝備與解鎖層數自動儲存。回廳會重置本層。',
     [
       ['繼續', () => {}],
       [
@@ -340,7 +551,7 @@ function pause() {
           pause()
         },
       ],
-      ['回營', base],
+      ['回廳', base],
     ],
   )
 }
@@ -378,7 +589,7 @@ function visit() {
     trial ? '血色試煉' : r.site,
     trial
       ? '再戰一波精英，獲得「' + r.relic + '」遺物。\n' + r.trait + '\n15 秒內再得一件裝備。也可直接領取寶箱。'
-      : '祈福效果持續至本層結束，或選擇裝備帶回營地。\n' + r.gift,
+      : '祈福效果持續至本層結束，或選擇裝備帶回大廳。\n' + r.gift,
     [
       [
         trial ? '接受試煉' : '祈福',
@@ -417,13 +628,18 @@ function contextual() {
     setText($('use'), s + (touch ? '' : '　F'))
     use = fn
   }
-  if (camp) return
+  if (camp) {
+    const j = stations.findIndex((s, i) => (!training || i === 2) && nearest(s.x, s.y) < 41)
+    if (j >= 0) action(stations[j].name, () => station(j))
+    return
+  }
   const drops = room.items.sort((a, b) => nearest(a.x, a.y) - nearest(b.x, b.y))
   const loot = drops[0]
   if (loot && nearest(loot.x, loot.y) < 48)
     action('拾取 ' + loot.item.name, () => {
       if (gear.take(loot.item)) {
         drops.splice(drops.indexOf(loot), 1)
+        lootCount++
         sound('loot')
         say('已拾取　' + loot.item.name)
       } else say('背包已滿，請整理裝備')
@@ -455,6 +671,7 @@ function contextual() {
           [
             '挑戰下一層',
             () => {
+              record('通關')
               depth++
               start()
             },
@@ -466,8 +683,11 @@ function contextual() {
 }
 function interact() {
   if (dead || paused) return
-  if (camp) start()
-  else {
+  if (camp) {
+    contextual()
+    if (use) use()
+    else if (!training) start()
+  } else {
     contextual()
     use?.()
   }
@@ -496,11 +716,13 @@ function update(dt: number) {
           : NaN
   const heldAction = Array.from(held.values()).at(-1) ?? -2
   const action = buffer > 0 ? queued : heldAction
-  combat.update(dt, { x: x / len, y: y / len, aim, action, dash }, stats, gear.builds)
+  combat.contract = bargain
+  combat.update(dt, { x: x / len, y: y / len, aim, action, dash }, stats, bonusBuilds())
   dash = false
   buffer -= dt
   if (combat.accepted) buffer = 0
   if (h.hp <= 0) {
+    record('陣亡')
     dead += dt
     if (dead > 0.86)
       menu(
@@ -511,7 +733,7 @@ function update(dt: number) {
           kills +
           '　·　淨化 ' +
           cleared() +
-          ' 座廳室\n保留經驗與裝備。閃避可穿過紅色預警。',
+          ' 座廳室\n保留經驗、裝備與餘燼。本層印記與契約重置。',
         [
           [
             '再次挑戰',
@@ -520,7 +742,7 @@ function update(dt: number) {
               start()
             },
           ],
-          ['回營整備', base],
+          ['回廳整備', base],
         ],
       )
     return
@@ -563,10 +785,12 @@ const knob = $('stick').firstElementChild as HTMLElement
 const keyActions: Record<string, number> = { KeyQ: 0, KeyE: 1, KeyR: 2, Digit1: 0, Digit2: 1, Digit3: 2 }
 function hold(id: string, action: number) {
   if (action >= 0 && gear.builds[action].skill < 0) {
-    say('空格 · 在寶石面板指派技能')
+    say('空格 · 點技能列旁的滑桿指派技能')
     return
   }
-  if (action >= 0 && hero().mp < cost(gear.builds[action])) say('能量不足　·　揮劍命中回能')
+  if (action >= 0 && gear.builds[action]?.supports.includes(13) && hero().hp <= 6) say('血契需要超過 6 生命')
+  else if (action >= 0 && hero().mp < cost(bonusBuilds()[action], hero().hp < gear.stats.hp * 0.5))
+    say('能量不足　·　揮劍命中回能')
   held.set(id, action)
   queued = action
   queuedAim = pointers.get(id)?.aim ?? NaN
@@ -591,13 +815,18 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (paused) {
+    if (k === 'Escape' && ($('counter') || ['稍後', '返回'].includes($('options').lastChild?.textContent ?? ''))) {
+      ;($('options').lastChild as HTMLElement).click()
+      return
+    }
     if (k === 'Escape' || k === 'Enter') ($('options').firstChild as HTMLElement)?.click()
     return
   }
   keys.add(k)
   if (k in keyActions) hold(k, keyActions[k])
   if (k === 'Space') dash = true
-  if (k === 'KeyF' || k === 'Enter') interact()
+  if (camp && k === 'Enter') training ? station(2) : start()
+  else if (k === 'KeyF' || k === 'Enter') interact()
   if (k === 'KeyI' || k === 'KeyG') open(k === 'KeyI' ? 'gear' : 'gems')
   if (k === 'Escape') pause()
 })
@@ -615,9 +844,10 @@ let campTap: { id: number; x: number; y: number } | undefined
 function campAction() {
   const x = mouseX + cameraX,
     y = mouseY + cameraY
-  if (Math.hypot(x - 219, y - 165) < 31) return () => open('gems')
-  if (Math.hypot(x - 409, y - 165) < 31) return () => open('gear')
-  if (Math.hypot(x - cx, y - 123) < 37) return start
+  const i = stations.findIndex(
+    (s) => Math.abs(x - s.x) < 40 && y >= s.y - (s.y === 160 ? 59 : 38) && y <= s.y + 26,
+  )
+  if (i >= 0 && (!training || i === 2)) return () => station(i)
 }
 window.addEventListener(
   'pointerdown',
@@ -637,13 +867,22 @@ canvas.onpointerup = (e) => {
   if (campTap?.id !== e.pointerId) return
   campTap = undefined
   point(e)
-  if (camp) campAction()?.()
+  if (camp) {
+    const act = campAction()
+    if (act)
+      setTimeout(() => {
+        if (camp && !paused && !gear.opened) act()
+      }, 30)
+  }
 }
 canvas.onpointerdown = (e) => {
   point(e)
   if (camp) {
     if (e.pointerType === 'touch') {
-      if (e.isPrimary && campAction()) campTap = { id: e.pointerId, x: e.clientX, y: e.clientY }
+      if (e.isPrimary && campAction()) {
+        e.preventDefault()
+        campTap = { id: e.pointerId, x: e.clientX, y: e.clientY }
+      }
       return
     }
     const action = campAction()
@@ -698,7 +937,7 @@ stick.onlostpointercapture = () => {
       dash = true
       return
     }
-    const directional = i > 0 && [0, 2, 4, 5, 7].includes(gear.builds[i - 1].skill)
+    const directional = i > 0 && ![-1, 1, 3, 6, 14, 17, 21, 23, 28].includes(gear.builds[i - 1].skill)
     const delay = e.pointerType === 'touch' && directional ? 105 : 0
     pointers.set(code, { action: i - 1, id: e.pointerId, ready: performance.now() + delay, aim: NaN })
     if (!delay) hold(code, i - 1)
@@ -726,7 +965,8 @@ stick.onlostpointercapture = () => {
   }
 })
 $('use').onclick = interact
-$('enter').onclick = start
+$('enter').onclick = () => (training ? station(2) : start())
+$('fate').onclick = draft
 $('prev').onclick = () => {
   depth--
   setDepth()
@@ -785,6 +1025,10 @@ function minimap() {
       map.fillStyle = '#131528'
       map.fillRect(x - 3, y - 2, 6, 4)
     }
+    if (!r.cleared && risks[r.id]) {
+      map.fillStyle = risks[r.id] === 1 ? '#ff9356' : '#9affe0'
+      map.fillRect(x - 2, y - 2, 4, 4)
+    }
     if (r.id === 3 && !r.cleared) {
       map.fillStyle = '#d487ff'
       map.fillRect(x - 2, y - 2, 4, 4)
@@ -831,7 +1075,7 @@ function hud() {
   $('map').style.opacity = h.y > 235 ? '.42' : '.92'
   $('title').style.opacity = !camp && h.y > 252 ? '.3' : '1'
   const title = camp
-    ? 'A B Y S S F A L L<small>永 墜 深 淵</small>'
+    ? '潮汐會館<small>冒 險 者 大 廳</small>'
     : '第 ' +
       depth +
       ' 層<small>' +
@@ -844,6 +1088,14 @@ function hud() {
     lastTitle = title
   }
   show('camp', camp)
+  if (camp) setText($('enter'), training ? '結束試煉' : realm(depth).name + '　·　第 ' + depth + ' 層')
+  if (training) setText($('hint'), '累積傷害 ' + Math.round(combat.dealt) + ' · 再點木樁結束')
+  if (camp && !training) setText($('hint'), '點設施互動 · 點傳送門選難度')
+  show('fate', !camp && (offered >= 0 || choices.length > 0 || traits.length > 0 || bargain >= 0))
+  setText(
+    $('fate'),
+    offered >= 0 ? '◇ 契約' : choices.length ? '✦ 選印記 ' + choices.length : '✦ 本層 ' + traits.length,
+  )
   show('map', !camp && room.id !== 8)
   show('toast', notice > 0)
   show('objective', !camp)
@@ -879,10 +1131,11 @@ function hud() {
   $('sword').classList.toggle('charged', combat.combo === 2)
   contextual()
   show('use', !!use)
+  const current = bonusBuilds()
   ;[...skillButtons, $('dash')].forEach((b, i) => {
     const cd = i === 3 ? combat.dashCd : combat.cds[i]
     if (i < 3) {
-      const build = gear.builds[i],
+      const build = current[i],
         img = b.querySelector<HTMLElement>('.art')!
       if (build.skill < 0) {
         if (img.hidden) return
@@ -897,12 +1150,12 @@ function hud() {
         img.hidden = false
         b.classList.remove('empty')
       }
-      if (img.dataset.art !== String(effect(build.skill))) {
-        img.dataset.art = String(effect(build.skill))
-        img.style.backgroundPosition = position(effect(build.skill))
+      if (img.dataset.art !== String(effect(activeIds[build.skill]))) {
+        img.dataset.art = String(effect(activeIds[build.skill]))
+        img.style.backgroundPosition = position(effect(activeIds[build.skill]))
         b.title = skills[build.skill].name
       }
-      img.style.opacity = h.mp < cost(build) ? '.34' : '1'
+      img.style.opacity = h.mp < cost(build, h.hp < st.hp * 0.5) ? '.34' : '1'
     }
     if (cd > 0) {
       const timer = (Math.ceil(cd * 10) / 10).toFixed(1)
@@ -930,6 +1183,7 @@ function draw(blend: number) {
     -cameraY + Math.round((Math.random() - 0.5) * combat.shake),
   )
   scenery(c, room, clock, depth, !room.cleared, camp)
+  if (camp) drawGuild(c, clock, h.x, h.y, training)
   if (!camp && room.cleared && !won) {
     const d = path()
     if (d >= 0) {
@@ -949,7 +1203,17 @@ function draw(blend: number) {
       c.fill()
       c.restore()
       if (!rooms[room.exits[d]].site && (room.exits[d] !== 3 || rooms[3].cleared))
-        label(c, room.exits[d] === 8 ? '王座' : '前進', x - dirs[d][0] * 32, y - dirs[d][1] * 32, '#ffe59c')
+        label(
+          c,
+          room.exits[d] === 8
+            ? '王座'
+            : rooms[room.exits[d]].cleared
+              ? '回廊'
+              : ['前進', '獵團 ◇3', '寶庫'][risks[room.exits[d]]],
+          x - dirs[d][0] * 32,
+          y - dirs[d][1] * 32,
+          '#ffe59c',
+        )
     }
     for (const [i, id] of room.exits.entries()) {
       if (id === 3 && !rooms[id].cleared) {
@@ -1140,7 +1404,7 @@ if (import.meta.env.DEV)
       path,
     },
   })
-Promise.all([actorReady, ready, atlas.decode()])
+Promise.all([guildReady, actorReady, ready, atlas.decode()])
   .then(() => {
     show('loading', false)
     hud()

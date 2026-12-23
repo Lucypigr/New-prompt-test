@@ -1,3 +1,4 @@
+import { spells, runes } from './codex'
 import { realm } from './realms'
 import { Effects, colors, tau, type Pt } from './combatFx'
 export type Stats = {
@@ -20,7 +21,7 @@ export type Stats = {
   area: number
   projectiles: number
 }
-export type Build = { skill: number; supports: number[] }
+export type Build = { skill: number; supports: number[]; free?: number; tax?: boolean }
 export const skills = [
   { name: '火焰彈', desc: '熾焰飛彈命中爆燃，留下灼傷。', tags: '投射 範圍 火', cd: 0.48, cost: 10 },
   { name: '冰爆', desc: '以自身為中心綻開冰刺，凍緩周圍敵人。', tags: '範圍 冰', cd: 1.08, cost: 17 },
@@ -30,6 +31,7 @@ export const skills = [
   { name: '震波', desc: '向前方連續震裂地面，大幅擊退敵人。', tags: '範圍 地裂', cd: 1.12, cost: 17 },
   { name: '幽魂召喚', desc: '召喚追獵幽魂近戰協擊 8 秒，最多三隻。', tags: '召喚 幽', cd: 3.5, cost: 22 },
   { name: '奧術射線', desc: '凝聚直線魔光，貫穿路徑上的所有敵人。', tags: '射線 奧', cd: 0.28, cost: 7 },
+  ...spells.map(([, name, desc, tags, cd, cost]) => ({ name, desc, tags, cd, cost })),
 ]
 export const supports = [
   { name: '多重投射', desc: '額外發射兩枚，單枚傷害降低 22%。' },
@@ -44,24 +46,54 @@ export const supports = [
   { name: '加速', desc: '縮短 26% 冷卻，投射物或幽魂速度加快。' },
   { name: '擊殺觸發', desc: '擊殺後以屍體為中心引爆同元素餘波。' },
   { name: '延遲爆炸', desc: '命中後 0.52 秒在落點產生二次爆炸。' },
+  ...runes.map(([, name, desc]) => ({ name, desc })),
 ]
 export function compatible(k: number, s: number) {
   if (!skills[k] || !supports[s]) return false
+  const tags = skills[k].tags
+  if ([16, 17, 33].includes(s)) return tags.includes('投射')
+  if (s === 21) return tags.includes('範圍')
+  if (s === 32) return tags.includes('雷')
+  if (s === 37) return /圖騰|召喚/.test(tags)
+  if (s === 38) return tags.includes('位移')
+  if (s === 15) return /圖騰|陷阱/.test(tags)
+  if (k >= 8) {
+    if ([0, 1, 3].includes(s)) return tags.includes('投射')
+    if (s === 4) return tags.includes('範圍')
+    if (s === 8) return tags.includes('持續')
+    if (s === 5 && tags.includes('位移')) return false
+  }
   if ([0, 1, 3].includes(s)) return k === 0 || k === 4
   if (s === 4) return [0, 1, 3, 5, 7].includes(k)
   return s !== 8 || ![5, 7].includes(k)
 }
 export function element(b: Build) {
-  return b.supports.includes(6) ? (b.skill === 1 ? 0 : 1) : b.skill
+  const e = spells[b.skill - 8]?.[7] ?? b.skill
+  return b.supports.includes(6) ? (e === 1 ? 0 : 1) : e
 }
 export function directDamage(b: Build, st: Stats) {
   if (!skills[b.skill]) return 0
   const bonus = [st.fire, st.cold, st.shock, 0, st.poison][element(b)] || 0
-  return [33, 36, 44, 14, 17, 31, 22, 24][b.skill] * st.damage * (1 + bonus) * (b.supports.includes(0) ? 0.78 : 1)
+  return (
+    (spells[b.skill - 8]?.[6] ?? [33, 36, 44, 14, 17, 31, 22, 24][b.skill]) *
+    (b.supports.includes(13) ? 1.32 : 1) *
+    (b.supports.includes(15) ? 0.7 : 1) *
+    st.damage *
+    (1 + bonus) *
+    (b.supports.includes(0) ? 0.78 : 1)
+  )
 }
-export function cost(b: Build) {
+export function cost(b: Build, low = false) {
   if (!skills[b.skill]) return 0
-  return Math.ceil(skills[b.skill].cost * (1 + 0.16 * b.supports.length))
+  return Math.ceil(
+    (b.tax ? 1.25 : 1) *
+      (b.supports.includes(39) && low ? 0.5 : 1) *
+      (b.supports.includes(21) ? 0.6 : 1) *
+      (b.supports.includes(22) ? 1.6 : 1) *
+      (b.supports.includes(13) ? 0.5 : 1) *
+      skills[b.skill].cost *
+      (1 + 0.16 * (b.supports.length - (b.free ?? 0))),
+  )
 }
 const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y)
 const dir = (a: Pt, b: Pt) => Math.atan2(b.y - a.y, b.x - a.x)
@@ -72,6 +104,8 @@ const wind = [0.46, 0.68, 0.76, 0.38, 0.91, 0.85, 1.05]
 const sound = ['fire', 'ice', 'bolt', 'spin', 'venom', 'shake', 'ghost', 'beam']
 let serial = 0
 class Unit {
+  root = 0
+  curse = 0
   readonly id = serial++
   hp = 100
   maxHp = 100
@@ -129,6 +163,8 @@ type Cast = {
   d: number
   e: number
   r: number
+  dashed?: boolean
+  used?: Set<number>
   volley?: Set<Unit>
   depth?: number
   arc?: boolean
@@ -142,6 +178,8 @@ type Shot = Pt & {
   src: Cast
   pierce: number
   enemy: boolean
+  turned: boolean
+  reflected: boolean
   split: boolean
 }
 type Input = { x: number; y: number; aim: number; action: number; dash: boolean }
@@ -172,6 +210,14 @@ class Grid {
   }
 }
 export class Combat {
+  private guard?: { z: Cast; left: number }
+  private shelter = 0
+  contract = -1
+  training = false
+  dealt = 0
+  private focus = 0
+  private focusKey = -1
+  private fields: (Pt & { z: Cast; left: number; tick: number })[] = []
   private casting = false
   hero = new Unit(-1, 0, 0)
   enemies: Unit[] = []
@@ -210,6 +256,13 @@ export class Combat {
     this.shots = []
     this.corpses = []
     this.events = []
+    this.fields = []
+    this.focus = 0
+    this.focusKey = -1
+    this.dealt = 0
+    this.training = false
+    this.guard = undefined
+    this.shelter = 0
     this.fx.clear()
     this.grid.cells.clear()
     this.lock = this.shake = this.dashCd = this.inv = this.freeze = this.dashBuffer = 0
@@ -226,9 +279,11 @@ export class Combat {
   }
   private starTime = 0
   private after(t: number, fn: () => void) {
+    if (this.events.length >= 192) return
     this.events.push({ t, fn })
   }
   private move(e: Unit, x: number, y: number) {
+    if (e.root > 0) return
     const r = e.kind === 6 ? 11 : 6
     if (this.walk(e.x + x, e.y, r)) e.x += x
     if (this.walk(e.x, e.y + y, r)) e.y += y
@@ -244,8 +299,17 @@ export class Combat {
   }
   private hurt(d: number, a: number, slow = false) {
     const h = this.hero
+    if (this.training) return
     if (this.inv > 0 || h.hp <= 0) return
+    if (this.guard) {
+      const { z } = this.guard
+      this.guard = undefined
+      this.inv = 0.3
+      this.blast(h, 75 * z.r, { ...z, d: z.d * 1.5 })
+      return
+    }
     d = Math.max(1, d * (1 - Math.min(0.8, this.stats.armor)))
+    if (this.contract === 3) h.mp = Math.max(0, h.mp - 6)
     h.hp = Math.max(0, h.hp - d)
     h.flash = 0.12
     this.inv = 0.46
@@ -268,17 +332,24 @@ export class Combat {
     const crit = !dot && Math.random() < st.crit + (relics & 8 && this.starTime > 0 ? 0.2 : 0)
     const forged = e.kind === 6 && e.level % 4 === 3 && !dot
     const tethered = e.kind === 6 && e.level % 4 === 2 && this.enemies.some((t) => t !== e && t.hp > 0)
-    const d =
-      z.d *
-      (!dot && pacts & 4 && this.hero.hp < st.hp / 2 ? 1.2 : 1) *
-      (!dot && relics & 2 && (e.tox > 0 || e.slow > 0) ? 1.18 : 1) *
-      (!dot && relics & 4 && (e.kind === 6 || e.elite) ? 1.14 : 1) *
-      (tethered ? 0.6 : e.exposed > 0 ? 1.45 : forged ? (e.slow > 0 ? 0.88 : 0.58) : 1) *
-      (e.kind === 6 && e.mode === 'wind' && e.cycle === 2 ? 0.58 : 1) *
-      (crit ? 1.95 : 1) *
-      (e.shock > 0 ? 1.24 : 1) *
-      (e.affix === 1 ? 0.74 : 1)
+    const burning = e.dot > 0
+    const execute = !dot && s.includes(27) && e.kind !== 6 && !e.elite && e.hp <= 0.15 * e.maxHp
+    const d = execute
+      ? e.hp
+      : z.d *
+        (e.curse > 0 ? 1.28 : 1) *
+        (s.includes(30) ? (dist(this.hero, e) > 90 ? 1.45 : 0.8) : 1) *
+        (!dot && pacts & 4 && this.hero.hp < st.hp / 2 ? 1.2 : 1) *
+        (!dot && relics & 2 && (e.tox > 0 || e.slow > 0) ? 1.18 : 1) *
+        (!dot && relics & 4 && (e.kind === 6 || e.elite) ? 1.14 : 1) *
+        (tethered ? 0.6 : e.exposed > 0 ? 1.45 : forged ? (e.slow > 0 ? 0.88 : 0.58) : 1) *
+        (e.kind === 6 && e.mode === 'wind' && e.cycle === 2 ? 0.58 : 1) *
+        (crit ? 1.95 : 1) *
+        (e.shock > 0 ? 1.24 : 1) *
+        (e.affix === 1 ? 0.74 : 1)
     const time = s.includes(8) ? 1.7 : 1
+    const chilled = e.slow > 0
+    this.dealt += d
     e.hp -= d
     if (!dot) {
       if (pacts & 1 && e.hp <= 0) this.hero.mp = Math.min(st.mp, this.hero.mp + 4)
@@ -298,12 +369,21 @@ export class Combat {
         e.poison = Math.min(e.poison + d * 0.36, e.poisonCap)
       }
       if (k < 0) this.hero.mp = Math.min(st.mp, this.hero.mp + (st.gift === 1 ? 11 : 6))
-      const drain = Math.min(d * st.leech, this.leechBudget)
+      const drain = this.contract === 1 ? 0 : Math.min(d * st.leech, this.leechBudget)
       this.hero.hp = Math.min(st.hp, this.hero.hp + drain)
       this.leechBudget -= drain
       const push = (k === 5 ? 185 : k < 0 ? (z.heavy ? 156 : 58) : 35) * (e.kind === 6 ? 0.08 : e.elite ? 0.42 : 1)
       e.vx = Math.cos(a) * push
       e.vy = Math.sin(a) * push
+      if (s.includes(12) && e.kind !== 6) {
+        e.vx = (this.hero.x - e.x) * 1.7
+        e.vy = (this.hero.y - e.y) * 1.7
+      }
+      if ((s.includes(23) || (s.includes(39) && this.hero.hp < st.hp * 0.5)) && e.kind !== 6) {
+        e.vx = Math.cos(a) * 185
+        e.vy = Math.sin(a) * 185
+        if (s.includes(23)) this.hero.mp = Math.max(0, this.hero.mp - 1)
+      }
       e.flash = 0.09
       this.fx.burst(e.x, e.y - 10, z.e, crit ? 13 : 5, a, 2.8)
       this.fx.put(
@@ -342,6 +422,50 @@ export class Combat {
       }
       if (procs) {
         const mark = { x: e.x, y: e.y }
+        // Secondary bursts lose all links. A shared token set spans a volley and its repeats.
+        const once = (id: number) => {
+          if (!s.includes(id) || !z.used || z.used.has(id)) return false
+          z.used.add(id)
+          return true
+        }
+        const h = this.hero
+        const secondary = (element: number, rate: number, delay: number, radius: number) => {
+          this.fx.put('ring', mark.x, mark.y, 0, radius, element, delay)
+          this.after(delay, () =>
+            this.blast(mark, radius, { ...z, s: [], k: 30, d: z.d * rate, e: element }, false),
+          )
+        }
+        if (e.kind !== 6 && once(18)) e.root = 0.8
+        if (burning && once(19)) {
+          e.dot = e.dps = 0
+          secondary(1, 0.64, 0.08, 38)
+        }
+        if (e.curse > 0 && once(24)) {
+          e.curse = 0
+          h.mp = Math.min(st.mp, h.mp + 12)
+        }
+        if (once(20)) e.curse = 2
+        if (z.dashed && once(26)) secondary(2, 0.85, 0.09, 29)
+        if (h.mp >= 3 && once(28)) {
+          h.mp -= 3
+          secondary(4, 0.42, 0.08, 12)
+        }
+        if (e.tox > 0 && once(29)) h.hp = Math.min(st.hp, h.hp + 4)
+        if (dist(h, e) < 52 && this.shelter <= 0 && once(31)) {
+          this.inv = Math.max(this.inv, 0.18)
+          this.shelter = 2
+        }
+        if (z.e === 2 && once(32)) this.shootRadialFriendly(e, z)
+        if (once(34)) secondary(0, 0.65, 0.7, 42)
+        if (once(35)) {
+          if (chilled && e.kind !== 6) e.root = 0.6
+          e.slow = 1.2
+        }
+        if (chilled && s.includes(14) && !z.used?.has(14)) {
+          z.used?.add(14)
+          e.slow = 0
+          this.after(0.06, () => this.blast(mark, 44 * z.r, { ...z, s: [], d: d * 0.55, e: 2 }, false))
+        }
         if (s.includes(11)) {
           this.fx.put('ring', e.x, e.y, 0, 14, z.e, 0.52)
           this.after(0.52, () => this.blast(mark, 36 * z.r, { ...z, d: z.d * 0.61 }, false))
@@ -362,6 +486,10 @@ export class Combat {
           }
         }
       }
+    }
+    if (this.training) {
+      e.hp = e.maxHp
+      return
     }
     if (e.hp <= 0 && e.mode !== 'dead') {
       e.set('dead', 0.49)
@@ -388,18 +516,25 @@ export class Combat {
       if (this.line(p, dir(p, e), dist(p, e)) >= dist(p, e) - 4) this.hit(e, z, dir(p, e), proc)
   }
   private shoot(p: Pt, a: number, speed: number, z: Cast, enemy = false, split = false) {
+    if (this.shots.length >= (enemy ? 160 : 112)) return
     const s = this.pool.pop() ?? ({ hit: new Set<Unit>() } as Shot)
     s.hit.clear()
     s.x = p.x
     s.y = p.y
     s.a = a
-    s.speed = speed
+    s.turned = s.reflected = false
+    s.speed = speed * (z.s.includes(16) ? 0.85 : 1)
     s.src = z
     s.life = enemy ? 2.6 : 1
     s.enemy = enemy
     s.split = split
-    s.pierce = (z.k === 4 ? 1 : 0) + (z.s.includes(1) ? 3 : 0)
+    s.pierce = (z.k === 27 ? 5 : z.k === 4 ? 1 : 0) + (z.s.includes(1) ? 3 : 0)
     this.shots.push(s)
+    return s
+  }
+  private shootRadialFriendly(p: Unit, z: Cast) {
+    for (let i = 0; i < 4; i++)
+      this.shoot(p, (i * Math.PI) / 2, 155, { ...z, s: [], k: 30, d: z.d * 0.26 }, false, true)?.hit.add(p)
   }
   private shootRadial(p: Pt, count: number, d: number, a: number) {
     for (let j = 0; j < count; j++) this.shoot(p, a + (j * tau) / count, 76, { k: 8, d, e: 8, s: [], r: 1 }, true)
@@ -409,7 +544,8 @@ export class Combat {
       { k, s, r, d, e } = z
     if (h.hp <= 0) return
     const speed = s.includes(9) ? 1.32 : 1,
-      time = s.includes(8) ? 1.7 : 1
+      time = (s.includes(8) ? 1.7 : 1) * (s.includes(37) ? 0.7 : 1)
+    if (s.includes(17)) this.shoot(h, a + Math.PI, 195, { ...z, d: d * 0.7 }, false, true)
     if (k < 0) {
       const targets = this.grid
         .near(h, 49 * r)
@@ -424,7 +560,8 @@ export class Combat {
       if (z.heavy) this.fx.put('arc', h.x, h.y - 9, a, 35 * r, 3, 0.25)
       this.fx.put('arc', h.x, h.y - 9, a, 43 * r, e, 0.2)
       for (const t of targets) this.hit(t, z, dir(h, t))
-    } else if (k === 0 || k === 4) {
+    } else if (k >= 8) this.invoke(a, z, time)
+    else if (k === 0 || k === 4) {
       z.volley = new Set()
       const count = (k === 4 ? 2 : 1) + (s.includes(0) ? 2 : 0) + this.stats.projectiles
       for (let i = 0; i < count; i++)
@@ -475,12 +612,242 @@ export class Combat {
           this.hit(t, z, a)
     }
   }
+  private invoke(a: number, z: Cast, time: number) {
+    const h = this.hero,
+      { k, r, e, s } = z
+    const point = (dist: number, angle = a) => offset(h, angle, this.line(h, angle, dist))
+    if (k === 8 || k === 9) {
+      for (const angle of s.includes(15) ? [a - 0.36, a + 0.36] : [a]) {
+        if (this.fields.length >= 8) this.fields.shift()
+        this.fields.push({ ...point(53, angle), z, left: 4 * time, tick: 0.12 })
+      }
+    }
+    if (k === 10) {
+      const from = { x: h.x, y: h.y }
+      for (let i = 0; i < 16; i++) {
+        const next = offset(h, a, 4)
+        if (!this.walk(next.x, next.y, 6)) break
+        this.move(h, next.x - h.x, next.y - h.y)
+      }
+      const len = dist(from, h)
+      this.fx.put('beam', from.x, from.y - 10, a, len, e, 0.19)
+      for (const t of this.grid.near(from, len + 8))
+        if (Math.cos(dir(from, t) - a) > 0 && Math.abs(Math.sin(dir(from, t) - a)) * dist(t, from) < 14 * r)
+          this.hit(t, z, a)
+      if (s.includes(38)) this.blast(from, 36, { ...z, d: z.d * 0.65 }, false)
+      this.blast(h, 32 * r, z)
+    }
+    if (k === 11) {
+      const len = this.line(h, a, 192)
+      for (const delta of [-1, 0, 1])
+        this.fx.put('beam', h.x, h.y - 10 + delta * (1 + this.focus), a, len, delta ? e : 2, 0.19)
+      for (const t of this.grid.near(h, len + 4))
+        if (Math.cos(dir(h, t) - a) > 0 && Math.abs(Math.sin(dir(h, t) - a)) * dist(t, h) < (8 + this.focus) * r)
+          this.hit(t, z, a)
+    }
+    const targets = (p: Pt, radius: number) =>
+      this.grid
+        .near(p, radius)
+        .filter((t) => this.line(p, dir(p, t), dist(p, t)) >= dist(p, t) - 4)
+        .sort((a, b) => dist(p, a) - dist(p, b))
+    if (k === 12) {
+      for (const [i, distance] of [42, 84, 126].entries()) {
+        const mark = point(distance)
+        this.fx.put('ring', mark.x, mark.y, 0, 32 * r, e, 0.2 + i * 0.16)
+        this.after(0.2 + i * 0.16, () => {
+          this.fx.put('beam', mark.x - 35, mark.y - 65, 1.08, 72, e, 0.15)
+          this.blast(mark, 32 * r, z)
+        })
+      }
+    }
+    if ([13, 14, 19, 20, 25].includes(k)) {
+      const angles = k === 20 ? [-0.58, 0, 0.58] : [0]
+      for (const u of angles)
+        for (const v of s.includes(15) ? [-0.24, 0.24] : [0]) {
+          if (this.fields.length >= 8) this.fields.shift()
+          this.fields.push({
+            ...point(k === 14 ? 0 : 61, a + u + v),
+            z,
+            left: (k === 14 ? 3 : 4) * time,
+            tick: 0.13,
+          })
+        }
+    }
+    if (k === 15) {
+      const p = point(66)
+      this.fx.put('ring', p.x, p.y, 0, 62 * r, e, 0.46)
+      for (const t of targets(p, 62 * r)) {
+        t.curse = 3 * time
+        this.fx.put('bolt', t.x - 7, t.y - 24, 0.45, 16, e, 0.4)
+        this.hit(t, z, a)
+      }
+    }
+    if ([16, 21, 26, 27].includes(k)) {
+      if (k === 26) {
+        const origin = { x: h.x, y: h.y }
+        for (let i = 0; i < 12; i++) {
+          const n = offset(h, a, -4)
+          if (!this.walk(n.x, n.y, 6)) break
+          this.move(h, n.x - h.x, n.y - h.y)
+        }
+        this.fx.put('arc', h.x, h.y - 8, a, 29, e, 0.23)
+        if (s.includes(38)) this.blast(origin, 36, { ...z, d: z.d * 0.65 }, false)
+      }
+      const m =
+        (k === 16 ? 5 : k === 21 ? 8 : k === 26 ? 3 : 1) + Number(s.includes(0)) * 2 + this.stats.projectiles
+      z.volley = new Set()
+      for (let i = 0; i < m; i++) {
+        const theta = k === 21 ? (i * tau) / m : Math.ceil(i / 2) * (i % 2 ? 1 : -1) * (k === 16 ? 0.26 : 0.17)
+        this.shoot(h, a + theta, (k === 27 ? 245 : 200) * (s.includes(9) ? 1.32 : 1), z)
+      }
+    }
+    if (k === 17) {
+      const g = new Unit(7, h.x, h.y)
+      g.life = 7 * time
+      g.src = z
+      g.wait = 0.12
+      if (this.ghosts.length >= 3) this.ghosts.shift()
+      this.ghosts.push(g)
+      this.fx.put('spin', g.x, g.y - 12, a, 24, e, 0.35)
+    }
+    if (k === 18) {
+      const p = targets(h, 158).find((t) => Math.cos(dir(h, t) - a) > 0.64) ?? point(110)
+      const mark = { x: p.x, y: p.y }
+      this.fx.put('ring', p.x, p.y, 0, 45 * r, e, 0.5)
+      this.after(0.5, () => {
+        for (const dx of [-6, 0, 6]) this.fx.put('beam', mark.x + dx, mark.y, -Math.PI / 2, 150, e, 0.38)
+        this.blast(mark, 45 * r, z)
+        this.shake = 3
+      })
+    }
+    if ([22, 23, 24].includes(k)) {
+      const radius = (k === 22 ? 104 : k === 23 ? 61 : 51) * r
+      this.fx.put(k === 23 ? 'spin' : 'arc', h.x, h.y - 9, a, radius, e, 0.25)
+      if (k === 24) {
+        this.guard = { left: time, z }
+        this.fx.put('ring', h.x, h.y, 0, 25, 9, 0.45)
+      }
+      for (const t of targets(h, radius)) {
+        if (k !== 23 && Math.cos(dir(h, t) - a) < 0.22) continue
+        let add = 0
+        if (k === 22) {
+          t.curse = 1.8 * time
+          this.fx.put('beam', h.x, h.y - 10, dir(h, t), dist(h, t), 6, 0.28)
+        }
+        if (k === 23 && t.tox > 0) {
+          add = Math.min(z.d * 2, t.poison * t.tox)
+          t.tox = t.poison = t.poisonCap = 0
+          h.hp = Math.min(this.stats.hp, h.hp + 3)
+          this.fx.burst(t.x, t.y, 4, 14)
+        }
+        this.hit(t, { ...z, d: z.d + add }, dir(h, t))
+        if (k === 22 && t.kind !== 6) {
+          t.vx = (h.x - t.x) * 2.6
+          t.vy = (h.y - t.y) * 2.6
+        }
+      }
+    }
+    if (k === 28) {
+      this.blast(h, 80 * r, z)
+      for (const corpse of this.corpses.filter((t) => dist(h, t) < 130).slice(-5)) {
+        this.fx.put('bolt', corpse.x, corpse.y, -Math.PI / 2, 40, e, 0.33)
+        this.after(0.15, () => this.blast(corpse, 41 * r, { ...z, d: z.d * 0.7 }, false))
+      }
+    }
+    if (k === 29) {
+      const ts = targets(h, 165)
+        .filter((t) => Math.cos(dir(h, t) - a) > 0.12)
+        .slice(0, this.focus || 1)
+      if (!ts.length) this.fx.put('bolt', h.x, h.y - 10, a, 82, e, 0.14)
+      for (const t of ts) {
+        this.fx.put('bolt', h.x, h.y - 10, dir(h, t), dist(h, t), e, 0.23)
+        this.hit(t, z, a)
+      }
+    }
+  }
+  private pulse(dt: number) {
+    for (let i = this.fields.length - 1; i >= 0; i--) {
+      const f = this.fields[i],
+        z = f.z
+      if ((f.left -= dt) <= 0) {
+        this.fields.splice(i, 1)
+        continue
+      }
+      if ((f.tick -= dt) > 0) continue
+      f.tick = 0.1
+      if (z.k >= 13) {
+        if (z.k === 14) {
+          f.x = this.hero.x
+          f.y = this.hero.y
+        }
+        const radius = ({ 13: 54, 14: 58, 19: 78, 20: 35, 25: 64 } as Record<number, number>)[z.k] * z.r
+        const list = this.grid.near(f, radius).filter((t) => this.line(f, dir(f, t), dist(f, t)) >= dist(f, t) - 4)
+        if (z.k === 20) {
+          if (list.length) {
+            const mines = this.fields.filter((o) => o.z === z)
+            for (const mine of mines) {
+              mine.left = 0
+              this.blast(mine, 43 * z.r, z)
+            }
+          }
+          continue
+        }
+        f.tick = (z.k === 25 ? 0.65 : 0.5) * (z.s.includes(37) ? 0.7 : 1)
+        this.fx.put(z.k === 25 ? 'ice' : z.k === 14 ? 'spin' : 'ring', f.x, f.y - 4, this.time, radius, z.e, 0.44)
+        for (const t of list) {
+          this.hit(t, z, dir(f, t))
+          if (z.k === 19 && t.kind !== 6) {
+            t.vx = (f.x - t.x) * 2.9
+            t.vy = (f.y - t.y) * 2.9
+          }
+        }
+        continue
+      }
+      const list = this.grid
+        .near(f, z.k === 8 ? 135 : 39 * z.r)
+        .filter((t) => this.line(f, dir(f, t), dist(f, t)) >= dist(f, t) - 4)
+        .sort((a, b) => dist(a, f) - dist(b, f))
+      if (!list.length) continue
+      if (z.k === 8) {
+        const t = list[0]
+        f.tick = z.s.includes(37) ? 0.35 : 0.5
+        this.fx.put('bolt', f.x, f.y - 14, dir(f, t), dist(f, t), z.e, 0.19)
+        this.hit(t, z, dir(f, t))
+        this.sound('spark')
+      } else {
+        for (const t of list) if (t.kind !== 6) t.root = 1
+        this.blast(f, 56 * z.r, z)
+        this.fields.splice(i, 1)
+        this.sound('ice')
+      }
+    }
+  }
   private updateShot(b: Shot, dt: number) {
     const z = b.src
     b.life -= dt
+    if (z.k === 27 && !b.turned && b.life < 0.5) {
+      b.turned = true
+      b.a = dir(b, this.hero)
+      b.hit.clear()
+      b.src = { ...z, volley: new Set() }
+    }
+    if (z.s.includes(16) && !b.turned) {
+      const n = this.grid
+        .near(b, 100)
+        .filter((t) => !b.hit.has(t))
+        .sort((a, c) => dist(a, b) - dist(c, b))[0]
+      if (n) b.a += Math.sin(dir(b, n) - b.a) * dt * 6
+    }
     b.x += Math.cos(b.a) * dt * b.speed
     b.y += Math.sin(b.a) * dt * b.speed
     if (!this.walk(b.x, b.y, 2)) {
+      if (!b.reflected && z.s.includes(33)) {
+        b.reflected = true
+        b.x -= Math.cos(b.a) * dt * b.speed
+        b.y -= Math.sin(b.a) * dt * b.speed
+        b.a += Math.PI
+        return
+      }
       b.life = 0
       this.fx.burst(b.x, b.y - 10, z.e, 6)
       return
@@ -506,8 +873,7 @@ export class Combat {
       if (!b.split && z.s.includes(3)) {
         b.split = true
         for (const a of [-0.55, 0.55]) {
-          this.shoot(b, b.a + a, b.speed, { ...z, d: z.d * 0.58 }, false, true)
-          this.shots[this.shots.length - 1].hit.add(e)
+          this.shoot(b, b.a + a, b.speed, { ...z, d: z.d * 0.58 }, false, true)?.hit.add(e)
         }
       }
       if (b.pierce-- <= 0) {
@@ -633,7 +999,7 @@ export class Combat {
       if (k === 6 || k === 2 || k === 5) this.sound('warning')
       return
     }
-    const pace = [32, 23, 37, 53, 24, 22, 31][k] * (1 + 0.05 * (e.level - 1))
+    const pace = (this.contract === 2 ? 1.25 : 1) * [32, 23, 37, 53, 24, 22, 31][k] * (1 + 0.05 * (e.level - 1))
     let toward = d > range[k] * 0.86 || this.line(e, a, d) < d - 5 ? 1 : (k === 1 || k === 4) && d < 79 ? -1 : 0
     let x = Math.cos(a) * toward,
       y = Math.sin(a) * toward
@@ -694,11 +1060,21 @@ export class Combat {
       h.mode = 'dead'
       return
     }
-    h.hp = Math.min(stats.hp, h.hp + stats.regen * dt)
+    h.hp = Math.min(stats.hp, h.hp + (this.contract === 1 ? 0 : stats.regen) * dt)
     h.mp = Math.min(stats.mp, h.mp + 11 * dt)
     this.leechBudget = Math.min(5, this.leechBudget + dt * 3)
     h.maxHp = stats.hp
     this.grid.build(this.enemies)
+    if (this.guard && (this.guard.left -= dt) <= 0) this.guard = undefined
+    this.shelter -= dt
+    this.pulse(dt)
+    if (
+      input.action !== this.focusKey ||
+      (this.cds[input.action] === 0 &&
+        this.lock <= 0 &&
+        h.mp < cost(builds[input.action] ?? { skill: -1, supports: [] }, h.hp < stats.hp * 0.5))
+    )
+      this.focus = 0
     for (let i = 0; i < 3; i++) this.cds[i] = Math.max(0, this.cds[i] - dt)
     if (h.timer <= 0) h.mode = 'idle'
     const moving = Math.hypot(input.x, input.y) > 0.06
@@ -735,25 +1111,52 @@ export class Combat {
         const b = builds[input.action],
           skill = b ? skills[b.skill] : undefined
         const basic = input.action === -1
-        if (basic || (skill && this.cds[input.action] === 0 && h.mp >= cost(b))) {
+        if (
+          basic ||
+          (skill &&
+            this.cds[input.action] === 0 &&
+            h.mp >= cost(b, h.hp < stats.hp * 0.5) &&
+            (!b.supports.includes(13) || h.hp > 6))
+        ) {
           const k = basic ? -1 : b.skill,
             s = basic ? [] : [...b.supports]
           const e = basic ? 9 : element(b)
           this.accepted = true
           const heavy = basic && this.combo === 2
           const d = basic ? (heavy ? 32 : 19) * stats.damage : directDamage(b, stats)
-          const z = { k, s, d, e, heavy, r: (heavy ? 1.23 : 1) * stats.area * (s.includes(4) ? 1.4 : 1) }
+          const paid = basic ? 0 : cost(b, h.hp < stats.hp * 0.5)
+          if (s.includes(13)) h.hp -= 6
+          if (s.includes(36) && this.ghosts.length) {
+            const ally = this.ghosts.shift()!
+            this.blast(ally, 66, { k: 30, s: [], d: d * 1.25, r: 1, e: 6 }, false)
+          }
+          this.focusKey = input.action
+          this.focus = k === 11 || k === 29 ? Math.min(4, this.focus + 1) : 0
+          const z: Cast = {
+            k,
+            s,
+            dashed: this.starTime > 0,
+            d:
+              d *
+              (s.includes(25) ? (moving ? 0.75 : 1.45) : 1) *
+              (k === 11 ? 1 + Math.max(0, this.focus - 1) * 0.33 : 1),
+            e,
+            heavy,
+            used: new Set(),
+            r: (s.includes(21) ? 0.65 : 1) * (heavy ? 1.23 : 1) * stats.area * (s.includes(4) ? 1.4 : 1),
+          }
           this.casting = !basic
           h.a = aim
           h.set('attack', (heavy ? 0.34 : 0.25) / stats.haste)
           this.lock = (basic ? (heavy ? 0.43 : 0.3) : 0.22) / stats.haste
           if (!basic) {
-            this.cds[input.action] = (skill!.cd / stats.haste) * (s.includes(9) ? 0.74 : 1)
-            h.mp -= cost(b)
+            this.cds[input.action] =
+              (skill!.cd / stats.haste) * (s.includes(22) ? 0.6 : 1) * (s.includes(9) ? 0.74 : 1)
+            h.mp -= paid
           }
-          this.sound(basic ? (heavy ? 'cleave' : 'slash') : sound[k])
+          this.sound(basic ? (heavy ? 'cleave' : 'slash') : (sound[k] ?? 'rune' + k))
           this.after(dt + (basic ? (heavy ? 0.136 : 0.08) : 0.065) / stats.haste, () => this.cast(aim, z))
-          if (s.includes(5)) this.after(0.29, () => this.cast(aim, { ...z, d: d * 0.62 }))
+          if (s.includes(5)) this.after(0.29, () => this.cast(aim, { ...z, d: z.d * 0.62 }))
         }
       }
     }
@@ -786,14 +1189,19 @@ export class Combat {
       const n = this.grid.near(g, 198).sort((a, b) => dist(g, a) - dist(g, b))[0]
       const t = n ?? h
       g.a = dir(g, t)
-      g.move = dist(g, t) > 25
+      g.move = dist(g, t) > (z.k === 17 && n ? 135 : 25)
       if (g.move) {
         const step = dt * (z.s.includes(9) ? 171 : 117)
         g.x += step * Math.cos(g.a)
         g.y += step * Math.sin(g.a)
       } else if (n && g.wait <= 0) {
         g.set('attack', 0.24)
-        g.wait = 0.64
+        g.wait = (z.k === 17 ? 0.8 : 0.64) * (z.s.includes(37) ? 0.7 : 1)
+        if (z.k === 17) {
+          this.shoot(g, g.a, 248, z)
+          this.fx.put('ring', g.x, g.y - 9, 0, 13, 6, 0.22)
+          continue
+        }
         this.fx.put('arc', g.x, g.y - 8, g.a, 26, z.e, 0.23)
         this.hit(n, z, g.a)
       }
@@ -804,6 +1212,20 @@ export class Combat {
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i]
       if (!e) continue
+      if (this.training) {
+        e.flash -= dt
+        e.slow -= dt
+        e.shock -= dt
+        e.curse -= dt
+        this.dealt += Math.min(dt, Math.max(0, e.dot)) * e.dps + Math.min(dt, Math.max(0, e.tox)) * e.poison
+        e.tox -= dt
+        e.dot -= dt
+        if (e.tox <= 0) e.poison = e.poisonCap = 0
+        if (e.dot <= 0) e.dps = 0
+        continue
+      }
+      e.root -= dt
+      e.curse -= dt
       if (e.hp > 0) this.enemy(e, dt)
       if (e.hp <= 0) {
         this.enemies.splice(i, 1)
@@ -827,6 +1249,58 @@ export class Combat {
     blend = 0,
   ) {
     c.save()
+    for (const f of this.fields) {
+      c.save()
+      c.translate(Math.round(f.x), Math.round(f.y))
+      c.strokeStyle = colors[f.z.e]
+      c.fillStyle = colors[f.z.e]
+      const bob = Math.round(2 * Math.sin(this.time * 6))
+      if (f.z.k === 20) {
+        c.fillStyle = '#4d1426'
+        c.fillRect(-7, -5, 14, 10)
+        c.fillStyle = '#ff9e3f'
+        c.fillRect(-5, -6, 10, 2)
+        c.fillRect(-2, -4 + bob, 4, 5)
+      } else if (f.z.k === 8 || f.z.k === 25) {
+        c.fillStyle = '#161322'
+        c.fillRect(-5, -23 + bob, 10, 22)
+        c.fillStyle = '#c79150'
+        c.fillRect(-4, -12, 8, 3)
+        c.fillRect(-7, -3, 14, 3)
+        c.fillStyle = colors[f.z.e]
+        c.fillRect(-2, -23 + bob, 4, 8)
+        c.fillRect(-7, -22 + bob, 2, 6)
+        c.fillRect(5, -22 + bob, 2, 6)
+      } else {
+        if (f.z.k === 13) {
+          c.globalAlpha = 0.26
+          c.beginPath()
+          c.ellipse(0, 0, 51 * f.z.r, 36 * f.z.r, 0, 0, tau)
+          c.fill()
+          c.globalAlpha = 0.8
+          for (let j = 0; j < 9; j++) {
+            const x = Math.sin(j * 9) * 39,
+              y = Math.cos(j * 7) * 20 - ((j * 13 + this.time * 23) % 16)
+            c.strokeRect(Math.round(x), Math.round(y), 3, 3)
+          }
+        } else if (f.z.k === 19 || f.z.k === 14) {
+          c.rotate(this.time * (f.z.k === 19 ? -3 : 2))
+          for (let i = 0; i < 6; i++) {
+            c.rotate(tau / 6)
+            c.fillRect(23 + bob, 0, 4, 3)
+            c.beginPath()
+            c.arc(0, 0, 30 + bob, 0, 0.55)
+            c.stroke()
+          }
+        } else {
+          c.rotate(this.time)
+          c.strokeRect(-13, -13, 26, 26)
+          c.rotate(0.785)
+          c.strokeRect(-10, -10, 20, 20)
+        }
+      }
+      c.restore()
+    }
     for (const e of this.enemies) {
       if (e.kind === 6 && e.level % 4 === 2) {
         for (const guard of this.enemies)
@@ -930,6 +1404,11 @@ export class Combat {
         mode !== 'dead' && e.flash > 0.043,
       )
       c.globalAlpha = 1
+      if (e.curse > 0) {
+        c.fillStyle = '#dca5ff'
+        c.fillRect(e.x - 4, e.y - 32, 9, 2)
+        c.fillRect(e.x - 1, e.y - 35, 2, 9)
+      }
       if (e.kind >= 0 && e.kind <= 6 && e.hp > 0) {
         const w = e.kind === 6 ? 62 : e.elite ? 34 : 20,
           x = e.x + dx - w / 2,
@@ -971,6 +1450,29 @@ export class Combat {
       const offset = this.freeze > 0 ? 0 : (blend * b.speed) / 60,
         x = b.x - Math.cos(b.a) * offset,
         y = b.y - Math.sin(b.a) * offset - 9
+      if (!b.enemy && [16, 17, 21, 26].includes(b.src.k)) {
+        c.save()
+        c.translate(x, y)
+        c.rotate(b.a)
+        c.fillStyle = colors[b.src.e]
+        c.beginPath()
+        c.moveTo(-12, -4)
+        c.lineTo(7, 0)
+        c.lineTo(-12, b.src.k === 21 ? 1 : 4)
+        c.fill()
+        c.fillStyle = '#ffffdc'
+        c.fillRect(-7, 0, 13, 1)
+        c.restore()
+        continue
+      }
+      if (!b.enemy && b.src.k === 27) {
+        c.save()
+        c.translate(x, y)
+        c.rotate(this.time * 14)
+        c.strokeStyle = '#ffbeff'
+        c.strokeRect(-6, -6, 12, 12)
+        c.restore()
+      }
       this.fx.orb(c, x, y, b.a, b.enemy ? 8 : b.src.e, this.time + b.life, b.enemy)
     }
     this.fx.draw(c)

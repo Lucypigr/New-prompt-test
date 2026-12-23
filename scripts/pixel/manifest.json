@@ -1,10 +1,11 @@
 {
-  "file": "public/relics-v4.png",
-  "sha256": "78524df88dc2e8718ae699441f05e39c3774badeca0764a32d0922911498a0ca",
+  "file": "public/relics-v5.png",
+  "sha256": "6493df1efa6bc4570a4c948d0a72cc4fd568ce408f64ac8484d01887de2276e5",
   "sources": {
-    "scripts/pixel/paint.mjs": "8ced530f1712e2661faa18fd2dcff680895eee34ff4ddf4110aa26b8a8bb0d22",
+    "scripts/pixel/paint.mjs": "7059bcb7308fc076f6d158a3230d5d310cca821f47eb132a15edb9bf9faf98de",
     "scripts/pixel/gear.mjs": "e28da35dad026a5b5228405c8621b63e27cf8e5661057aa60762a3e49b1e84e9",
-    "scripts/pixel/stones.mjs": "140e0b28e890990e7b4449bedb69a0e0a48615a8b1267e371c66ad2e7b8f593d",
-    "scripts/pixel/actions.mjs": "a3f4b4334ea0e62985af2e562003e530f777aba767fd0a72b1f7832d30e0b804"
+    "scripts/pixel/stones.mjs": "0444b9aa0bff376d58f0cb41afd9c48e242acbe87d559818685de1d5f6f7f929",
+    "scripts/pixel/actions.mjs": "a3f4b4334ea0e62985af2e562003e530f777aba767fd0a72b1f7832d30e0b804",
+    "scripts/pixel/deep.mjs": "a587ca7653923a01e9216e9ee3bb52854889a88f09403453b0740dd632de3f01"
   }
 }

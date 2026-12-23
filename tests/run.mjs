@@ -3,6 +3,8 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
+const variant = Number(process.env.SPELL || 0)
+const out = 'docs/guild/' + (variant || 'classic') + '-'
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
   args: ['--no-sandbox'],
@@ -24,9 +26,7 @@ try {
     +(process.env.SEED || 627),
   )
   await page.routeWebSocket('**/*', () => {})
-  await page.exposeFunction('capture', (name) =>
-    page.screenshot({ path: 'docs/outfit/' + name + '.png' }).then(() => true),
-  )
+  await page.exposeFunction('capture', (name) => page.screenshot({ path: out + name + '.png' }).then(() => true))
   await page.exposeFunction('equipLoot', () => page.locator('[data-cmd="equip"]').click())
   await page.exposeFunction('dragLoot', async (x, y) => {
     const tile = await page.locator('[data-tile="0"]').boundingBox()
@@ -39,6 +39,22 @@ try {
   await page.goto(process.env.GAME_URL || 'http://localhost:5185')
   await page.waitForFunction(() => window.testFrames.length > 0 && window.game, {}, { timeout: 6000 })
   await page.mouse.move(410, 288)
+  if (variant) {
+    await page.evaluate(() => window.testFrames.shift()(1))
+    await page.mouse.click(234, 244)
+    await page
+      .locator('#counter [data-art="' + (64 + variant - 100) + '"]')
+      .locator('..')
+      .click()
+    await page.locator('#options button').first().click()
+    await page.locator('#options button').last().click()
+    await page.evaluate(() => window.testFrames.shift()(110))
+    await page.click('#gems')
+    for (const k of ['slot:1', 'socket:0', 'gem:' + variant, 'link', 'close'])
+      await page.click('[data-cmd="' + k + '"]')
+    assert.equal(await page.evaluate(() => game.gear.builds[2].skill), variant - 92)
+    await page.evaluate(() => window.testFrames.shift()(220))
+  }
   await page.locator('#enter').click()
   const result = await page.evaluate(
     async (maxDepth) => {
@@ -85,6 +101,7 @@ try {
         gear = 0,
         deaths = 0,
         loots = 0,
+        gemDrops = [],
         slashes = 0,
         casts = 0,
         dashes = 0
@@ -102,6 +119,20 @@ try {
         if (!step) throw Error('rAF queue empty')
         t += 83.333333333
         step(t)
+        const fate = document.querySelector('#fate')
+        if (!game.paused && !fate.hidden && fate.textContent.includes('契約')) {
+          fate.click()
+          await window.capture('pact')
+          document.querySelector('#options button').click()
+        }
+        if (!game.paused && !fate.hidden && fate.textContent.includes('選印記')) {
+          fate.click()
+          if (!window.choice) {
+            await window.capture('omen')
+            window.choice = true
+          }
+          document.querySelector('#options button').click()
+        }
         if (game.paused) {
           if (r.site && r.cleared) {
             encounters.push([game.depth, r.site])
@@ -176,6 +207,7 @@ try {
           if (G.bag.length === count) continue
           loots++
           const o = G.bag[0]
+          if (o.gem !== undefined) gemDrops.push(o.gem)
           if (o.slot >= 3 && score(o) > score(G.equipped[o.slot])) {
             tap('KeyI')
             cmds('item:0')
@@ -261,7 +293,10 @@ try {
             dashes++
           }
           if (f % 2 === 0 && d < 197) {
-            if (d < 74 && C.cds[1] === 0 && h.mp >= 23 && C.enemies.length >= 3) {
+            if (G.builds[2].skill >= 8 && C.cds[2] === 0 && h.mp >= 32) {
+              tap('KeyR')
+              casts++
+            } else if (d < 74 && C.cds[1] === 0 && h.mp >= 23 && C.enemies.length >= 3) {
               tap('KeyE')
               casts++
             } else if (C.cds[0] === 0 && h.mp >= 14) {
@@ -346,6 +381,7 @@ try {
         visited,
         deaths,
         loots,
+        gemDrops,
         gear,
         depth: G.depth,
         bossImage,
@@ -354,15 +390,18 @@ try {
     +(process.env.FLOORS || 4),
   )
   if (result.bossImage)
-    writeFileSync('docs/evidence/boss-canvas.png', Buffer.from(result.bossImage.split(',')[1], 'base64'))
+    writeFileSync(out + 'boss-canvas.png', Buffer.from(result.bossImage.split(',')[1], 'base64'))
   for (const [id, png] of Object.entries(result.thrones))
-    writeFileSync('docs/realms/boss-' + id + '.png', Buffer.from(png.split(',')[1], 'base64'))
+    writeFileSync(out + 'boss-' + id + '.png', Buffer.from(png.split(',')[1], 'base64'))
   delete result.thrones
   delete result.bossImage
   console.log(result)
   if (result.reports.length === 4) assert.ok(result.cycle)
   assert.equal(result.reports.length, +(process.env.FLOORS || 4))
-  await page.screenshot({ path: 'docs/evidence/clear-' + result.reports.length + '.png' })
+  await page.screenshot({ path: out + 'clear-' + result.reports.length + '.png' })
+  await page.locator('#options button').last().click()
+  await page.evaluate(() => window.testFrames.shift()(performance.now() + 5000000))
+  assert.ok(await page.evaluate(() => game.gear.record.includes('通關')))
   await page.reload()
   await page.waitForFunction(() => window.testFrames.length > 0 && window.game)
   assert.equal(await page.evaluate(() => window.game.gear.depth), result.depth)
@@ -370,7 +409,7 @@ try {
     await page.evaluate(() => !game.gear.failed && game.gear.builds[0].skill === 0 && game.gear.verify().size > 0),
   )
   writeFileSync(
-    'docs/evidence/run-' + result.reports.length + '.json',
+    out + 'run-' + result.reports.length + '.json',
     JSON.stringify(
       {
         mode: 'Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.',

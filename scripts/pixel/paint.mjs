@@ -91,18 +91,18 @@ export function save(path) {
     const t = Buffer.concat([Buffer.from(id), b])
     return Buffer.concat([word(b.length), t, word(crc32(t))])
   }
-  const stride = 256 * 4 + 1,
-    data = Buffer.alloc(256 * stride)
+  const stride = 512 * 4 + 1,
+    data = Buffer.alloc(512 * stride)
   tiles.forEach((t, n) =>
     t.forEach((pixel, i) =>
-      data.writeUInt32BE(pixel, (32 * (n >> 3) + (i >> 5)) * stride + 1 + 4 * (32 * (n % 8) + (i % 32))),
+      data.writeUInt32BE(pixel, (32 * (n >> 4) + (i >> 5)) * stride + 1 + 4 * (32 * (n % 16) + (i % 32))),
     ),
   )
   writeFileSync(
     path,
     Buffer.concat([
       Buffer.from('89504e470d0a1a0a', 'hex'),
-      chunk('IHDR', Buffer.from([0, 0, 1, 0, 0, 0, 1, 0, 8, 6, 0, 0, 0])),
+      chunk('IHDR', Buffer.from([0, 0, 2, 0, 0, 0, 2, 0, 8, 6, 0, 0, 0])),
       chunk('IDAT', deflateSync(data, { level: 9 })),
       chunk('IEND', Buffer.alloc(0)),
     ]),

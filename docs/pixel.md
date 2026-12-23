@@ -1,4 +1,6 @@
-# 永墜深淵　像素美術 v4
+# 永墜深淵　像素美術 v4（歷史紀錄）
+
+現行版本見 [v5 圖集](guild/overview.png) 與[驗證方式](guild.md)。
 
 [遊戲](https://lucypigr.github.io/New-prompt-test/) ・ [全尺寸總覽](pixel/overview.png) ・ [透明 PNG](../public/relics-v4.png) ・ [操作](gear.md)
 

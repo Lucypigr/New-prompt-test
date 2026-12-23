@@ -1,6 +1,10 @@
 # 永墜深淵 · 交接
 
-## 最新更新 · 守夜人分層換裝
+## 最新更新 · 潮汐會館與地城構築
+
+基準 9cdfedd。見[玩法、圖集、存檔和回歸紀錄](guild.md)。新增寶石須保留 codex.ts 的永久 ID 和戰鬥索引，並更新圖集、技能行為與測試。執行 node tests/guild.mjs 驗證舊檔與每顆石頭的連線及重載。
+
+## 前版 · 守夜人分層換裝
 
 基準 2a3526b。主角由 scripts/wardrobe.py 產生，src/wardrobe.ts 合成穿戴外觀。scripts/actors.py 現在只重建敵人。見[實錄、擴充方法與效能](outfit.md)。物品與存檔無須遷移。
 

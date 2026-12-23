@@ -19,7 +19,7 @@ try {
     let i = 0;
     i < 5 &&
     !(await page.evaluate(() =>
-      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/wardrobe.png')),
+      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/relics-v5.png')),
     ));
     i++
   ) {
@@ -33,7 +33,7 @@ try {
         v = visualViewport
       return { width: canvas.width, zoom: v.scale, offset: [v.offsetLeft, v.offsetTop] }
     })
-  for (let i = 0; i < 4; i++) await page.touchscreen.tap(168, 135)
+  for (let i = 0; i < 4; i++) await page.touchscreen.tap(108, 135)
   const original = await readSize()
   assert.ok(original.width >= 1100)
   assert.equal(original.zoom, 1)
@@ -44,6 +44,12 @@ try {
   assert.deepEqual(await readSize(), original)
   await page.setViewportSize({ width: 844, height: 390 })
   await page.waitForTimeout(200)
+  await page.touchscreen.tap(240, 168)
+  await page.locator('#counter div button').first().waitFor()
+  assert.equal(await page.locator('#counter div button').count(), 30)
+  await page.locator('#counter nav button').last().tap()
+  assert.equal(await page.locator('#counter div button').count(), 40)
+  await page.locator('#options button').last().tap()
   // Check the composed actor on the public build at rest without combat effects.
   await page.evaluate(() => {
     const ctx = document.querySelector('#view').getContext('2d')
@@ -106,6 +112,9 @@ try {
   await page.locator('#vault .geq').waitFor()
   await page.locator('#vault .grid [data-tile]').first().waitFor()
   await verifyArtwork(page, '.grid [data-tile] .art')
+  const reel = await page.request.get(new URL('guild.mp4', page.url()).href)
+  assert.ok(reel.ok())
+  assert.equal((await reel.body()).toString('ascii', 4, 8), 'ftyp')
   const video = await page.request.get(new URL('outfit.mp4', page.url()).href)
   assert.ok(video.ok())
   assert.equal((await video.body()).toString('ascii', 4, 8), 'ftyp')
