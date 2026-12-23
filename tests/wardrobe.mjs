@@ -91,6 +91,24 @@ try {
             }
           }
     }
+    const { identify } = await import('/src/wardrobe.ts')
+    let originFrames = 0
+    for (let role = 0; role < 6; role++) {
+      identify(role)
+      for (let n = 0; n <= bases[0].length; n++) {
+        const gear = set(n)
+        for (let j = 0; j < 8; j++)
+          for (const state of states)
+            for (let s = 0; s < 6; s++) {
+              render(gear, j, state, s)
+              const pix = pixels()
+              if (!pix.some(Boolean) || pix.slice(0, 96).some(Boolean) || pix.slice(-96).some(Boolean))
+                throw Error([role, n, j, state, s].join(':'))
+              originFrames++
+            }
+      }
+    }
+    identify(-1)
     const g = game.gear
     let staff
     do {
@@ -108,6 +126,7 @@ try {
     ms.sort((a, b) => a - b)
     return {
       variants: variants.size,
+      originFrames,
       frames,
       reach,
       swaps: ms.length,
@@ -119,7 +138,7 @@ try {
   assert.equal(report.variants, 243)
   assert.equal(report.frames, 4992)
   assert.ok(Math.min(...report.reach) > 22)
-  writeFileSync('docs/armory7/check.json', JSON.stringify(report, null, 2) + '\n')
+  writeFileSync('docs/stars/check.json', JSON.stringify(report, null, 2) + '\n')
 } finally {
   await b.close()
 }

@@ -31,6 +31,19 @@ try {
     })
     await p.goto('http://127.0.0.1:5185')
     await p.waitForSelector('#loading', { state: 'hidden' })
+    if (process.env.STARS) {
+      await p.tap('#starsButton')
+      await p.tap('[data-class="3"]')
+      await p.tap('#newHero')
+      await p.waitForFunction(() => window.game?.gear.origin === 3)
+      await p.waitForSelector('#loading', { state: 'hidden' })
+      await p.evaluate(async () => {
+        const { route } = await import('/src/stars.ts')
+        const g = game.gear
+        g.gain(780)
+        if (!g.allocate(route(3, [], 'tide-1-5', g.level))) throw Error('route')
+      })
+    }
     await p.tap('#enter')
     await p.waitForTimeout(800)
     const c = await p.context().newCDPSession(p)
@@ -69,7 +82,10 @@ try {
     samples.push(result)
     await p.close()
   }
-  writeFileSync('docs/turn/performance.json', JSON.stringify(samples, null, 2) + '\n')
+  writeFileSync(
+    process.env.STARS ? 'docs/stars/performance.json' : 'docs/turn/performance.json',
+    JSON.stringify(samples, null, 2) + '\n',
+  )
 } finally {
   await b.close()
 }

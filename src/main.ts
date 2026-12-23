@@ -1,5 +1,6 @@
+import { atlas as openAtlas } from './atlas'
 import { seals } from './forge'
-import { dressed } from './wardrobe'
+import { dressed, identify } from './wardrobe'
 import { ranged, attackInfo } from './weapons'
 import { stations, drawGuild, guildReady, counter, omens } from './hall'
 import { activeIds, gemIds } from './codex'
@@ -38,6 +39,7 @@ const canvas = $('view') as HTMLCanvasElement,
   c = canvas.getContext('2d', { alpha: false })!
 const map = ($('map') as HTMLCanvasElement).getContext('2d')!
 const gear = new Gear(dressed, actor)
+identify(gear.origin)
 let depth = gear.depth,
   rooms: Room[] = [],
   room: Room,
@@ -193,7 +195,7 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
   }
   gear.gain(boss ? 20 : elite ? 5 : 1)
   if (l !== gear.level) {
-    say('靈魂升階　Lv. ' + gear.level)
+    say('靈魂升階　Lv. ' + gear.level + (gear.origin >= 0 ? ' · 天賦 ' + gear.remaining + ' 點' : ''))
     sound('level')
     heal(35, 30)
   }
@@ -559,6 +561,16 @@ function menu(title: string, info: string, choices: [string, () => void][]) {
     }),
   )
 }
+function starsPage() {
+  clear()
+  paused = true
+  show('ui', false)
+  openAtlas(gear, camp && !training, () => {
+    paused = false
+    clear()
+    if (camp && !training) full()
+  })
+}
 function pause() {
   if (config.active) config.finish()
   if (paused || gear.opened || dead) return
@@ -598,6 +610,7 @@ function pause() {
             ['返回', pause],
           ]),
       ],
+      [gear.origin < 0 ? '角色與天賦' : '天賦 · ' + gear.remaining, starsPage],
       ['回廳', base],
     ],
   )
@@ -848,6 +861,10 @@ function hold(id: string, action: number) {
 }
 window.addEventListener('pointerdown', unlock, { passive: true })
 window.addEventListener('keydown', (e) => {
+  if ($('astral')) {
+    if (e.code === 'Escape') $('leaveStars').click()
+    return
+  }
   if (e.repeat) return
   unlock()
   const k = e.code
@@ -873,6 +890,10 @@ window.addEventListener('keydown', (e) => {
       return
     }
     if (k === 'Escape' || k === 'Enter') ($('options').firstChild as HTMLElement)?.click()
+    return
+  }
+  if (k === 'KeyT' && !dead) {
+    starsPage()
     return
   }
   keys.add(k)
@@ -1035,6 +1056,10 @@ $('more').onclick = () => {
   depth++
   setDepth()
 }
+$('starsButton').onclick = () => {
+  if (config.active) config.finish()
+  if (!paused && !gear.opened && !dead) starsPage()
+}
 $('pause').onclick = pause
 $('bag').onclick = () => open('gear')
 $('gems').onclick = () => open('gems')
@@ -1120,6 +1145,7 @@ function hud() {
     $(id).style.width = Math.min(100, (v / max) * 100) + '%'
     setText($(id).nextElementSibling!, Math.ceil(v) + ' / ' + Math.round(max))
   }
+  setText($('starsButton'), gear.origin < 0 ? (camp ? '選職' : '角色') : '天賦' + (gear.remaining ? '⁺' : ''))
   setText($('lv'), '' + gear.level)
   $('xp').style.width = (gear.xp / gear.next) * 100 + '%'
   const crowd = [h, ...combat.enemies]

@@ -1,0 +1,60 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 731,
+  "cycle": true,
+  "origin": 1,
+  "path": [
+    "veil-1-0",
+    "veil-1-1",
+    "veil-1-2",
+    "veil-1-3",
+    "veil-1-4",
+    "veil-1-5"
+  ],
+  "initial": 23,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 84.4,
+      "hp": 182,
+      "lvl": 6,
+      "deaths": 0,
+      "loots": 26,
+      "gear": 7,
+      "slashes": 74,
+      "casts": 115,
+      "dashes": 16,
+      "msg": "第 1 層　·　擊殺 111　·　歷時 1 分 24 秒\n新深度與裝備已儲存。"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "trial"
+    ],
+    [
+      1,
+      "shrine"
+    ]
+  ],
+  "elapsed": 84.7,
+  "visited": 7,
+  "deaths": 0,
+  "loots": 26,
+  "gemDrops": [
+    6,
+    216,
+    15,
+    202,
+    224,
+    10
+  ],
+  "gear": 7,
+  "depth": 2,
+  "returnCheck": {
+    "forge": "幽棘匕首",
+    "currency": 1,
+    "relinked": 12,
+    "resetAndReload": true
+  }
+}

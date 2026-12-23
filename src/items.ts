@@ -406,7 +406,12 @@ export function resolve(equipped: (Item | null)[], keys: string[]): Build[] {
     return { skill: -1, supports: [] }
   })
 }
-export function calculate(level: number, equipped: (Item | null)[], gift = 0): Stats {
+export function calculate(
+  level: number,
+  equipped: (Item | null)[],
+  gift = 0,
+  talents?: ReturnType<typeof import('./stars').effects>,
+): Stats {
   const l = level - 1
   const st: Stats = {
     weapon: equipped[0] ? (bases[0][baseIndex(equipped[0])]?.attack ?? 'sword') : 'fist',
@@ -429,6 +434,11 @@ export function calculate(level: number, equipped: (Item | null)[], gift = 0): S
   }
   for (const it of equipped)
     if (it) for (const [k, n] of it.mods) if (Object.hasOwn(labels, k) && Number.isFinite(n)) st[k] += n
+  if (talents) {
+    st.bonus = talents.mod
+    st.rules = talents.rules
+    for (const k of Object.keys(talents.mod) as Key[]) if (Object.hasOwn(labels, k)) st[k] += talents.mod[k]!
+  }
   st.hp = Math.max(1, Math.round(st.hp))
   st.mp = Math.max(1, Math.round(st.mp))
   st.armor = Math.min(0.55, Math.max(0, st.armor))

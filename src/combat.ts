@@ -3,6 +3,8 @@ import { spells, runes } from './codex'
 import { realm } from './realms'
 import { Effects, colors, tau, type Pt } from './combatFx'
 export type Stats = {
+  bonus?: import('./stars').Bonus
+  rules?: string[]
   weapon?: Weapon
   pacts?: number
   relics?: number
@@ -74,7 +76,10 @@ export function element(b: Build) {
   return b.supports.includes(6) ? (e === 1 ? 0 : 1) : e
 }
 export const cooldown = (b: Build, st: Stats) =>
-  (skills[b.skill].cd / st.haste) * (b.supports.includes(22) ? 0.6 : 1) * (b.supports.includes(9) ? 0.74 : 1)
+  (skills[b.skill].cd / st.haste) *
+  (st.rules?.includes('snare') && skills[b.skill].tags.includes('陷阱') ? 0.5 : 1) *
+  (b.supports.includes(22) ? 0.6 : 1) *
+  (b.supports.includes(9) ? 0.74 : 1)
 export const radiusScale = (s: number[], st: Stats, heavy = false) =>
   (s.includes(21) ? 0.65 : 1) * (heavy ? 1.23 : 1) * st.area * (s.includes(4) ? 1.4 : 1)
 export const durationScale = (s: number[]) => (s.includes(8) ? 1.7 : 1) * (s.includes(37) ? 0.7 : 1)
@@ -82,12 +87,28 @@ export const missiles = (k: number, s: number[], st: Stats) =>
   (k === 16 ? 5 : k === 21 ? 8 : k === 26 ? 3 : k === 4 ? 2 : 1) + Number(s.includes(0)) * 2 + st.projectiles
 export function directDamage(b: Build, st: Stats) {
   if (!skills[b.skill]) return 0
+  const t = skills[b.skill].tags,
+    m = st.bonus
+  const scale =
+    1 +
+    (m?.spell ?? 0) +
+    (t.includes('近戰') ? (m?.close ?? 0) : 0) +
+    (t.includes('投射') ? (m?.shot ?? 0) : 0) +
+    (/召喚|圖騰/.test(t) ? (m?.spirit ?? 0) : 0) +
+    (/射線|引導/.test(t) ? (m?.arc ?? 0) : 0) +
+    (t.includes('範圍') ? (m?.field ?? 0) : 0) +
+    (t.includes('陷阱') ? (m?.trap ?? 0) : 0) +
+    (t.includes('位移') ? (m?.stride ?? 0) : 0) +
+    (t.includes('幽') ? (m?.hex ?? 0) : 0) +
+    (t.includes('持續') ? (m?.ritual ?? 0) : 0) +
+    (t.includes('地裂') ? (m?.breaker ?? 0) : 0)
   const bonus = [st.fire, st.cold, st.shock, 0, st.poison][element(b)] || 0
   return (
     (spells[b.skill - 8]?.[6] ?? [33, 36, 44, 14, 17, 31, 22, 24][b.skill]) *
     (b.supports.includes(13) ? 1.32 : 1) *
     (b.supports.includes(15) ? 0.7 : 1) *
     st.damage *
+    scale *
     (1 + bonus) *
     (b.supports.includes(0) ? 0.78 : 1)
   )
@@ -286,7 +307,7 @@ export class Combat {
     this.fx.clear()
     this.grid.cells.clear()
     this.lock = this.shake = this.dashCd = this.inv = this.freeze = this.dashBuffer = 0
-    this.starTime = this.combo = this.comboTime = 0
+    this.castTime = this.starTime = this.combo = this.comboTime = 0
     this.cds.fill(0)
   }
   spawn(k: number, x: number, y: number, level: number, elite = false) {
@@ -297,6 +318,7 @@ export class Combat {
     this.enemies.push(e)
     this.fx.put('ring', x, y, 0, k === 6 ? 40 : 14, 8, 0.39)
   }
+  private castTime = 0
   private starTime = 0
   private after(t: number, fn: () => void) {
     if (this.events.length >= 192) return
@@ -328,6 +350,8 @@ export class Combat {
       this.blast(h, 75 * z.r, { ...z, d: z.d * 1.5 })
       return
     }
+    if (this.stats.rules?.includes('bond')) d *= 1 - 0.07 * this.ghosts.length
+    if (this.starTime > 0 && this.stats.rules?.includes('wall')) d *= 0.5
     d = Math.max(1, d * (1 - Math.min(0.8, this.stats.armor)))
     if (this.contract === 3) h.mp = Math.max(0, h.mp - 6)
     h.hp = Math.max(0, h.hp - d)
@@ -349,11 +373,26 @@ export class Combat {
       st = this.stats
     const relics = st.relics ?? 0,
       pacts = st.pacts ?? 0
-    const crit = !dot && this.random() < st.crit + (relics & 8 && this.starTime > 0 ? 0.2 : 0)
+    const has = (name: string) => st.rules?.includes(name)
+    const crit =
+      !dot &&
+      ((this.starTime > 0 && has('veil')) || this.random() < st.crit + (relics & 8 && this.starTime > 0 ? 0.2 : 0))
     const forged = e.kind === 6 && e.level % 4 === 3 && !dot
     const tethered = e.kind === 6 && e.level % 4 === 2 && this.enemies.some((t) => t !== e && t.hp > 0)
     const burning = e.dot > 0
     const execute = !dot && s.includes(27) && e.kind !== 6 && !e.elite && e.hp <= 0.15 * e.maxHp
+    const m = st.bonus,
+      distance = dist(this.hero, e)
+    const situational = dot
+      ? (m?.rot ?? 0)
+      : (e.curse > 0 ? (m?.curse ?? 0) : 0) +
+        (e.slow > 0 ? (m?.icebound ?? 0) : 0) +
+        (e.shock > 0 ? (m?.charged ?? 0) : 0) +
+        (e.tox > 0 ? (m?.bleed ?? 0) : 0) +
+        (burning ? (m?.ash ?? 0) : 0) +
+        (e.elite || e.kind === 6 ? (m?.elite ?? 0) : 0) +
+        (this.starTime > 0 ? (m?.rush ?? 0) : 0) +
+        (distance > 90 ? (m?.hunt ?? 0) : distance <= 45 ? (m?.guard ?? 0) : 0)
     const d = execute
       ? e.hp
       : z.d *
@@ -364,7 +403,8 @@ export class Combat {
         (!dot && relics & 4 && (e.kind === 6 || e.elite) ? 1.14 : 1) *
         (tethered ? 0.6 : e.exposed > 0 ? 1.45 : forged ? (e.slow > 0 ? 0.88 : 0.58) : 1) *
         (e.kind === 6 && e.mode === 'wind' && e.cycle === 2 ? 0.58 : 1) *
-        (crit ? 1.95 : 1) *
+        (crit ? 1.95 + (m?.impact ?? 0) : 1) *
+        (1 + situational) *
         (e.shock > 0 ? 1.24 : 1) *
         (e.affix === 1 ? 0.74 : 1)
     const time = s.includes(8) ? 1.7 : 1
@@ -375,21 +415,43 @@ export class Combat {
       if (pacts & 1 && e.hp <= 0) this.hero.mp = Math.min(st.mp, this.hero.mp + 4)
       if (pacts & 2 && z.heavy) e.slow = Math.max(e.slow, 1)
       if (e.mode === 'idle' && e.hp > 0 && e.kind !== 6) e.set('hurt', 0.105)
-      if (z.e === 0) {
+      if (crit && has('owl')) this.dashCd = Math.max(0, this.dashCd - 0.12)
+      if (has('bank') && distance > 90 && e.kind !== 6 && !e.elite) e.root = Math.max(e.root, 0.6)
+      if (z.basic && has('ferry')) e.curse = Math.max(e.curse, 2)
+      if (z.basic && ranged(z.basic) && has('frost')) e.slow = Math.max(e.slow, 1.4)
+      if (has('mirror') && /射線|引導/.test(skills[k]?.tags ?? '')) e.slow = Math.max(e.slow, 1.2)
+      if (!z.basic && z.used) {
+        if (has('storm') && e.shock > 0 && !z.used.has(-2)) {
+          z.used.add(-2)
+          this.hero.mp = Math.min(st.mp, this.hero.mp + 5)
+        }
+        if (has('ember') && burning && !z.used.has(-3) && this.contract !== 1) {
+          z.used.add(-3)
+          this.hero.hp = Math.min(st.hp, this.hero.hp + 2)
+        }
+      }
+      if (z.e === 1 && has('zero')) e.shock = Math.max(e.shock, 1.5)
+      if (z.e === 0 || (z.basic && has('kindle'))) {
         if (d * 0.19 >= e.dps) e.burnSource = z
         e.dot = Math.max(e.dot, 2 * time)
         e.dps = Math.max(d * 0.19, e.dps)
       }
       if (z.e === 1) e.slow = 1.6 * time
       if (z.e === 2) e.shock = 1.5 * time
-      if (z.e === 4) {
+      if (z.e === 4 || (z.basic && has('venom'))) {
         e.venomSource = z
         e.tox = Math.max(e.tox, 3 * time)
-        e.poisonCap = Math.max(e.poisonCap, d * 1.4)
+        e.poisonCap = Math.max(e.poisonCap, d * (z.basic && has('venom') ? 2 : 1.4))
         e.poison = Math.min(e.poison + d * 0.36, e.poisonCap)
       }
+      if (z.basic && e.kind !== 6 && st.rules?.includes('bell')) e.root = Math.max(e.root, 0.85)
       if (z.basic && !z.used?.has(-1)) {
-        this.hero.mp = Math.min(st.mp, this.hero.mp + weapons[z.basic].energy + (st.gift === 1 ? 5 : 0))
+        this.hero.mp = Math.min(
+          st.mp,
+          this.hero.mp + weapons[z.basic].energy + (st.bonus?.gain ?? 0) + (st.gift === 1 ? 5 : 0),
+        )
+        if (this.castTime > 0 && has('reverse') && this.contract !== 1)
+          this.hero.hp = Math.min(st.hp, this.hero.hp + 5)
         z.used?.add(-1)
       }
       const drain = this.contract === 1 ? 0 : Math.min(d * st.leech, this.leechBudget)
@@ -617,7 +679,7 @@ export class Combat {
           kind === 'axe' && t.kind !== 6 && t.hp < t.maxHp * 0.3 ? 2 : kind === 'spear' && len >= 40 ? 1.5 : 1
         this.hit(t, { ...z, d: d * factor }, angle, false)
         if (t.kind === 6) continue
-        if (kind === 'hammer') t.root = 0.5
+        if (kind === 'hammer') t.root = Math.max(t.root, 0.5)
         if (kind === 'scythe' || kind === 'halberd') {
           const force = kind === 'scythe' ? -Math.min(200, len * 4) : 210
           t.vx = force * Math.cos(angle)
@@ -691,7 +753,7 @@ export class Combat {
       g.life = 8 * time
       g.src = z
       this.ghosts.push(g)
-      if (this.ghosts.length > 3) {
+      if (this.ghosts.length > (this.stats.rules?.includes('host') ? 4 : 3)) {
         const weakest = this.ghosts.reduce((a, b) => (a.src!.d * a.life <= b.src!.d * b.life ? a : b))
         this.ghosts.splice(this.ghosts.indexOf(weakest), 1)
         if (weakest === g) for (const ally of this.ghosts) ally.wait = Math.max(0, ally.wait - 0.32)
@@ -798,7 +860,7 @@ export class Combat {
       g.life = 7 * time
       g.src = z
       g.wait = 0.12
-      if (this.ghosts.length >= 3) this.ghosts.shift()
+      if (this.ghosts.length >= (this.stats.rules?.includes('host') ? 4 : 3)) this.ghosts.shift()
       this.ghosts.push(g)
       this.fx.put('spin', g.x, g.y - 12, a, 24, e, 0.35)
     }
@@ -1195,6 +1257,7 @@ export class Combat {
     if ((this.comboTime -= dt) <= 0) this.combo = 0
     this.fx.update(dt)
     this.lock -= dt
+    this.castTime -= dt
     this.starTime -= dt
     this.inv -= dt
     this.hitSound -= dt
@@ -1208,7 +1271,7 @@ export class Combat {
       return
     }
     h.hp = Math.min(stats.hp, h.hp + (this.contract === 1 ? 0 : stats.regen) * dt)
-    h.mp = Math.min(stats.mp, h.mp + 11 * dt)
+    h.mp = Math.min(stats.mp, h.mp + (stats.rules?.includes('furnace') ? 0 : 11 + (stats.bonus?.flow ?? 0)) * dt)
     this.leechBudget = Math.min(5, this.leechBudget + dt * 3)
     h.maxHp = stats.hp
     this.grid.build(this.enemies)
@@ -1240,7 +1303,7 @@ export class Combat {
       h.a = moving ? direction : nearest ? aim + Math.PI : aim
       this.inv = 0.31
       this.starTime = 1
-      this.dashCd = stats.gift === 4 ? 0.616 : 0.88
+      this.dashCd = (stats.gift === 4 ? 0.616 : 0.88) * (1 - Math.min(0.55, stats.bonus?.roll ?? 0))
       this.lock = 0.16
       this.sound('dash')
     }
@@ -1283,10 +1346,13 @@ export class Combat {
                         ? 5
                         : 9
             : element(b)
+          if (!basic) this.castTime = 1
           this.accepted = true
           const heavy = basic && kind === 'sword' && this.combo === 2
           const d = basic
-            ? (heavy ? 32 * stats.damage : basicDamage(kind, stats)) * (kind === 'greatsword' && !moving ? 1.4 : 1)
+            ? (heavy
+                ? 32 * stats.damage * (1 + (stats.bonus?.basic ?? 0) + (stats.bonus?.close ?? 0))
+                : basicDamage(kind, stats)) * (kind === 'greatsword' && !moving ? 1.4 : 1)
             : directDamage(b, stats)
           const paid = basic ? 0 : cost(b, h.hp < stats.hp * 0.5)
           if (s.includes(13)) h.hp -= 6
@@ -1303,6 +1369,7 @@ export class Combat {
             dashed: this.starTime > 0,
             d:
               d *
+              (!moving && !basic ? 1 + (stats.bonus?.focus ?? 0) : 1) *
               (s.includes(25) ? (moving ? 0.75 : 1.45) : 1) *
               (k === 11 ? 1 + Math.max(0, this.focus - 1) * 0.33 : 1),
             e,
@@ -1385,7 +1452,9 @@ export class Combat {
         e.slow -= dt
         e.shock -= dt
         e.curse -= dt
-        this.dealt += Math.min(dt, Math.max(0, e.dot)) * e.dps + Math.min(dt, Math.max(0, e.tox)) * e.poison
+        this.dealt +=
+          (1 + (stats.bonus?.rot ?? 0)) *
+          (Math.min(dt, Math.max(0, e.dot)) * e.dps + Math.min(dt, Math.max(0, e.tox)) * e.poison)
         e.tox -= dt
         e.dot -= dt
         if (e.tox <= 0) e.poison = e.poisonCap = 0

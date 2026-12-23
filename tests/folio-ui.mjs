@@ -26,6 +26,42 @@ try {
   await p.goto('http://127.0.0.1:5185')
   await p.waitForSelector('#loading', { state: 'hidden' })
   const tap = (k) => p.tap('[data-cmd="' + k + '"]')
+  if (process.env.STARS) {
+    await p.tap('#starsButton')
+    await p.tap('[data-class="3"]')
+    await p.tap('#newHero')
+    await p.waitForFunction(() => window.game?.gear.origin === 3)
+    await p.waitForSelector('#loading', { state: 'hidden' })
+    await p.evaluate(async () => {
+      const { route } = await import('/src/stars.ts')
+      const g = game.gear
+      g.gain(780)
+      if (!g.allocate(route(3, [], 'tide-1-5', g.level))) throw Error('route')
+    })
+    for (const [width, height] of [
+      [320, 568],
+      [375, 667],
+      [390, 844],
+      [430, 932],
+      [568, 320],
+      [667, 320],
+      [844, 390],
+      [1280, 720],
+      [390, 844],
+    ]) {
+      await p.setViewportSize({ width, height })
+      await p.waitForTimeout(315)
+      assert.ok(
+        await p.evaluate(
+          () =>
+            document.querySelector('#vitals').getBoundingClientRect().right <
+            document.querySelector('#tools').getBoundingClientRect().left,
+        ),
+        String(width),
+      )
+      if (width === 320 || width === 568) await p.screenshot({ path: 'docs/stars/hud-' + width + '.png' })
+    }
+  }
   await p.tap('#enter')
   await p.waitForTimeout(800)
   await p.tap('#bag')
@@ -91,6 +127,11 @@ try {
   await tap('mode:1')
   await p.fill('.finder input', '雷鳴')
   await tap('study:121')
+  if (process.env.STARS) {
+    await p.tap('[data-cmd="mode:1"]')
+    assert.match(await p.locator('.showcase .info').textContent(), /潮星使/)
+    await p.screenshot({ path: 'docs/stars/spell.png' })
+  }
   const perf = await p.evaluate(async () => {
     measure.length = 0
     const ts = []

@@ -161,10 +161,14 @@ export type Weapon = keyof typeof weapons
 export const facing = (angle: number) =>
   Math.round((Math.atan2(Math.sin(angle), Math.abs(Math.cos(angle))) * 4) / Math.PI)
 export const ranged = (k: Weapon) => k === 'staff' || k === 'bow' || k === 'wand' || k === 'crossbow'
-export function basicDamage(kind: Weapon, st: { damage: number; fire?: number; poison?: number }) {
+export function basicDamage(
+  kind: Weapon,
+  st: { damage: number; bonus?: import('./stars').Bonus; fire?: number; poison?: number },
+) {
   return (
     weapons[kind].power *
     st.damage *
+    (1 + (st.bonus?.basic ?? 0) + (ranged(kind) ? (st.bonus?.far ?? 0) : (st.bonus?.close ?? 0))) *
     (1 + (kind === 'dagger' ? (st.poison ?? 0) : kind === 'wand' ? (st.fire ?? 0) : 0))
   )
 }
@@ -173,7 +177,14 @@ export function muzzle(a: number, kind: Weapon = 'staff') {
     [x, y] = (kind === 'bow' || kind === 'wand' || kind === 'crossbow' ? extraTips[kind] : staffTips)[sector + 2]
   return { x: Math.abs(sector) !== 2 && Math.cos(a) < 0 ? -x : x, y }
 }
-export function attackInfo(st: { weapon?: Weapon; haste: number; damage: number; area: number; gift?: number }) {
+export function attackInfo(st: {
+  weapon?: Weapon
+  bonus?: import('./stars').Bonus
+  haste: number
+  damage: number
+  area: number
+  gift?: number
+}) {
   const kind = st.weapon ?? 'sword',
     w = weapons[kind]
   return {
@@ -181,6 +192,6 @@ export function attackInfo(st: { weapon?: Weapon; haste: number; damage: number;
     reach: Math.round(w.range * (kind === 'sword' ? st.area : 1)),
     hit: +basicDamage(kind, st).toFixed(1),
     seconds: +(w.interval / st.haste).toFixed(2),
-    gain: w.energy + (st.gift === 1 ? 5 : 0),
+    gain: w.energy + (st.bonus?.gain ?? 0) + (st.gift === 1 ? 5 : 0),
   }
 }

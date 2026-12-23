@@ -1,0 +1,12 @@
+{
+  "variants": 243,
+  "originFrames": 29952,
+  "frames": 4992,
+  "reach": [
+    30,
+    30
+  ],
+  "swaps": 200,
+  "swapMedianMs": 0.2,
+  "swapP95Ms": 0.3
+}

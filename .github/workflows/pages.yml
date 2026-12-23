@@ -31,6 +31,7 @@ jobs:
       - run: node tests/weapons.mjs
       - run: node tests/forge.mjs
       - run: node tests/inventory.mjs
+      - run: node tests/stars.mjs
       - run: node tests/guild.mjs
       - run: node tests/build-review.mjs
       - run: npm run build
@@ -65,6 +66,7 @@ jobs:
           done
           IOS=1 node tests/vault.mjs
           IOS=1 node tests/turn.mjs
+          IOS=1 node tests/star-slice.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -112,6 +114,8 @@ jobs:
           node tests/touch.mjs
           curl -fsSL --retry 3 "${GAME_URL%/}/turn.mp4" -o /tmp/turn.mp4
           cmp public/turn.mp4 /tmp/turn.mp4
+          curl -fsSL --retry 3 "${GAME_URL%/}/stars.mp4" -o /tmp/stars.mp4
+          cmp public/stars.mp4 /tmp/stars.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:

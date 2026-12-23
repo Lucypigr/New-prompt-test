@@ -1,0 +1,256 @@
+#astral {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  background: radial-gradient(ellipse at 35% 45%, #152c42, #080f1d 58%, #030712);
+  padding: max(6px, env(safe-area-inset-top)) max(7px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  font-size: clamp(13px, 1.85vw, 18px);
+  line-height: 1.5;
+  & header,
+  & nav,
+  & .query,
+  & .weave {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  & header {
+    border-bottom: 1px solid #816846;
+    padding-bottom: 5px;
+  }
+  & strong {
+    flex: 1;
+    text-align: center;
+    color: var(--gold);
+  }
+  & button,
+  & input {
+    background: linear-gradient(#1b293c, #091321);
+    font: inherit;
+    color: inherit;
+    border: 1px solid #796344;
+    padding: 6px 10px;
+    min-height: 34px;
+    cursor: pointer;
+  }
+  & input {
+    min-width: 0;
+    flex: 1;
+    font-size: 16px;
+    user-select: text;
+    touch-action: auto;
+  }
+  & button.lit,
+  & button:active,
+  & #invest:enabled,
+  & #newHero:enabled {
+    color: #fff0be;
+    background: linear-gradient(#275258, #103039);
+    border-color: #ffc464;
+    box-shadow: inset 0 0 12px #3da49a49;
+  }
+  & button:disabled {
+    color: #8ca1af;
+    border-color: #3b4655;
+  }
+  & main {
+    min-height: 0;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1fr minmax(235px, 35%);
+  }
+  & aside,
+  & .lineup {
+    overflow: auto;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    background: #08101de8;
+    padding: 10px;
+  }
+  & aside {
+    border-left: 1px solid #85673f;
+  }
+  & aside > button,
+  & #invest {
+    width: 100%;
+    margin-top: 7px;
+  }
+  & h3 {
+    color: #ffcf85;
+    margin: 0.48em 0;
+  }
+  & small,
+  & p {
+    font-size: 0.93em;
+    color: #bacddd;
+    margin: 0.38em 0;
+  }
+  & .weave {
+    margin: 5px 0;
+  }
+  & .weave .art {
+    width: 2em;
+    height: 2em;
+    flex-shrink: 0;
+  }
+  & .sky,
+  & .heroView {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(#85acda55 0.7px, transparent 1px) 0 0/37px 41px,
+      radial-gradient(#84ffff38 0.7px, transparent 1px) 12px 4px/51px 39px;
+  }
+  & .sky canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  & nav {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+  }
+  & nav button {
+    padding: 4px 8px;
+    min-width: 34px;
+  }
+  & .roster {
+    grid-template-columns: clamp(78px, 14%, 155px) 1fr minmax(242px, 38%);
+  }
+  & .lineup {
+    padding: 4px;
+  }
+  & .lineup button {
+    width: 100%;
+    padding: 2px 0;
+    margin-bottom: 3px;
+  }
+  & .lineup canvas {
+    display: block;
+    margin: auto;
+    width: 64px;
+  }
+  & .roster canvas {
+    image-rendering: pixelated;
+  }
+  & .heroView {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  & .heroView canvas {
+    height: min(74%, 32vw, 432px);
+    position: relative;
+  }
+  & .heroView h2 {
+    margin: 0;
+    letter-spacing: 0.25em;
+  }
+  & .sun {
+    position: absolute;
+    width: min(75%, 52dvh, 380px);
+    aspect-ratio: 1;
+    top: 44%;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    border: 4px double #c6985459;
+    box-shadow:
+      0 0 0 9px #090f1b66,
+      0 0 0 10px #c698544f,
+      inset 0 0 42px #3a96be40;
+    background: repeating-conic-gradient(#d9a36466 0deg 1deg, transparent 1deg 10deg);
+    mask: radial-gradient(transparent 60%, black 61%);
+  }
+}
+[data-tall] #astral {
+  & main {
+    grid-template-columns: 1fr;
+    grid-template-rows: 55% 45%;
+  }
+  & .roster {
+    grid-template-columns: 26% 74%;
+    grid-template-rows: 44% 56%;
+  }
+  & aside {
+    grid-column: 1/-1;
+    border: 0;
+    border-top: 1px solid #85673f;
+  }
+  & .heroView canvas {
+    height: min(72%, 65vw);
+  }
+  & button {
+    padding: 5px 7px;
+  }
+}
+[data-keyboard] #astral {
+  top: var(--visible-top);
+  height: var(--visible-height);
+  box-sizing: border-box;
+}
+[data-keyboard][data-tall] #astral .tree {
+  grid-template-rows: 40% 60%;
+}
+
+#ui #tools #starsButton {
+  color: #ffde9c;
+  padding-inline: 0.45em;
+  background: linear-gradient(#45331e, #141623);
+}
+[data-tall] #vitals > div {
+  width: min(29vw, 12rem);
+}
+@media (max-width: 370px) {
+  [data-tall] #ui #tools button {
+    min-width: 2.8rem;
+    padding-inline: 0.32em;
+  }
+  [data-tall] #vitals > div {
+    width: 26vw;
+  }
+}
+#astral .tree .legend {
+  color: #c3d5e8;
+  padding-top: 10px;
+  line-height: 1.8;
+  font-size: 0.93em;
+}
+#astral .lineup button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: calc(16.66% - 3px);
+  min-height: 65px;
+}
+#astral .lineup canvas {
+  height: min(54px, 70%);
+  width: auto;
+}
+#astral .lineup .lit {
+  border-left: 3px solid #ffce78;
+}
+#astral .heroView h2 {
+  position: relative;
+  text-shadow: 0 2px 3px #070a14;
+}
+#astral .tree aside h3 {
+  color: #ffe5af;
+}
+#astral #detail small {
+  display: block;
+}
+#astral .tree .query {
+  position: sticky;
+  top: -10px;
+  background: #080f1d;
+  z-index: 2;
+  padding-block: 3px;
+}

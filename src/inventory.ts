@@ -1,3 +1,5 @@
+import { origins, valid, effects, points } from './stars'
+import { activeIds, supportIds } from './codex'
 import { seals, craft, forgeReason } from './forge'
 import { isActive, activeIndex, supportIndex, gemIds } from './codex'
 import { type Build, type Stats, compatible } from './combat'
@@ -88,7 +90,95 @@ function validMods(mods: Mod[], fixed: Mod[] = []) {
       ),
   )
 }
+export const activeSlot = 'abyssfall.active.v1'
+export const slotKey = (n: number) => (n === 0 ? key : key + '.hero.' + n)
+export function outfit(origin: number) {
+  return slots.map((_, i) => {
+    const b = bases[i][origins[origin].kit[i]]
+    return b ? { ...frame(i), name: b.name, base: b.name, mods: [b.mod] } : null
+  })
+}
 export class Inventory {
+  slot = 0
+  origin = -1
+  path: string[] = []
+  private previous: string | null = null
+  get remaining() {
+    return points(this.level) - this.path.length
+  }
+  private cached?: { path: string[]; origin: number; bonus: ReturnType<typeof effects> }
+  get talents() {
+    if (!this.cached || this.cached.origin !== this.origin || this.cached.path !== this.path)
+      this.cached = { origin: this.origin, path: this.path, bonus: effects(this.origin, this.path) }
+    return this.cached.bonus
+  }
+  choices() {
+    if (this.failed) return []
+    return Array.from({ length: 13 }, (_, i) => {
+      const data = this.storage!.getItem(slotKey(i))
+      if (data === null) return null
+      try {
+        const { origin, level } = JSON.parse(data)
+        return (origins.find((o) => o.id === origin)?.name ?? '守夜人') + ' Lv.' + Number(level)
+      } catch {
+        return '無法讀取'
+      }
+    })
+  }
+  // Each tab keeps its original destination. A stale tab cannot overwrite a newer save.
+  select(slot: number, create = -1) {
+    if (this.failed || !Number.isInteger(slot) || slot < 0 || slot > 12) return false
+    try {
+      const db = this.storage!,
+        src = slotKey(slot)
+      if (create >= 0) {
+        if (!slot || db.getItem(src) !== null || !origins[create]) return false
+        const fresh = new Inventory(db, slot, create)
+        if (fresh.failed) return false
+      } else if (db.getItem(src) === null || new Inventory(db, slot).failed) return false
+      db.setItem(activeSlot, String(slot))
+      return true
+    } catch {
+      return false
+    }
+  }
+  adopt(i: number) {
+    if (this.failed || this.origin !== -1 || !origins[i]) return false
+    try {
+      const backup = slotKey(this.slot) + '.before-stars'
+      if (!this.storage!.getItem(backup) && this.previous) this.storage!.setItem(backup, this.previous)
+      this.origin = i
+      this.save()
+      if (this.failed) this.origin = -1
+      return !this.failed
+    } catch {
+      return false
+    }
+  }
+  allocate(ids: string[]) {
+    if (this.origin < 0 || this.failed || !valid(this.origin, ids, this.level)) return false
+    const old = this.path
+    this.path = ids.slice()
+    this.save()
+    if (this.failed) this.path = old
+    return !this.failed
+  }
+  private initiate(i: number) {
+    this.origin = i
+    this.equipped = outfit(i)
+    const owned = new Set<number>()
+    origins[i].gems.forEach(([skill, ...supports], j) => {
+      const it = this.equipped[[0, 2, 1][j]]!
+      it.sockets = [activeIds[skill], ...supports.map((s) => supportIds[s])].map((n, k) => {
+        owned.add(n)
+        const g = gem(n)
+        if (!k) this.keys[j] = g.id
+        return { type: k ? '輔' : '主', group: 0, gem: g }
+      })
+    })
+    for (let n = 0; n < 20; n++) if (!owned.has(n)) this.store(gem(n))
+  }
+
   wallet: number[] = seals.map(() => 0)
   collect(n: number) {
     if (this.readOnly || !Number.isInteger(n) || !seals[n] || this.wallet[n] >= Number.MAX_SAFE_INTEGER)
@@ -148,14 +238,27 @@ export class Inventory {
   builds: Build[] = []
   failed = false
   private readOnly = false
-  constructor(private storage?: Storage) {
+  constructor(
+    private storage?: Storage,
+    slot?: number,
+    create = -1,
+  ) {
     try {
       this.storage ??= localStorage
-      const raw = this.storage.getItem(key)
+      this.slot = slot ?? Number(this.storage.getItem(activeSlot) ?? 0)
+      check(Number.isInteger(this.slot) && this.slot >= 0 && this.slot <= 12)
+      const raw = (this.previous = this.storage.getItem(slotKey(this.slot)))
+      if (create >= 0) check(raw === null)
+      if (this.slot && raw === null) check(create >= 0)
       if (raw !== null) {
         const data = JSON.parse(raw)
         check(data.version === 2)
         this.progress(data)
+        if (data.origin !== undefined) {
+          this.origin = origins.findIndex((o) => o.id === data.origin)
+          check(this.origin >= 0 && Array.isArray(data.path) && valid(this.origin, data.path, this.level))
+          this.path = data.path
+        }
         if (data.wallet !== undefined) {
           check(
             Array.isArray(data.wallet) &&
@@ -178,15 +281,28 @@ export class Inventory {
         this.reserve = data.reserve
         this.equipped = data.equipped
       } else {
-        const old = this.storage.getItem(oldKey)
-        this.start(old === null ? null : JSON.parse(old))
+        if (create >= 0) this.initiate(create)
+        else {
+          const old = this.storage.getItem(oldKey)
+          this.start(old === null ? null : JSON.parse(old))
+        }
       }
       this.verify()
       this.refresh()
+      if (raw !== null && this.origin === -1 && this.slot === 0) {
+        try {
+          if (this.storage.getItem(key + '.before-stars') === null)
+            this.storage.setItem(key + '.before-stars', raw)
+        } catch {
+          this.readOnly = this.failed = true
+        }
+      }
       if (raw === null) this.save()
     } catch {
       // Never replace a save that could not be read.
       this.readOnly = this.failed = true
+      this.origin = -1
+      this.path = []
       this.level = this.depth = 1
       this.xp = 0
       this.bag = []
@@ -351,7 +467,7 @@ export class Inventory {
     return 12 + this.level * 6
   }
   get stats(): Stats {
-    return calculate(this.level, this.equipped, this.gift)
+    return calculate(this.level, this.equipped, this.gift, this.talents)
   }
   get used() {
     return this.bag.reduce((sum, it) => sum + area(it), 0)
@@ -363,21 +479,23 @@ export class Inventory {
     if (this.readOnly) return
     const { level, xp, depth, equipped, bag, reserve, keys } = this
     try {
-      this.storage!.setItem(
-        key,
-        JSON.stringify({
-          version: 2,
-          ...(this.wallet.some(Boolean) ? { wallet: this.wallet } : {}),
-          ...(this.embers !== 12 || this.record ? { hall: { embers: this.embers, record: this.record } } : {}),
-          level,
-          xp,
-          depth,
-          equipped,
-          bag,
-          reserve,
-          keys,
-        }),
-      )
+      const target = slotKey(this.slot)
+      if (this.storage!.getItem(target) !== this.previous) throw Error('存檔已更新')
+      const raw = JSON.stringify({
+        version: 2,
+        ...(this.origin >= 0 ? { origin: origins[this.origin].id, path: this.path } : {}),
+        ...(this.wallet.some(Boolean) ? { wallet: this.wallet } : {}),
+        ...(this.embers !== 12 || this.record ? { hall: { embers: this.embers, record: this.record } } : {}),
+        level,
+        xp,
+        depth,
+        equipped,
+        bag,
+        reserve,
+        keys,
+      })
+      this.storage!.setItem(target, raw)
+      this.previous = raw
       this.failed = false
     } catch {
       this.failed = true

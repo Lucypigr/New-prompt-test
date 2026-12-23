@@ -41,6 +41,13 @@ try {
   await page.goto(process.env.GAME_URL || 'http://localhost:5185')
   await page.waitForFunction(() => window.testFrames.length > 0 && window.game, {}, { timeout: 6000 })
   await page.mouse.move(410, 288)
+  if (process.env.ROLE !== undefined) {
+    await page.keyboard.press('t')
+    await page.locator('[data-class="' + process.env.ROLE + '"]').click()
+    await page.locator('#newHero').click()
+    await page.waitForFunction(() => window.game?.gear.slot === 1 && window.testFrames.length)
+    await page.waitForSelector('#loading', { state: 'hidden' })
+  }
   if (variant) {
     await page.evaluate(() => window.testFrames.shift()(1))
     await page.mouse.click(234, 244)
@@ -64,6 +71,8 @@ try {
       const game = window.game,
         G = game.gear,
         C = game.combat
+      const initial = G.builds[0].skill
+      const route = ['bell-1', 'veil-1', 'pine-2', 'tide-1', 'wake-2', 'brand-0'][G.origin]
       const down = (code) => window.dispatchEvent(new KeyboardEvent('keydown', { code }))
       const up = (code) => window.dispatchEvent(new KeyboardEvent('keyup', { code }))
       const tap = (code) => {
@@ -121,6 +130,18 @@ try {
         if (!step) throw Error('rAF queue empty')
         t += 83.333333333
         step(t)
+        if (route && G.remaining && !game.paused && G.path.length < 6) {
+          tap('KeyT')
+          const search = document.querySelector('#findStar')
+          const { stars } = await import('/src/stars.ts')
+          search.value = stars.get(route + '-' + G.path.length).name
+          search.dispatchEvent(new Event('input'))
+          const n = G.path.length
+          document.querySelector('#invest').click()
+          document.querySelector('#leaveStars').click()
+          if (G.path.length <= n) throw Error('failed allocation ' + search.value)
+          log('allocated', G.path.join(','))
+        }
         const fate = document.querySelector('#fate')
         if (!game.paused && !fate.hidden && fate.textContent.includes('契約')) {
           fate.click()
@@ -214,12 +235,17 @@ try {
           if (o.slot >= 3 && score(o) > score(G.equipped[o.slot])) {
             tap('KeyI')
             cmds('item:0')
-            const demo = !cycle && o.sockets.length >= 2
+            const demo =
+              !cycle && o.sockets.length >= 2 && G.bag.some((i) => i.gem === 7) && G.bag.some((i) => i.gem === 13)
             if (demo) {
               await capture('found')
-              const cell = document.querySelector('[data-cmd="cell:32"]').getBoundingClientRect()
+              const { fits } = await import('/src/inventory.ts')
+              const dest = [32, ...Array.from({ length: 56 }, (_, j) => 55 - j)].find(
+                (j) => j !== o.pos && fits(G.bag, o, j),
+              )
+              const cell = document.querySelector('[data-cmd="cell:' + dest + '"]').getBoundingClientRect()
               await dragLoot(cell.x, cell.y)
-              if (o.pos !== 32) throw Error('loot drag')
+              if (o.pos !== dest) throw Error('loot drag')
               document.querySelectorAll('.info details').forEach((e) => (e.open = true))
               document.querySelector('.info').scrollTop = 999
               await capture('comparison')
@@ -258,8 +284,8 @@ try {
               cmds('clear')
               cmds('slot:0')
               cmds('close')
-              choose(0)
-              if (G.builds[0].skill !== 0) throw Error('rebind')
+              choose(initial)
+              if (G.builds[0].skill !== initial) throw Error('rebind')
               cycle = true
               log('equipment loop passed', o.name, mp, h.mp)
             }
@@ -377,6 +403,9 @@ try {
       }
       return {
         cycle,
+        origin: G.origin,
+        path: G.path,
+        initial,
         reports,
         encounters,
         thrones,
@@ -409,8 +438,67 @@ try {
   await page.waitForFunction(() => window.testFrames.length > 0 && window.game)
   assert.equal(await page.evaluate(() => window.game.gear.depth), result.depth)
   assert.ok(
-    await page.evaluate(() => !game.gear.failed && game.gear.builds[0].skill === 0 && game.gear.verify().size > 0),
+    await page.evaluate(
+      (n) => !game.gear.failed && game.gear.builds[0].skill === n && game.gear.verify().size > 0,
+      result.initial,
+    ),
   )
+  assert.deepEqual(await page.evaluate(() => game.gear.path), result.path)
+  if (result.origin >= 0) {
+    await page.waitForSelector('#loading', { state: 'hidden' })
+    const tap = (k) => page.locator('[data-cmd="' + k + '"]').click({ timeout: 4000 })
+    const found = await page.evaluate(async () => {
+      const { forgeReason } = await import('/src/forge.ts')
+      const g = game.gear
+      for (const it of g.all()) {
+        const n = g.wallet.findIndex((q, i) => q && !forgeReason(it, i))
+        if (n >= 0 && it.slot >= 0 && (g.bag.includes(it) || g.equipped.includes(it)))
+          return {
+            id: it.id,
+            name: it.name,
+            cmd: g.bag.includes(it) ? 'item:' + g.bag.indexOf(it) : 'slot:' + it.slot,
+            n,
+            count: g.wallet[n],
+          }
+      }
+    })
+    assert.ok(found)
+    await page.click('#bag')
+    await tap(found.cmd)
+    await tap('forge')
+    await tap('strike')
+    await tap('strike')
+    await page.screenshot({ path: out + 'smith.png' })
+    await tap('back')
+    await tap('close')
+    assert.equal(await page.evaluate((n) => game.gear.wallet[n], found.n), found.count - 1)
+    await page.keyboard.press('g')
+    await tap('slot:0')
+    await tap('socket:1')
+    const id = await page.evaluate(() => game.gear.equipped[0].sockets[1].gem.gem)
+    await tap('clear')
+    await tap('gem:' + id)
+    await tap('link')
+    await tap('close')
+    assert.equal(await page.evaluate(() => game.gear.builds[0].supports.length), 2)
+    await page.keyboard.press('t')
+    await page.click('#resetStars')
+    await page.click('#resetStars')
+    await page.reload()
+    await page.waitForFunction(() => window.testFrames.length > 0 && window.game)
+    assert.ok(
+      await page.evaluate(
+        ({ n, count }) =>
+          game.gear.wallet[n] === count - 1 &&
+          !game.gear.failed &&
+          game.gear.verify().size > 0 &&
+          game.gear.path.length === 0 &&
+          game.gear.builds[0].supports.length === 2,
+        found,
+      ),
+    )
+    result.returnCheck = { forge: found.name, currency: found.n, relinked: id, resetAndReload: true }
+  }
   if (process.env.FORGE) {
     const snapshot = () =>
       page.evaluate(() => ({

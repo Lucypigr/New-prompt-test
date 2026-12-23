@@ -1,0 +1,62 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 731,
+  "cycle": true,
+  "origin": 3,
+  "path": [
+    "tide-1-0",
+    "tide-1-1",
+    "tide-1-2",
+    "tide-1-3",
+    "tide-1-4",
+    "tide-1-5"
+  ],
+  "initial": 2,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 75.3,
+      "hp": 182,
+      "lvl": 5,
+      "deaths": 0,
+      "loots": 25,
+      "gear": 7,
+      "slashes": 25,
+      "casts": 108,
+      "dashes": 10,
+      "msg": "第 1 層　·　擊殺 102　·　歷時 1 分 15 秒\n新深度與裝備已儲存。"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "trial"
+    ],
+    [
+      1,
+      "shrine"
+    ]
+  ],
+  "elapsed": 75.5,
+  "visited": 7,
+  "deaths": 0,
+  "loots": 25,
+  "gemDrops": [
+    2,
+    207,
+    208,
+    105,
+    107,
+    5,
+    208,
+    15
+  ],
+  "gear": 7,
+  "depth": 2,
+  "returnCheck": {
+    "forge": "守夜・游隼靴",
+    "currency": 5,
+    "relinked": 10,
+    "resetAndReload": true
+  }
+}

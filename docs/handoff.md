@@ -1,6 +1,10 @@
 # 永墜深淵 · 交接
 
-## 最新更新 · 手機直向與橫向
+## 最新更新 · 星契與六職業
+
+基準 main 23125fe。[人物、天賦、存檔及驗收紀錄](stars.md)。職業與天賦定義見 src/stars.ts。職業順序同外觀軌，分支與節點序號構成存檔 ID，後續只能追加或明確遷移。保留原 v2 位置與首次備份。修改後執行 tests/stars.mjs、star-slice.mjs、star-ui.mjs、wardrobe.mjs 及六條 ROLE 路線。
+
+## 前版 · 手機直向與橫向
 
 基準 main 59f31699。[版面、操作錄影、回歸與限制](turn.md)。src/layout.ts 管理偏好與輸入中斷，src/display.ts 以實際畫布同步相機。變更 HUD 或彈窗後請跑 tests/turn.mjs、turn-safe.mjs，並以 TALL=1 跑 vault、hall 與 folio-ui。Actions 在部署前另跑 WebKit 轉向。
 

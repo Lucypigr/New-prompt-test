@@ -1,11 +1,11 @@
 import { bases, baseIndex, type Item } from './items'
 
 const atlas = new Image()
-atlas.src = './wardrobe.png?v=3'
+atlas.src = './wardrobe.png?v=4'
 let tracks: Record<string, number[]>
 export const wardrobeReady = Promise.all([
   atlas.decode(),
-  fetch('./wardrobe.json?v=3')
+  fetch('./wardrobe.json?v=4')
     .then((r) => r.json())
     .then((data) => {
       tracks = data
@@ -41,14 +41,18 @@ function variant(gear: (Item | null)[] | undefined, i: number) {
   const id = item ? (bases[i]?.[baseIndex(item)]?.model ?? baseIndex(item) + 1) : 0
   return tracks[['weapon', 'head', 'body', 'free', 'boots'][i] + id] ? id : 1
 }
-export function dressed(sector: number, pose: number, step: number, gear?: (Item | null)[]) {
+export let identity = -1
+export function identify(n: number) {
+  identity = n
+}
+export function dressed(sector: number, pose: number, step: number, gear?: (Item | null)[], role = identity) {
   const index = ((sector + 2) * 48 + pose * 6 + step) * 6
   const weapon = variant(gear, 0),
     head = variant(gear, 1),
     armor = variant(gear, 2),
     hands = variant(gear, 3),
     boots = variant(gear, 4)
-  const key = [index, weapon, head, armor, hands, boots].join('/')
+  const key = [role, index, weapon, head, armor, hands, boots].join('/')
   if (last === key) return frame
   ctx.clearRect(0, 0, 96, 96)
   // Rear attacks pass behind the helm and cloak. Mirror only the finished frame.
@@ -60,10 +64,12 @@ export function dressed(sector: number, pose: number, step: number, gear?: (Item
   if (!rear) paint('cape' + armor, index)
   if (rear) wield()
   paint('boots' + boots, index)
-  paint('body' + armor, index)
+  const torso = role === 0 ? 'heavy' : role === 1 || role === 2 ? 'light' : 'body'
+  paint(torso + armor, index)
   paint('free' + hands, index)
   if (rear) paint('cape' + armor, index)
   paint('head' + head, index)
+  if (role >= 0) paint('origin' + role, index)
   if (!rear) wield()
   last = key
   return frame

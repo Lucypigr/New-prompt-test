@@ -1,0 +1,61 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 731,
+  "cycle": true,
+  "origin": 2,
+  "path": [
+    "pine-2-0",
+    "pine-2-1",
+    "pine-2-2",
+    "pine-2-3",
+    "pine-2-4",
+    "pine-2-5"
+  ],
+  "initial": 16,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 105.1,
+      "hp": 191,
+      "lvl": 6,
+      "deaths": 0,
+      "loots": 22,
+      "gear": 5,
+      "slashes": 74,
+      "casts": 160,
+      "dashes": 21,
+      "msg": "第 1 層　·　擊殺 109　·　歷時 1 分 45 秒\n新深度與裝備已儲存。"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "trial"
+    ],
+    [
+      1,
+      "shrine"
+    ]
+  ],
+  "elapsed": 105.4,
+  "visited": 7,
+  "deaths": 0,
+  "loots": 22,
+  "gemDrops": [
+    218,
+    13,
+    12,
+    6,
+    216,
+    214,
+    104
+  ],
+  "gear": 5,
+  "depth": 2,
+  "returnCheck": {
+    "forge": "鎮石苔石脛甲・輕羽",
+    "currency": 0,
+    "relinked": 9,
+    "resetAndReload": true
+  }
+}

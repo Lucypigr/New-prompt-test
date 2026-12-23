@@ -1,3 +1,5 @@
+import { stars, origins } from './stars'
+import { source } from './starText'
 import { forgeReason, seals, socketLimit, previewJoin } from './forge'
 import type { dressed } from './wardrobe'
 import { attackInfo } from './weapons'
@@ -67,10 +69,17 @@ function chain(it: Item, focus = -1, interactive = false) {
     '</div>'
   )
 }
-function compare(it: Item, equipped: (Item | null)[], keys: string[], level: number, gift: number) {
+function compare(
+  it: Item,
+  equipped: (Item | null)[],
+  keys: string[],
+  level: number,
+  gift: number,
+  talents: Inventory['talents'],
+) {
   const set = equipped.map((o, i) => (i === it.slot ? it : o))
-  const before = calculate(level, equipped, gift),
-    after = calculate(level, set, gift)
+  const before = calculate(level, equipped, gift, talents),
+    after = calculate(level, set, gift, talents)
   const prev = resolve(equipped, keys),
     next = resolve(set, keys)
   const delta = (name: string, n: number, str: string) =>
@@ -634,7 +643,7 @@ export class Gear extends Inventory {
         ? btn('wallet', '製裝通貨　' + this.wallet.reduce((a, b) => a + b, 0))
         : btn('gear', '返回行囊')
     return `<section class="portrait paper"><div class="stage"><canvas width="76" height="64" aria-label="目前穿戴外觀"></canvas></div>
-    <div class="title"><strong>守 夜 人</strong><small>Lv. ${this.level}　${w.name}</small></div>
+    <div class="title"><strong>${origins[this.origin]?.name ?? '守 夜 人'}</strong><small>Lv. ${this.level}　${w.name}</small></div>
     ${this.equippedList()}<div class="foot">${center}</div></section>`
   }
   private walletView() {
@@ -672,6 +681,17 @@ export class Gear extends Inventory {
       this.level +
       '</h4>' +
       entries +
+      (this.origin < 0
+        ? ''
+        : '<h4>永久天賦 · ' +
+          this.remaining +
+          ' 點待分配</h4>' +
+          [origins[this.origin].id, ...this.path]
+            .map((k) => {
+              const node = stars.get(k)!
+              return '<p>' + node.name + '　' + source(node) + '</p>'
+            })
+            .join('')) +
       '<h4>穿戴加成 · 套用上限前</h4>' +
       this.equipped
         .map((o, i) => {
@@ -734,7 +754,7 @@ export class Gear extends Inventory {
       this.selected && !this.equipped.includes(this.selected)
         ? this.equipped.map((item, i) => (i === this.selected!.slot ? this.selected! : item))
         : this.equipped
-    const st = calculate(this.level, set, this.gift),
+    const st = calculate(this.level, set, this.gift, this.talents),
       low = (this.vitals?.().hp ?? st.hp) < st.hp * 0.5,
       cd = cooldown(z, st)
     return (
@@ -854,7 +874,7 @@ export class Gear extends Inventory {
             '（觸發效果不疊加）</p>'
           : '') +
         spec +
-        (!worn ? fold('換裝比較', compare(it, this.equipped, this.keys, this.level, this.gift)) : '')
+        (!worn ? fold('換裝比較', compare(it, this.equipped, this.keys, this.level, this.gift, this.talents)) : '')
     const actions =
       (stone
         ? btn('match', '找孔鑲嵌', true)
@@ -887,7 +907,7 @@ export class Gear extends Inventory {
     const sid = supportIndex(id)
     const worn = !it || this.equipped.includes(it)
     const set = worn ? this.equipped : this.equipped.map((v, i) => (i === it.slot ? it : v))
-    const stats = calculate(this.level, set, this.gift)
+    const stats = calculate(this.level, set, this.gift, this.talents)
     const active = activeIndex(id)
     const ctx = this.context?.()
     const linkedHere =
@@ -929,6 +949,20 @@ export class Gear extends Inventory {
             : ''
     target.outerHTML = showcase(id, pair, this.mode, ' ' + reason + (worn ? '' : ' · 試穿'))
 
+    if (this.origin >= 0) {
+      const list = [origins[this.origin].id, ...this.path]
+        .map((id) => {
+          const s = stars.get(id)!
+          return '<p>' + s.name + ' · ' + source(s) + '</p>'
+        })
+        .join('')
+      this.panel
+        .querySelector('.showcase .info')!
+        .insertAdjacentHTML(
+          'beforeend',
+          '<details><summary>永久天賦 · ' + origins[this.origin].name + '</summary>' + list + '</details>',
+        )
+    }
     this.panel
       .querySelector('.showcase')!
       .insertAdjacentHTML(

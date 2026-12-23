@@ -36,6 +36,102 @@ def o(c, x, y, r, h=None):
     d.ellipse([xy(x - r, y - h), xy(x + r, y + h)], '#' + c)
 
 
+def mantle(role):
+    h = y - 13
+    tail = x - round(cx * (6 + run * 5 + dash * 8))
+    wave = round(2 * sin(a))
+    if role == 0:
+        # Articulated lamellar pauldrons and a wind-swept vermilion plume.
+        for j in (-1, 1):
+            u = x + j * 10
+            p('652e28',u-j*3,y-7,u+j,y-12,u+5*j,y-7,u+4*j,y-1,u-j,y-3)
+            for r in range(2):
+                v=y-9+3*r
+                p('9f502b',u-j*3,v,u+j,v-3,u+j*4,v+2,u+j*3,v+4,u-j*2,v+2)
+                l(gold,u-2*j,v,u+j,v-2,u+4*j,v+2)
+                l('ffda92',u-j,v-1,u+j,v-2)
+            o(rim,u,y-6,1)
+        p('862338',x+2,h-7,x+1,h-13,tail,h-16,tail-6,h-13+wave,tail-9,h-8+wave,tail,h-11,x-2,h-7)
+        l('ee4d32',x,h-9,x-2,h-13,tail,h-15,tail-6,h-12+wave,w=2)
+        l('ffa641',x,h-12,tail,h-15,tail-4,h-14+wave)
+        l(gold,x-2,h-8,x,h-11,x+2,h-8,w=2)
+    if role == 1:
+        # Forked red silk mantle, low lacquer mask and trailing knot.
+        for z in (-1, 1):
+            u=tail-7+3*z-int(6*run+7*dash)
+            v=y-6+wave+z*4
+            p('7e183a',x+3,y-10,x-4,y-6,u-5,v+4,u,v,u-3,v-3)
+            l('e7334b',x-4,y-9,u,v-1,u-4,v+2,w=2)
+            l('ff9176',x-6,y-9,u,v)
+        p('5a162b',x-8,h-3,x-2,h-11,x+6,h-6,x,h-6)
+        l('ed3653',x-8,h-3,x-2,h-11,x+2,h-9)
+        l('bb193c',x-6,h+4,x,h+7,x+7,h+3,w=3)
+        l('ff805c',x-4,h+4,x,h+6,x+4,h+4)
+        if not back:
+            l('ff6264',x-5,h+1,x+1,h+2,x+5,h+1)
+    if role == 2:
+        # A back quiver and a three-leaf archer's crest.
+        u=x-10
+        p('623526',u-4,y-11,u+2,y-13,u+7,y+4,u+2,y+5)
+        for j in range(3):
+            v=y-16-j*2
+            l('d09755',u-2+j*2,y-9,u-5+j*2,v)
+            l('44c38b',u-5+j*2,v,u-6+j*2,v-3,w=2)
+            o('c3f6a2',u-6+j*2,v-3,0)
+        l(gold,u-4,y-11,u+2,y-13)
+        for j in range(3):
+            v=h-14+j*4
+            p('125c4c',x-5,h-3,x-11-j,v+4,x-13-j,v,x-6,h-8,x,h-7)
+            l('88e598',x-5,h-4,x-12-j,v+2)
+        l('3f8057',x-8,h+4,x-3,h+8,x+7,h+4,w=3)
+        l('93ec85',x-8,h+4,x-3,h+7,x+4,h+5)
+        o(gold,x-5,h+5,1)
+    if role == 3:
+        # Bent midnight hat with a silver astrolabe and hanging star.
+        u=x-9 if death else x-13+wave
+        p('182a60',x-9,h-4,x-3,h-16,u,h-16,u+3,h-17,x+2,h-16,x+8,h-3)
+        p('3356a3',x-5,h-4,x,h-13,x+7,h-3)
+        l('7dbeff',x-8,h-4,x-2,h-15,u,h-16)
+        l('ce8e45',x-7,h-6,x+3,h-7,x+6,h-6,w=2)
+        p('162249',x-14,h-2,x-4,h-6,x+8,h-5,x+14,h-2,x+8,h,x-6,h)
+        l('7cdfff',x-14,h-2,x-4,h-5,x+7,h-5,x+14,h-2)
+        o(gold,x+2,h-5,2);o(ice,x+2,h-5,1)
+        l(gold,u,h-16,u,h-12)
+        o(ice,u,h-11,1)
+        for j in (-1,1):
+            l('368cd6',x+j*9,y-6,x+j*11,y+2,x+j*8,y+9+wave,w=2)
+            l(ice,x+j*10,y+3,x+j*8,y+7+wave)
+    if role == 4:
+        # Antlered funeral veil with bone clasps.
+        for j in (-1,1):
+            u=x+8*j
+            l('856287',u,h-2,u+4*j,h-9,u+2*j,h-16,w=3)
+            l('f7d8ad',u,h-2,u+3*j,h-9,u+2*j,h-15)
+            l('e5bc8e',u+4*j,h-8,u+7*j,h-11,u+7*j,h-14)
+            l('7c4da7',u,h+2,u+4*j,y-5,u+2*j,y+6+wave,w=3)
+            l('d585ff',u,h+2,u+4*j,y-5,u+2*j,y+3+wave)
+            o(snow,u+2*j,y-6,2);o(ink,u+2*j,y-6,1)
+        l('b275fa',x-6,h-6,x,h-3,x+6,h-6)
+        o('fffad7',x,h-4,1)
+        if not back:
+            for j in (-1,0,1):
+                l('e1dfcd',x+2*j,h+3,x+2*j,h+5)
+    if role == 5:
+        # Twin candle wings and a split tabard.
+        for j in (-1,1):
+            u=x+j*8
+            for r in range(3):
+                v=h-10+4*r
+                p('aa421d',u,h+4,u+j*5,v,u+j*6,v-4,u+j*2,v-1)
+                l('ffd57b',u,h+r,u+j*4,v,u+j*6,v-3)
+            p('811e22',x+j,y-2,x+j*6,y-3,x+j*8,y+7+wave,x+j*3,y+4)
+            l(gold,x+j*5,y,x+j*7,y+6+wave)
+            l(snow,x+j*2,y,x+j*4,y+3)
+        l('e69736',x-7,h-6,x,h-9,x+7,h-6,w=2)
+        p('ff7322',x-2,h-8,x+wave,h-15,x+2,h-9,x,h-5)
+        l(snow,x,h-7,x,h-11)
+
+
 def cloak(n):
     deep, mid, light = [
         ('093747', '0c6d78', teal),
@@ -121,6 +217,29 @@ def body(n):
         o('b452ff', x, y - 4, 1)
     l(rust, x - 5, y, x + 5, y, w=2)
     l(gold, x - 1, y, x + 1, y)
+
+
+def build_body(n, frame):
+    # Tailor the waist, belt and shoulders without moving arm or leg anchors.
+    body(n)
+    if frame == 'heavy':
+        for j in (-1,1):
+            u=x+j*7
+            p('3a2940',u-j*2,y-6,u+j*3,y-6,u+j*2,y+4,u-j,y+6)
+            l('bb8051',u+j*2,y-5,u+j*2,y+4,u-j,y+5)
+            l(gold,u-j*2,y,u+j*2,y,w=2)
+            if n:
+                l(rim if n==1 else 'ab95ff',u,y+1,u-j,y+4,w=2)
+        l('bd7443',x-6,y+1,x+6,y+1,w=2)
+        o(gold,x,y+1,2);o(ink,x,y+1,1)
+    else:
+        # Inset side seams and angled leather harness.
+        for j in (-1,1):
+            u=x+j*5
+            d.polygon(pts([u,y,u+6*j,y-4,u+6*j,y+8,u+3*j,y+7]),(0,0,0,0))
+        l('5a2338',x-5,y+3,x+5,y-4,w=3)
+        l('dc955b',x-6,y+3,x+4,y-4)
+        o(gold,x+1,y-1,1)
 
 
 def head(n):
@@ -541,6 +660,10 @@ for facing in range(-2, 3):
             for n in range(3):
                 save('cape' + str(n), cloak, n)
                 save('body' + str(n), body, n)
+                for frame in ('light', 'heavy'):
+                    save(frame + str(n), build_body, n, frame)
+            for role in range(6):
+                save('origin' + str(role), mantle, role)
             for n in range(13):
                 save('weapon' + str(n), arm, n)
                 for g in range(3):

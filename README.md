@@ -2,6 +2,10 @@
 
 [進入潮汐會館](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/armory7/four/classic-run-4.json)
 
+[六職業與 186 點天賦網](docs/stars.md) · [創角、配點和戰鬥錄影](https://lucypigr.github.io/New-prompt-test/stars.mp4)
+
+大廳右上點「選職」（桌面 T）建立角色，或替原角色補選職業。職業固定，回大廳可免費洗點。
+
 [直橫切換與驗收](docs/turn.md) · [雙向操作錄影](https://lucypigr.github.io/New-prompt-test/turn.mp4)
 
 [上下行囊與 70 顆寶石試演](docs/folio.md) · [手機橫向操作錄影](https://lucypigr.github.io/New-prompt-test/folio.mp4)

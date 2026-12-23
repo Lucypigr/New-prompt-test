@@ -81,6 +81,14 @@ export function numbers({ build: b, stats: st, low }: Example) {
   const rows: Record<string, string> = {}
   const put = (key: string, v: string | number) => (rows[key] = typeof v === 'number' ? fmt(v) : v)
   put('單擊基準', directDamage(b, st))
+  if (st.bonus && Object.keys(st.bonus).length) {
+    const bare = directDamage(b, { ...st, bonus: undefined })
+    if (bare !== directDamage(b, st)) put('天賦技能修正', fmt((directDamage(b, st) / bare - 1) * 100) + '%')
+    put('自然回能 / 秒', st.rules?.includes('furnace') ? 0 : 11 + (st.bonus.flow ?? 0))
+    put('暴擊倍率', 1.95 + (st.bonus.impact ?? 0))
+    if (k === 6 || k === 17) put('召喚上限', st.rules?.includes('host') ? 4 : 3)
+    if (st.bonus.rot) put('灼毒跳傷倍率', 1 + st.bonus.rot)
+  }
   if (s.includes(5)) put('重複施放', '62% / 0.29秒')
   if (s.includes(7)) put('次級雷弧', '52%')
   if (s.includes(10)) put('擊殺餘波', '68%')

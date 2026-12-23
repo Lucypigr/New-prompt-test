@@ -1,5 +1,5 @@
 import { facing } from './weapons'
-import { dressed, wardrobeReady } from './wardrobe'
+import { dressed, wardrobeReady, identity } from './wardrobe'
 import type { Item } from './items'
 // The atlas uses front and rear stance rows per actor. Mirror at the feet.
 const art = new Image()
@@ -12,6 +12,7 @@ const hit = document.createElement('canvas')
 hit.width = hit.height = 96
 const brush = hit.getContext('2d')!
 export const actorReady = Promise.all([enemyReady, wardrobeReady])
+const cadence = [11, 16, 14, 12, 10, 13]
 const gait = [13, 10, 7, 14, 15, 7, 8, 8, 10]
 const poses: Record<string, number> = { idle: 0, run: 1, wind: 2, attack: 3, dash: 4, hurt: 5, dead: 6, cast: 7 }
 
@@ -31,7 +32,10 @@ export function actor(
   const pose = poses[state] ?? 0
   let frame =
     pose < 2
-      ? Math.floor(time * (pose === 1 ? gait[kind + 1] : 4) + (kind + 1) * 1.6) % 6
+      ? Math.floor(
+          time * (pose === 1 ? (kind === -1 && identity >= 0 ? cadence[identity] : gait[kind + 1]) : 4) +
+            (kind + 1) * 1.6,
+        ) % 6
       : Math.min(5, Math.floor(Math.max(0, progress || 0) * 6))
   // Hold extension over the contact window for all three combo timings.
   if ((pose === 3 || pose === 7) && kind === -1) {

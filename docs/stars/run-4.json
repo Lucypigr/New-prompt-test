@@ -1,0 +1,61 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 731,
+  "cycle": false,
+  "origin": 4,
+  "path": [
+    "wake-2-0",
+    "wake-2-1",
+    "wake-2-2",
+    "wake-2-3",
+    "wake-2-4",
+    "wake-2-5"
+  ],
+  "initial": 6,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 88.8,
+      "hp": 154,
+      "lvl": 6,
+      "deaths": 0,
+      "loots": 28,
+      "gear": 5,
+      "slashes": 33,
+      "casts": 85,
+      "dashes": 14,
+      "msg": "第 1 層　·　擊殺 111　·　歷時 1 分 28 秒\n新深度與裝備已儲存。"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "trial"
+    ],
+    [
+      1,
+      "shrine"
+    ]
+  ],
+  "elapsed": 89.1,
+  "visited": 7,
+  "deaths": 0,
+  "loots": 28,
+  "gemDrops": [
+    9,
+    202,
+    117,
+    119,
+    5,
+    0,
+    18
+  ],
+  "gear": 5,
+  "depth": 2,
+  "returnCheck": {
+    "forge": "守夜・霜棱槍",
+    "currency": 0,
+    "relinked": 16,
+    "resetAndReload": true
+  }
+}
