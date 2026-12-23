@@ -1,7 +1,7 @@
 import { combine, legal, balance, emptyBook, regions, type Ledger, type Boon } from './rifts'
 import { origins, valid, effects, points } from './stars'
 import { activeIds, supportIds } from './codex'
-import { seals, craft, forgeReason } from './forge'
+import { socketLimit, seals, craft, forgeReason } from './forge'
 import { isActive, activeIndex, supportIndex, gemIds } from './codex'
 import { type Build, type Stats, compatible } from './combat'
 import {
@@ -206,6 +206,7 @@ export class Inventory {
   private initiate(i: number) {
     this.origin = i
     this.equipped = outfit(i)
+    for (const it of this.equipped) if (it) it.starter = true
     const owned = new Set<number>()
     origins[i].gems.forEach(([skill, ...supports], j) => {
       const it = this.equipped[[0, 2, 1][j]]!
@@ -219,6 +220,23 @@ export class Inventory {
     for (let n = 0; n < 20; n++) if (!owned.has(n)) this.store(gem(n))
   }
 
+  migration = ''
+  returns = ''
+  private refund(stones: Item[]) {
+    if (!stones.length) return
+    const keys: string[] = []
+    for (const g of stones) {
+      check(g.slot === -1)
+      const row = this.keys.indexOf(g.id)
+      if (row >= 0) {
+        this.keys[row] = ''
+        keys.push('QER'[row])
+      }
+      g.pos = -1
+    }
+    this.reserve.unshift(...stones)
+    this.returns = stones.length + ' 顆寶石退回暫存' + (keys.length ? ' · 已解除 ' + keys.join('、') : '')
+  }
   wallet: number[] = seals.map(() => 0)
   collect(n: number) {
     if (this.readOnly || !Number.isInteger(n) || !seals[n] || this.wallet[n] >= Number.MAX_SAFE_INTEGER)
@@ -243,7 +261,11 @@ export class Inventory {
       return false
     const next = craft(it, n)
     if (!next) return false
-    const before = { ...it }
+    const before = { ...it },
+      keys = this.keys.slice(),
+      stash = this.reserve.slice()
+    this.returns = ''
+    this.refund(it.sockets.flatMap((s) => (s.gem && !next.sockets.some((t) => t.gem === s.gem) ? [s.gem] : [])))
     Object.assign(it, next)
     this.wallet[n]--
     try {
@@ -252,6 +274,9 @@ export class Inventory {
       this.save()
       if (!this.failed) return true
     } catch {}
+    this.keys = keys
+    this.reserve = stash
+    this.returns = ''
     Object.assign(it, before)
     this.wallet[n]++
     this.refresh()
@@ -306,10 +331,10 @@ export class Inventory {
         if (data.wallet !== undefined) {
           check(
             Array.isArray(data.wallet) &&
-              data.wallet.length === seals.length &&
+              (data.wallet.length === 7 || data.wallet.length === seals.length) &&
               data.wallet.every((n: number) => Number.isSafeInteger(n) && n >= 0),
           )
-          this.wallet = data.wallet.slice()
+          data.wallet.forEach((n: number, i: number) => (this.wallet[i] = n))
         }
         if (data.hall) {
           check(
@@ -320,6 +345,7 @@ export class Inventory {
           this.embers = data.hall.embers
           this.record = data.hall.record
         }
+        if (typeof data.silkNotice === 'string') this.migration = data.silkNotice.slice(0, 80)
         this.keys = data.keys
         this.bag = data.bag
         this.reserve = data.reserve
@@ -331,6 +357,14 @@ export class Inventory {
           this.start(old === null ? null : JSON.parse(old))
         }
       }
+      const oldAccessories = this.all().filter((it) => it.slot >= 5 && it.sockets.length)
+      const migrate = raw !== null && (oldAccessories.length > 0 || JSON.parse(raw).wallet?.length === 7)
+      if (migrate) {
+        const k = slotKey(this.slot) + '.before-silk'
+        if (this.storage.getItem(k) === null) this.storage.setItem(k, raw)
+        this.refund(oldAccessories.flatMap((it) => it.sockets.splice(0).flatMap((s) => (s.gem ? [s.gem] : []))))
+        this.migration = this.returns
+      }
       this.verify()
       this.refresh()
       if (raw !== null && this.origin === -1 && this.slot === 0) {
@@ -341,7 +375,7 @@ export class Inventory {
           this.readOnly = this.failed = true
         }
       }
-      if (raw === null) this.save()
+      if (raw === null || migrate) this.save()
     } catch {
       // Never replace a save that could not be read.
       this.readOnly = this.failed = true
@@ -405,7 +439,7 @@ export class Inventory {
       ]
     }
     for (const it of [...this.equipped, ...this.bag, ...this.reserve])
-      if (it && !it.sockets.length) {
+      if (it && it.slot < 5 && !it.sockets.length) {
         it.sockets = [{ type: '主', group: 0 }]
         if (it.slot !== 5) it.sockets.push({ type: '輔', group: 0 })
       }
@@ -446,7 +480,11 @@ export class Inventory {
       check(it.legend === undefined || (Number.isInteger(it.legend) && legends[it.legend] && it.rarity === 3))
       check(it.relic === undefined || (Number.isInteger(it.relic) && it.relic >= 1 && it.relic <= 4))
       validMods(it.mods, it.legend === undefined ? [] : legends[it.legend].mods)
-      check(it.sockets.length <= 6 && Array.isArray(it.affixes) && !validateSockets(it))
+      check(
+        it.sockets.length <= ([6, 4, 6, 4, 4, 0, 0][it.slot] ?? 0) &&
+          Array.isArray(it.affixes) &&
+          !validateSockets(it),
+      )
       if (it.slot === -1)
         check(
           it.gem !== undefined &&
@@ -488,7 +526,7 @@ export class Inventory {
           ...it.affixes.map((a) => [a.key, a.value]),
           ...(it.legend === undefined ? [] : legends[it.legend].mods),
         ]
-        check(JSON.stringify(it.mods) === JSON.stringify(expected) && it.sockets.length <= base.cap)
+        check(JSON.stringify(it.mods) === JSON.stringify(expected) && it.sockets.length <= socketLimit(it))
       } else if (!it.legacy) check(!it.mods.length && !it.affixes.length && it.legend === undefined)
       for (const socket of it.sockets) {
         check(['主', '輔', '通'].includes(socket.type) && Number.isInteger(socket.group))
@@ -527,6 +565,7 @@ export class Inventory {
       if (this.storage!.getItem(target) !== this.previous) throw Error('存檔已更新')
       const raw = JSON.stringify({
         version: 2,
+        ...(this.migration ? { silkNotice: this.migration } : {}),
         ...(Object.keys(this.ledger).length ? { rifts: this.ledger } : {}),
         ...(this.origin >= 0 ? { origin: origins[this.origin].id, path: this.path } : {}),
         ...(this.wallet.some(Boolean) ? { wallet: this.wallet } : {}),
@@ -695,4 +734,28 @@ export class Inventory {
     this.bag = this.bag.filter((it) => it.slot < 0 || it.legacy || it.rarity > 1 || it.relic || !canDrop(it))
     return this.commit()
   }
+}
+
+// Use the same validated loader and per-character backup for inactive saves.
+// Never initialize an empty slot or switch the active player during migration.
+export function upgradeOtherSlots(db: Storage, current: number) {
+  const failures: number[] = []
+  for (let slot = 0; slot <= 12; slot++)
+    if (slot !== current) {
+      try {
+        const raw = db.getItem(slotKey(slot))
+        if (!raw) continue
+        const v = JSON.parse(raw)
+        if (
+          v.version === 2 &&
+          (v.wallet?.length === 7 ||
+            [...v.equipped, ...v.bag, ...v.reserve].some((it) => it?.slot >= 5 && it.sockets?.length))
+        ) {
+          if (new Inventory(db, slot).failed) failures.push(slot)
+        }
+      } catch {
+        failures.push(slot)
+      }
+    }
+  return failures
 }

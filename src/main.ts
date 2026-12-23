@@ -2,8 +2,10 @@ import { foe, scatter, riftReady } from './riftArt'
 import { rng, regions, configure, rates, traps, bonusLoot, drawBoons, common, native } from './rifts'
 import { panel } from './riftUI'
 import { atlas as openAtlas } from './atlas'
-import { seals } from './forge'
-import { dressed, identify } from './wardrobe'
+import { seals, rollSeal } from './forge'
+import { upgradeOtherSlots } from './inventory'
+import { salon } from './salon'
+import { collection, loadLooks, dressed, identify } from './wardrobe'
 import { ranged, attackInfo } from './weapons'
 import { stations, drawGuild, guildReady, counter, omens } from './hall'
 import { activeIds, gemIds } from './codex'
@@ -48,6 +50,8 @@ let region = -1,
   paid = false
 const gear = new Gear(dressed, actor)
 identify(gear.origin)
+loadLooks(gear.slot)
+let silkNotice = ''
 let depth = gear.depth,
   rooms: Room[] = [],
   room: Room,
@@ -200,6 +204,7 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
   const boss = kind === 6,
     l = gear.level
   kills++
+  if (!camp && !boss && Math.random() < (elite ? 0.34 : 0.024)) coin(elite)
   if (region >= 0 && (elite || boss)) {
     const reward = bonusLoot(region, ranks, boss, elite, Math.random)
     if (reward.gem !== undefined) room.items.push({ x: x + (x > cx ? -32 : 32), y, item: gem(reward.gem) })
@@ -387,6 +392,10 @@ gear.context = () => ({
     ...(bargain >= 0 ? [contracts[bargain][0] + ' · ' + contracts[bargain][1]] : []),
   ],
 })
+function coin(rich = false) {
+  const id = rollSeal(rich)
+  if (gear.collect(id)) say('拾獲 · ' + seals[id][0])
+}
 let currencyNotice = ''
 function bounty() {
   if (claimed.has(room.id)) return
@@ -394,7 +403,7 @@ function bounty() {
   const count = room.id === 8 ? 3 : risks[room.id] === 1 || hard ? 2 : 1
   const drops: string[] = []
   for (let i = 0; i < count; i++) {
-    const id = Math.floor(Math.random() * seals.length)
+    const id = rollSeal(room.id === 8 || risks[room.id] === 1)
     if (gear.collect(id)) drops.push(seals[id][0])
   }
   if (drops.length) currencyNotice = '獲得 ' + drops.join('、')
@@ -406,7 +415,10 @@ function bounty() {
   gear.embers += n
   earned += n
   gear.save()
-  if (risks[room.id] === 2) drop(cx, cy, 1, true)
+  if (risks[room.id] === 2) {
+    drop(cx, cy, 1, true)
+    coin(true)
+  }
   if (room.id !== 8 && [1, 3, 5, 7].includes(claimed.size)) {
     const available = omens
       .map((_, i) => i)
@@ -454,6 +466,17 @@ function setDepth() {
   ;($('more') as HTMLButtonElement).disabled = depth === gear.depth
   $('hint').textContent = '點設施互動 · 點傳送門選難度'
 }
+$('silkGate').onclick = () => {
+  if (!camp || training || paused || gear.opened) return
+  if (!collection) return say('瀏覽器未開放本機儲存')
+  clear()
+  paused = true
+  show('ui', false)
+  salon(gear, () => {
+    paused = false
+    clear()
+  })
+}
 $('riftGate').onclick = () => {
   if (!camp || training || paused || gear.opened) return
   clear()
@@ -485,6 +508,7 @@ function start() {
   ticket = gear.expedition(region)
   combat.region = region
   paid = false
+  silkNotice = ''
   if (region >= 0) {
     depth = regions[region].level
     ranks = gear.book(region).ranks.slice()
@@ -607,17 +631,20 @@ function finish() {
     won = true
     if (region >= 0) {
       paid = gear.complete(ticket)
+      if (paid) silkNotice = collection?.award(region, depth) ?? ''
       expire()
       sound('level')
-      say(paid ? '異境通關 · 改格石 +1' : '存檔失敗，未獲改格石')
+      say(paid ? '異境通關 · 改格石 +1 ' + silkNotice : '存檔失敗，未獲改格石')
       return
     }
     gear.depth = Math.max(gear.depth, depth + 1)
     gear.save()
-    say(zone().boss + '殞落　·　第 ' + (depth + 1) + ' 層已開放')
+    if (!gear.failed) silkNotice = collection?.award(region, depth) ?? ''
+    say(silkNotice + ' ' + zone().boss + '殞落　·　第 ' + (depth + 1) + ' 層已開放')
     sound('level')
   } else if (room.trial) {
     room.trial = false
+    coin(true)
     drop(cx, cy, 2, true)
     if (trialLeft > 0) drop(cx + 28, cy, 1, true)
     sound('chest')
@@ -808,6 +835,7 @@ function visit() {
         '領取寶箱',
         () => {
           consume()
+          coin()
           drop(cx, cy, 1, true)
           heal(25, 25)
         },
@@ -844,6 +872,7 @@ function contextual() {
   else if (room.cleared && room.chest && nearest(cx, cy) < 55)
     action('開啟寶箱', () => {
       room.chest = false
+      coin()
       drop(cx, cy, 1, true)
       heal(25, 25)
       sound('chest')
@@ -852,7 +881,14 @@ function contextual() {
     action('結算異境', () =>
       menu(
         zone().name + ' · 通關',
-        zone().boss + '殞落 · ' + (paid ? '改格石 +1' : '存檔失敗') + ' · 持有 ' + gear.stones + ' 顆',
+        silkNotice +
+          '\n' +
+          zone().boss +
+          '殞落 · ' +
+          (paid ? '改格石 +1' : '存檔失敗') +
+          ' · 持有 ' +
+          gear.stones +
+          ' 顆',
         [
           ['再次挑戰', start],
           ['整理戰利品', base],
@@ -863,7 +899,8 @@ function contextual() {
     action('結算本層', () =>
       menu(
         depth === 4 ? '聖堂解咒' : '破除封印',
-        '第 ' +
+        silkNotice +
+          '\n第 ' +
           depth +
           ' 層　·　擊殺 ' +
           kills +
@@ -1007,6 +1044,10 @@ function hold(id: string, action: number) {
 }
 window.addEventListener('pointerdown', unlock, { passive: true })
 window.addEventListener('keydown', (e) => {
+  if ($('salon')) {
+    if (e.code === 'Escape') $('silkBack').click()
+    return
+  }
   if ($('riftPanel')) {
     if (e.code === 'Escape') $('riftBack').click()
     return
@@ -1331,6 +1372,7 @@ function hud() {
     lastTitle = title
   }
   show('camp', camp)
+  show('silkGate', camp && !training)
   show('riftGate', camp && !training)
   if (camp) setText($('enter'), training ? '結束試煉' : zone().name + '　·　第 ' + depth + ' 層')
   if (training) setText($('hint'), '累積傷害 ' + Math.round(combat.dealt) + ' · 再點木樁結束')
@@ -1646,6 +1688,10 @@ base()
 if (import.meta.env.DEV)
   Object.assign(window, {
     game: {
+      collection,
+      dressed,
+      actor,
+      identify,
       get camera() {
         return { x: cameraX, y: cameraY, w: display.width, h: display.height }
       },
@@ -1690,6 +1736,16 @@ if (import.meta.env.DEV)
 Promise.all([riftReady, guildReady, actorReady, ready, atlas.decode()])
   .then(() => {
     show('loading', false)
+    if (!gear.failed) {
+      const skipped = upgradeOtherSlots(localStorage, gear.slot)
+      if (gear.migration || skipped.length)
+        say(
+          [gear.migration, skipped.length ? '遷移失敗，保留原檔 · 角色 ' + skipped.join('、') : '']
+            .filter(Boolean)
+            .join(' · '),
+        )
+      gear.migration = ''
+    }
     hud()
     requestAnimationFrame(loop)
   })

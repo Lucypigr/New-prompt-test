@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[八套首領時裝、十六種製裝通貨與六連](docs/silk.md) · [遊戲錄影](https://lucypigr.github.io/New-prompt-test/silk.mp4)
+
 [進入潮汐會館](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/armory7/four/classic-run-4.json)
 
 [八座異境與永久改造](docs/rifts.md) · [失落皇宮實玩片段](https://lucypigr.github.io/New-prompt-test/rifts.mp4)

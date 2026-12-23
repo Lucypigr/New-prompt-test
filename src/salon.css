@@ -1,0 +1,123 @@
+#salon {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: 32% 1fr;
+  gap: 6px;
+  background: radial-gradient(ellipse at 66% 44%, #23304b, #0c1321 48%, #060910);
+  padding: max(6px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-left), env(safe-area-inset-right), calc(50vw - 480px))
+    max(6px, env(safe-area-inset-bottom));
+  font-size: clamp(12px, 2.6dvh, 17px);
+}
+#salon header,
+#salon footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+#salon header {
+  grid-column: 1/-1;
+  color: var(--gleam);
+  font-size: 1.2em;
+}
+#salon button {
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.96em;
+  background: #101e2f;
+  color: #ffdfaa;
+  border: 1px solid #756046;
+  padding: 0.56em 0.85em;
+}
+#salon small {
+  color: #bfcedc;
+  font: normal 0.92em/1.5 system-ui;
+  display: block;
+}
+#salon nav {
+  overflow: auto;
+  touch-action: pan-y;
+}
+#salon nav button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 0;
+  border-color: #25354a;
+}
+#salon button.selected,
+#salon #wear {
+  border-color: var(--gleam);
+  background: #263346;
+  color: var(--gleam);
+}
+#salon button:disabled {
+  opacity: 0.65;
+}
+#salon canvas {
+  image-rendering: pixelated;
+}
+#salon nav canvas {
+  width: min(42%, 105px);
+}
+#salon article {
+  text-align: center;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  gap: 0.35em;
+}
+#salon article div {
+  min-height: 0;
+  position: relative;
+}
+#salon #loom {
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+#salon strong {
+  color: var(--gleam);
+  font-size: 1.35em;
+  letter-spacing: 0.18em;
+}
+#salon p {
+  margin: 0;
+}
+#salon footer {
+  justify-content: center;
+}
+#ui #camp #silkGate {
+  color: #ffdb85;
+  padding-inline: 0.5rem;
+}
+@media (orientation: portrait) {
+  #salon {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 32% minmax(0, 1fr);
+    font-size: clamp(12px, 3.65vw, 17px);
+  }
+  #salon nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+  }
+  #salon nav canvas {
+    width: 43%;
+  }
+  #salon header {
+    font-size: 1.06em;
+  }
+  #salon footer {
+    padding-bottom: 0.6em;
+  }
+}
+@media (max-height: 350px) {
+  #salon p {
+    display: none;
+  }
+}

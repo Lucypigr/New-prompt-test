@@ -488,6 +488,16 @@ try {
     assert.equal(result.depth, 1)
     await page.waitForSelector('#loading', { state: 'hidden' })
     assert.equal(await page.evaluate(() => game.gear.stones), 1)
+    if (result.reports[0].msg.includes('獲得時裝')) {
+      await page.click('#silkGate')
+      await page.locator('[data-suit]').filter({ hasText: '已收藏' }).first().click()
+      await page.click('#wear')
+      await page.waitForTimeout(350)
+      await page.screenshot({ path: out + 'salon.png' })
+      await page.click('#silkBack')
+      await page.evaluate(() => window.testFrames.shift()(performance.now() + 3000))
+      await page.screenshot({ path: out + 'outfit.png' })
+    }
     await page.click('#riftGate')
     await page.click('[data-rift="' + region + '"]')
     for (let i = 0; i < 2; i++) await page.click('[data-branch="0"]')

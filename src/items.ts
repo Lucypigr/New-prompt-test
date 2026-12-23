@@ -59,6 +59,7 @@ export type Item = {
   gem?: number
   relic?: number
   legend?: number
+  starter?: boolean
   legacy?: boolean
   locked?: boolean
   pos: number
@@ -113,28 +114,28 @@ export const bases: Base[][] = [
     { name: '金翎戟', attack: 'halberd', mod: ['area', 0.12], cap: 5, art: 201, model: 12, unique: 12 },
   ],
   [
-    { name: '沉鐘盔', mod: ['armor', 0.05], cap: 3 },
+    { name: '沉鐘盔', mod: ['armor', 0.05], cap: 4 },
     { name: '潮汐冠', mod: ['mp', 17], cap: 4 },
   ],
   [
-    { name: '祈禱板甲', mod: ['armor', 0.085], cap: 5 },
+    { name: '祈禱板甲', mod: ['armor', 0.085], cap: 6 },
     { name: '星紋法衣', mod: ['hp', 19], cap: 6 },
   ],
   [
-    { name: '聖火護手', mod: ['haste', 0.08], cap: 3 },
+    { name: '聖火護手', mod: ['haste', 0.08], cap: 4 },
     { name: '獵影腕甲', mod: ['crit', 0.05], cap: 4 },
   ],
   [
-    { name: '游隼靴', mod: ['speed', 0.095], cap: 3 },
-    { name: '苔石脛甲', mod: ['regen', 1.1], cap: 2 },
+    { name: '游隼靴', mod: ['speed', 0.095], cap: 4 },
+    { name: '苔石脛甲', mod: ['regen', 1.1], cap: 4 },
   ],
   [
-    { name: '灰月戒', mod: ['crit', 0.045], cap: 1 },
-    { name: '殘燭環', mod: ['leech', 0.008], cap: 2 },
+    { name: '灰月戒', mod: ['crit', 0.045], cap: 0 },
+    { name: '殘燭環', mod: ['leech', 0.008], cap: 0 },
   ],
   [
-    { name: '晨星墜', mod: ['area', 0.12], cap: 3 },
-    { name: '殉道聖印', mod: ['hp', 22], cap: 2 },
+    { name: '晨星墜', mod: ['area', 0.12], cap: 0 },
+    { name: '殉道聖印', mod: ['hp', 22], cap: 0 },
   ],
 ]
 const all = [0, 1, 2, 3, 4, 5, 6],
@@ -289,6 +290,7 @@ export function rollAffix(r: Rule, l: number): Affix {
     value: round(lo + Math.random() * (hi - lo)),
   }
 }
+export const socketCap = (cap: number, level: number) => Math.min(cap, 3 + Math.floor((level + 1) / 3))
 export function makeSockets(n: number, joined = 0): Socket[] {
   let group = 0
   return Array.from({ length: n }, (_, i) => {
@@ -339,7 +341,7 @@ export function generate(depth: number, q: number, slot: number, builds: Build[]
     let w = Math.random() * pool.reduce((s, a) => s + a.weight, 0)
     affixes.push(rollAffix(pool.find((a) => (w -= a.weight) < 0) ?? pool[0], level))
   }
-  const max = Math.min(base.cap, 3 + Math.floor((level + 1) / 3))
+  const max = socketCap(base.cap, level)
   const n = Math.min(max, 1 + Math.floor(Math.random() * max) + (q ? 1 : 0))
   const sockets = makeSockets(n, q >= 2 ? 3 : 2)
   const prefix = affixes.find((a) => a.side === '前')?.name ?? ''
@@ -373,7 +375,11 @@ export function linked(it: Item, index: number): Build {
   return { skill, supports: [...list] }
 }
 export function validateSockets(it: Item) {
+  if (it.slot >= 5 && it.sockets.length) return '飾品無孔'
+  let last = -1
   for (const s of it.sockets) {
+    if (s.group < 0 || s.group < last || s.group > last + 1) return '連線群組錯誤'
+    last = s.group
     const n = s.gem?.gem
     if (n === undefined) continue
     if (isActive(n) ? s.type === '輔' : s.type === '主') return '孔型不符'

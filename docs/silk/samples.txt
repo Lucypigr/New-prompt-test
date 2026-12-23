@@ -1,0 +1,8 @@
+{"0":{"plague":9990},"1":{"regent":9977},"2":{"ossuary":9931},"3":{"moth":10036},"4":{"prism":10040},"5":{"nautilus":9983},"6":{"orrery":9969},"7":{"banner":9841},"-4":{"regent":2972,"orrery":2936},"-3":{"prism":2990,"banner":3080},"-2":{"plague":3068,"moth":3064},"-1":{"ossuary":3031,"nautilus":2913}}
+16 currency samples [
+  1841,  646, 1864, 1111,
+  1563, 1978, 1971, 1087,
+   922, 1064,  709, 1130,
+   668,  985, 1009, 1452
+]
+shared cosmetics, all save slots, 16 valid + protected + stale uses, refunds, full bag and rollback passed

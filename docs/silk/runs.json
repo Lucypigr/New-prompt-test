@@ -1,0 +1,624 @@
+[
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 732,
+    "region": 0,
+    "world": 2232336523,
+    "cycle": false,
+    "origin": 0,
+    "path": [
+      "bell-1-0",
+      "bell-1-1",
+      "bell-1-2",
+      "bell-1-3",
+      "bell-1-4",
+      "bell-1-5"
+    ],
+    "initial": 24,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 95.9,
+        "hp": 175,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 21,
+        "gear": 5,
+        "slashes": 49,
+        "casts": 104,
+        "dashes": 16,
+        "msg": "\n百齒獄母殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "trial"
+      ],
+      [
+        1,
+        "shrine"
+      ]
+    ],
+    "elapsed": 96.2,
+    "visited": 10,
+    "deaths": 0,
+    "loots": 21,
+    "gemDrops": [
+      16,
+      114,
+      115,
+      225,
+      219,
+      2,
+      216
+    ],
+    "gear": 5,
+    "depth": 1
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 733,
+    "region": 1,
+    "world": 2234001048,
+    "cycle": true,
+    "origin": 1,
+    "path": [
+      "veil-1-0",
+      "veil-1-1",
+      "veil-1-2",
+      "veil-1-3",
+      "veil-1-4",
+      "veil-1-5"
+    ],
+    "initial": 23,
+    "reports": [
+      {
+        "floor": 2,
+        "secs": 77.7,
+        "hp": 167,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 23,
+        "gear": 6,
+        "slashes": 88,
+        "casts": 114,
+        "dashes": 18,
+        "msg": "獲得時裝 · 曦輪金翎\n空座攝政殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        2,
+        "shrine"
+      ],
+      [
+        2,
+        "trial"
+      ]
+    ],
+    "elapsed": 77.9,
+    "visited": 9,
+    "deaths": 0,
+    "loots": 23,
+    "gemDrops": [
+      222,
+      120,
+      106,
+      107,
+      200,
+      208,
+      219,
+      110
+    ],
+    "gear": 6,
+    "depth": 1
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 734,
+    "region": 2,
+    "world": 2235665573,
+    "cycle": true,
+    "origin": 2,
+    "path": [
+      "pine-2-0",
+      "pine-2-1",
+      "pine-2-2",
+      "pine-2-3",
+      "pine-2-4"
+    ],
+    "initial": 16,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 72.2,
+        "hp": 175,
+        "lvl": 4,
+        "deaths": 0,
+        "loots": 20,
+        "gear": 5,
+        "slashes": 38,
+        "casts": 100,
+        "dashes": 8,
+        "msg": "\n編骨聖徒殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "shrine"
+      ],
+      [
+        1,
+        "trial"
+      ]
+    ],
+    "elapsed": 72.5,
+    "visited": 9,
+    "deaths": 0,
+    "loots": 20,
+    "gemDrops": [
+      11,
+      110,
+      215,
+      204,
+      119,
+      208,
+      224,
+      121
+    ],
+    "gear": 5,
+    "depth": 1
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 735,
+    "region": 3,
+    "world": 2237330098,
+    "cycle": true,
+    "origin": 3,
+    "path": [
+      "tide-1-0",
+      "tide-1-1",
+      "tide-1-2",
+      "tide-1-3",
+      "tide-1-4"
+    ],
+    "initial": 2,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 73.2,
+        "hp": 151,
+        "lvl": 4,
+        "deaths": 0,
+        "loots": 22,
+        "gear": 5,
+        "slashes": 10,
+        "casts": 73,
+        "dashes": 3,
+        "msg": "獲得時裝 · 螢繭蝶后\n千眼菌后殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "shrine"
+      ],
+      [
+        1,
+        "trial"
+      ]
+    ],
+    "elapsed": 73.4,
+    "visited": 13,
+    "deaths": 0,
+    "loots": 22,
+    "gemDrops": [
+      8,
+      105,
+      202,
+      4,
+      105,
+      211,
+      110,
+      121,
+      202,
+      105
+    ],
+    "gear": 5,
+    "depth": 1
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 736,
+    "region": 4,
+    "world": 2238994623,
+    "cycle": false,
+    "origin": 4,
+    "path": [
+      "wake-2-0",
+      "wake-2-1",
+      "wake-2-2",
+      "wake-2-3",
+      "wake-2-4",
+      "wake-2-5"
+    ],
+    "initial": 6,
+    "reports": [
+      {
+        "floor": 2,
+        "secs": 89.6,
+        "hp": 179,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 33,
+        "gear": 8,
+        "slashes": 52,
+        "casts": 84,
+        "dashes": 22,
+        "msg": "\n裂晶鑽王殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        2,
+        "trial"
+      ],
+      [
+        2,
+        "shrine"
+      ]
+    ],
+    "elapsed": 89.8,
+    "visited": 12,
+    "deaths": 0,
+    "loots": 33,
+    "gemDrops": [
+      211,
+      112,
+      200,
+      103,
+      120,
+      119,
+      14,
+      8,
+      223,
+      201,
+      220,
+      209,
+      223
+    ],
+    "gear": 8,
+    "depth": 1
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 737,
+    "region": 5,
+    "world": 2240659148,
+    "cycle": false,
+    "origin": 5,
+    "path": [
+      "brand-0-0",
+      "brand-0-1",
+      "brand-0-2",
+      "brand-0-3",
+      "brand-0-4",
+      "brand-0-5"
+    ],
+    "initial": 10,
+    "reports": [
+      {
+        "floor": 2,
+        "secs": 91.4,
+        "hp": 159,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 33,
+        "gear": 6,
+        "slashes": 62,
+        "casts": 114,
+        "dashes": 10,
+        "msg": "獲得時裝 · 淵海螺騎\n沉船領航者殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        2,
+        "shrine"
+      ],
+      [
+        2,
+        "trial"
+      ]
+    ],
+    "elapsed": 91.7,
+    "visited": 12,
+    "deaths": 0,
+    "loots": 33,
+    "gemDrops": [
+      213,
+      120,
+      210,
+      214,
+      1,
+      120,
+      118,
+      8,
+      114,
+      115
+    ],
+    "gear": 6,
+    "depth": 1
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 738,
+    "region": 6,
+    "world": 2242323673,
+    "cycle": false,
+    "origin": 0,
+    "path": [
+      "bell-1-0",
+      "bell-1-1",
+      "bell-1-2",
+      "bell-1-3",
+      "bell-1-4",
+      "bell-1-5"
+    ],
+    "initial": 24,
+    "reports": [
+      {
+        "floor": 2,
+        "secs": 115.4,
+        "hp": 193,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 31,
+        "gear": 8,
+        "slashes": 100,
+        "casts": 134,
+        "dashes": 31,
+        "msg": "\n抹名者殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        2,
+        "shrine"
+      ],
+      [
+        2,
+        "trial"
+      ]
+    ],
+    "elapsed": 115.7,
+    "visited": 12,
+    "deaths": 0,
+    "loots": 31,
+    "gemDrops": [
+      12,
+      112,
+      0,
+      204,
+      10,
+      208,
+      19,
+      9,
+      214,
+      121
+    ],
+    "gear": 8,
+    "depth": 1
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 739,
+    "region": 7,
+    "world": 2243988198,
+    "cycle": true,
+    "origin": 1,
+    "path": [
+      "veil-1-0",
+      "veil-1-1",
+      "veil-1-2",
+      "veil-1-3",
+      "veil-1-4",
+      "veil-1-5"
+    ],
+    "initial": 23,
+    "reports": [
+      {
+        "floor": 3,
+        "secs": 88,
+        "hp": 120,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 24,
+        "gear": 7,
+        "slashes": 128,
+        "casts": 129,
+        "dashes": 25,
+        "msg": "獲得時裝 · 斷旗焰將\n斷旗元帥殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        3,
+        "trial"
+      ],
+      [
+        3,
+        "shrine"
+      ]
+    ],
+    "elapsed": 88.3,
+    "visited": 9,
+    "deaths": 0,
+    "loots": 24,
+    "gemDrops": [
+      101,
+      14,
+      209,
+      215,
+      108,
+      215,
+      209,
+      6,
+      112
+    ],
+    "gear": 7,
+    "depth": 1
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 627,
+    "region": -1,
+    "world": 1055618125,
+    "cycle": true,
+    "origin": -1,
+    "path": [],
+    "initial": 0,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 123.8,
+        "hp": 162,
+        "lvl": 7,
+        "deaths": 0,
+        "loots": 41,
+        "gear": 5,
+        "slashes": 69,
+        "casts": 155,
+        "dashes": 19,
+        "msg": "\n第 1 層　·　擊殺 134　·　歷時 2 分 3 秒\n新深度與裝備已儲存。"
+      },
+      {
+        "floor": 2,
+        "secs": 139.5,
+        "hp": 135,
+        "lvl": 11,
+        "deaths": 0,
+        "loots": 90,
+        "gear": 7,
+        "slashes": 140,
+        "casts": 332,
+        "dashes": 37,
+        "msg": "\n第 2 層　·　擊殺 187　·　歷時 2 分 19 秒\n新深度與裝備已儲存。"
+      },
+      {
+        "floor": 3,
+        "secs": 128.4,
+        "hp": 179,
+        "lvl": 14,
+        "deaths": 0,
+        "loots": 133,
+        "gear": 11,
+        "slashes": 204,
+        "casts": 533,
+        "dashes": 53,
+        "msg": "\n第 3 層　·　擊殺 170　·　歷時 2 分 8 秒\n新深度與裝備已儲存。"
+      },
+      {
+        "floor": 4,
+        "secs": 142.6,
+        "hp": 219,
+        "lvl": 17,
+        "deaths": 0,
+        "loots": 185,
+        "gear": 14,
+        "slashes": 262,
+        "casts": 763,
+        "dashes": 85,
+        "msg": "\n第 4 層　·　擊殺 211　·　歷時 2 分 22 秒\n你已走出沉水聖堂。更深處仍在呼喚。"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "trial"
+      ],
+      [
+        1,
+        "shrine"
+      ],
+      [
+        2,
+        "shrine"
+      ],
+      [
+        2,
+        "trial"
+      ],
+      [
+        3,
+        "trial"
+      ],
+      [
+        3,
+        "shrine"
+      ],
+      [
+        4,
+        "shrine"
+      ],
+      [
+        4,
+        "trial"
+      ]
+    ],
+    "elapsed": 535.3,
+    "visited": 43,
+    "deaths": 0,
+    "loots": 185,
+    "gemDrops": [
+      220,
+      210,
+      5,
+      102,
+      4,
+      227,
+      100,
+      119,
+      111,
+      211,
+      219,
+      115,
+      223,
+      15,
+      101,
+      102,
+      103,
+      215,
+      14,
+      210,
+      108,
+      11,
+      111,
+      227,
+      214,
+      214,
+      107,
+      219,
+      222,
+      2,
+      9,
+      100,
+      222,
+      6,
+      14,
+      121,
+      221,
+      5,
+      116,
+      18,
+      207,
+      211,
+      217
+    ],
+    "gear": 14,
+    "depth": 5
+  }
+]

@@ -519,3 +519,58 @@
 #vault .gear .reserve button {
   white-space: normal;
 }
+#vault .coin {
+  display: block;
+  flex: none;
+  width: 2.55em;
+  height: 2.55em;
+  background: url('/mint.png') no-repeat;
+  background-size: 1600% 100%;
+  image-rendering: pixelated;
+}
+#vault .tools {
+  overflow: auto;
+  touch-action: pan-y;
+  align-content: start;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.22em;
+}
+#vault .tools strong,
+#vault .purse strong {
+  display: block;
+  grid-column: 1/-1;
+  color: #f9d688;
+  font-size: 0.9em;
+  letter-spacing: 0.1em;
+  padding: 0.45em;
+  border-bottom: 1px solid #ab8b5b61;
+}
+#vault .tools button {
+  font-size: 0.96em;
+  line-height: 1.1;
+  padding: 0.24em;
+  min-height: 3.35em;
+}
+#vault .purse .info button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 3.15em;
+}
+#vault .purse .info {
+  touch-action: pan-y;
+}
+#vault .tools .coin {
+  width: min(2.6em, 6vw);
+  height: min(2.6em, 6vw);
+}
+#vault .tools button small {
+  letter-spacing: 0;
+}
+@media (max-width: 690px) {
+  #vault .smith .terms {
+    font-size: 0.86em;
+  }
+}

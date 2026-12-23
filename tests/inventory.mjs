@@ -124,7 +124,7 @@ for (let i = 0; i < 3500; i++) {
   assert.ok(!seen.has(item.id))
   seen.add(item.id)
   const cap = bases[item.slot].find((b) => b.name === item.base).cap
-  assert.ok(item.sockets.length > 0 && item.sockets.length <= cap)
+  assert.ok(item.slot >= 5 ? item.sockets.length === 0 : item.sockets.length > 0 && item.sockets.length <= cap)
   counts.add(item.sockets.length)
   rarities.add(item.rarity)
   assert.equal(new Set(item.affixes.map((a) => a.group)).size, item.affixes.length)
@@ -142,7 +142,7 @@ for (let i = 0; i < 3500; i++) {
   }
   assert.equal(item.legend !== undefined, item.rarity === 3)
 }
-assert.equal(counts.size, 6)
+assert.deepEqual([...counts].sort(), [0, 1, 2, 3, 4, 5, 6])
 assert.equal(rarities.size, 4)
 const chest = generate(3, 1, 2, h.builds)
 assert.ok(h.take(chest))

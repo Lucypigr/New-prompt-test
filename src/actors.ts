@@ -1,5 +1,5 @@
 import { facing } from './weapons'
-import { dressed, wardrobeReady, identity } from './wardrobe'
+import { sparkle, collection, dressed, wardrobeReady, identity } from './wardrobe'
 import type { Item } from './items'
 // The atlas uses front and rear stance rows per actor. Mirror at the feet.
 const art = new Image()
@@ -59,6 +59,7 @@ export function actor(
   c.save()
   c.translate(x, y)
   if (Math.abs(sector) !== 2 && Math.cos(angle) < 0) c.scale(-1, 1)
+  if (kind === -1 && collection?.worn >= 0 && state !== 'dead') sparkle(c, collection.worn, time)
   c.drawImage(source, sx, sy, 96, 96, -48, -72, 96, 96)
   if (flash) {
     brush.clearRect(0, 0, 96, 96)

@@ -1,9 +1,73 @@
 import { bases, baseIndex, type Item } from './items'
 
+import { suits, Collection } from './silk'
+export let collection: Collection
+export function loadLooks(slot: number) {
+  try {
+    collection = new Collection(localStorage, slot)
+  } catch {}
+}
+export function sparkle(c: CanvasRenderingContext2D, id: number, t: number) {
+  const count = (collection?.intensity ?? 0) * 5
+  if (!count || id < 0) return
+  c.save()
+  const alpha = c.globalAlpha
+  c.fillStyle = c.strokeStyle = suits[id].hue
+  for (let j = 0; j < count; j++) {
+    const phase = (t * 0.62 + j * 0.377) % 1
+    const sign = j % 2 ? 1 : -1
+    const x = Math.round(sign * (16 + 10 * Math.sin(j * 1.73 + phase * 3) ** 2)),
+      y = -Math.round(phase * 42)
+    c.globalAlpha = alpha * 0.78 * Math.sin(phase * Math.PI)
+    switch (id) {
+      case 0:
+        c.fillRect(x, y, 1, 4)
+        c.fillRect(x - 1, y + 1, 3, 1)
+        break
+      case 1:
+        c.fillRect(x, y, 3, 2)
+        c.fillRect(x + 1, y - 2, 1, 2)
+        break
+      case 2:
+        c.fillRect(x, y, 2, 3)
+        c.fillRect(x + sign, y + 3, 1, 3)
+        break
+      case 3:
+        c.fillRect(x + Math.round(4 * Math.cos(phase * 9)), y, 2, 2)
+        break
+      case 4:
+        c.fillRect(x, -42 - y, 1, 5)
+        c.fillRect(x - 1, -40 - y, 3, 1)
+        break
+      case 5:
+        c.strokeRect(x + 0.5, y + 0.5, 2, 2)
+        break
+      case 6:
+        c.fillRect(x, y, 3, 1)
+        c.fillRect(x + 2, y - 2, 1, 5)
+        break
+      case 7:
+        c.fillRect(x, y, 1, 3)
+        c.fillStyle = '#ffdf8a'
+        c.fillRect(x + sign, y - 2, 1, 2)
+        c.fillStyle = suits[id].hue
+    }
+  }
+  c.restore()
+}
+const silk = new Image()
+silk.src = './silk.png?v=3'
 const atlas = new Image()
 atlas.src = './wardrobe.png?v=4'
+let layers: Record<string, number[]>
 let tracks: Record<string, number[]>
 export const wardrobeReady = Promise.all([
+  silk.decode(),
+  fetch('./silk.json?v=3')
+    .then((r) => r.json())
+    .then((v) => {
+      layers = v
+    }),
   atlas.decode(),
   fetch('./wardrobe.json?v=4')
     .then((r) => r.json())
@@ -21,9 +85,9 @@ ctx.imageSmoothingEnabled = false
 // Six integers per crop: atlas x/y, width/height, destination x/y.
 let last = ''
 function paint(track: string, index: number) {
-  const a = tracks[track]
+  const a = tracks[track] ?? layers[track]
   ctx.drawImage(
-    atlas,
+    tracks[track] ? atlas : silk,
     a[index],
     a[index + 1],
     a[index + 2],
@@ -45,14 +109,21 @@ export let identity = -1
 export function identify(n: number) {
   identity = n
 }
-export function dressed(sector: number, pose: number, step: number, gear?: (Item | null)[], role = identity) {
+export function dressed(
+  sector: number,
+  pose: number,
+  step: number,
+  gear?: (Item | null)[],
+  role = identity,
+  look = role === identity ? (collection?.worn ?? -1) : -1,
+) {
   const index = ((sector + 2) * 48 + pose * 6 + step) * 6
   const weapon = variant(gear, 0),
     head = variant(gear, 1),
     armor = variant(gear, 2),
     hands = variant(gear, 3),
     boots = variant(gear, 4)
-  const key = [role, index, weapon, head, armor, hands, boots].join('/')
+  const key = [look, role, index, weapon, head, armor, hands, boots].join('/')
   if (last === key) return frame
   ctx.clearRect(0, 0, 96, 96)
   // Rear attacks pass behind the helm and cloak. Mirror only the finished frame.
@@ -61,14 +132,16 @@ export function dressed(sector: number, pose: number, step: number, gear?: (Item
     paint('weapon' + weapon, index)
     paint('grip' + weapon + hands, index)
   }
-  if (!rear) paint('cape' + armor, index)
+  if (look >= 0) paint('train' + look, index)
+  if (look < 0 && !rear) paint('cape' + armor, index)
   if (rear) wield()
   paint('boots' + boots, index)
   const torso = role === 0 ? 'heavy' : role === 1 || role === 2 ? 'light' : 'body'
   paint(torso + armor, index)
   paint('free' + hands, index)
-  if (rear) paint('cape' + armor, index)
+  if (look < 0 && rear) paint('cape' + armor, index)
   paint('head' + head, index)
+  if (look >= 0) paint('crest' + look, index)
   if (role >= 0) paint('origin' + role, index)
   if (!rear) wield()
   last = key

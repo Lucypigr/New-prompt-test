@@ -1,6 +1,10 @@
 # 永墜深淵 · 交接
 
-## 最新更新 · 異境航圖
+## 最新更新 · 首領時裝與製裝
+
+基準 main 164a5cda。[機制、資料遷移、測試與錄影](silk.md)。保留 src/silk.ts 的時裝 ID、src/forge.ts 的舊七個錢包索引及 src/inventory.ts 的逐欄備份。變更圖集或孔洞請重跑 tests/silk.mjs、silk-views.mjs、silk-ui.mjs 與直橫向回歸。
+
+## 異境航圖
 
 基準 main 99562754。[異境內容、實錄、機率及相容性](rifts.md)。src/rifts.ts 定義主題、抽選、賜福及改造上限。存檔只保存各角色的 rifts 勝場與投入，ID 不可改名。圖集順序對應 regions，pack 首次出現的三種敵人依序佔三列，第四列為首領。新增時同步更新 scripts/rifts.py、戰鬥規則、預警與 tests/rifts.mjs。執行 node tests/rift-ui.mjs 和 REGION=0 ROLE=0 FLOORS=1 SHOTS=/tmp/ node tests/run.mjs，逐一替換索引重跑。保留戰役、直橫向及六職業回歸。
 

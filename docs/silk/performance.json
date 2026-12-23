@@ -1,0 +1,98 @@
+[
+  {
+    "look": -1,
+    "width": 390,
+    "height": 844,
+    "buffer": [
+      728,
+      831
+    ],
+    "enemies": 11,
+    "frames": 247,
+    "seconds": 4.1,
+    "damage": 466.0330473459326,
+    "fps": 60,
+    "intervalP95": 16.7,
+    "loopMsP95": 2.1
+  },
+  {
+    "look": -1,
+    "width": 844,
+    "height": 390,
+    "buffer": [
+      1178,
+      544
+    ],
+    "enemies": 9,
+    "frames": 245,
+    "seconds": 4.1,
+    "damage": 435.29934376499864,
+    "fps": 59.8,
+    "intervalP95": 16.7,
+    "loopMsP95": 2
+  },
+  {
+    "look": 4,
+    "width": 390,
+    "height": 844,
+    "buffer": [
+      728,
+      831
+    ],
+    "enemies": 10,
+    "frames": 245,
+    "seconds": 4.1,
+    "damage": 385.0294912034963,
+    "fps": 59.8,
+    "intervalP95": 16.7,
+    "loopMsP95": 1.8
+  },
+  {
+    "look": 4,
+    "width": 844,
+    "height": 390,
+    "buffer": [
+      1178,
+      544
+    ],
+    "enemies": 11,
+    "frames": 247,
+    "seconds": 4.12,
+    "damage": 362.0350483034978,
+    "fps": 60,
+    "intervalP95": 16.7,
+    "loopMsP95": 1.8
+  },
+  {
+    "look": 6,
+    "width": 390,
+    "height": 844,
+    "buffer": [
+      728,
+      831
+    ],
+    "enemies": 10,
+    "frames": 244,
+    "seconds": 4.08,
+    "damage": 491.58081263362277,
+    "fps": 59.5,
+    "intervalP95": 16.8,
+    "loopMsP95": 2
+  },
+  {
+    "look": 6,
+    "width": 844,
+    "height": 390,
+    "buffer": [
+      1178,
+      544
+    ],
+    "enemies": 10,
+    "frames": 244,
+    "seconds": 4.12,
+    "damage": 317.45171386500033,
+    "fps": 59.3,
+    "intervalP95": 16.8,
+    "loopMsP95": 2.8
+  }
+]
