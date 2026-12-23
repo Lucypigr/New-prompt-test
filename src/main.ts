@@ -336,19 +336,29 @@ function draft() {
 }
 function bonusBuilds() {
   if (!traits.length && bargain < 0) return gear.builds
-  return gear.builds.map((b) => {
-    const supports = b.supports.slice()
-    for (const i of traits) {
-      const n = omens[i][2]
-      if (!supports.includes(n) && compatible(b.skill, n)) supports.push(n)
-    }
-    if (bargain >= 0) {
-      const n = contracts[bargain][2]
-      if (!supports.includes(n) && compatible(b.skill, n)) supports.push(n)
-    }
-    return { ...b, supports, tax: bargain === 0, free: (b.free ?? 0) + supports.length - b.supports.length }
-  })
+  return gear.builds.map(applyFloor)
 }
+function applyFloor(b: (typeof gear.builds)[number]) {
+  const supports = b.supports.slice()
+  for (const i of traits) {
+    const n = omens[i][2]
+    if (!supports.includes(n) && compatible(b.skill, n)) supports.push(n)
+  }
+  if (bargain >= 0) {
+    const n = contracts[bargain][2]
+    if (!supports.includes(n) && compatible(b.skill, n)) supports.push(n)
+  }
+  return { ...b, supports, tax: bargain === 0, free: (b.free ?? 0) + supports.length - b.supports.length }
+}
+gear.context = () => ({
+  apply: applyFloor,
+  noRecovery: bargain === 1,
+  floor: [
+    ...(gear.gift ? [realm(depth).gift] : []),
+    ...traits.map((i) => omens[i][0] + ' · ' + omens[i][1]),
+    ...(bargain >= 0 ? [contracts[bargain][0] + ' · ' + contracts[bargain][1]] : []),
+  ],
+})
 let currencyNotice = ''
 function bounty() {
   if (claimed.has(room.id)) return
@@ -837,7 +847,7 @@ window.addEventListener('keydown', (e) => {
       if (k === 'Escape') e.target.blur()
       return
     }
-    if (['Escape', 'KeyI', 'KeyG'].includes(k)) gear.close()
+    if (!e.repeat) gear.shortcut(k)
     return
   }
   if (paused) {

@@ -42,8 +42,35 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+  vault:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test full inventory on landscape iPhone WebKit
+        run: |
+          node_modules/.bin/vite --host 127.0.0.1 --port 5185 --strictPort &
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS http://127.0.0.1:5185/ >/dev/null; then break; fi
+            sleep 1
+          done
+          IOS=1 node tests/vault.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vault-webkit
+          path: docs/vault/ios*.png
+          retention-days: 5
   deploy:
-    needs: build
+    needs: [build, vault]
     runs-on: ubuntu-latest
     permissions:
       pages: write

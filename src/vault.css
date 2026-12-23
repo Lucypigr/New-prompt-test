@@ -1,0 +1,521 @@
+/* The character and the inspected item share a pane. The source stays visible. */
+#vault article {
+  width: min(100%, 76em);
+  height: min(100%, 43em);
+  padding: 0.48em;
+  box-shadow:
+    inset 0 0 0 3px #050b14,
+    inset 0 0 0 4px #785e394a,
+    0 10px 70px #000c;
+}
+#vault header {
+  padding-bottom: 0.36em;
+}
+#vault .gear {
+  --paper: 44%;
+  grid-template-columns: var(--paper) 1fr;
+  position: relative;
+}
+#vault .paper {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+  isolation: isolate;
+  padding: 0.52em;
+  background:
+    linear-gradient(90deg, #060f1cce, transparent 45%, transparent 55%, #060f1cce),
+    linear-gradient(#09122477, #08162850, #050b16d9),
+    var(--chapel) center/cover;
+}
+#vault .paper .stage {
+  position: absolute;
+  inset: 12% 15% 14%;
+  z-index: -1;
+  pointer-events: none;
+}
+#vault .paper .stage canvas {
+  height: min(100cqh, 90cqw);
+}
+#vault .paper .title,
+#vault .paper .foot {
+  position: absolute;
+  text-align: center;
+  left: 23%;
+  width: 54%;
+  text-shadow: 1px 2px 2px black;
+}
+#vault .paper .title {
+  top: 6%;
+  background: linear-gradient(90deg, transparent, #03101cba, transparent);
+}
+#vault .title strong {
+  color: #ffdb98;
+  display: block;
+  font-size: 1.22em;
+  letter-spacing: 0.1em;
+}
+#vault .title small {
+  color: #e6d7b7;
+  font-size: 0.9em;
+}
+#vault .paper .foot {
+  bottom: 5%;
+}
+#vault .foot button {
+  border: 1px solid #a1814e;
+  background: linear-gradient(#2e343a, #171d26);
+  color: #ffde9e;
+  font-size: 0.96em;
+  min-height: 2.65em;
+}
+#vault .paper .geq {
+  grid-template-columns: 22% 1fr 22%;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 0.34em;
+  min-height: 0;
+  pointer-events: none;
+}
+#vault .paper .geq button {
+  pointer-events: auto;
+  grid-column: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.12em;
+  padding: 0.17em;
+  container-type: size;
+  border: 1px solid color-mix(in srgb, var(--tone) 48%, #08121a);
+  background: radial-gradient(ellipse at bottom, color-mix(in srgb, var(--tone) 21%, #0a1726), #050e1aed);
+  box-shadow: inset 0 -2px var(--tone);
+  overflow: hidden;
+}
+#vault .paper .geq button[data-slot='1'] {
+  grid-row: 1;
+}
+#vault .paper .geq button[data-slot='0'] {
+  grid-row: 2/4;
+}
+#vault .paper .geq button[data-slot='3'] {
+  grid-row: 4;
+}
+#vault .paper .geq button:is([data-slot='6'], [data-slot='2'], [data-slot='5'], [data-slot='4']) {
+  grid-column: 3;
+}
+#vault .paper .geq button[data-slot='6'] {
+  grid-row: 1;
+}
+#vault .paper .geq button[data-slot='2'] {
+  grid-row: 2;
+}
+#vault .paper .geq button[data-slot='5'] {
+  grid-row: 3;
+}
+#vault .paper .geq button[data-slot='4'] {
+  grid-row: 4;
+}
+#vault .paper .geq button > .art {
+  width: min(94cqw, calc(100cqh - 1.12em));
+  height: auto;
+  aspect-ratio: 1;
+  grid-row: 1;
+}
+#vault .paper .geq button:disabled {
+  opacity: 0.82;
+  box-shadow: none;
+  background: #061124b5;
+}
+#vault .paper .geq button:disabled b {
+  color: #b2c2d0;
+}
+#vault .paper .geq b {
+  font-size: 0.87em;
+  grid-row: 2;
+  line-height: 1.14;
+}
+#vault .paper .geq .chain {
+  position: absolute;
+  bottom: 1.1em;
+  background: #030b18db;
+  padding: 1px;
+  --d: min(0.66em, 13cqw);
+  --line: 3cqw;
+}
+#vault .paper .geq .chain span {
+  font-size: 0;
+  flex-shrink: 0;
+  width: min(10px, 13cqw);
+  height: min(10px, 13cqw);
+}
+#vault .gear .pack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.8em;
+  grid-template-rows: 1fr auto;
+  gap: 0.6em;
+  padding: 0.5em;
+  border-left: 1px solid #b19a665e;
+  overflow: hidden;
+  background: #050c16a6;
+}
+#vault .gear .pack nav {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  gap: 0.24em;
+  margin: 0;
+  grid-column: 2;
+  min-width: 0;
+}
+#vault .gear .pack nav:first-child {
+  grid-row: 1;
+}
+#vault .gear .pack nav:last-child {
+  grid-row: 2;
+}
+#vault .gear .pack nav button {
+  width: 100%;
+  padding: 0.18em 0;
+  font-size: 0.94em;
+  min-height: 2.45em;
+  max-height: 3.75em;
+}
+#vault .gear .pack nav small {
+  font-size: 0.94em;
+  padding: 0;
+  margin: 0.15em auto;
+  color: #edd097;
+}
+#vault .gear .grid,
+#vault .gear .reserve {
+  grid-area: 1/1/3/2;
+  place-self: center;
+  width: min(100%, calc(100cqh * 8 / 7));
+  min-height: 0;
+  max-height: 100%;
+  margin: 0;
+}
+#vault .grid button[data-tile].glit,
+#vault .paper .geq button.glit,
+#vault .grid button.landing,
+#vault .paper .geq button.landing {
+  outline: 2px solid #95fff3;
+  outline-offset: -2px;
+  background: radial-gradient(#347571, #10363e);
+  z-index: 2;
+}
+#vault .grid [data-tile] * {
+  touch-action: none;
+  pointer-events: none;
+}
+#vault .grid .chain span {
+  width: clamp(6px, 0.54em, 10px);
+  height: clamp(6px, 0.54em, 10px);
+  font-size: inherit;
+  text-indent: -999px;
+}
+#vault .grid .chain span .art {
+  text-indent: 0;
+}
+#vault .grid .chain i {
+  width: 2px;
+}
+#vault .grid .chain u {
+  width: 4px;
+}
+#vault .float {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--paper);
+  background: linear-gradient(135deg, #14273a, #081422 55%, #060e1a);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 0.7em;
+  z-index: 5;
+  box-shadow:
+    inset 0 0 0 1px #b59358,
+    inset 0 0 0 4px #040d19;
+  overflow: hidden;
+}
+#vault .float.worn {
+  left: var(--paper);
+  right: 0;
+  width: auto;
+}
+#vault.moving .float {
+  display: none;
+}
+#vault .float h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 0.28em;
+  padding: 0 0 0.2em;
+  color: #f2d097;
+  font-size: 1em;
+  border-bottom: 1px solid #635642;
+}
+#vault .float h3 button {
+  order: 2;
+  min-height: 2.2em;
+  min-width: 2.6em;
+  font-size: 1.08em;
+}
+#vault .float nav button {
+  min-height: 2.7em;
+}
+#vault button[data-cmd='drop']:enabled,
+#vault button[data-cmd='tidy'] {
+  color: #f4af99;
+}
+#vault .purse .info > div {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  border-bottom: 1px solid #a07a422f;
+  padding: 0.24em;
+}
+#vault .purse .art {
+  width: 2.5em;
+  height: 2.5em;
+}
+#vault .purse b {
+  margin-left: auto;
+  color: #efc17f;
+}
+#vault .purse small {
+  padding: 0.5em;
+  color: #ceb78b;
+}
+#vault .sheet {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5em;
+  overflow: hidden;
+  padding: 0.55em;
+}
+#vault .readout {
+  overflow: auto;
+  overscroll-behavior: contain;
+  line-height: 1.5;
+  padding: 0 0.42em 0.6em;
+}
+#vault .readout h4 {
+  font-size: 1em;
+  color: #e9c78b;
+  margin: 0.55em 0 0.25em;
+  padding-bottom: 0.24em;
+  border-bottom: 1px solid #93744685;
+}
+#vault .readout p {
+  margin: 0.35em 0;
+}
+#vault .sheet .effect {
+  margin: 0.6em 0;
+}
+#vault .sheet .effect .art {
+  width: 2.8em;
+  height: 2.8em;
+  flex: none;
+}
+#vault .sheet .stat {
+  gap: 0.25em;
+  line-height: 1.45;
+}
+#vault .sheet .numbers {
+  column-gap: 1em;
+}
+#vault .finder input {
+  font-size: max(16px, 1em);
+}
+#vault .gems .socketHead {
+  background: linear-gradient(90deg, transparent, #192d40, transparent);
+  padding: 0.35em 0;
+}
+#vault .gems .links {
+  border-left: 2px solid #c69a57;
+  padding: 0.35em 0.55em;
+  background: #28465959;
+  line-height: 1.55;
+}
+#vault .gems .info {
+  padding-top: 0.25em;
+}
+#vault .gear .grid button[data-slot-kind='0'] > .art {
+  height: auto;
+  aspect-ratio: 1;
+  max-height: none;
+}
+@media (max-aspect-ratio: 19/10) {
+  #vault .gear {
+    --paper: 41%;
+  }
+  #vault .gear .pack {
+    gap: 0.34em;
+    padding: 0.38em;
+    grid-template-columns: minmax(0, 1fr) 4.65em;
+  }
+}
+@media (max-width: 720px), (max-height: 350px) {
+  #vault article {
+    padding: 0.38em;
+  }
+  #vault .paper {
+    padding: 0.34em;
+  }
+  #vault .gear .pack nav button {
+    min-height: 2.35em;
+  }
+  #vault .paper .title {
+    top: 4%;
+  }
+  #vault .sheet .numbers {
+    column-gap: 0.6em;
+  }
+  #vault .sheet .stat {
+    font-size: 0.95em;
+  }
+  #vault .float {
+    padding: 0.56em;
+  }
+  #vault .gear .float nav button {
+    font-size: 0.93em;
+    padding-inline: 0.05em;
+  }
+}
+#vault .paper .stage {
+  inset: 14% 21% 16%;
+}
+#vault .paper .stage canvas {
+  height: min(100cqh, 94cqw);
+  position: absolute;
+  bottom: 4%;
+}
+#vault .paper .stage:before {
+  top: auto;
+  bottom: 6%;
+  width: 88%;
+}
+#vault .paper .stage:after {
+  top: auto;
+  bottom: 9%;
+  width: 77%;
+}
+#vault .meters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+  margin-bottom: 0.55em;
+}
+#vault .meter {
+  display: flex;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #8b3035, #bc5247 var(--fill), #261b24 var(--fill));
+  border: 1px solid #ad895b;
+  padding: 0.2em 0.56em;
+  color: #fff4de;
+  text-shadow: 1px 1px 2px black;
+}
+#vault .meter.mp {
+  background: linear-gradient(90deg, #1a4278, #2875a9 var(--fill), #122131 var(--fill));
+}
+#vault .metrics {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.76em;
+  font-variant-numeric: tabular-nums;
+}
+#vault .metrics span {
+  white-space: nowrap;
+}
+#vault .sheet .profile {
+  line-height: 1.5;
+}
+#vault .keys {
+  position: absolute;
+  right: 0.12em;
+  top: 0.12em;
+  background: #0c1e26;
+  border: 1px solid #bb9953;
+  color: #f4ce7b;
+  font: bold 0.81em Georgia;
+  padding: 0.06em 0.21em;
+}
+#vault .geq button[data-slot='0'] .chain {
+  bottom: 1.5em;
+}
+#vault .gems .geq button {
+  min-height: 3.5em;
+}
+#vault .gems .geq button.glit {
+  box-shadow: inset 0 -2px #7efee7;
+}
+#vault .gems .info .links {
+  font-size: 1em;
+}
+#vault .gems .grow .chain button {
+  min-height: 2.85em;
+  min-width: 2.85em;
+}
+#vault .gems .socketHead .chain:has(button:nth-of-type(6)) button {
+  min-width: 0;
+}
+#vault .gems .grow .info {
+  overscroll-behavior: contain;
+}
+
+#vault .paper .geq button[data-slot='0']:enabled > .art {
+  width: min(176cqw, 72cqh);
+  max-width: none;
+}
+#vault .paper .geq button[data-slot='0']:enabled {
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-bottom: 0.26em;
+}
+#vault .float h3 button[data-cmd='compare'] {
+  order: 1;
+  color: #f3d59e;
+  font-size: 1em;
+  padding: 0.24em 0.7em;
+  min-height: 2.45em;
+}
+#vault .float h3 button[data-cmd='dismiss'] {
+  font-family: system-ui;
+}
+#vault .float h3:before {
+  display: none;
+}
+#vault .float .info {
+  overscroll-behavior: contain;
+}
+#vault .gear .float nav button[data-cmd='drop'] {
+  flex-basis: auto;
+  flex-grow: 1;
+}
+#vault .gear .float nav button {
+  min-width: 0;
+}
+#vault .grid .chain span {
+  font-size: 0;
+  width: clamp(6px, 0.94vw, 10px);
+  height: clamp(6px, 0.94vw, 10px);
+}
+#vault .gear .grid [data-slot-kind='5'] .chain span {
+  max-width: 22cqw;
+  max-height: 22cqw;
+}
+#vault .gear .pack nav:has([data-cmd='filter:4']) button {
+  min-height: 2.2em;
+}
+#vault .gear .pack nav [data-cmd='filter:4'] {
+  white-space: normal;
+}
+
+#vault .gear .pack .reserve .art {
+  width: 2.6em;
+  height: 2.6em;
+  vertical-align: middle;
+}
+#vault .gear .reserve button {
+  white-space: normal;
+}

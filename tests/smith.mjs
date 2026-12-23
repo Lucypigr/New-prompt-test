@@ -27,6 +27,7 @@ try {
       if (!g.take(it) || !g.collect(0)) throw Error('fixture')
     })
     await p.tap('#bag')
+    await tap('item:0')
     await cap('blade')
     await tap('equip')
     await tap('forge')

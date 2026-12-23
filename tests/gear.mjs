@@ -105,6 +105,7 @@ try {
   assert.ok(await button('drop').isDisabled())
   await tap('equip')
   assert.deepEqual(await p.evaluate(() => game.gear.stats), stats)
+  await tap('dismiss')
   await tap('item:0')
   await tap('drop')
   assert.equal(await p.evaluate(() => game.gear.used), 56)

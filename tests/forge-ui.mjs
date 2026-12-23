@@ -46,6 +46,7 @@ try {
     })
     await tap('#bag')
     await shot('bag')
+    await press('item:0')
     assert.ok(
       await p.evaluate(() => {
         const el = document.querySelector('.pack')
@@ -99,6 +100,7 @@ try {
     await press('item:0')
     await press('equip')
     assert.equal(await p.evaluate(() => game.gear.builds[1].skill), -1)
+    await press('dismiss')
     await press('item:0')
     await press('equip')
     assert.equal(await p.evaluate(() => game.gear.builds[1].skill), 1)
