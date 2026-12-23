@@ -116,6 +116,17 @@ try {
   await page.locator('#vault .geq').waitFor()
   await page.locator('#vault .grid [data-tile]').first().waitFor()
   await verifyArtwork(page, '.grid [data-tile] .art')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForSelector('html[data-tall] #vault .pack')
+  const paper = await page.locator('.paper').boundingBox(),
+    pack = await page.locator('.pack').boundingBox()
+  assert.ok(paper.y + paper.height <= pack.y + 1)
+  await slot('gems')
+  await page.locator('.showcase canvas').waitFor()
+  await slot('expand')
+  await page.locator('.gems.expanded').waitFor()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.locator('html:not([data-tall]) .catalog').waitFor()
   const weapons = await page.request.get(new URL('weapons.mp4', page.url()).href)
   assert.ok(weapons.ok())
   assert.equal((await weapons.body()).toString('ascii', 4, 8), 'ftyp')
@@ -127,6 +138,9 @@ try {
   assert.equal((await video.body()).toString('ascii', 4, 8), 'ftyp')
   assert.deepEqual(errors, [])
   console.log('WebKit mobile viewport verified gem swap, reload, cast, dodge, pause, resume and equipment UI')
+} catch (e) {
+  console.error('::error::' + String(e.stack).replaceAll('\n', '%0A').slice(0, 1400))
+  throw e
 } finally {
   await b.close()
 }

@@ -9,6 +9,14 @@ try {
   for (const [width, height] of ios
     ? [[844, 390]]
     : [
+        ...(process.env.TALL
+          ? [
+              [320, 568],
+              [375, 667],
+              [390, 844],
+              [430, 932],
+            ]
+          : []),
         [844, 390],
         [568, 320],
         [667, 320],
@@ -104,7 +112,11 @@ try {
       const noOverlap = async (selector) => {
         const item = await p.locator(selector).boundingBox(),
           card = await p.locator('.float').boundingBox()
-        assert.ok(item.x + item.width <= card.x + 1 || card.x + card.width <= item.x + 1)
+        assert.ok(
+          width < height
+            ? item.y + item.height <= card.y + 1 || card.y + card.height <= item.y + 1
+            : item.x + item.width <= card.x + 1 || card.x + card.width <= item.x + 1,
+        )
       }
       await tap('wallet')
       await shot('wallet')

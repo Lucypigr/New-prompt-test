@@ -33,8 +33,7 @@ body {
 #view,
 #dialog,
 #loading,
-#ui,
-#rotate {
+#ui {
   position: fixed;
   inset: 0;
 }
@@ -364,7 +363,6 @@ body {
   }
 }
 #loading,
-#rotate,
 #dialog {
   display: grid;
   place-items: center;
@@ -402,17 +400,6 @@ body {
   margin-top: 1em;
   font-size: 0.82rem;
   color: #bea780;
-}
-#rotate {
-  display: none;
-}
-@media (orientation: portrait) and (max-width: 1000px) {
-  #rotate {
-    display: grid;
-    z-index: 500;
-    background: #060917f5;
-    font-size: 18px;
-  }
 }
 #commands,
 #map,

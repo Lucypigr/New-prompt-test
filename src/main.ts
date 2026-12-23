@@ -14,6 +14,8 @@ import { Gear } from './gear'
 import { sheet, cells, position, effect, img as artwork } from './art'
 import { loadout } from './loadout'
 import './loadout.css'
+import { layouts, viewport } from './layout'
+import './portrait.css'
 import {
   cx,
   cy,
@@ -582,6 +584,20 @@ function pause() {
           pause()
         },
       ],
+      [
+        '版面 · ' + layouts[layout.preference],
+        () =>
+          menu('版面設定', '依視窗調整操作區，偏好會保存在此裝置。', [
+            ...layouts.map((label, i): [string, () => void] => [
+              (layout.preference === i ? '◆ ' : '') + label,
+              () => {
+                layout.select(i)
+                pause()
+              },
+            ]),
+            ['返回', pause],
+          ]),
+      ],
       ['回廳', base],
     ],
   )
@@ -907,9 +923,10 @@ canvas.onpointerup = (e) => {
   point(e)
   if (camp) {
     const act = campAction()
+    const epoch = layout.epoch
     if (act)
       setTimeout(() => {
-        if (camp && !paused && !gear.opened) act()
+        if (epoch === layout.epoch && camp && !paused && !gear.opened) act()
       }, 30)
   }
 }
@@ -955,7 +972,8 @@ function moveStick(e: PointerEvent) {
   knob.style.transform = 'translate(' + stickX * 65 + '%,' + stickY * 65 + '%)'
 }
 stick.onpointermove = moveStick
-stick.onlostpointercapture = () => {
+stick.onlostpointercapture = (e) => {
+  if (joystick !== e.pointerId) return
   stickX = stickY = 0
   joystick = -1
   knob.style.transform = ''
@@ -992,7 +1010,8 @@ stick.onlostpointercapture = () => {
   }
   b.onpointerup = (e) => {
     const p = pointers.get(code)
-    if (p?.id === e.pointerId && !held.has(code)) hold(code, p.action)
+    if (p?.id !== e.pointerId) return
+    if (!held.has(code)) hold(code, p.action)
     pointers.delete(code)
     held.delete(code)
   }
@@ -1214,6 +1233,12 @@ function hud() {
     } else if (b.dataset.cd !== undefined) delete b.dataset.cd
   })
 }
+const layout = viewport(() => {
+  clear()
+  combat.cancelBufferedDash()
+  mouse = false
+  gear.interrupt()
+})
 const display = new Display(c, touch)
 function draw(blend: number) {
   const h = hero(),
@@ -1223,7 +1248,9 @@ function draw(blend: number) {
   const hx = h.x + (h.previousX - h.x) * blend,
     hy = h.y + (h.previousY - h.y) * blend
   cameraX = bound(hx - w / 2, 624 - w)
-  cameraY = bound(camp ? Math.max(28, 164 - v / 2) : hy - v * 0.55, 416 - v)
+  cameraY = display.portrait
+    ? bound(camp ? 192 - v / 2 : hy - v * 0.54, 416 - v)
+    : bound(camp ? Math.max(28, 164 - v / 2) : hy - v * 0.55, 416 - v)
   if (combat.shake > 0 || v >= 415 || w >= 623) {
     c.fillStyle = '#030715'
     c.fillRect(0, 0, w, v)
@@ -1369,14 +1396,17 @@ function draw(blend: number) {
     c.lineTo(h.x + Math.cos(dragAim) * range, h.y - 10 + Math.sin(dragAim) * range)
     c.stroke()
   }
-  if (!camp && combat.enemies.length <= 2)
+  if (!camp && (display.portrait || combat.enemies.length <= 2))
     for (const e of combat.enemies) {
       const x = e.x - cameraX,
         y = e.y - cameraY
       if (x >= 5 && x < w - 5 && y > 6 && y < v - 4) continue
       const a = Math.atan2(e.y - h.y, e.x - h.x)
       c.save()
-      c.translate(h.x + Math.cos(a) * 40, h.y - 8 + Math.sin(a) * 40)
+      if (display.portrait) {
+        // Mark threats at the viewport rim, with a gold flash during wind-up.
+        c.translate(cameraX + Math.max(9, Math.min(w - 9, x)), cameraY + Math.max(9, Math.min(v - 9, y - 10)))
+      } else c.translate(h.x + Math.cos(a) * 40, h.y - 8 + Math.sin(a) * 40)
       c.rotate(a)
       c.beginPath()
       c.moveTo(6, 0)
@@ -1388,7 +1418,7 @@ function draw(blend: number) {
       c.strokeStyle = '#250b21'
       c.lineWidth = 3
       c.stroke()
-      c.fillStyle = '#ff715e'
+      c.fillStyle = display.portrait && e.mode === 'wind' ? '#ffdf76' : '#ff715e'
       c.fill()
       c.restore()
     }
@@ -1402,12 +1432,12 @@ let last = 0,
 function loop(now: number) {
   const ms = now - last
   last = now
-  const blocked = paused || config.active || gear.opened || innerWidth < innerHeight
+  const blocked = paused || config.active || gear.opened || layout.settling || document.hidden
   const resized = display.frame(ms, !blocked)
   if (blocked) {
     acc = 0
     if (!stopped) clear()
-    if (resized && innerWidth >= innerHeight) draw(0)
+    if (resized) draw(0)
   } else {
     acc += Math.max(0, Math.min(0.1, ms / 1000))
     while (acc + 1e-9 >= 1 / 60) {
@@ -1416,7 +1446,7 @@ function loop(now: number) {
     }
     draw(Math.max(0, 1 - acc * 60))
   }
-  if (blocked !== stopped || (!blocked && now - lastHud >= 49)) {
+  if (resized || blocked !== stopped || (!blocked && now - lastHud >= 49)) {
     hud()
     lastHud = now
   }
@@ -1427,6 +1457,9 @@ base()
 if (import.meta.env.DEV)
   Object.assign(window, {
     game: {
+      get camera() {
+        return { x: cameraX, y: cameraY, w: display.width, h: display.height }
+      },
       combat,
       gear,
       get room() {

@@ -6,6 +6,13 @@ const b = await chromium.launch({
 })
 try {
   for (const [width, height] of [
+    ...(process.env.TALL
+      ? [
+          [320, 568],
+          [390, 844],
+          [430, 932],
+        ]
+      : []),
     [844, 390],
     [568, 320],
     [667, 320],
@@ -24,15 +31,17 @@ try {
       await p.waitForTimeout(340)
     }
     await ready()
-    const shot = (name) => p.screenshot({ path: 'docs/guild/' + width + '-' + name + '.png' })
+    const shot = (name) => p.screenshot({ path: (process.env.OUT || 'docs/guild/') + width + '-' + name + '.png' })
     const station = async (x, y) => {
-      const w =
-        width < 1000 ? Math.min(624, Math.max((272 * width) / height, Math.min(500, (366 * width) / height))) : 500
-      const v = (w * height) / width
-      await p.touchscreen.tap(
-        width / 2 + ((x - 312) * width) / w,
-        ((y - Math.min(Math.max(28, 164 - v / 2), 416 - v)) * width) / w,
+      const [a, b] = await p.evaluate(
+        ([x, y]) => {
+          const c = game.camera,
+            r = document.querySelector('#view').getBoundingClientRect()
+          return [r.left + ((x - c.x) * r.width) / c.w, r.top + ((y - c.y) * r.height) / c.h]
+        },
+        [x, y],
       )
+      await p.touchscreen.tap(a, b)
       await p.waitForTimeout(100)
     }
     await shot('hall')
@@ -74,7 +83,7 @@ try {
     await p.waitForTimeout(1650)
     assert.ok(await p.evaluate(() => game.combat.enemies.some((e) => e.level === 2)))
     await p.tap('#pause')
-    await opt(2)
+    await p.locator('#options button').last().tap()
     await p.waitForTimeout(300)
     await station(410, 226)
     await shot('record')

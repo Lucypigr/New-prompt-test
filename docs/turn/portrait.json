@@ -1,0 +1,46 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 731,
+  "cycle": true,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 93.3,
+      "hp": 115,
+      "lvl": 5,
+      "deaths": 0,
+      "loots": 25,
+      "gear": 7,
+      "slashes": 65,
+      "casts": 130,
+      "dashes": 15,
+      "msg": "第 1 層　·　擊殺 98　·　歷時 1 分 33 秒\n新深度與裝備已儲存。"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "trial"
+    ],
+    [
+      1,
+      "shrine"
+    ]
+  ],
+  "elapsed": 93.5,
+  "visited": 7,
+  "deaths": 0,
+  "loots": 25,
+  "gemDrops": [
+    220,
+    1,
+    106,
+    209,
+    8,
+    102,
+    223,
+    113
+  ],
+  "gear": 7,
+  "depth": 2
+}

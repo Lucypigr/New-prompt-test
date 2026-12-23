@@ -1,0 +1,645 @@
+#orientationHint {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 4.6rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 400;
+  background: #081522ed;
+  color: #ffdf9a;
+  border: 1px solid #947448;
+  padding: 0.5em 0.9em;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#dialog {
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+#dialog article {
+  box-sizing: border-box;
+  max-height: 100%;
+}
+#vault {
+  padding: max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-right))
+    max(5px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
+}
+:root[data-tall] {
+  --u: clamp(12px, min(3.65vw, 2.18dvh), 18px);
+  --head: calc(env(safe-area-inset-top) + 7.95rem);
+  --deck: calc(env(safe-area-inset-bottom) + 14.15rem);
+  --field: min(114vw, calc(100dvh - var(--head) - var(--deck)));
+  --gap: calc((100dvh - var(--head) - var(--deck) - var(--field)) / 2);
+  & body {
+    background:
+      linear-gradient(#060f20db, #091829b8 55%, #030713d4),
+      url('/chapel.png') center/cover;
+  }
+  & #view {
+    height: var(--field);
+    top: calc(var(--head) + var(--gap));
+    bottom: auto;
+    box-shadow:
+      0 -1px #988052,
+      0 1px #988052,
+      0 0 22px black;
+  }
+  & #ui {
+    isolation: isolate;
+  }
+  & #vitals {
+    top: 0.74rem;
+    left: 0.18rem;
+  }
+  & #vitals > div {
+    width: min(31vw, 12rem);
+  }
+  & .bar {
+    height: 1.13rem;
+  }
+  & .bar span {
+    font-size: 0.87rem;
+  }
+  & #tools {
+    right: 0;
+    top: 0.7rem;
+    gap: 0.27rem;
+  }
+  & #ui #tools button {
+    min-width: 3rem;
+    min-height: 3rem;
+    padding: 0 0.53rem;
+  }
+  & #ui #tools img {
+    display: none;
+  }
+  & #title {
+    top: 4.48rem;
+    font-size: 1.12rem;
+  }
+  & #title small {
+    font-size: 0.94rem;
+  }
+  & #map {
+    top: 4.1rem;
+    right: 0;
+    width: min(20vw, calc(4.6rem + var(--gap)));
+    opacity: 1 !important;
+  }
+  & #ui #fate {
+    left: 0;
+    top: 4.4rem;
+    padding: 0.5rem 0.3rem;
+    font-size: 0.9rem;
+    min-height: 2.8rem;
+  }
+  & #bossHp {
+    top: 7.6rem;
+    width: 73vw;
+    font-size: 1rem;
+  }
+  & #toast,
+  & #bossHp:not([hidden]) + #toast {
+    top: calc(8rem + var(--gap));
+    max-width: 84%;
+    width: max-content;
+    white-space: normal;
+    line-height: 1.45;
+    font-size: 1rem;
+  }
+  & #bossHp:not([hidden]) + #toast {
+    top: calc(10rem + var(--gap));
+  }
+  & #objective,
+  & #ui #camp {
+    bottom: calc(10.5rem + var(--gap) * 0.68);
+    top: auto;
+    width: 100%;
+    white-space: normal;
+    padding: 0.35rem 0;
+  }
+  & #objective {
+    font-size: 1rem;
+    color: #f2d699;
+  }
+  & #ui #camp button {
+    min-height: 3.1rem;
+    padding: 0.48em 0.75em;
+    font-size: 1rem;
+  }
+  & #ui #camp small {
+    font-size: 0.92rem;
+  }
+  & #objective {
+    bottom: calc(11.05rem + var(--gap) * 0.75);
+  }
+  & #ui #camp:has(#prev:not([hidden])) #enter {
+    letter-spacing: 0.04em;
+  }
+
+  & #ui #use {
+    bottom: calc(10.65rem + var(--gap) * 0.75);
+    max-width: 85vw;
+    padding: 0.48rem 1rem;
+    min-height: 3rem;
+    white-space: normal;
+  }
+  & #ui:has(#use:not([hidden])) :is(#camp, #objective) {
+    visibility: hidden;
+  }
+  & #stick {
+    left: 3%;
+    bottom: 1.25rem;
+    width: 7.6rem;
+    height: 7.6rem;
+    opacity: 1 !important;
+    background: radial-gradient(#142736, #0c1623cc);
+    box-shadow:
+      inset 0 0 0 4px #050e1c,
+      inset 0 0 0 5px #675438,
+      0 0 14px #050a11;
+  }
+  & #commands {
+    right: 1%;
+    bottom: 0.82rem;
+    opacity: 1 !important;
+  }
+  & #ui #commands .skill {
+    bottom: 5.55rem;
+    width: 3.8rem;
+    height: 3.8rem;
+  }
+  & #ui #commands button:nth-child(3) {
+    right: 9.1rem;
+  }
+  & #ui #commands button:nth-child(4) {
+    right: 4.7rem;
+  }
+  & #ui #commands button:nth-child(5) {
+    right: 0.3rem;
+  }
+  & #ui #commands #sword {
+    width: 4.7rem;
+    height: 4.7rem;
+    bottom: 0;
+    right: 0.3rem;
+  }
+  & #ui #commands #dash {
+    bottom: 0.39rem;
+    right: 5.7rem;
+  }
+  & #ui #commands #configure {
+    bottom: 0.7rem;
+    right: 10.3rem;
+    width: 2.9rem;
+    height: 2.9rem;
+  }
+  & #choices {
+    bottom: calc(11rem + env(safe-area-inset-bottom)) !important;
+    right: 1rem;
+    width: min(78vw, 22rem);
+    max-height: calc(100dvh - var(--deck) - env(safe-area-inset-top));
+  }
+  & #dialog article,
+  & #dialog article:has(#counter) {
+    width: min(100%, 34rem);
+    max-width: 100%;
+    padding: 1rem;
+  }
+  & #dialog p {
+    font-size: 1.08rem;
+    line-height: 1.58;
+  }
+  & #dialog button {
+    min-height: 3.2rem;
+  }
+  & #options {
+    gap: 0.46rem;
+  }
+  & #options button {
+    flex: auto;
+    padding: 0.55rem;
+  }
+  & #counter {
+    grid-template-columns: 100%;
+  }
+  & #counter div {
+    max-height: 34dvh;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  & #counter div button {
+    min-width: 0;
+    padding: 0.15rem;
+  }
+  & #counter aside {
+    min-height: 6em;
+  }
+  & #vault {
+    font-size: clamp(13px, 3.6vw, 17px);
+    padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+  }
+  & #vault article {
+    height: 100%;
+    width: min(100%, 42em);
+    padding: 0.33em;
+  }
+  & #vault header {
+    padding-bottom: 0.3em;
+    gap: 0.1em;
+  }
+  & #vault header button {
+    min-height: 2.85em;
+    padding: 0 0.6em;
+  }
+  & #vault header em,
+  & #vault header b {
+    display: none;
+  }
+  & #vault header button:last-child {
+    margin-left: auto;
+  }
+  & #vault .gcols.gear {
+    grid-template-rows: 34% minmax(0, 1fr);
+  }
+  & #vault .gear .paper .geq {
+    inset: 4px 0 4px 25%;
+    gap: 3px;
+  }
+  & #vault .gear .paper .geq button[data-slot] {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  & #vault .gear .paper .geq button[data-slot] > .art {
+    width: min(90cqw, 100cqh);
+    height: min(90cqw, 100cqh);
+  }
+  & #vault .gear .paper .geq button:enabled b {
+    display: none;
+  }
+  & #vault .gear .paper .geq button:disabled b {
+    position: absolute;
+    bottom: 0;
+    background: #06101fce;
+    width: 100%;
+  }
+  & #vault .gear .paper .geq .chain {
+    left: 50%;
+    --line: 3cqw;
+  }
+  & #vault .gear .paper .geq .chain span {
+    width: min(11cqw, 13px);
+    height: min(11cqw, 13px);
+  }
+  & #vault .gear .paper .stage {
+    inset: 17% 75% 24% 0;
+  }
+  & #vault .gear .paper .title,
+  & #vault .gear .paper .foot {
+    left: 0;
+    width: 25%;
+  }
+  & #vault .gear .paper .title {
+    top: 5%;
+  }
+  & #vault .gear .paper .title strong {
+    font-size: 0.97em;
+  }
+  & #vault .gear .paper .title small {
+    display: none;
+  }
+  & #vault .gear .paper .foot {
+    bottom: 4%;
+  }
+  & #vault .gear .paper .foot button {
+    font-size: 0.9em;
+    min-height: 3em;
+    padding: 0.15em;
+    width: 93%;
+    white-space: normal;
+  }
+  & #vault .gear .pack {
+    grid-template-columns: 100%;
+    grid-template-rows: 2.75em minmax(0, 1fr) 2.75em;
+    gap: 0.28em;
+    padding: 0.24em;
+  }
+  & #vault .gear .pack nav {
+    flex-direction: row;
+    grid-area: auto;
+    gap: 0.14em;
+  }
+  & #vault .gear .pack nav:first-child {
+    grid-area: 1/1;
+  }
+  & #vault .gear .pack nav:last-child {
+    grid-area: 3/1;
+  }
+  & #vault .gear .pack nav button {
+    height: 100%;
+    font-size: 0.98em;
+  }
+  & #vault .gear .pack nav small {
+    min-width: 20%;
+  }
+  & #vault .gear .pack :is(.grid, .reserve) {
+    grid-area: 2/1;
+    width: min(100%, calc((100cqh - 6em) * 1.28));
+    max-height: 100%;
+  }
+  & #vault .gear .grid button[data-slot-kind='0'] > .art {
+    width: min(226cqw, 95cqh);
+    height: min(226cqw, 95cqh);
+  }
+  & #vault .gear .float {
+    inset: auto 0 0;
+    width: 100%;
+    height: 65%;
+    padding: 0.67em;
+  }
+  & #vault .gear .float .info {
+    font-size: 1.03em;
+  }
+  & #vault .gear .float nav button {
+    min-height: 2.9em;
+  }
+  & #vault .gcols.character,
+  & #vault .gcols.forge {
+    grid-template-columns: 100%;
+    grid-template-rows: 42% minmax(0, 1fr);
+  }
+  & #vault .tools {
+    align-content: start;
+  }
+  & #vault .tools button {
+    min-height: 3.6em;
+  }
+  & #vault .smith {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+  & #vault .smith .terms p {
+    margin: 0.35em;
+  }
+  & #vault .gcols.gems {
+    grid-template-columns: 100%;
+    grid-template-rows: 33% 36% minmax(0, 1fr);
+  }
+  & #vault .gems .side {
+    grid-row: 1;
+    padding: 0.15em;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  & #vault .gems .geq button {
+    min-height: 3.15em;
+    padding: 0;
+  }
+  & #vault .gems .geq b {
+    font-size: 0.84em;
+  }
+  & #vault .gems .grow {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: 0.08em;
+  }
+  & #vault .gems .socketHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    font-size: 0.93em;
+  }
+  & #vault .gems .socketHead > div:first-child {
+    max-width: 38%;
+    line-height: 1.12;
+  }
+  & #vault .gems .grow .socketHead .chain {
+    margin: 0.36em auto;
+    --d: min(3em, 11cqw);
+    --line: 1cqw;
+  }
+  & #vault .gems .grow .socketHead .chain:has(button:nth-of-type(5)) {
+    --d: min(3em, 9cqw);
+    --line: 1cqw;
+  }
+  & #vault .gems .grow .socketHead .chain button {
+    min-height: 2.15em;
+  }
+  & #vault .gems .info {
+    font-size: 1em;
+  }
+  & #vault .gems .grow .info {
+    padding: 0;
+    line-height: 1.3;
+  }
+  & #vault .gems .grow .links {
+    padding: 0.15em 0.45em;
+  }
+  & #vault .gems .grow .info p {
+    margin: 0.1em;
+  }
+  & #vault .gems .grow nav button {
+    min-height: 2.55em;
+  }
+  & #vault .showcase {
+    grid-row: 2;
+    grid-template-columns: 50% minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.22em;
+    padding: 0.32em;
+    border-block: 1px solid #a48953;
+  }
+  & #vault .showcase .identity {
+    gap: 0.26em;
+  }
+  & #vault .showcase .identity .art {
+    width: 2em;
+    height: 2em;
+  }
+  & #vault .showcase .info {
+    grid-area: 1/2/4/3;
+    padding-left: 0.4em;
+    border-left: 1px solid #6d573b;
+    line-height: 1.45;
+  }
+  & #vault .showcase table {
+    font-size: 0.91em;
+  }
+  & #vault .showcase nav button {
+    min-height: 2.85em;
+  }
+  & #vault .gems .catalog {
+    grid-row: 3;
+    padding: 0.22em;
+  }
+  & #vault .finder {
+    display: flex;
+    align-items: center;
+    gap: 0.2em;
+  }
+  & #vault .finder input {
+    width: 35%;
+    min-width: 0;
+    height: 2.25em;
+  }
+  & #vault .finder nav {
+    flex: 1;
+    margin: 0.12em 0;
+  }
+  & #vault .finder button {
+    font-size: 0.96em;
+    min-height: 3em;
+  }
+  & #vault .gems .glist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+:root[data-keyboard] #vault {
+  top: var(--visible-top);
+  bottom: auto;
+  height: var(--visible-height);
+  padding-block: 3px;
+}
+:root[data-keyboard] #vault .gcols.gems {
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+}
+:root[data-keyboard] #vault .gems .catalog {
+  grid-area: 1/1;
+}
+:root[data-keyboard] #vault .gems :is(.showcase, .side) {
+  display: none;
+}
+#vault [data-cmd='expand'] {
+  display: none;
+}
+:root[data-tall] {
+  & #vault .gems .showcase {
+    position: relative;
+    grid-template-columns: 51% minmax(0, 1fr);
+  }
+  & #vault .showcase [data-cmd='expand'] {
+    display: block;
+    position: absolute;
+    left: 0.35em;
+    bottom: 3.65em;
+    width: 2.25em;
+    height: 2.25em;
+    min-height: 0;
+    padding: 0;
+    color: #ffdc93;
+    background: #08192bbd;
+    border: 1px solid #a08854;
+  }
+  & #vault .gems.expanded .catalog {
+    display: none;
+  }
+  & #vault .gems.expanded .showcase {
+    grid-area: 2/1/4/2;
+    grid-template-columns: 100%;
+    grid-template-rows: auto min(40%, 40vw) auto minmax(0, 1fr);
+  }
+  & #vault .gems.expanded .showcase .info {
+    grid-area: 4/1;
+    padding-inline: 0.45em;
+  }
+  & #vault .gems.expanded [data-cmd='expand'] {
+    top: 0.5em;
+    right: 0.6em;
+    bottom: auto;
+    left: auto;
+  }
+  & #vault .gems.expanded .identity {
+    padding-right: 2.5em;
+  }
+  & #vault .showcase table {
+    font-size: 0.94em;
+  }
+  & #vault .showcase :is(td, th) {
+    padding: 0.16em 0.08em;
+  }
+  & #vault .gems .grow .info {
+    min-height: 2.7em;
+  }
+  & #vault .gems .side .grow {
+    grid-template-rows: auto minmax(2.7em, 1fr) auto;
+  }
+  & #vault .gear .paper .geq button:disabled b {
+    display: block;
+    grid-area: auto;
+    color: #c9d3dd;
+    left: 0;
+  }
+  & #vault .gear .paper .geq button[data-slot='0']:enabled > .art {
+    width: min(140cqw, 96cqh);
+    height: min(140cqw, 96cqh);
+  }
+  & #vault .gear .paper .stage canvas {
+    bottom: 50%;
+    translate: 0 50%;
+  }
+  & #vault .gear .paper .stage:before {
+    bottom: 18%;
+  }
+}
+@media (max-height: 660px) {
+  :root[data-tall] #vault .gcols.gems {
+    grid-template-rows: 38% 34% minmax(0, 1fr);
+  }
+  :root[data-tall] #vault .gems .grow .socketHead .chain {
+    margin: 0.16em auto;
+  }
+  :root[data-tall] #vault .gems .geq button {
+    min-height: 2.95em;
+  }
+  :root[data-tall] #vault .gems .side .grow nav {
+    margin: 0;
+  }
+  :root[data-tall] #vault .gems .showcase .identity {
+    font-size: 0.94em;
+  }
+}
+
+@media (max-height: 765px) {
+  :root[data-tall] #ui #camp small {
+    display: none;
+  }
+  :root[data-tall] #ui #camp {
+    padding: 0;
+    bottom: calc(10.67rem + var(--gap) * 0.7);
+  }
+}
+:root[data-tall] #ui #camp div {
+  display: flex;
+  justify-content: center;
+  gap: 0.4em;
+}
+:root[data-tall] #ui #camp button {
+  box-sizing: border-box;
+}
+:root[data-tall] #vault .gear .float h3 [data-cmd='dismiss'] {
+  order: 4;
+}
+:root[data-tall] #vault .gems .showcase canvas {
+  min-height: 0;
+}
+:root[data-keyboard] #vault article {
+  min-height: 0;
+}
+:root[data-keyboard] #vault .gems.expanded .catalog {
+  display: grid;
+}
+:root[data-keyboard] #vault .gems .catalog .glist {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:root[data-keyboard] #vault .gems .finder {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+:root[data-keyboard] #vault .gems .finder input {
+  width: 36%;
+  min-width: 0;
+}
+:root[data-keyboard] #vault .gems .finder nav {
+  flex: 1;
+  margin: 0;
+}

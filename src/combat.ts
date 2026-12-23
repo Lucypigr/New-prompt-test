@@ -246,6 +246,9 @@ export class Combat {
   private grid = new Grid()
   private leechBudget = 4
   private dashBuffer = 0
+  cancelBufferedDash() {
+    this.dashBuffer = 0
+  }
   private stats!: Stats
   private time = 0
   private lock = 0

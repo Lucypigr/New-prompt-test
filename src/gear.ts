@@ -187,6 +187,7 @@ export class Gear extends Inventory {
   private warning = ''
   private message = ''
   private dragging?: { id: number; item: Item; x: number; y: number; dx: number; dy: number; ghost?: HTMLElement }
+  interrupt = () => {}
   private ignoreClick = false
   private hold?: number
   constructor(
@@ -216,6 +217,11 @@ export class Gear extends Inventory {
     }
     // Browsers may suppress the next synthetic click after a captured touch drag.
     let touch: { id: number; button: HTMLButtonElement; x: number; y: number } | undefined
+    this.interrupt = () => {
+      if (touch || this.dragging) this.ignoreClick = true
+      touch = undefined
+      this.cancel()
+    }
     p.addEventListener(
       'touchend',
       (e) => {
@@ -393,6 +399,11 @@ export class Gear extends Inventory {
   }
   private act(cmd: string) {
     if (this.dragging) return
+    if (cmd === 'expand') {
+      const expanded = this.panel.querySelector('.gems')!.classList.toggle('expanded')
+      this.panel.querySelector('[data-cmd="expand"]')!.setAttribute('aria-expanded', String(expanded))
+      return
+    }
     const [action, id] = cmd.split(':'),
       n = Number(id),
       it = this.selected,
@@ -918,6 +929,20 @@ export class Gear extends Inventory {
             : ''
     target.outerHTML = showcase(id, pair, this.mode, ' ' + reason + (worn ? '' : ' · 試穿'))
 
+    this.panel
+      .querySelector('.showcase')!
+      .insertAdjacentHTML(
+        'beforeend',
+        btn(
+          'expand',
+          '⛶',
+          false,
+          false,
+          'aria-label="放大或縮小試演" aria-expanded="' +
+            this.panel.querySelector('.gems')!.classList.contains('expanded') +
+            '"',
+        ),
+      )
     if (top) this.panel.querySelector('.showcase .info')!.scrollTop = top
     this.stop = play(
       this.panel.querySelector<HTMLCanvasElement>('.showcase canvas')!,
@@ -1053,6 +1078,16 @@ export class Gear extends Inventory {
       const position = () => {
         const b = card.parentElement!.getBoundingClientRect(),
           o = source.getBoundingClientRect()
+        if (document.documentElement.hasAttribute('data-tall')) {
+          card.style.left = card.style.right = card.style.width = ''
+          const above = o.top - b.top,
+            below = b.bottom - o.bottom
+          card.style.top = above > below ? '0' : 'auto'
+          card.style.bottom = above > below ? 'auto' : '0'
+          card.style.height = Math.min(b.height * 0.66, Math.max(above, below) - 3) + 'px'
+          return
+        }
+        card.style.top = card.style.bottom = card.style.height = ''
         const l = o.left - b.left,
           r = b.right - o.right
         card.style.left = l > r ? '0' : 'auto'
@@ -1062,12 +1097,17 @@ export class Gear extends Inventory {
       position()
       const resize = new ResizeObserver(position)
       resize.observe(source)
+      resize.observe(card.parentElement!)
       this.stop = () => resize.disconnect()
     }
     const input = p.querySelector<HTMLInputElement>('.finder input')
     if (input) {
       input.value = this.query
       input.oninput = () => this.search()
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter' && !e.isComposing) input.blur()
+      }
+      input.placeholder = document.documentElement.hasAttribute('data-tall') ? '搜尋寶石' : '搜尋名稱、標籤或效果'
       this.search()
       p.querySelector('.glist')!.scrollTop = this.stone || this.study !== undefined ? old : 0
     }

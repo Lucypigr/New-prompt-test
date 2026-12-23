@@ -2,6 +2,7 @@
 export class Display {
   width = 500
   height = 280
+  portrait = false
   private lastWidth = 0
   private lastDpr = 0
   private ceiling: number
@@ -19,6 +20,11 @@ export class Display {
     const invalidate = () => {
       this.pending = true
     }
+    new ResizeObserver(invalidate).observe(c.canvas)
+    new MutationObserver(invalidate).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-tall'],
+    })
     window.addEventListener('resize', invalidate)
     window.visualViewport?.addEventListener('resize', invalidate)
     // Older mobile Safari versions may emit proprietary gestures despite touch-action.
@@ -55,12 +61,18 @@ export class Display {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     this.pending = false
-    if (!w || !h || w < h) return false
+    if (!w || !h) return false
+    const portrait = document.documentElement.hasAttribute('data-tall')
+    const changed = this.portrait !== portrait
+    this.portrait = portrait
     this.lastDpr = devicePixelRatio || 1
     const oldWidth = this.width,
       oldHeight = this.height
     // A moving address bar should reveal more floor, not change the size of the hero.
-    if (!this.touch || w !== this.lastWidth) {
+    if (portrait) {
+      this.width = Math.round(Math.min(624, Math.max(364, (280 * w) / h)))
+      this.lastWidth = w
+    } else if (changed || !this.touch || w !== this.lastWidth) {
       this.width = Math.round(Math.min(624, Math.max((272 * w) / h, Math.min(500, (366 * w) / h))))
       this.lastWidth = w
     }

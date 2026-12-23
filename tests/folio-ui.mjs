@@ -5,7 +5,11 @@ const browser = await chromium.launch({
   args: ['--no-sandbox'],
 })
 try {
-  const p = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })
+  const p = await browser.newPage({
+    viewport: process.env.TALL ? { width: 390, height: 844 } : { width: 844, height: 390 },
+    hasTouch: true,
+    isMobile: true,
+  })
   const errors = []
   p.on('pageerror', (e) => errors.push(e.message))
   p.setDefaultTimeout(7000)

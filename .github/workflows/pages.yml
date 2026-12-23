@@ -56,7 +56,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Test full inventory on landscape iPhone WebKit
+      - name: Test inventory and orientation changes on iPhone WebKit
         run: |
           node_modules/.bin/vite --host 127.0.0.1 --port 5185 --strictPort &
           for attempt in 1 2 3 4 5 6; do
@@ -64,11 +64,14 @@ jobs:
             sleep 1
           done
           IOS=1 node tests/vault.mjs
+          IOS=1 node tests/turn.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: vault-webkit
-          path: docs/vault/ios*.png
+          path: |
+            docs/vault/ios*.png
+            docs/turn/webkit*.png
           retention-days: 5
   deploy:
     needs: [build, vault]
@@ -107,6 +110,8 @@ jobs:
             sleep 10
           done
           node tests/touch.mjs
+          curl -fsSL --retry 3 "${GAME_URL%/}/turn.mp4" -o /tmp/turn.mp4
+          cmp public/turn.mp4 /tmp/turn.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -10,7 +10,9 @@ const browser = await chromium.launch({
   args: ['--no-sandbox'],
 })
 try {
-  const page = await browser.newPage({ viewport: { width: 960, height: 540 } })
+  const page = await browser.newPage({
+    viewport: process.env.TALL ? { width: 390, height: 844 } : { width: 960, height: 540 },
+  })
   page.on('pageerror', (e) => console.error(e.message))
   page.on('console', (e) => {
     if (e.text().startsWith('RUN ')) console.log(e.text())

@@ -1,6 +1,10 @@
 # 永墜深淵 · 交接
 
-## 最新更新 · 上下行囊與技能試演
+## 最新更新 · 手機直向與橫向
+
+基準 main 59f31699。[版面、操作錄影、回歸與限制](turn.md)。src/layout.ts 管理偏好與輸入中斷，src/display.ts 以實際畫布同步相機。變更 HUD 或彈窗後請跑 tests/turn.mjs、turn-safe.mjs，並以 TALL=1 跑 vault、hall 與 folio-ui。Actions 在部署前另跑 WebKit 轉向。
+
+## 前版 · 上下行囊與技能試演
 
 基準 main 3cb8951。[實際畫面、錄影、效能與驗證](folio.md)。沿用 v2 與角色外觀。新增技能需同步檢查 src/folio.ts 的案例、目標、條件及數值，並執行 tests/folio.mjs、folio-ui.mjs、folio-small.mjs 及 vault.mjs。不要從展示場呼叫正式戰鬥、音效、掉落或存檔。背包格子寬高各自量測。
 
