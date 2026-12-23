@@ -1,3 +1,4 @@
+import { verifyArtwork } from './artwork.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 const b = await chromium.launch({
@@ -46,6 +47,7 @@ try {
   await p.locator('#options button').first().tap()
   await p.tap('#gems')
   await p.locator('#vault .chain [data-type]').first().waitFor()
+  await verifyArtwork(p, '.grow .chain .art')
   await snap('gems')
   await p.locator('#vault .grow').first().waitFor()
   assert.deepEqual(errors, [])

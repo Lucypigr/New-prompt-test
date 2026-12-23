@@ -108,7 +108,7 @@ export class Gear extends Inventory {
   constructor() {
     super()
     const p = this.panel
-    p.style.setProperty('--chapel', 'url(./chapel.png)')
+    p.style.setProperty('--chapel', `url("${new URL('./chapel.png', document.baseURI).href}")`)
     p.hidden = true
     p.id = 'vault'
     p.setAttribute('role', 'dialog')

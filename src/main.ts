@@ -117,7 +117,8 @@ const hero = () => combat.hero
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
 const atlas = new Image()
 atlas.src = sheet
-document.documentElement.style.setProperty('--atlas', 'url("' + sheet + '")')
+// External production CSS resolves relative URLs from assets/, not the game page.
+document.documentElement.style.setProperty('--atlas', 'url("' + atlas.src + '")')
 $('sword').querySelector('img')!.outerHTML = artwork(20)
 $('gems').querySelector('img')!.outerHTML = artwork(7)
 $('bag').querySelector('img')!.outerHTML = artwork(24)

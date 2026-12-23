@@ -1,3 +1,4 @@
+import { verifyArtwork } from './artwork.mjs'
 import { webkit, devices } from 'playwright'
 import assert from 'node:assert/strict'
 const b = await webkit.launch()
@@ -64,6 +65,7 @@ try {
   await page.tap('#bag')
   await page.locator('#vault .geq').waitFor()
   await page.locator('#vault .grid [data-tile]').first().waitFor()
+  await verifyArtwork(page, '.grid [data-tile] .art')
   assert.deepEqual(errors, [])
   console.log('WebKit mobile viewport verified gem swap, reload, cast, dodge, pause, resume and equipment UI')
 } finally {

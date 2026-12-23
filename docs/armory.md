@@ -44,3 +44,7 @@
 - tests/run.mjs 的 627 種子四層測試採加速時鐘與合成輸入。[拾取](armory/found.png)、[拖放比較](armory/comparison.png)、[護手鑲嵌](armory/linked.png)、[施放](armory/cast.png) 均使用遊戲內掉落。共 136 次拾取、14 次換裝，通關後重載解鎖第 5 層。[完整紀錄](evidence/run-4.json)
 - TAG=armory node tests/feel.mjs 驗證[移動同時向上甩射](director/armory-flick.png)和[持續按住](director/armory-battle.png)。tests/session.mjs 驗證換石、重載、施放、死亡重試，[6 秒樣本](evidence/frames.json)平均 59.7 FPS、p95 16.8 ms。另執行 npm run build，以及 combat、inventory、build-review、desktop、realms-mobile、touch 測試。
 - GitHub Actions 先測編譯產物，再發布 Pages，Chromium 在正式網址交換技能，WebKit 清空再指派、換石、施放。這些是瀏覽器模擬。未使用實體 iPhone 或 Android，瀏海安全區、手指遮擋及長時間發熱仍需真機確認。
+
+## Pages 圖示路徑修正
+
+7bc0ffd 的獨立 CSS 會把相對網址解析到 assets/，造成圖示與背景 404。改用網頁基準網址產生完整路徑。[子目錄正式建置截圖](armory/pages-inventory.png)。tests/artwork.mjs 驗證 Chromium 寶石欄及 WebKit 背包的實際 CSS 網址、解碼及顯示尺寸。
