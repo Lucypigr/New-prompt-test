@@ -172,6 +172,7 @@ class Grid {
   }
 }
 export class Combat {
+  private casting = false
   hero = new Unit(-1, 0, 0)
   enemies: Unit[] = []
   ghosts: Unit[] = []
@@ -742,6 +743,7 @@ export class Combat {
           const heavy = basic && this.combo === 2
           const d = basic ? (heavy ? 32 : 19) * stats.damage : directDamage(b, stats)
           const z = { k, s, d, e, heavy, r: (heavy ? 1.23 : 1) * stats.area * (s.includes(4) ? 1.4 : 1) }
+          this.casting = !basic
           h.a = aim
           h.set('attack', (heavy ? 0.34 : 0.25) / stats.haste)
           this.lock = (basic ? (heavy ? 0.43 : 0.3) : 0.22) / stats.haste
@@ -923,7 +925,7 @@ export class Combat {
         e.y + dy,
         e.a,
         this.time + (e.kind >= 0 && (mode === 'idle' || mode === 'run') ? e.id * 0.137 : 0),
-        mode,
+        e === this.hero && mode === 'attack' && this.casting ? 'cast' : mode,
         p,
         mode !== 'dead' && e.flash > 0.043,
       )

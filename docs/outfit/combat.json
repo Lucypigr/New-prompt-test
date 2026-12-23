@@ -1,0 +1,30 @@
+[
+  {
+    "version": "2a3526b",
+    "fps": 59.5,
+    "p95Ms": 16.7,
+    "alive": true,
+    "spent": true
+  },
+  {
+    "version": "wardrobe",
+    "fps": 59.5,
+    "p95Ms": 16.8,
+    "alive": true,
+    "spent": true
+  },
+  {
+    "version": "wardrobe",
+    "fps": 59.2,
+    "p95Ms": 16.8,
+    "alive": true,
+    "spent": true
+  },
+  {
+    "version": "2a3526b",
+    "fps": 59.3,
+    "p95Ms": 16.8,
+    "alive": true,
+    "spent": true
+  }
+]

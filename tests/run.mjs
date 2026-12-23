@@ -25,7 +25,7 @@ try {
   )
   await page.routeWebSocket('**/*', () => {})
   await page.exposeFunction('capture', (name) =>
-    page.screenshot({ path: 'docs/pixel/' + name + '.png' }).then(() => true),
+    page.screenshot({ path: 'docs/outfit/' + name + '.png' }).then(() => true),
   )
   await page.exposeFunction('equipLoot', () => page.locator('[data-cmd="equip"]').click())
   await page.exposeFunction('dragLoot', async (x, y) => {

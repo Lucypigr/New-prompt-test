@@ -1,0 +1,446 @@
+"""Bake original modular hero tracks. Pillow, integer pixel grid, foot pivot (48,72)."""
+
+from PIL import Image, ImageDraw, ImageFilter
+from math import sin, cos, pi
+import json
+
+ink = '090c1c'
+steel = '435274'
+rim = 'b8e1eb'
+snow = 'fffce1'
+gold = 'f9bc59'
+rust = '9c492a'
+teal = '26c6ba'
+ice = '72faf5'
+
+
+def xy(x, y):
+    return round(x) + 48, round(y) + 72
+
+
+def pts(seq):
+    return [xy(x, y) for x, y in zip(seq[::2], seq[1::2])]
+
+
+def p(c, *v):
+    d.polygon(pts(v), '#' + c)
+
+
+def l(c, *v, w=1):
+    d.line(pts(v), '#' + c, width=w)
+
+
+def o(c, x, y, r, h=None):
+    if h is None:
+        h = r
+    d.ellipse([xy(x - r, y - h), xy(x + r, y + h)], '#' + c)
+
+
+def cloak(n):
+    deep, mid, light = [
+        ('093747', '0c6d78', teal),
+        ('112539', '12616a', '37b4ad'),
+        ('211846', '383579', '8271eb'),
+    ][n]
+    for j in [-1, 0, 1]:
+        u = x + j * 7 - round(cx * (4 + 6 * run + 9 * dash)) + round(2 * sin(a + j))
+        v = y + 9 - abs(j) * 2 + round(sin(a + j)) - round(sy * (3 + 5 * run + 6 * dash))
+        v = min(-6 if back else -3, v)
+        p(deep, x - 6, y - 7, x + 6, y - 7, u + 5, v - 4, u + 2, v - 2, u + 3, v, u - 5, v - 1)
+        p(mid, x - 5, y - 7, x + 4, y - 8, u + 3, v - 4, u - 3, v - 2)
+        l(light, x + j * 4, y - 7, u - 2, v - 4, u - 3, v - 3)
+        if n == 2:
+            l(gold, u - 4, v - 2, u + 1, v - 1)
+    if back:
+        l(rust, x - 5, y - 6, x, y - 1, x + 5, y - 6, w=2)
+        l(gold, x - 4, y - 6, x, y - 2, x + 4, y - 6)
+        o(ice, x, y - 4, 1)
+
+
+def legs(n):
+    for j in [-1, 1]:
+        step = (i + 3 * (j > 0)) % 6
+        f = j * 4
+        z = 0
+        if run:
+            f = j * (4 if vertical else 2) + round(cx * [-8, 0, 8, 8, 2, -4][step])
+            z = [-4, -6, -3, 0, 0, 0][step] + round(sy * [-4, 0, 4, 4, 0, -3][step])
+        if strike or cast or dash:
+            f += j * round((7 if dash else 4) * sin(pi * t) * cx)
+            if dash and j < 0:
+                z = -round(5 * sin(pi * t))
+        u = (x + f) // 2 + (3 if run and not vertical else 1)
+        l('191b30', x, y, u, y + 6, f - 1, z - 3, w=5)
+        l(steel, x + 1, y, u + 1, y + 6, f + 1, z - 4, w=2)
+        o('482f3e', f, z - 3, 2, 3)
+        l('24182a', f - 2, z - 1, f + 3, z - 1, w=2)
+        l('ac6b43', f + 1, z - 2, f + 3, z - 2)
+        boots(n, f, z)
+
+
+def boots(n, f, z):
+    if n == 1:
+        p('a24426', f - 3, z - 7, f + 2, z - 7, f + 2, z - 4, f + 4, z - 2, f + 4, z - 1, f - 2, z - 1)
+        l(gold, f - 2, z - 6, f + 2, z - 6)
+        l('e38236', f - 1, z - 2, f + 2, z - 3, f + 4, z - 2)
+        l(rim, f - 2, z - 4, f - 4, z - 7, f - 3, z - 4)
+        l(snow, f - 3, z - 5, f - 5, z - 6)
+    elif n == 2:
+        p(steel, f - 3, z - 8, f + 2, z - 7, f + 2, z - 4, f + 4, z - 2, f + 4, z, f - 2, z)
+        l('8296b9', f - 2, z - 7, f + 1, z - 6, f + 1, z - 4)
+        l(teal, f - 2, z - 5, f + 1, z - 5)
+        l(rim, f, z - 2, f + 2, z - 3, f + 4, z - 2)
+
+
+def body(n):
+    p('273755', x - 6, y - 8, x + 6, y - 7, x + 6, y + 5, x - 1, y + 2, x - 7, y + 5)
+    l('8297b6', x + 4, y - 7, x - 1, y, x - 6, y + 3, w=2)
+    l('495b85', x - 5, y - 6, x + 3, y + 2, w=2)
+    if n == 1:
+        for j in [-1, 1]:
+            u = x + j * 7
+            o('232440', u, y - 6, 4, 3)
+            l(steel, u - 3, y - 5, u, y - 9, u + 3, y - 6, w=3)
+            l(rim, u - 3, y - 6, u, y - 9, u + 2, y - 8)
+            l(gold, u - 3, y - 4, u, y - 5, u + 3, y - 4)
+            p(steel, x, y - 6, x + 5 * j, y - 7, x + 4 * j, y - 2, x, y)
+            l(rim, x + 5 * j, y - 6, x + j, y - 3)
+            l(gold, x + 5 * j, y - 3, x + 2 * j, y - 1)
+            l('8297b6', x + 4 * j, y + 1, x + 6 * j, y + 4, w=3)
+        o(ice, x, y - 5, 1)
+    if n == 2:
+        for j in [-1, 1]:
+            u = x + j * 8
+            p('241748', x, y - 8, u, y - 7, u + j * 2, y - 3, x + j * 5, y - 1, u + j, y + 6, x + j * 2, y + 4)
+            p('4c4499', x + j * 4, y - 7, u, y - 6, x + j * 5, y - 4, u, y + 4, x + j * 4, y + 3)
+            l(gold, x + j * 4, y - 8, u, y - 6, u + j, y - 4)
+            l('b09efe', x + j * 5, y, x + j * 7, y + 4)
+            l(gold, x + j * 2, y + 4, u, y + 6)
+            o(snow, u, y - 5, 1)
+        l('faab42', x, y - 6, x, y + 5)
+        o('b452ff', x, y - 4, 1)
+    l(rust, x - 5, y, x + 5, y, w=2)
+    l(gold, x - 1, y, x + 1, y)
+
+
+def head(n):
+    h = y - 13
+    q = x + [0, 2, 4, 2, 0][facing + 2]
+    p(
+        '66759b',
+        x - 8,
+        h + 3,
+        x - 6,
+        h - 4,
+        x - 2,
+        h - 7,
+        x + 4,
+        h - 5,
+        x + 7,
+        h - 2,
+        x + 7,
+        h + 3,
+        x + 2,
+        h + 6,
+        x - 6,
+        h + 4,
+    )
+    p('becbdb', x - 8, h + 2, x - 6, h - 4, x - 2, h - 7, x + 4, h - 5, x + 6, h - 2, x - 2, h, x - 6, h + 1)
+    l(snow, x - 7, h, x - 5, h - 4, x - 2, h - 6, x + 2, h - 6, x + 5, h - 3, w=2)
+    if not back:
+        p(ink, q - 5, h + 2, q, h - 3, min(x + 7, q + 5), h + 1, q + 3, h + 4, q, h + 6, q - 4, h + 4)
+        l(snow, q - 6, h + 2, q, h - 4, min(x + 6, q + 5), h)
+        for j in [-1, 1]:
+            l(ice, q + 2 * j, h + 1, q + 3 * j, h + 1)
+    else:
+        l('909ac0', x - 6, h, x - 1, h + 3, x + 5, h)
+    l('0a797d', x - 6, h + 4, x, h + 6, x + 5, h + 4, w=2)
+    l(ice, x - 5, h + 4, x, h + 5)
+    helm(n, h, q)
+    if facing == -1:
+        l(steel, x + 4, h + 4, x + 7, h + 1, x + 7, h - 2, w=2)
+        l(rim, x + 6, h + 2, x + 7, h - 2)
+        l(ice, x + 7, h + 1, x + 8, h)
+    if not back and n == 1:
+        l(ice, q - 3, h, q - 2, h + 1)
+        if facing != 0:
+            l(ice, q + 2, h + 1, q + 3, h)
+        else:
+            l(rim, x - 6, h - 1, x - 6, h + 3)
+    if facing == 0 and n != 1:
+        l('66759b', x - 6, h + 1, x - 2, h + 4, x + 1, h + 4)
+        l(ice, q, h + 1, q + 2, h + 1)
+
+
+def helm(n, h, q):
+    if n == 1:
+        p(
+            '232137',
+            x - 8,
+            h + 5,
+            x - 8,
+            h - 3,
+            x - 4,
+            h - 7,
+            x + 2,
+            h - 8,
+            x + 7,
+            h - 4,
+            x + 8,
+            h + 4,
+            x,
+            h + 6,
+        )
+        p(steel, x - 7, h + 3, x - 7, h - 3, x - 3, h - 7, x + 2, h - 7, x + 7, h - 3, x + 7, h + 3, x, h + 5)
+        p('8594b7', x - 6, h - 3, x - 3, h - 6, x + 1, h - 7, x + 5, h - 4, x + 1, h - 1)
+        l(rim, x - 6, h - 3, x - 3, h - 6, x, h - 7)
+        for j in [-1, 1]:
+            l(rust, x + 5 * j, h - 2, x + 9 * j, h - 6, x + 9 * j, h - 8, w=2)
+            l(gold, x + 5 * j, h - 2, x + 9 * j, h - 7)
+            l('182135', x + 6 * j, h, x + 6 * j, h + 4, w=2)
+            l(rim, x + 7 * j, h, x + 7 * j, h + 3)
+        if not back:
+            for j in [-1, 1]:
+                u = q + j * min(5, 7 - j * (q - x))
+                l(ink, q, h + 1, u, h - 1, w=3)
+                l(gold, q, h, u, h - 2)
+                l(ice, q + j, h + 1, q + 2 * j, h)
+                l(ink, q + 2 * j, h + 3, q + 2 * j, h + 5)
+            l(rust, q, h - 7, q, h + 5, w=3)
+            l(gold, q, h - 7, q, h + 4)
+            l(snow, q, h - 6, q, h - 3)
+        else:
+            l('222139', x - 6, h, x, h + 2, x + 6, h, w=2)
+            l(gold, x - 6, h - 1, x, h + 1, x + 6, h - 1)
+            l(rim, x, h - 7, x, h - 2)
+    if n == 2:
+        for j in [-1, 1]:
+            u = x + 8 * j
+            p(
+                '415787',
+                x,
+                h - 4,
+                x + 4 * j,
+                h - 8,
+                x + 5 * j,
+                h - 4,
+                u + j,
+                h - 7,
+                u,
+                h,
+                x + 4 * j,
+                h - 1,
+                x,
+                h + 1,
+            )
+            l(rim, x, h - 3, x + 4 * j, h - 8, x + 5 * j, h - 4, u + j, h - 7, u, h)
+            l(gold, x, h, u, h - 2)
+        p('c6743a', q - 3, h - 3, q, h - 11, q + 3, h - 3, q, h + 1)
+        l(snow, q, h - 10, q, h - 6)
+        o('182956', q, h - 3, 2)
+        o('4093ff', q, h - 3, 1)
+        l(ice, q, h - 4, q - 1, h - 3)
+
+
+def grip(n):
+    # Pivot and signed angle in screen space. Staff is held further from the body.
+    u = 10 + round(cos(a))
+    v = -2 - round(sin(a))
+    r = -0.87 + 0.05 * sin(a)
+    if n == 2:
+        u += 2
+        r = -1.36 + 0.05 * sin(a)
+        v = -4
+    if run:
+        u += round(2 * sin(a))
+        v += round(2 * cos(a))
+        r += 0.21 * sin(a)
+    if dash:
+        u = 10
+        v = 0
+        r = 0.46 + 0.24 * sin(pi * t) if sy <= 0 else -0.77
+    if hurt:
+        u = 10
+        v = 1
+        r = 0.38 * t
+    if strike:
+        u = [10, 12, round(4 + 9 * cx), 12, 11, 10][i]
+        v = [-6, -9, round(9 * sy), round(5 * sy), 0, -2][i]
+        r = [-1.43, -1.25 + yaw * 0.48, yaw + 0.12 * sy, yaw * 0.76 + 0.52, 0.24, -0.46][i]
+        if back and i == 1:
+            r = -1.08
+        if n == 2:
+            u = [12, 13, round(5 + 10 * cx), 12, 12, 12][i]
+            v = [0, -5, round(10 * sy), round(4 * sy) - 1, -5, -5][i]
+            r = [0.25, -0.38 + yaw * 0.33, yaw + 0.16 * sy, yaw * 0.62 - 0.64, -1.18, -1.39][i]
+    if cast:
+        u = [10, 12, round(5 + 7 * cx), round(6 + 6 * cx), 11, 10][i]
+        v = [-4, -9, round(7 * sy) - 2, round(6 * sy) - 2, -4, -3][i]
+        r = [-1.12, -1.42, yaw - 0.12, yaw - 0.22, -0.85, -1.03][i]
+        if n == 2 and i in (2, 3):
+            u += 1
+            v -= 1
+            r = yaw - 0.08
+        if not n and i in (2, 3):
+            u += 2
+    if facing == -2 and (strike or cast) and i == 2:
+        u = 11
+        r = -1.79
+    if facing == 2 and strike and i == 2:
+        u = 3
+    return x + u, y + v, r
+
+
+def arm(n):
+    u, v, r = grip(n)
+    l('242338', x + 5, y - 6, u, v, w=5)
+    l('7684a5', x + 5, y - 7, u, v - 1, w=2)
+    if not n:
+        if cast and i in (1, 2, 3):
+            tx, ty = u + round(5 * cx), v + round(5 * sy)
+            o(teal, tx, ty, 2)
+            l(ice, tx - 3, ty, tx + 3, ty)
+            l(snow, tx, ty - 3, tx, ty + 3)
+        return
+
+    def at(dist, side=0):
+        return round(u + dist * cos(r) - side * sin(r)), round(v + dist * sin(r) + side * cos(r))
+
+    if n == 1:
+        length = 21 if strike else 18
+        l('593347', *at(-4), *at(5), w=3)
+        p(steel, *at(4, -2), *at(length - 4, -2), *at(length), *at(length - 3, 2), *at(4, 2))
+        p('a8c5dc', *at(4, -1), *at(length - 3, -2), *at(length), *at(5, 1))
+        l(snow, *at(5, -2), *at(length - 4, -2), *at(length))
+        l(ice, *at(6, 1), *at(length))
+        l(rust, *at(5, -4), *at(3), *at(5, 4), w=2)
+        l(gold, *at(6, -4), *at(4), *at(6, 4))
+        o(teal, *at(4), 1)
+        o(gold, *at(-4), 1)
+    else:
+        l('773a2e', *at(-8), *at(15), w=3)
+        l('e49651', *at(-8, -1), *at(13, -1))
+        for m in [-7, 5, 10]:
+            l(gold, *at(m, -1), *at(m, 1))
+        for j in [-1, 1]:
+            l(rust, *at(10), *at(14, j * 4), *at(18, j * 4), w=2)
+            l(gold, *at(12), *at(14, j * 4), *at(18, j * 4))
+        tx, ty = at(16)
+        o('0b5259', tx, ty, 3)
+        o(teal, tx, ty - 1, 2)
+        o(ice, tx + 1, ty - 2, 1)
+        o(snow, tx + 1, ty - 2, 0)
+    if cast and i in (1, 2, 3):
+        tx, ty = at(17)
+        l(ice, tx - 5, ty, tx + 5, ty)
+        l(snow, tx, ty - 5, tx, ty + 5)
+
+
+def glove(n, u, v):
+    o('623537', u, v, 2)
+    l('e5a073', u - 1, v - 1, u + 1, v - 1)
+
+    if n == 1:
+        o('a42e24', u, v, 3)
+        o('ed672b', u, v, 2)
+        l(gold, u - 2, v - 2, u + 2, v - 2, w=2)
+        l(snow, u - 2, v - 2, u, v - 2)
+        l('7c2030', u - 1, v + 1, u - 1, v + 2)
+        l(gold, u + 1, v, u + 1, v + 2)
+    if n == 2:
+        p('302944', u - 3, v - 3, u + 3, v - 4, u + 2, v + 2, u - 2, v + 2)
+        l('9282bb', u - 3, v - 2, u + 3, v - 4)
+        l('ca6eff', u, v - 2, u + 1, v - 1)
+        for j in [-1, 1]:
+            l(rim, u + j, v, u + j + 1, v + 3)
+
+
+def free(n):
+    u = x - 8 - round(2 * sin(a)) * run
+    v = y
+    if cast:
+        u = x - 12
+        v -= round(9 * sin(pi * t))
+    l(steel, x - 6, y - 6, u, v, w=4)
+    glove(n, u, v)
+
+
+atlas = Image.new('RGBA', (1024, 2048))
+tracks = {}
+unique = {}
+left = top = row = 0
+
+
+def save(key, fn, *args):
+    global d, left, top, row
+    im = Image.new('RGBA', (96, 96))
+    d = ImageDraw.Draw(im)
+    fn(*args)
+    if death:
+        im = im.rotate(72 * t, center=(48, 72), translate=(0, -round(t * 12)))
+        im = im.resize((96, round(96 * (1 - 0.46 * t))), 0)
+        out = Image.new('RGBA', (96, 96))
+        out.paste(im, (0, round(72 * 0.46 * t)))
+        im = out
+    alpha = im.getchannel('A')
+    edge = Image.new('RGBA', im.size, '#' + ink)
+    edge.putalpha(alpha.filter(ImageFilter.MaxFilter(3)))
+    edge.paste(im, (0, 0), alpha)
+    u, v, right, bottom = edge.getbbox()
+    assert min(u, v, 96 - right, 96 - bottom) > 0, (key, pose, i, facing, edge.getbbox())
+    crop = edge.crop(edge.getbbox())
+    w, h = crop.size
+    token = (w, h, crop.tobytes())
+    if token not in unique:
+        if left + w > 1024:
+            left = 0
+            top += row + 1
+            row = 0
+        assert top + h <= 2048
+        atlas.paste(crop, (left, top))
+        unique[token] = [left, top, w, h]
+        left += w + 1
+        row = max(row, h)
+    tracks.setdefault(key, []).extend([*unique[token], u, v])
+
+
+for facing in range(-2, 3):
+    yaw = facing * pi / 4
+    cx, sy = cos(yaw), sin(yaw)
+    back = facing < 0
+    vertical = abs(facing) == 2
+    for pose in range(8):
+        idle, run, wind, strike, dash, hurt, death, cast = [pose == j for j in range(8)]
+        for i in range(6):
+            a = i * pi / 3
+            t = i / 5
+            x = 0
+            y = -14 + round(sin(a))
+            if run:
+                x = round((3 + cos(2 * a)) * cx)
+                y = -14 + [-1, 0, 2, -1, 0, 2][i]
+            if strike or cast:
+                x = round([-2, 0, 6, 6, 3, 1][i] * cx * (0.65 if cast else 1))
+                y = -14 + [1, -1, 0, 1, 1, 0][i] + round(2 * sy * sin(pi * t))
+            if dash:
+                x = round([4, 7, 9, 8, 6, 3][i] * cx)
+                y = -14 + [3, 5, 7, 6, 4, 2][i]
+            if hurt:
+                x = -round(4 * cx * sin(pi * t))
+                y = -14 + round((2 - 3 * sy) * sin(pi * t))
+            if death:
+                y = -13
+            for n in range(3):
+                save('cape' + str(n), cloak, n)
+                save('body' + str(n), body, n)
+                save('weapon' + str(n), arm, n)
+                for g in range(3):
+                    save('grip' + str(n) + str(g), glove, g, *grip(n)[:2])
+            for n in range(3):
+                save('boots' + str(n), legs, n)
+                save('head' + str(n), head, n)
+                save('free' + str(n), free, n)
+print(len(unique), top + row)
+atlas.crop((0, 0, 1024, top + row)).save('public/wardrobe.png', optimize=True)
+with open('public/wardrobe.json', 'w') as f:
+    json.dump(tracks, f, separators=(',', ':'))

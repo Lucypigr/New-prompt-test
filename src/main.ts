@@ -1015,7 +1015,7 @@ function draw(blend: number) {
     c,
     (k, x, y, a, t, state, p, f) => {
       shadow(c, x, y, k === 6 ? 23 : 12)
-      actor(c, k, x, y, a, t, state, p, f)
+      actor(c, k, x, y, a, t, state, p, f, gear.equipped)
       if (k === 6 && state !== 'dead' && depth % 4 !== 1) {
         const color = realm(depth).hue
         for (let i = -2; i <= 2; i++) {
@@ -1031,7 +1031,7 @@ function draw(blend: number) {
         silhouette = () => {
           c.save()
           c.globalAlpha = 0.58
-          actor(c, k, x, y, a, t, state, p, false)
+          actor(c, k, x, y, a, t, state, p, false, gear.equipped)
           c.restore()
         }
       }

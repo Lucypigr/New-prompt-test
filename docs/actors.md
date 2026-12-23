@@ -2,7 +2,7 @@
 
 ## 角色
 
-以概念圖第一案的白兜帽、孔雀綠披風、橙金劍緣、深藍輪廓作為基準。戰場採俯視平行投影。白兜帽旅人、骸骨盾兵、血袍祭司、鬃獸、毒蛛、冰法師、巨鎚兵、角冠首領及青焰幽魂均由本專案在 `scripts/actors.py` 逐部位繪製。使用 Pillow 13 在專案根目錄執行 `python scripts/actors.py` 即可重建 `public/actors.png` 與 [動作抽樣](actors.png)。程式驗證 882 格邊界，避免劍與長角被切斷。主角使用五排與水平鏡射呈現八方向，其他角色以正、背兩排和鏡像呈現四方向。詳見[角色動作複查](motion.md)。
+主角現採[分層換裝](outfit.md)，白兜帽在卸下頭盔時可見。骸骨盾兵、血袍祭司、鬃獸、毒蛛、冰法師、巨鎚兵、角冠首領及青焰幽魂由本專案在 `scripts/actors.py` 逐部位繪製。使用 Pillow 13 執行 `python3 scripts/actors.py` 可重建 `public/foes.png` 與[動作抽樣](foes.png)。敵人以正、背兩排和鏡像呈現四方向。[舊版角色動作複查](motion.md)留作歷史記錄。
 
 [0x72](https://0x72.itch.io/dungeontileset-ii) 的授權頁連線遭拒，沒有納入素材。[Flare 的怪物目錄](https://github.com/flareteam/flare-game/tree/master/mods/fantasycore/images/enemies) 可讀取，骨兵影格檔約 8 MB，超過本案行動裝置美術預算，未採用。人物沒有沿用外部角色或前作素材。
 

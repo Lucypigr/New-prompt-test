@@ -15,7 +15,14 @@ try {
   await page.goto(process.env.GAME_URL || 'http://localhost:5185/')
   await page.waitForSelector('#loading', { state: 'hidden' })
   // Wait for this release, including when the Pages edge still has the old index.
-  for (let i = 0; i < 5 && !(await page.locator('#configure').count()); i++) {
+  for (
+    let i = 0;
+    i < 5 &&
+    !(await page.evaluate(() =>
+      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/wardrobe.png')),
+    ));
+    i++
+  ) {
     await page.waitForTimeout(3000)
     await page.reload()
     await page.waitForSelector('#loading', { state: 'hidden' })
@@ -37,6 +44,39 @@ try {
   assert.deepEqual(await readSize(), original)
   await page.setViewportSize({ width: 844, height: 390 })
   await page.waitForTimeout(200)
+  // Check the composed actor on the public build at rest without combat effects.
+  await page.evaluate(() => {
+    const ctx = document.querySelector('#view').getContext('2d')
+    const draw = ctx.drawImage
+    ctx.drawImage = function (source, ...args) {
+      if (source.dataset?.actor === 'hero') window.heroFrame = source
+      return draw.call(this, source, ...args)
+    }
+  })
+  const armed = (expected) =>
+    page.waitForFunction((want) => {
+      if (!window.heroFrame) return false
+      const data = heroFrame.getContext('2d').getImageData(0, 0, 96, 96).data
+      let edge = 0,
+        opaque = 0
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3]) opaque++
+        if ((i / 4) % 96 > 60 && data[i] === 114 && data[i + 1] === 250 && data[i + 2] === 245) edge++
+      }
+      return opaque > 200 && edge > 2 === want
+    }, expected)
+  await armed(true)
+  const slot = (k) => page.tap('[data-cmd="' + k + '"]')
+  await page.tap('#bag')
+  await slot('slot:0')
+  await slot('remove')
+  await slot('close')
+  await armed(false)
+  await page.tap('#bag')
+  await slot('item:0')
+  await slot('equip')
+  await slot('close')
+  await armed(true)
   await page.tap('#configure')
   await page.locator('.skill').nth(2).tap()
   await page.tap('[data-empty]')
@@ -66,6 +106,9 @@ try {
   await page.locator('#vault .geq').waitFor()
   await page.locator('#vault .grid [data-tile]').first().waitFor()
   await verifyArtwork(page, '.grid [data-tile] .art')
+  const video = await page.request.get(new URL('outfit.mp4', page.url()).href)
+  assert.ok(video.ok())
+  assert.equal((await video.body()).toString('ascii', 4, 8), 'ftyp')
   assert.deepEqual(errors, [])
   console.log('WebKit mobile viewport verified gem swap, reload, cast, dodge, pause, resume and equipment UI')
 } finally {

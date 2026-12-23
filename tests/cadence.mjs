@@ -32,7 +32,7 @@ try {
     const translations = []
     ctx.drawImage = function (source, ...args) {
       if (source === undefined) throw Error('empty frame')
-      if (ctx.globalAlpha === 1 && source instanceof HTMLImageElement && source.src.endsWith('actors.png')) {
+      if (ctx.globalAlpha === 1 && source instanceof HTMLCanvasElement && source.dataset.actor === 'hero') {
         const m = ctx.getTransform()
         translations.push(m.e / Math.abs(m.a))
       }

@@ -1,0 +1,122 @@
+import { chromium } from 'playwright'
+import { readFileSync, writeFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const png = readFileSync('public/wardrobe.png')
+const width = png.readUInt32BE(16),
+  height = png.readUInt32BE(20)
+const tracks = JSON.parse(readFileSync('public/wardrobe.json'))
+for (const [k, a] of Object.entries(tracks)) {
+  assert.equal(a.length, 5 * 8 * 6 * 6, k)
+  for (let j = 0; j < a.length; j += 6) {
+    const [x, y, w, h, u, v] = a.slice(j, j + 6)
+    assert.ok(
+      w > 0 &&
+        h > 0 &&
+        x >= 0 &&
+        x + w <= width &&
+        y >= 0 &&
+        y + h <= height &&
+        u > 0 &&
+        v > 0 &&
+        u + w < 96 &&
+        v + h < 96,
+      k,
+    )
+  }
+}
+const b = await chromium.launch({
+  executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
+  args: ['--no-sandbox'],
+})
+try {
+  const p = await b.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })
+  await p.goto('http://localhost:5185/')
+  await p.waitForSelector('#loading', { state: 'hidden' })
+  const report = await p.evaluate(async () => {
+    const { actor, actorReady } = await import('/src/actors.ts')
+    const { bases, generate } = await import('/src/items.ts')
+    await actorReady
+    const c = document.createElement('canvas')
+    c.width = c.height = 96
+    const ctx = c.getContext('2d', { willReadFrequently: true })
+    const set = (n) => Array.from({ length: 5 }, (_, slot) => (n ? { slot, base: bases[slot][n - 1].name } : null))
+    const states = ['idle', 'run', 'wind', 'attack', 'dash', 'hurt', 'dead', 'cast']
+    const render = (gear, j = 0, state = 'idle', s = 0) => {
+      ctx.clearRect(0, 0, 96, 96)
+      actor(
+        ctx,
+        -1,
+        48,
+        72,
+        (j * Math.PI) / 4,
+        (s + 0.1) / (state === 'run' ? 13 : 4),
+        state,
+        [0.04, 0.19, 0.34, 0.56, 0.74, 0.93][s],
+        false,
+        gear,
+      )
+    }
+    const pixels = () => new Uint32Array(ctx.getImageData(0, 0, 96, 96).data.buffer)
+    const variants = new Set()
+    for (let i = 0; i < 243; i++) {
+      const gear = set(0).map((_, k) => set(Math.floor(i / 3 ** k) % 3)[k])
+      render(gear)
+      variants.add(pixels().join(','))
+    }
+    let frames = 0
+    const reach = [100, 100]
+    for (const n of [0, 1, 2]) {
+      const gear = set(n)
+      for (let j = 0; j < 8; j++)
+        for (const state of states)
+          for (let s = 0; s < 6; s++) {
+            render(gear, j, state, s)
+            const data = pixels()
+            if (!data.some(Boolean)) throw Error([n, j, state, s].join(':'))
+            frames++
+            if (state === 'attack' && s === 2 && n) {
+              let extent = 0
+              data.forEach((v, k) => {
+                if (v === (n === 1 ? 0xfff5fa72 : 0xffbac626))
+                  extent = Math.max(
+                    extent,
+                    ((k % 96) - 48) * Math.cos((j * Math.PI) / 4) +
+                      (Math.floor(k / 96) - 57) * Math.sin((j * Math.PI) / 4),
+                  )
+              })
+              reach[n - 1] = Math.min(reach[n - 1], extent)
+            }
+          }
+    }
+    const g = game.gear
+    let staff
+    do {
+      staff = generate(3, 1, 0, g.builds)
+    } while (staff.base !== bases[0][1].name)
+    if (!g.take(staff)) throw Error('fixture')
+    const idx = g.bag.indexOf(staff)
+    const ms = []
+    for (let i = 0; i < 220; i++) {
+      const t = performance.now()
+      if (!g.equip(g.bag[idx])) throw Error('swap')
+      render(g.equipped)
+      if (i >= 20) ms.push(performance.now() - t)
+    }
+    ms.sort((a, b) => a - b)
+    return {
+      variants: variants.size,
+      frames,
+      reach,
+      swaps: ms.length,
+      swapMedianMs: +ms[100].toFixed(3),
+      swapP95Ms: +ms[189].toFixed(3),
+    }
+  })
+  console.log(report)
+  assert.equal(report.variants, 243)
+  assert.equal(report.frames, 1152)
+  assert.ok(Math.min(...report.reach) > 22)
+  writeFileSync('docs/outfit/check.json', JSON.stringify(report, null, 2) + '\n')
+} finally {
+  await b.close()
+}
