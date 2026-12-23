@@ -1,3 +1,5 @@
+import { sourceOf, formalTags, supportTags } from './scaling'
+export { sourceOf } from './scaling'
 import { basicDamage, ranged, weapons, muzzle, type Weapon } from './weapons'
 import { spells, runes } from './codex'
 import { realm } from './realms'
@@ -12,6 +14,12 @@ export type Stats = {
   gift?: number
   hp: number
   mp: number
+  strike: number
+  magic: number
+  minion: number
+  minionCrit: number
+  attackSpeed: number
+  affliction: number
   damage: number
   armor: number
   crit: number
@@ -37,7 +45,7 @@ export const skills = [
   { name: '幽魂召喚', desc: '召喚追獵幽魂近戰協擊 8 秒，最多三隻。', tags: '召喚 幽', cd: 3.5, cost: 22 },
   { name: '奧術射線', desc: '凝聚直線魔光，貫穿路徑上的所有敵人。', tags: '射線 奧', cd: 0.28, cost: 7 },
   ...spells.map(([, name, desc, tags, cd, cost]) => ({ name, desc, tags, cd, cost })),
-]
+].map((v, k) => ({ ...v, tags: formalTags(k, v.tags), source: sourceOf(k) }))
 export const supports = [
   { name: '多重投射', desc: '額外發射兩枚，單枚傷害降低 22%。' },
   { name: '穿透', desc: '額外穿透三名敵人。' },
@@ -52,17 +60,17 @@ export const supports = [
   { name: '擊殺觸發', desc: '擊殺後以屍體為中心引爆同元素餘波。' },
   { name: '延遲爆炸', desc: '命中後 0.52 秒在落點產生二次爆炸。' },
   ...runes.map(([, name, desc]) => ({ name, desc })),
-]
+].map((v, i) => ({ ...v, tags: supportTags[i] }))
 export function compatible(k: number, s: number) {
   if (!skills[k] || !supports[s]) return false
   const tags = skills[k].tags
   if ([0, 1, 3, 16, 17, 33].includes(s)) return k === 17 || tags.includes('投射')
   if (s === 4 || s === 21) return k === 7 || tags.includes('範圍')
-  if (s === 32) return /雷|圖騰|陷阱|召喚/.test(tags)
+  if (s === 32) return /閃電|圖騰|陷阱|召喚/.test(tags)
   if (s === 37) return /圖騰|召喚/.test(tags)
   if (s === 38) return tags.includes('位移')
   if (s === 15) return /召喚|圖騰|陷阱/.test(tags) || k === 13 || k === 19
-  if (s === 8) return k === 3 || /持續|召喚|火|冰|雷|毒/.test(tags)
+  if (s === 8) return k === 3 || /持續|召喚|火|冰|閃電|毒/.test(tags)
   return s !== 5 || !tags.includes('位移')
 }
 export function mismatch(s: number) {
@@ -84,8 +92,31 @@ export function element(b: Build) {
   const e = spells[b.skill - 8]?.[7] ?? b.skill
   return b.supports.includes(6) ? (e === 1 ? 0 : 1) : e
 }
+export const coefficient = (k: number) => spells[k - 8]?.[6] ?? [33, 36, 44, 14, 17, 31, 22, 24][k]
+export const weaponOf = (st: Stats) => weapons[st.weapon ?? 'sword']
+// Crossbows fire two successive attacks per cycle. Skills use the per-bolt interval.
+export function skillSpeed(k: number, st: Stats) {
+  if (sourceOf(k) !== '攻擊') return st.haste
+  return (
+    st.haste *
+    (1 + (st.attackSpeed ?? 0)) *
+    (k < 0
+      ? 1
+      : (2 * weapons.sword.interval) /
+        (weapons.sword.interval + weaponOf(st).interval / (st.weapon === 'crossbow' ? 2 : 1)))
+  )
+}
+// The fixed half keeps slow/fast weapons from doubling or halving the whole skill.
+export const weaponRatio = (k: number) => coefficient(k) / (2 * weapons.sword.power)
+export function baseHit(k: number, st: Stats) {
+  const power = coefficient(k)
+  return sourceOf(k) === '攻擊' ? power / 2 + weaponOf(st).power * weaponRatio(k) : power
+}
+export function critical(k: number, st: Stats) {
+  return sourceOf(k) === '召喚物' ? (st.minionCrit ?? 0.07) : st.crit
+}
 export const cooldown = (b: Build, st: Stats) =>
-  (skills[b.skill].cd / st.haste) *
+  (skills[b.skill].cd / skillSpeed(b.skill, st)) *
   (st.rules?.includes('snare') && skills[b.skill].tags.includes('陷阱') ? 0.5 : 1) *
   (b.supports.includes(22) ? 0.6 : 1) *
   (b.supports.includes(9) ? 0.74 : 1)
@@ -94,12 +125,17 @@ export const radiusScale = (s: number[], st: Stats, heavy = false) =>
 export const durationScale = (s: number[]) => (s.includes(8) ? 1.7 : 1) * (s.includes(37) ? 0.7 : 1)
 export const missiles = (k: number, s: number[], st: Stats) =>
   (k === 16 ? 5 : k === 21 ? 8 : k === 26 ? 3 : k === 4 ? 2 : 1) + Number(s.includes(0)) * 2 + st.projectiles
-export function directDamage(b: Build, st: Stats) {
-  if (!skills[b.skill]) return 0
+export const elementalBonus = (e: number, st: Stats) => [st.fire, st.cold, st.shock, 0, st.poison][e] || 0
+export const ailmentScale = (st: Stats) => 1 + (st.affliction ?? 0) + (st.bonus?.rot ?? 0)
+export const ailmentRate = (e: number) => (e === 0 ? 0.19 : e === 4 ? 0.36 : 0)
+export function multipliers(b: Build, st: Stats) {
   const t = skills[b.skill].tags,
     m = st.bonus
+  const source = sourceOf(b.skill)
+  const specialty = source === '攻擊' ? st.strike : source === '法術' ? st.magic : st.minion
   const scale =
     1 +
+    // Legacy spell is the all-skill talent/boon, never the magic-only equipment stat.
     (m?.spell ?? 0) +
     (t.includes('近戰') ? (m?.close ?? 0) : 0) +
     (t.includes('投射') ? (m?.shot ?? 0) : 0) +
@@ -111,16 +147,22 @@ export function directDamage(b: Build, st: Stats) {
     (t.includes('幽') ? (m?.hex ?? 0) : 0) +
     (t.includes('持續') ? (m?.ritual ?? 0) : 0) +
     (t.includes('地裂') ? (m?.breaker ?? 0) : 0)
-  const bonus = [st.fire, st.cold, st.shock, 0, st.poison][element(b)] || 0
-  return (
-    (spells[b.skill - 8]?.[6] ?? [33, 36, 44, 14, 17, 31, 22, 24][b.skill]) *
-    (b.supports.includes(13) ? 1.32 : 1) *
-    (b.supports.includes(15) ? 0.7 : 1) *
-    st.damage *
-    scale *
-    (1 + bonus) *
-    (b.supports.includes(0) ? 0.78 : 1)
-  )
+  const bonus = elementalBonus(element(b), st)
+  return {
+    global: st.damage,
+    source: 1 + (specialty ?? 0),
+    skill: scale,
+    element: 1 + bonus,
+    links:
+      (b.supports.includes(13) ? 1.32 : 1) *
+      (b.supports.includes(15) ? 0.7 : 1) *
+      (b.supports.includes(0) ? 0.78 : 1),
+  }
+}
+export function directDamage(b: Build, st: Stats) {
+  if (!skills[b.skill]) return 0
+  const m = multipliers(b, st)
+  return baseHit(b.skill, st) * m.global * m.source * m.skill * m.element * m.links
 }
 export function cost(b: Build, low = false) {
   if (!skills[b.skill]) return 0
@@ -198,6 +240,7 @@ class Unit {
 }
 type Cast = {
   star?: boolean
+  minion?: boolean
   basic?: Weapon
   flight?: { origin: Pt; tip: Pt; distance: number }
   k: number
@@ -389,6 +432,19 @@ export class Combat {
     this.fx.burst(h.x, h.y - 12, 8, 13)
     this.fx.put('text', h.x, h.y - 30, 0, 0, 8, 0.55, '−' + Math.ceil(d))
   }
+  // Snapshot offensive power before crit/target mitigation. Resolve target state once per tick.
+  private tickAilments(e: Unit, dt: number) {
+    if (e.dot > 0) this.hit(e, { k: 0, s: [], d: e.dps * Math.min(dt, e.dot), e: 0, r: 1 }, 0, false, true)
+    if (e.tox > 0) this.hit(e, { k: 4, s: [], d: e.poison * Math.min(dt, e.tox), e: 4, r: 1 }, 0, false, true)
+    if ((e.dot -= dt) <= 0) {
+      e.dps = 0
+      e.burnSource = undefined
+    }
+    if ((e.tox -= dt) <= 0) {
+      e.poison = e.poisonCap = 0
+      e.venomSource = undefined
+    }
+  }
   private hit(e: Unit, z: Cast, a: number, procs = true, dot = false) {
     if (e.hp <= 0 || this.hero.hp <= 0) return
     const { s, k } = z,
@@ -396,13 +452,16 @@ export class Combat {
     const relics = st.relics ?? 0,
       pacts = st.pacts ?? 0
     const has = (name: string) => st.rules?.includes(name)
+    const summon = z.minion ?? sourceOf(k) === '召喚物'
     const crit =
       !dot &&
-      ((this.starTime > 0 && has('veil')) ||
-        this.random() <
-          st.crit +
-            (e.slow > 0 && st.cores?.includes('vapour') ? 0.22 : 0) +
-            (relics & 8 && this.starTime > 0 ? 0.2 : 0))
+      (summon
+        ? this.random() < (st.minionCrit ?? 0.07)
+        : (this.starTime > 0 && has('veil')) ||
+          this.random() <
+            st.crit +
+              (e.slow > 0 && st.cores?.includes('vapour') ? 0.22 : 0) +
+              (relics & 8 && this.starTime > 0 ? 0.2 : 0))
     const forged = this.region < 0 && e.kind === 6 && e.level % 4 === 3 && !dot
     const tethered =
       this.region < 0 && e.kind === 6 && e.level % 4 === 2 && this.enemies.some((t) => t !== e && t.hp > 0)
@@ -418,7 +477,7 @@ export class Combat {
     const m = st.bonus,
       distance = dist(this.hero, e)
     const situational = dot
-      ? (m?.rot ?? 0)
+      ? ailmentScale(st) - 1
       : (e.curse > 0 ? (m?.curse ?? 0) : 0) +
         (e.slow > 0 ? (m?.icebound ?? 0) : 0) +
         (e.shock > 0 ? (m?.charged ?? 0) : 0) +
@@ -438,7 +497,7 @@ export class Combat {
         (guard ? 0.55 : shell ? 0.72 : 1) *
         (tethered ? 0.6 : e.exposed > 0 ? 1.45 : forged ? (e.slow > 0 ? 0.88 : 0.58) : 1) *
         (e.kind === 6 && e.mode === 'wind' && e.cycle === 2 ? 0.58 : 1) *
-        (crit ? 1.95 + (m?.impact ?? 0) : 1) *
+        (crit ? 1.95 + (summon ? 0 : (m?.impact ?? 0)) : 1) *
         (1 + situational) *
         (e.shock > 0 ? 1.24 : 1) *
         (e.affix === 1 ? 0.74 : 1)
@@ -467,19 +526,19 @@ export class Combat {
       }
       if (z.e === 1 && has('zero')) e.shock = Math.max(e.shock, 1.5)
       if (z.e === 0 || (z.e === 2 && st.cores?.includes('conduct')) || (z.basic && has('kindle'))) {
-        if (d * 0.19 >= e.dps) e.burnSource = z
+        if (z.d * ailmentRate(0) >= e.dps) e.burnSource = z
         e.dot = Math.max(e.dot, 2 * time)
-        e.dps = Math.max(d * 0.19, e.dps)
+        e.dps = Math.max(z.d * ailmentRate(0), e.dps)
       }
       if (z.e === 1) e.slow = 1.6 * time
       if (z.e === 2) e.shock = 1.5 * time
       if (z.e === 4 || (z.basic && has('venom'))) {
-        if (e.tox > 0 && st.cores?.includes('venombank')) e.poisonCap = Math.max(e.poisonCap, 2.5 * d)
+        if (e.tox > 0 && st.cores?.includes('venombank')) e.poisonCap = Math.max(e.poisonCap, 2.5 * z.d)
         e.venomSource = z
         e.tox = Math.max(e.tox, 3 * time)
         if (st.cores?.includes('sepsis')) e.tox = Math.min(6, e.tox + 1)
-        e.poisonCap = Math.max(e.poisonCap, d * (z.basic && has('venom') ? 2 : 1.4))
-        e.poison = Math.min(e.poison + d * 0.36, e.poisonCap)
+        e.poisonCap = Math.max(e.poisonCap, z.d * (z.basic && has('venom') ? 2 : 1.4))
+        e.poison = Math.min(e.poison + z.d * ailmentRate(4), e.poisonCap)
       }
       if ((procs || z.basic) && z.used && st.cores) {
         const core = (id: string) => st.cores!.includes(id)
@@ -487,7 +546,12 @@ export class Combat {
         const point = { x: e.x, y: e.y }
         const echo = (element: number, scale: number, radius: number, delay = 0.25) =>
           this.after(delay, () =>
-            this.blast(point, radius * z.r, { e: element, d: z.d * scale, k: 30, r: 1, s: [] }, false),
+            this.blast(
+              point,
+              radius * z.r,
+              { e: element, d: z.d * scale, k: 30, r: 1, minion: z.minion, s: [] },
+              false,
+            ),
           )
         const tags = skills[k]?.tags ?? ''
         if (core('streak') && z.basic && once(-53) && crit)
@@ -506,14 +570,19 @@ export class Combat {
         if (core('weaver') && !z.basic && crit && once(-58)) this.cds = this.cds.map((t) => Math.max(0, t - 0.16))
         if (core('shard') && tags.includes('投射') && once(-59))
           for (const theta of [-0.46, 0.46])
-            this.shoot(point, a + theta, 198, { k: 30, d: z.d * 0.45, e: z.e, r: 1, s: [] }, false, true)?.hit.add(
-              e,
-            )
+            this.shoot(
+              point,
+              a + theta,
+              198,
+              { k: 30, minion: z.minion, d: z.d * 0.45, e: z.e, r: 1, s: [] },
+              false,
+              true,
+            )?.hit.add(e)
         if (core('gravehand') && tags.includes('召喚') && once(-60)) e.curse = Math.max(e.curse, 3)
         if (core('squall') && z.dashed && z.basic && once(-61)) echo(2, 0.5, 38)
         if (core('snare') && tags.includes('陷阱') && once(-62)) echo(1, 0.65, 60, 0.6)
         if (core('aftershock') && tags.includes('範圍') && once(-63))
-          this.blast(this.hero, 50 * z.r, { d: z.d * 0.46, e: 5, k: 30, r: 1, s: [] }, false)
+          this.blast(this.hero, 50 * z.r, { d: z.d * 0.46, e: 5, k: 30, minion: z.minion, r: 1, s: [] }, false)
         if (core('quake') && (z.heavy || z.basic === 'hammer' || skills[k]?.tags.includes('地裂')) && once(-51))
           echo(5, 0.58, 54)
         if (core('thaw') && z.e === 1 && chilled) {
@@ -542,7 +611,7 @@ export class Combat {
           this.hero.hp = Math.min(st.hp, this.hero.hp + 5)
         z.used?.add(-1)
       }
-      const drain = this.contract === 1 ? 0 : Math.min(d * st.leech, this.leechBudget)
+      const drain = summon || this.contract === 1 ? 0 : Math.min(d * st.leech, this.leechBudget)
       this.hero.hp = Math.min(st.hp, this.hero.hp + drain)
       this.leechBudget -= drain
       const push =
@@ -644,7 +713,7 @@ export class Combat {
         if (chilled && s.includes(14) && !z.used?.has(14)) {
           z.used?.add(14)
           e.slow = 0
-          this.after(0.06, () => this.blast(mark, 44 * z.r, { ...z, s: [], d: d * 0.55, e: 2 }, false))
+          this.after(0.06, () => this.blast(mark, 44 * z.r, { ...z, s: [], d: z.d * 0.55, e: 2 }, false))
         }
         if (s.includes(11)) {
           this.fx.put('ring', e.x, e.y, 0, 14, z.e, 0.52)
@@ -745,7 +814,7 @@ export class Combat {
         } else this.fx.put('ring', g.x, g.y, 0, 28, e, 0.4)
         this.ghosts.push(g)
         if (this.stats.cores?.includes('lantern'))
-          this.blast(g, 57, { d: z.d * 0.85, k: 30, s: [], r: 1, e: 1 }, false)
+          this.blast(g, 57, { d: z.d * 0.85, minion: z.minion, k: 30, s: [], r: 1, e: 1 }, false)
         if (this.ghosts.length > cap) {
           const weakest = this.ghosts.reduce((a, b) => (a.src!.d * a.life <= b.src!.d * b.life ? a : b))
           this.ghosts.splice(this.ghosts.indexOf(weakest), 1)
@@ -777,7 +846,7 @@ export class Combat {
         launch(a - 0.32)
         launch(a + 0.32)
       }
-      if (kind === 'crossbow') this.after(0.085 / this.stats.haste, () => launch(a))
+      if (kind === 'crossbow') this.after(0.085 / skillSpeed(-1, this.stats), () => launch(a))
     } else if (z.basic && !['sword', 'dagger', 'fist'].includes(z.basic)) {
       const kind = z.basic,
         reach = weapons[kind].range,
@@ -835,8 +904,8 @@ export class Combat {
       this.combo = targets.length && !z.heavy ? this.combo + 1 : 0
       this.comboTime = 0.82
       if (z.heavy && targets.length && (this.stats.relics ?? 0) & 1) h.hp = Math.min(this.stats.hp, h.hp + 4)
-      if (z.heavy) this.fx.put('blade', h.x, h.y - 12, a, 35 * r, 3, 0.22 / this.stats.haste)
-      this.fx.put('blade', h.x, h.y - 12, a, 42 * r, e, 0.17 / this.stats.haste)
+      if (z.heavy) this.fx.put('blade', h.x, h.y - 12, a, 35 * r, 3, 0.22 / skillSpeed(-1, this.stats))
+      this.fx.put('blade', h.x, h.y - 12, a, 42 * r, e, 0.17 / skillSpeed(-1, this.stats))
       for (const t of targets) this.hit(t, z, dir(h, t))
     } else if (k >= 8) this.invoke(a, z, time)
     else if (k === 0 || k === 4) {
@@ -1244,16 +1313,7 @@ export class Combat {
     e.shock -= dt
     e.slow -= dt
     if (e.tox > 0 || e.dot > 0) {
-      if (e.dot > 0) this.hit(e, { k: 0, s: [], d: e.dps * Math.min(dt, e.dot), e: 0, r: 1 }, 0, false, true)
-      if (e.tox > 0) this.hit(e, { k: 4, s: [], d: e.poison * Math.min(dt, e.tox), e: 4, r: 1 }, 0, false, true)
-      if ((e.dot -= dt) <= 0) {
-        e.dps = 0
-        e.burnSource = undefined
-      }
-      if ((e.tox -= dt) <= 0) {
-        e.poison = e.poisonCap = 0
-        e.venomSource = undefined
-      }
+      this.tickAilments(e, dt)
       if (e.hp <= 0) return
       if (this.random() < 0.12) this.fx.put('spark', e.x, e.y - 7, -Math.PI * 0.5, 26, e.tox > 0 ? 4 : 0, 0.4)
     } else e.dps = e.poison = 0
@@ -1503,20 +1563,29 @@ export class Combat {
           const heavy = basic && kind === 'sword' && this.combo === 2
           const d = basic
             ? (heavy
-                ? 32 * stats.damage * (1 + (stats.bonus?.basic ?? 0) + (stats.bonus?.close ?? 0))
+                ? 32 *
+                  (1 + (stats.strike ?? 0)) *
+                  stats.damage *
+                  (1 + (stats.bonus?.basic ?? 0) + (stats.bonus?.close ?? 0))
                 : basicDamage(kind, stats)) * (kind === 'greatsword' && !moving ? 1.4 : 1)
             : directDamage(b, stats)
           const paid = basic ? 0 : cost(b, h.hp < stats.hp * 0.5)
           if (s.includes(13)) h.hp -= 6
           if (s.includes(36) && this.ghosts.length) {
             const ally = this.ghosts.shift()!
-            this.blast(ally, 66, { k: 30, s: [], d: d * 1.25, r: 1, e: 6 }, false)
+            this.blast(
+              ally,
+              66,
+              { k: 30, minion: sourceOf(k) === '召喚物', s: [], d: d * 1.25, r: 1, e: 6 },
+              false,
+            )
           }
           this.focusKey = input.action
           this.focus = k === 11 || k === 29 ? Math.min(4, this.focus + 1) : 0
           const z: Cast = {
             k,
             s,
+            minion: sourceOf(k) === '召喚物',
             basic: basic ? kind : undefined,
             dashed: this.starTime > 0,
             d:
@@ -1532,8 +1601,9 @@ export class Combat {
           this.basicCast = basic
           this.casting = !basic || ranged(kind)
           h.a = aim
-          h.set('attack', (heavy ? 0.34 : basic ? profile.duration : 0.25) / stats.haste)
-          this.lock = (basic ? (heavy ? 0.43 : profile.interval) : 0.22) / stats.haste
+          const speed = skillSpeed(k, stats)
+          h.set('attack', (heavy ? 0.34 : basic ? profile.duration : 0.25) / speed)
+          this.lock = (basic ? (heavy ? 0.43 : profile.interval) : 0.22) / speed
           if (!basic) {
             this.cds[input.action] = cooldown(b, stats)
             h.mp -= paid
@@ -1544,7 +1614,7 @@ export class Combat {
           }
           this.sound(basic ? (heavy ? 'cleave' : profile.sound) : (sound[k] ?? 'rune' + k))
           const swing = ++this.swing
-          this.after(dt + (basic ? (heavy ? 0.136 : profile.contact) : 0.065) / stats.haste, () => {
+          this.after(dt + (basic ? (heavy ? 0.136 : profile.contact) : 0.065) / speed, () => {
             if (!basic || (this.swing === swing && (!ranged(kind) || h.mode === 'attack'))) this.cast(aim, z)
           })
           if (s.includes(5)) this.after(0.29, () => this.cast(aim, { ...z, d: z.d * 0.62 }))
@@ -1612,13 +1682,7 @@ export class Combat {
         e.slow -= dt
         e.shock -= dt
         e.curse -= dt
-        this.dealt +=
-          (1 + (stats.bonus?.rot ?? 0)) *
-          (Math.min(dt, Math.max(0, e.dot)) * e.dps + Math.min(dt, Math.max(0, e.tox)) * e.poison)
-        e.tox -= dt
-        e.dot -= dt
-        if (e.tox <= 0) e.poison = e.poisonCap = 0
-        if (e.dot <= 0) e.dps = 0
+        if (e.tox > 0 || e.dot > 0) this.tickAilments(e, dt)
         continue
       }
       e.root -= dt

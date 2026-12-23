@@ -335,3 +335,38 @@
 #vault .glist button span {
   overflow-wrap: anywhere;
 }
+#vault .scaling {
+  padding: 0.26em 0.35em;
+  border-left: 2px solid #a48251;
+  background: linear-gradient(90deg, #ac84331c, transparent);
+  color: #efcf90;
+  font-size: 0.94em;
+}
+#vault .scaling b {
+  color: #8ff4df;
+  font-size: 1.12em;
+}
+#vault .formula {
+  color: #b4d3df;
+  line-height: 1.5;
+}
+#vault .formula summary {
+  cursor: pointer;
+  color: #e9ca8d;
+  padding: 0.32em 0;
+}
+#vault .skillDiff,
+#dealer .skillDiff {
+  color: #85ede5;
+  background: #17373f88;
+  border-left: 2px solid;
+  padding: 0.3em;
+  margin: 0.25em 0;
+}
+#vault .bookSummary {
+  color: #c1d5da;
+  line-height: 1.45;
+}
+#vault .bookSummary b {
+  color: #ffd285;
+}

@@ -3,15 +3,31 @@ import { stars, origins } from './stars'
 import { source } from './starText'
 import { families, forgeReason, seals, socketLimit, previewJoin } from './forge'
 import type { dressed } from './wardrobe'
-import { attackInfo } from './weapons'
+import { attackInfo, weapons } from './weapons'
 import { isActive, activeIndex, supportIndex, activeIds, gemIds, stoneArt } from './codex'
 import { img, effect, packed } from './art'
-import { cooldown, cost, skills, supports, compatible, mismatch, directDamage, type Build } from './combat'
+import {
+  attackInterval,
+  ailmentScale,
+  ailmentRate,
+  element,
+  cooldown,
+  cost,
+  skills,
+  supports,
+  compatible,
+  mismatch,
+  directDamage,
+  type Build,
+} from './combat'
 import { realm } from './realms'
 import {
   imbue,
   artId,
   labels,
+  specialization,
+  baseIndex,
+  bases,
   colors,
   rares,
   slots,
@@ -30,7 +46,7 @@ import './gear.css'
 import './vault.css'
 import './folio.css'
 import type { actor } from './actors'
-import { examples, play, showcase } from './folio'
+import { examples, play, showcase, overview } from './folio'
 export type { Item } from './items'
 const fold = (name: string, content: string) =>
   content ? '<details><summary>' + name + '</summary>' + content + '</details>' : ''
@@ -42,7 +58,9 @@ const tone = (it: Item) => (it.relic ? '#72e8d4' : colors[it.rarity])
 function desc(it: Item) {
   const n = it.gem!
   const info = isActive(n) ? skills[activeIndex(n)] : supports[supportIndex(n)]
-  return '<div class="effect">' + img(effect(n)) + '<span>' + esc(info.desc) + '</span></div>'
+  return (
+    '<div class="effect">' + img(effect(n)) + '<span>' + esc(info.tags) + '<br>' + esc(info.desc) + '</span></div>'
+  )
 }
 const hot = 'QER'
 const linkNames = (b: Build) =>
@@ -76,6 +94,22 @@ function chain(it: Item, focus = -1, interactive = false) {
     '</div>'
   )
 }
+export function weaponText(it: Item) {
+  if (it.slot !== 0) return ''
+  const kind = bases[0][baseIndex(it)]?.attack ?? 'sword',
+    w = weapons[kind]
+  return (
+    '<div class="gain">武器攻擊 ' +
+    w.power +
+    ' · 間隔 ' +
+    w.interval +
+    ' 秒' +
+    specialization(it)
+      .map(([k, n]) => ' · ' + labels[k] + signed(k, n))
+      .join('') +
+    '</div>'
+  )
+}
 export function compare(
   it: Item,
   equipped: (Item | null)[],
@@ -83,6 +117,7 @@ export function compare(
   level: number,
   gift: number,
   talents: Inventory['talents'],
+  apply: (b: Build) => Build = (b) => b,
 ) {
   const set = equipped.map((o, i) => (i === it.slot ? it : o))
   const before = calculate(level, equipped, gift, talents),
@@ -97,11 +132,35 @@ export function compare(
   const changes = prev
     .map((b, i) => {
       const a = next[i]
-      if (summary(a) !== summary(b))
-        return '<div>' + hot[i] + ' <s>' + summary(b) + '</s> → ' + summary(a) + '</div>'
-      if (a.skill < 0) return ''
-      const d = +(directDamage(a, after) - directDamage(b, before)).toFixed(1)
-      return delta(hot[i] + ' 單擊', d, (d > 0 ? '+' : '') + d)
+      if (a.skill < 0 && b.skill < 0) return ''
+      const left = apply(b),
+        right = apply(a)
+      const change =
+        summary(left) !== summary(right)
+          ? '<div>' + hot[i] + ' <s>' + summary(left) + '</s> → ' + summary(right) + '</div>'
+          : ''
+      const hit = (build: Build, st: typeof before) => +directDamage(build, st).toFixed(2)
+      if (a.skill !== b.skill) return change + (a.skill < 0 ? '' : '單擊 ' + hit(right, after))
+      const diff = (name: string, x: number, y: number) =>
+        +x.toFixed(3) === +y.toFixed(3)
+          ? ''
+          : '<div>' + name + ' ' + +x.toFixed(3) + ' → ' + +y.toFixed(3) + '</div>'
+      const burn = (v: Build, st: typeof before) =>
+        directDamage(v, st) * ailmentRate(element(v)) * ailmentScale(st)
+      const stats =
+        diff('單擊', hit(left, before), hit(right, after)) +
+        diff('冷卻秒', cooldown(left, before), cooldown(right, after)) +
+        diff('異常／秒', burn(left, before), burn(right, after)) +
+        ([6, 8, 17, 25].includes(a.skill)
+          ? diff(
+              '間隔秒',
+              attackInterval(b.skill, left.supports, before),
+              attackInterval(a.skill, right.supports, after),
+            )
+          : '')
+      return (
+        change + (stats ? '<div class="skillDiff">' + hot[i] + ' ' + skills[b.skill].name + stats + '</div>' : '')
+      )
     })
     .join('')
   const lost = equipped[it.slot]
@@ -128,7 +187,7 @@ export function compare(
         prior.reach +
         ' → ' +
         future.reach +
-        '　傷害 ' +
+        '　普攻 ' +
         prior.hit +
         ' → ' +
         future.hit +
@@ -143,7 +202,7 @@ export function compare(
         ' 秒' +
         '</div>'
       : '') +
-    (stats + changes + unbound || '數值及快捷鍵不變') +
+    (changes + stats + unbound || '數值及快捷鍵不變') +
     (lost
       ? '<h4>原裝備 · ' +
         esc(lost.name) +
@@ -705,7 +764,7 @@ export class Gear extends Inventory {
       return `<div class="meter ${k}" style="--fill:${Math.max(0, (100 * current) / a[k])}%">${name} <b>${current} / ${a[k]}</b></div>`
     }
     const totals = `<div class="meters">${meter('hp', '生命')}${meter('mp', '能量')}</div><div class="profile">${img(w.icon)}<div><strong>${w.name}</strong>　${w.style}<br><span class="metrics"><span>傷害 ${w.hit}</span><span>射程 ${w.reach}</span><span>間隔 ${w.seconds} 秒</span><span>回能 ${w.gain}</span></span></div></div>
-      <div class="numbers">${group('防禦與回復', ['armor', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('技能', ['area', 'projectiles'])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
+      <div class="numbers">${group('防禦與回復', ['armor', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
     const base = calculate(this.level, [])
     const entries = (Object.keys(labels) as Key[])
       .filter((k) => base[k])
@@ -737,6 +796,7 @@ export class Gear extends Inventory {
             slots[i] +
             '　' +
             esc(o.name) +
+            weaponText(o) +
             '<br><span class="gain">' +
             (o.mods
               .slice(0, o.mods.length - count)
@@ -797,7 +857,9 @@ export class Gear extends Inventory {
       linkNames(b) +
       (b.source ? ' · 來自' + b.source : '') +
       (added.length ? ' · 本層 ' + added.join('、') : '') +
-      '<br><span class="gain">能量 ' +
+      '<br><span class="gain">單擊 ' +
+      +directDamage(z, st).toFixed(2) +
+      ' · 能量 ' +
       cost(z, low) +
       (z.supports.includes(13) ? ' · 生命 6' : '') +
       '　冷卻 ' +
@@ -896,6 +958,7 @@ export class Gear extends Inventory {
     const attrs = stone
       ? desc(it)
       : chain(it) +
+        weaponText(it) +
         (it.legacy
           ? '<h4>舊裝 · 保留原值</h4>' + mods.join(' ')
           : '<div class="base">固定 ' +
@@ -911,7 +974,12 @@ export class Gear extends Inventory {
           : '') +
         (it.seal ? '<p class="gold">' + description(it) + ' · ' + mods.at(-1) + '</p>' : '') +
         spec +
-        (!worn ? fold('換裝比較', compare(it, this.equipped, this.keys, this.level, this.gift, this.talents)) : '')
+        (!worn
+          ? fold(
+              '換裝比較',
+              compare(it, this.equipped, this.keys, this.level, this.gift, this.talents, this.context?.().apply),
+            )
+          : '')
     const actions =
       (stone
         ? btn('match', '找孔鑲嵌', true)
@@ -926,7 +994,7 @@ export class Gear extends Inventory {
     const reason = forgeReason(it, n) || (!this.wallet[n] ? '通貨不足，清理地城房間可取得' : '')
     return `<section class="tools">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('die:' + i, token(i) + '<span>' + seals[i][0] + '<small>持有 ' + this.wallet[i] + '</small></span>', i === n)).join('')).join('')}</section>
     <section class="detail smith"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${rares[it.rarity]} · Lv.${it.level}　孔 ${it.sockets.length}/${socketLimit(it)}</small></div></div>
-    <div class="info">${chain(it)}${it.legend !== undefined ? '<div class="gold">固有 · ' + legends[it.legend].name + '（保留）</div>' : ''}
+    <div class="info">${chain(it)}${weaponText(it)}${it.legend !== undefined ? '<div class="gold">固有 · ' + legends[it.legend].name + '（保留）</div>' : ''}
     ${it.affixes.map((a) => '<span class="gain">' + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + '</span> ').join('') || '無隨機詞綴'}
     </div><div class="terms"><p>${seals[n][2]} ${n === 6 ? previewJoin(it) : ''}</p><div class="loss">${reason || (this.warning === 'strike' ? '消耗 1 枚' + seals[n][0] + '，無法還原。' : '每次消耗 1 枚' + seals[n][0])}</div></div>
     <nav>${btn('back', this.warning ? '取消' : '返回背包')}${btn('strike', this.warning ? '確定消耗 ×1' : seals[n][1] + ' ×1', true, !!reason)}</nav></section>`
@@ -975,15 +1043,20 @@ export class Gear extends Inventory {
     const incompatible = sid >= 0 && current && !compatible(current.skill, sid)
     const reason = incompatible
       ? '與' + skills[current.skill].name + '不相容 · ' + mismatch(sid)
-      : sid >= 0 && !current
+      : sid >= 0 && !current && !book
         ? '同組無主動'
         : book
           ? sid < 0
-            ? '圖鑑 · 套用同組相容輔助'
+            ? '圖鑑試演 · 僅計相容連線'
             : '圖鑑試演'
           : !this.stone && !s?.gem && !current
             ? '範例 · 尚未鑲嵌'
             : ''
+    const summary = this.panel.querySelector<HTMLElement>('.side .grow .info')
+    if (book && summary) {
+      summary.innerHTML = '<div class="bookSummary">' + overview(pair[this.mode]) + '</div>'
+      summary.scrollTop = 0
+    }
     target.outerHTML = showcase(id, pair, this.mode, ' ' + reason + (worn ? '' : ' · 試穿'))
     if (ctx?.floor.length)
       this.panel
@@ -1052,7 +1125,7 @@ export class Gear extends Inventory {
       ? gemIds
           .map((id) => {
             const data = isActive(id) ? skills[activeIndex(id)] : supports[supportIndex(id)]
-            const kind = isActive(id) ? '主動 · ' + skills[activeIndex(id)].tags : '輔助'
+            const kind = (isActive(id) ? '主動 · ' : '輔助 · ') + data.tags
             return btn(
               'study:' + id,
               img(stoneArt(id)) + '<span>' + data.name + '<small>' + kind + '</small></span>',
@@ -1072,7 +1145,9 @@ export class Gear extends Inventory {
                 : 'owned:' + encodeURIComponent(o.id)
             const plan = it && s ? this.plan(it, this.socket, o, entries) : '請選擇孔洞'
             const reason = typeof plan === 'string' ? plan : ''
-            const text = active ? skills[activeIndex(id)].tags : '輔助'
+            const text = active
+              ? '主動 ' + skills[activeIndex(id)].tags
+              : '輔助 ' + supports[supportIndex(id)].tags
             const info = active ? skills[activeIndex(id)] : supports[supportIndex(id)]
             return btn(
               cmd,
@@ -1161,18 +1236,14 @@ export class Gear extends Inventory {
           ? btn('clear', it.locked || s.gem.locked ? '受保護' : '取下', false, !!(it.locked || s.gem.locked))
           : '') +
         (this.stone ? btn('link', !s.gem ? '鑲入' : move?.swap ? '交換' : '替換', true, !move) : '')
-    const effectRow = book
-      ? '<p>此處為實際孔組。右側圖鑑只供試演，不消耗寶石。</p>'
-      : s.gem
-        ? '<p>孔內 · ' + esc(s.gem.name) + '</p>'
-        : '點選左側寶石預覽連線效果'
+    const effectRow = s.gem ? '<p>孔內 · ' + esc(s.gem.name) + '</p>' : '點選左側寶石預覽連線效果'
     return (
       catalog +
       `<div class="side">${this.equippedList()}<section class="detail grow">
     <div class="socketHead"><div><strong style="--tone:${tone(it)}">${esc(it.name)}</strong>　${worn ? '' : '未穿戴 · '}第 ${s.group + 1} 組 ${move ? '· 預覽' : ''}</div>
     ${chain(sample, this.socket, true)}</div>
     <div class="info">${transfer}${details}${this.stone ? '' : effectRow}</div>
-    <nav><small>金線同組 · ${s.type}孔</small>${actions}</nav></section></div>` +
+    <nav><small>${book ? '圖鑑 · 不耗寶石' : '金線同組 · ' + s.type + '孔'}</small>${actions}</nav></section></div>` +
       stage
     )
   }

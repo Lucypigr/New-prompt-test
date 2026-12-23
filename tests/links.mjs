@@ -97,6 +97,7 @@ assert.deepEqual(stored.builds, g.builds)
 assert.equal(new Set(g.owned().map((e) => e.o.id)).size, g.owned().length)
 const hero = calculate(1, [])
 hero.crit = 0
+hero.minionCrit=0
 function fight(build) {
   const a = new Combat(
     () => true,

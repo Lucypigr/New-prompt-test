@@ -32,6 +32,7 @@ jobs:
       - run: node tests/forge.mjs
       - run: node tests/inventory.mjs
       - run: node tests/links.mjs
+      - run: node tests/scaling.mjs
       - run: node tests/stars.mjs
       - run: node tests/rifts.mjs
       - run: node tests/silk.mjs

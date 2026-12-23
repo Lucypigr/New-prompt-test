@@ -1,0 +1,28 @@
+{
+  "before": {
+    "shown": "單發 33",
+    "firstHit": 33,
+    "weapon": "守夜斷刃",
+    "skill": {
+      "skill": 0,
+      "supports": [
+        4,
+        10
+      ]
+    },
+    "magic": 0
+  },
+  "after": {
+    "shown": "單發 39.27",
+    "firstHit": 39.269999999999996,
+    "weapon": "迴聲法杖",
+    "skill": {
+      "skill": 0,
+      "supports": [
+        4,
+        10
+      ]
+    },
+    "magic": 0.19
+  }
+}

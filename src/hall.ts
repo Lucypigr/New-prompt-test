@@ -64,7 +64,7 @@ export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => voi
     const item = typeof selected === 'object' ? selected : undefined
     const info = id === undefined ? undefined : isActive(id) ? skills[activeIndex(id)] : supports[supportIndex(id)]
     const active = skills[activeIndex(id)]
-    const tags = active ? active.tags + ' · ' + active.cost + ' 能量 / ' + active.cd + ' 秒' : ''
+    const tags = active ? active.tags + ' · ' + active.cost + ' 能量 / ' + active.cd + ' 秒' : (info?.tags ?? '')
     const detail = info
       ? tags + ' ' + info.desc
       : item

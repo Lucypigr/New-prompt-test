@@ -1429,7 +1429,19 @@ function hud() {
   }
   const basic = $('sword')
   const weapon = gear.equipped[0]
-  const key = [weapon?.code, weapon?.seal, st.weapon, st.haste, st.gift, st.area, st.damage].join('/')
+  const key = [
+    weapon?.code,
+    weapon?.seal,
+    st.weapon,
+    st.haste,
+    st.attackSpeed,
+    st.strike,
+    st.fire,
+    st.poison,
+    st.gift,
+    st.area,
+    st.damage,
+  ].join('/')
   if (basic.dataset.weapon !== key) {
     basic.dataset.weapon = key
     const w = attackInfo(st)

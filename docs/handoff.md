@@ -1,6 +1,10 @@
 # 永墜深淵 · 交接
 
-## 最新更新 · 大廳與寶石連線
+## 最新更新 · 技能傷害與選裝
+
+基準 bcca37b。[結算、平衡與舊存檔驗證](scaling.md)。新增技能時同步維護 scaling.ts 的來源與標籤、combat.ts 的基底與倍率、folio.ts 的條件及數值。spell 保留全技能語義，法術專屬使用 magic。武器專精不寫入舊物品 mods。請執行 tests/scaling.mjs 和 tests/scaling-ui.mjs，再確認各來源的首擊與冷卻。
+
+## 大廳與寶石連線
 
 基準 main 4af5d2a。[前後瀏覽器畫面、操作錄影、連線數值及測試方法](links.md)。只改入口、連線結算與寶石管理。保留 v2，未改寶石 ID。新增輔助時同步檢查 compatible、mismatch、命中來源和圖鑑數值。移轉須走 Inventory.plan 與 insert，避免分兩次存檔。測試用 tests/visit.mjs 操作新入口，觸控裝置須以手指點傳送門，避免殘留滑鼠瞄準。
 

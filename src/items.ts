@@ -10,11 +10,17 @@ export const colors = ['#dfded0', '#76caff', '#f3d273', '#ff9257']
 export const labels = {
   hp: '生命',
   mp: '能量',
-  damage: '傷害',
+  damage: '全域傷害',
+  strike: '攻擊傷害',
+  magic: '法術傷害',
+  minion: '召喚物傷害',
+  minionCrit: '召喚物暴擊率',
+  attackSpeed: '攻擊速度',
+  affliction: '異常傷害',
   armor: '減傷',
-  crit: '暴擊率',
+  crit: '玩家暴擊率',
   speed: '移速',
-  haste: '施放速度',
+  haste: '全域施速',
   regen: '每秒回血',
   leech: '吸血',
   fire: '火焰',
@@ -180,6 +186,12 @@ export const rules = [
   rule('後', '鐵壁', 'armor', 'guard', 15, guard, 1, 0.022, 0.04),
   rule('後', '流風', 'haste', 'tempo', 19, all, 1, 0.026, 0.05),
   rule('後', '復甦', 'regen', 'sustain', 16, all, 1, 0.36, 0.65),
+  rule('前', '破鋒', 'strike', 'specialty', 12, all, 1, 0.09, 0.15),
+  rule('前', '秘文', 'magic', 'specialty', 12, all, 1, 0.09, 0.15),
+  rule('前', '引魂', 'minion', 'specialty', 12, all, 1, 0.1, 0.17),
+  rule('後', '連擊', 'attackSpeed', 'tempo', 9, focus, 1, 0.05, 0.09),
+  rule('後', '靈視', 'minionCrit', 'aim', 9, focus, 1, 0.03, 0.055),
+  rule('後', '腐蝕', 'affliction', 'ailment', 10, all, 1, 0.11, 0.19),
   rule('後', '輕羽', 'speed', 'stride', 12, [2, 4, 5], 2, 0.03, 0.06),
 ]
 export const legends: { name: string; mods: Mod[]; desc: string; innate?: number; tags?: string }[] = [
@@ -206,7 +218,7 @@ export const legends: { name: string; mods: Mod[]; desc: string; innate?: number
       ['crit', 0.05],
       ['hp', -14],
     ],
-    desc: '半血以下直接命中增傷 20%，吸血 +1.6%，暴擊率 +5%，生命 −14',
+    desc: '半血以下直接命中增傷 20%，吸血 +1.6%，玩家暴擊率 +5%，生命 −14',
   },
   {
     name: '蛇后遺齒',
@@ -248,7 +260,7 @@ export const legends: { name: string; mods: Mod[]; desc: string; innate?: number
     mods: [['mp', -12]],
     desc: '火／冰／雷相容技能內建重複施放，延遲再施放一次，威力62%。能量 −12',
     innate: 5,
-    tags: '火|冰|雷',
+    tags: '火|冰|閃電',
   },
   {
     name: '冬葬',
@@ -469,6 +481,24 @@ export function resolve(equipped: (Item | null)[], keys: string[]): Build[] {
     return { skill: -1, supports: [] }
   })
 }
+// Derived from permanent base identity. No changes to serialized mods or affix rolls.
+export function specialization(it: Item): Mod[] {
+  if (it.slot !== 0) return []
+  const kind = bases[0][baseIndex(it)]?.attack
+  if (kind === 'staff')
+    return it.code === 'rain'
+      ? [
+          ['minion', 0.22],
+          ['magic', 0.08],
+        ]
+      : [
+          ['magic', 0.19],
+          ['minion', 0.08],
+        ]
+  if (kind === 'wand') return [['magic', 0.16]]
+  if (kind === 'scythe') return [['minion', 0.17]]
+  return []
+}
 export function calculate(
   level: number,
   equipped: (Item | null)[],
@@ -481,6 +511,12 @@ export function calculate(
     hp: 100 + l * 8,
     mp: 100 + l * 2,
     damage: 1 + l * 0.074,
+    strike: 0,
+    magic: 0,
+    minion: 0,
+    minionCrit: 0.07,
+    attackSpeed: 0,
+    affliction: 0,
     armor: 0,
     crit: 0.07,
     speed: 1,
@@ -496,7 +532,9 @@ export function calculate(
     gift,
   }
   for (const it of equipped)
-    if (it) for (const [k, n] of it.mods) if (Object.hasOwn(labels, k) && Number.isFinite(n)) st[k] += n
+    if (it)
+      for (const [k, n] of it.slot === 0 ? [...it.mods, ...specialization(it)] : it.mods)
+        if (Object.hasOwn(labels, k) && Number.isFinite(n)) st[k] += n
   if (talents) {
     st.bonus = talents.mod
     st.rules = talents.rules
@@ -508,6 +546,7 @@ export function calculate(
   st.mp = Math.max(1, Math.round(st.mp))
   st.armor = Math.min(0.55, Math.max(0, st.armor))
   st.leech = Math.min(0.035, Math.max(0, st.leech))
+  st.minionCrit = Math.min(0.65, Math.max(0, st.minionCrit))
   st.crit = Math.min(0.65, Math.max(0, st.crit))
   st.projectiles = Math.min(3, Math.max(0, Math.floor(st.projectiles)))
   st.haste = Math.max(0.2, st.haste)

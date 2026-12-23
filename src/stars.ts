@@ -1,13 +1,13 @@
 import type { Key } from './items'
 export const traits = {
   basic: '普攻',
-  spell: '技能',
+  spell: '技能傷害',
   close: '近戰',
   far: '遠程普攻',
   shot: '投射技能',
   spirit: '召喚與圖騰',
-  rot: '灼毒跳傷',
-  impact: '暴擊倍率',
+  rot: '異常傷害',
+  impact: '玩家暴擊倍率',
   flow: '每秒回能',
   gain: '普攻回能',
   roll: '閃避冷卻縮減',
@@ -187,7 +187,7 @@ const routes: Seed[][][] = [
       ['穿喉', { impact: 0.18 }],
       ['短打', { guard: 0.06 }],
       ['沉氣', { roll: 0.07 }],
-      ['無面', { crit: -0.04 }, 'veil', '閃避後一秒內，直接命中必定暴擊'],
+      ['無面', { crit: -0.04 }, 'veil', '閃避後一秒內，玩家直接命中必定暴擊'],
     ],
     [
       ['蛇行', { poison: 0.07 }],

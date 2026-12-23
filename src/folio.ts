@@ -1,6 +1,16 @@
+import { affinities } from './scaling'
 import { byId } from './regalia'
 import {
   Combat,
+  skillSpeed,
+  critical,
+  coefficient,
+  weaponRatio,
+  weaponOf,
+  baseHit,
+  multipliers,
+  ailmentScale,
+  ailmentRate,
   attackInterval,
   skills,
   supports,
@@ -61,7 +71,7 @@ export function examples(
     const b = { skill: k, supports: list }
     return {
       build: base ? b : apply(imbue(b, weapon)),
-      stats: base ? calculate(1, []) : stats,
+      stats: base ? { ...calculate(1, []), weapon: 'sword' } : stats,
       title,
       condition,
       contract: base ? -1 : contract,
@@ -82,14 +92,34 @@ export function numbers({ build: b, stats: st, low }: Example) {
     e = element(b)
   const rows: Record<string, string> = {}
   const put = (key: string, v: string | number) => (rows[key] = typeof v === 'number' ? fmt(v) : v)
-  put('單擊基準', directDamage(b, st))
+  const speed = skillSpeed(k, st),
+    summon = skills[k].source === '召喚物'
+  const hit = directDamage(b, st)
+  put('單擊基準', hit)
+  put('消耗能量', cost(b, low))
+  put('冷卻 秒', cd)
+  if (summon) {
+    put('召喚上限', st.rules?.includes('host') ? 4 : 3)
+    put('每次召喚', s.includes(15) ? 2 : 1)
+    put('間隔 秒', attackInterval(k, s, st))
+    put('持續 秒', (k === 6 ? 8 : 7) * t)
+  }
+  if (skills[k].tags.includes('投射')) put('正向／環射', missiles(k, s, st) + ' 枚')
+  if (ailmentRate(e)) {
+    put(e === 0 ? '燃燒／秒' : '每層毒／秒', hit * ailmentRate(e) * ailmentScale(st))
+    put('異常 秒', (e === 0 ? 2 : 3) * (s.includes(8) ? 1.7 : 1))
+    put('異常倍率', ailmentScale(st))
+  }
+  put('基礎傷害', baseHit(k, st))
+  put('暴擊率', fmt(critical(k, st) * 100) + '%')
+  put('暴擊倍率', 1.95 + (summon ? 0 : (st.bonus?.impact ?? 0)))
+  put('屬性', affinities[e])
+  put('施速倍率', fmt(speed) + '×')
+  put('施法動畫 秒', 0.25 / speed)
+  put('起手 秒', 0.065 / speed)
+  put('動作鎖 秒', 0.22 / speed)
   if (st.bonus && Object.keys(st.bonus).length) {
-    const bare = directDamage(b, { ...st, bonus: undefined })
-    if (bare !== directDamage(b, st)) put('天賦技能修正', fmt((directDamage(b, st) / bare - 1) * 100) + '%')
     put('自然回能 / 秒', st.rules?.includes('furnace') ? 0 : 11 + (st.bonus.flow ?? 0))
-    put('暴擊倍率', 1.95 + (st.bonus.impact ?? 0))
-    if (k === 6 || k === 17) put('召喚上限', st.rules?.includes('host') ? 4 : 3)
-    if (st.bonus.rot) put('灼毒跳傷倍率', 1 + st.bonus.rot)
   }
   if (s.includes(5)) put('重複施放', '62% / 0.29秒')
   if (s.includes(7)) put('次級雷弧', '52%')
@@ -106,14 +136,6 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (s.includes(34)) put('延時火雷', '65% / 0.7秒')
   if (s.includes(36)) put('獻祭爆炸', '125%')
   if (s.includes(38)) put('起點爆炸', '65%')
-  put('消耗能量', cost(b, low))
-  put('冷卻 秒', cd)
-  put('施速倍率', fmt(st.haste) + '×')
-  put('施法動畫 秒', 0.25 / st.haste)
-  put('起手 秒', 0.065 / st.haste)
-  put('動作鎖 秒', 0.22 / st.haste)
-  put('暴擊率', fmt(st.crit * 100) + '%')
-  put('屬性', ['火', '冰', '雷', '物理', '毒', '地裂', '幽', '奧'][e])
   const radius = [
     28, 66, 0, 53, 0, 33, 0, 0, 0, 56, 32, 0, 32, 54, 58, 62, 0, 0, 45, 78, 43, 0, 104, 61, 51, 64, 0, 0, 80, 0,
   ][k]
@@ -147,9 +169,7 @@ export function numbers({ build: b, stats: st, low }: Example) {
     )
     put(
       '穿透',
-      (k === 27 ? 5 : k === 4 ? 1 : 0) +
-        (s.includes(1) ? 3 : 0) +
-        (k !== 17 && st.cores?.includes('piercer') ? 2 : 0),
+      (k === 27 ? 5 : k === 4 ? 1 : 0) + (s.includes(1) ? 3 : 0) + (st.cores?.includes('piercer') ? 2 : 0),
     )
   }
   if (k === 6 || k === 17) put('追擊速度', s.includes(9) ? 171 : 117)
@@ -157,7 +177,7 @@ export function numbers({ build: b, stats: st, low }: Example) {
     put('落點距離', '42/84/126')
     put('落下 秒', '0.2/0.36/0.52')
   }
-  if (k === 17) put('幽矢飛速', 248)
+
   if (k === 27) put('折返 秒', 0.5)
   if (k === 5) put('震波間距', 31)
   if (k === 9) put('定身 秒', 1)
@@ -172,7 +192,10 @@ export function numbers({ build: b, stats: st, low }: Example) {
   }
   if (st.cores?.includes('bloodwell') && !low) put('施法後', '生命 −4，能量 +5')
   if (k === 17 || skills[k].tags.includes('投射')) put('齊射再中', k === 4 ? '45%' : '23%')
-  if (k === 15 || k === 22) put('詛咒承傷', '+28%')
+  if (k === 15 || k === 22) {
+    put('詛咒承傷', '+28%')
+    put('先咒後擊', hit * 1.28 * (1 + (st.bonus?.curse ?? 0)))
+  }
   if (k === 23) put('收割加成', '最多 200%')
   if (k === 28) put('屍爆', '最多 5 × 70%')
   if (k === 29) put('引導目標', '1–4')
@@ -184,16 +207,93 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (k === 11) put('每段增幅', '+33%')
   if (k === 18) put('延遲 秒', 0.5)
   if (k === 28) put('屍爆半徑', 41 * r)
-  if (k === 2 || s.includes(2)) put('跳躍次數', Number(k === 2) + (s.includes(2) ? 2 : 0))
+
   if (s.includes(13)) put('消耗生命', 6)
   if (s.includes(17)) put('逆射', '1 × 70%')
   if (s.includes(25)) put('靜止／移動', '145/75%')
   if (s.includes(30)) put('遠／近', '145/80%')
   if ([0, 1, 2, 4].includes(e)) {
     put('異常 秒', [2, 1.6, 1.5, 0, 3][e] * (s.includes(8) ? 1.7 : 1))
-    put('異常效果', ['19%/秒', '緩速', '承傷+24%', '', '36%/秒'][e])
+    put('異常效果', ['燃燒取強', '緩速', '承傷+24%', '', '疊毒有上限'][e])
   }
   return rows
+}
+export function advice(b: Build, st: Stats) {
+  const k = b.skill,
+    t = skills[k].tags,
+    source = skills[k].source,
+    e = element(b)
+  const weapon =
+    source === '攻擊' ? '長劍、斧、錘' : source === '召喚物' ? '祈雨長杖、暮鴉鐮' : '迴聲法杖、焰心短杖'
+  const fit = [
+    source + '傷害',
+    ...([0, 1, 2, 4].includes(e) ? [affinities[e]] : []),
+    ...(ailmentRate(e) ? ['異常'] : []),
+  ]
+  const traits = [
+    ['近戰', '近戰'],
+    ['範圍', '範圍技能'],
+    ['投射', '投射技能'],
+    ['召喚', '召喚與圖騰'],
+    ['圖騰', '召喚與圖騰'],
+    ['陷阱', '陷阱'],
+    ['位移', '位移技能'],
+    ['射線', '射線與引導'],
+    ['引導', '射線與引導'],
+    ['持續', '持續標籤'],
+    ['幽', '幽系'],
+    ['地裂', '地裂'],
+  ]
+  const recommend =
+    source === '召喚物'
+      ? [9, 32, 37]
+      : t.includes('投射')
+        ? [0, 1, 3]
+        : t.includes('範圍')
+          ? [4, 9, 11]
+          : [2, 5, 9]
+  const m = multipliers(b, st)
+  return {
+    weapon,
+    fit: fit.join('・'),
+    traits: [...new Set(traits.filter(([tag]) => t.includes(tag)).map(([, name]) => name))].join('、'),
+    supports: recommend
+      .filter((id) => compatible(k, id))
+      .map((id) => supports[id].name)
+      .join('、'),
+    formula:
+      '基底 ' +
+      fmt(baseHit(k, st)) +
+      ' × 全域 ' +
+      fmt(m.global) +
+      ' × ' +
+      source +
+      ' ' +
+      fmt(m.source) +
+      ' × 技能與標籤 ' +
+      fmt(m.skill) +
+      ' × 屬性 ' +
+      fmt(m.element) +
+      ' × 輔助 ' +
+      fmt(m.links),
+  }
+}
+export function overview(ex: Example) {
+  const b = ex.build,
+    k = b.skill,
+    r = numbers(ex),
+    meta = skills[k]
+  const parts = ['能量 ' + r['消耗能量'], '冷卻 ' + r['冷卻 秒'] + ' 秒']
+  if (r['正向／環射']) parts.push(r['正向／環射'])
+  if (r['間隔 秒']) parts.push('間隔 ' + r['間隔 秒'] + ' 秒')
+  if (r['持續 秒']) parts.push('持續 ' + r['持續 秒'] + ' 秒')
+  if (r['召喚上限']) parts.push('上限 ' + r['召喚上限'] + ' 隻')
+  if (r['半徑']) parts.push('半徑 ' + r['半徑'])
+  if (r['燃燒／秒'] || r['每層毒／秒'])
+    parts.push(
+      (r['燃燒／秒'] ? '燃燒 ' : '每層毒 ') + (r['燃燒／秒'] ?? r['每層毒／秒']) + '/秒 × ' + r['異常 秒'] + ' 秒',
+    )
+  return '<b>' + meta.name + ' · ' + ex.title + '</b>　' + parts.join(' · ')
 }
 export function showcase(id: number, pair: Example[], mode: number, note: string) {
   const sid = supportIndex(id),
@@ -216,6 +316,24 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
     )
     .join('')
   const full = pair[1].build
+  const active = pair[mode],
+    st = active.stats,
+    guide = advice(active.build, st),
+    src = skill.source
+  const name = [15, 22].includes(k)
+    ? '咒前基準'
+    : src === '召喚物'
+      ? '單隻命中'
+      : skill.tags.includes('投射')
+        ? '單發'
+        : k === 3
+          ? '每斬'
+          : '單擊'
+  const base =
+    src === '攻擊'
+      ? coefficient(k) / 2 + ' ＋ 武器 ' + weaponOf(st).power + ' × ' + fmt(weaponRatio(k) * 100) + '%'
+      : '基礎 ' + coefficient(k)
+  const label = sid < 0 ? skill.tags : supports[sid].tags
   const allowed = sid < 0 ? '' : skills.filter((_, i) => compatible(i, sid)).map((v) => v.name)
   const fit = allowed
     ? '<p>可連線 · ' + (allowed.length === skills.length ? '全部主動技能' : allowed.join('、')) + '</p>'
@@ -234,9 +352,8 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
     '<div><strong>' +
     info.name +
     '</strong><small>' +
-    (sid < 0 ? '主動' : '輔助 · ' + skill.name) +
-    '　' +
-    skill.tags +
+    (sid < 0 ? '' : '輔助／') +
+    label.replaceAll(' ', '／') +
     '</small></div></div><canvas width="240" height="100" aria-label="' +
     skill.name +
     ' 循環試演"></canvas><nav>' +
@@ -246,14 +363,39 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
           '<button class="' + (i === mode ? 'glit' : '') + '" data-cmd="mode:' + i + '">' + x.title + '</button>',
       )
       .join('') +
-    '</nav><div class="info"><div class="caption">' +
+    '</nav><div class="info"><div class="scaling"><b>' +
+    name +
+    ' ' +
+    fmt(directDamage(active.build, st)) +
+    '</b>　' +
+    base +
+    '<br>' +
+    guide.fit +
+    '　' +
+    guide.weapon +
+    '</div><div class="caption">' +
     (sid < 0 ? '' : '示範 ' + skill.name + ' ') +
     (setups[sid] || '') +
     note +
     warning +
     '</div><p>' +
     info.desc +
-    '</p><table><thead><tr><th>數值</th><th>' +
+    '</p><details class="formula"><summary>選裝與計算來源</summary>全武器可用 · 推薦 ' +
+    guide.weapon +
+    '<p>天賦 · 技能傷害、' +
+    guide.traits +
+    '</p>輔助 · ' +
+    guide.supports +
+    '<p>' +
+    guide.formula +
+    '</p>' +
+    (sid < 0 && !mode ? '原始值不含穿戴及天賦。' : '含目前穿戴、天賦、本層與適用連線。') +
+    '未計暴擊、目標狀態、站位與條件觸發。' +
+    (sid < 0 && src === '攻擊' ? '原始欄以長劍為準。節奏取長劍與武器間隔平均，連弩按每矢換算。' : '') +
+    (sid >= 0 ? '次級觸發依原技能基準與觸發倍率計算，另判定目標狀態。' : '') +
+    (src === '召喚物' ? '召喚物獨立暴擊，不繼承玩家攻擊、法術或吸血。' : '') +
+    (active.build.supports.includes(6) ? '轉換後依' + affinities[element(active.build)] + '結算。' : '') +
+    '</details><table><thead><tr><th>數值</th><th>' +
     pair[0].title +
     '</th><th>' +
     pair[1].title +
@@ -319,7 +461,7 @@ export function scene(ex: Example) {
   let frame = 0
   const start = c === 36 ? 45 : 22,
     loop = [6, 8, 13, 14, 17, 19, 25].includes(k) ? 245 : 160
-  const trial = c === 7 ? { ...stats, crit: 1 } : stats
+  const trial = c === 7 ? { ...stats, crit: 1, minionCrit: 1 } : stats
   return {
     arena,
     step() {

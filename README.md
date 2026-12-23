@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[技能標籤與選裝指南](docs/scaling.md) · [換裝比較](docs/scaling/compare.png) · [六職業舊角色數值](docs/scaling/legacy.json)
+
 [傳送門、共享輔助與直接移轉](docs/links.md) · [暮鴉鐮移轉與幽魂實戰](https://lucypigr.github.io/New-prompt-test/links.mp4)
 
 [潮市商人、35 種新底材與 32 件流派傳奇](docs/treasury.md) · [三組流派實戰對照](https://lucypigr.github.io/New-prompt-test/treasury.mp4)
