@@ -32,13 +32,25 @@ export function actor(
       : Math.min(5, Math.floor(Math.max(0, progress || 0) * 6))
   // Hold extension over the contact window for all three combo timings.
   if (pose === 3 && kind === -1) {
-    frame = progress < .12 ? 0 : progress < .24 ? 1 : progress < .5 ? 2 : progress < .66 ? 3 : progress < .82 ? 4 : 5
+    frame =
+      progress < 0.12
+        ? 0
+        : progress < 0.24
+          ? 1
+          : progress < 0.5
+            ? 2
+            : progress < 0.66
+              ? 3
+              : progress < 0.82
+                ? 4
+                : 5
   }
   const sx = (pose * 6 + frame) * 96
-  const sector = kind === -1 ? Math.round(Math.atan2(Math.sin(angle), Math.abs(Math.cos(angle))) * 4 / Math.PI) : 0
+  const sector =
+    kind === -1 ? Math.round((Math.atan2(Math.sin(angle), Math.abs(Math.cos(angle))) * 4) / Math.PI) : 0
   const sy = (kind === -1 ? heroRows[sector + 2] : (kind + 1) * 2 + Number(Math.sin(angle) < -0.32)) * 96
   c.save()
-  c.translate(Math.round(x), Math.round(y))
+  c.translate(x, y)
   if (Math.abs(sector) !== 2 && Math.cos(angle) < 0) c.scale(-1, 1)
   c.drawImage(art, sx, sy, 96, 96, -48, -72, 96, 96)
   if (flash) {

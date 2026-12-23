@@ -99,13 +99,22 @@ class Unit {
   burnSource?: Cast
   venomSource?: Cast
   poisonCap = 0
+  previousX: number
+  previousY: number
   constructor(
     public kind: number,
     public x: number,
     public y: number,
     public level = 1,
     public elite = false,
-  ) {}
+  ) {
+    this.previousX = x
+    this.previousY = y
+  }
+  snapshot() {
+    this.previousX = this.x
+    this.previousY = this.y
+  }
   set(mode: string, t: number) {
     this.mode = mode
     this.timer = this.duration = t
@@ -516,6 +525,7 @@ export class Combat {
           this.fx.burst(e.x, e.y - 19, 7, 24)
           e.x = x
           e.y = y
+          e.snapshot()
         }
       }
       e.cycle = 2
@@ -651,6 +661,9 @@ export class Combat {
     e.move = Math.hypot(e.x - X, e.y - Y) > 0.05
   }
   update(dt: number, input: Input, stats: Stats, builds: Build[]) {
+    this.hero.snapshot()
+    for (const e of this.enemies) e.snapshot()
+    for (const e of this.ghosts) e.snapshot()
     this.accepted = false
     if (input.dash) this.dashBuffer = 0.13
     this.stats = stats
@@ -802,6 +815,7 @@ export class Combat {
       progress: number,
       flash: boolean,
     ) => void,
+    blend = 0,
   ) {
     c.save()
     for (const e of this.enemies) {
@@ -892,12 +906,14 @@ export class Combat {
     }
     for (const e of [...this.enemies, ...this.ghosts, ...this.corpses, this.hero].sort((a, b) => a.y - b.y)) {
       const mode = e.mode === 'idle' && e.move ? 'run' : e.mode
+      const dx = mode === 'dead' ? 0 : (e.previousX - e.x) * blend
+      const dy = mode === 'dead' ? 0 : (e.previousY - e.y) * blend
       const p = Math.min(1, 1 - e.timer / e.duration)
       c.globalAlpha = mode === 'dead' ? 1 - p * p : e.kind === 7 ? 0.75 : e.kind === -1 && this.inv > 0 ? 0.72 : 1
       drawActor(
         e.kind,
-        e.x,
-        e.y,
+        e.x + dx,
+        e.y + dy,
         e.a,
         this.time + (e.kind >= 0 && (mode === 'idle' || mode === 'run') ? e.id * 0.137 : 0),
         mode,
@@ -907,8 +923,8 @@ export class Combat {
       c.globalAlpha = 1
       if (e.kind >= 0 && e.kind <= 6 && e.hp > 0) {
         const w = e.kind === 6 ? 62 : e.elite ? 34 : 20,
-          x = Math.round(e.x - w / 2),
-          y = Math.round(e.y - (e.kind === 6 ? 66 : e.kind === 5 ? 42 : 36))
+          x = e.x + dx - w / 2,
+          y = e.y + dy - (e.kind === 6 ? 66 : e.kind === 5 ? 42 : 36)
         if (e.hp < e.maxHp || e.elite || e.kind === 6) {
           c.fillStyle = '#110e1d'
           c.fillRect(x - 1, y - 1, w + 2, 4)
@@ -943,8 +959,9 @@ export class Combat {
       }
     }
     for (const b of this.shots) {
-      const x = Math.round(b.x),
-        y = Math.round(b.y) - 9
+      const offset = this.freeze > 0 ? 0 : (blend * b.speed) / 60,
+        x = b.x - Math.cos(b.a) * offset,
+        y = b.y - Math.sin(b.a) * offset - 9
       this.fx.orb(c, x, y, b.a, b.enemy ? 8 : b.src.e, this.time + b.life, b.enemy)
     }
     this.fx.draw(c)

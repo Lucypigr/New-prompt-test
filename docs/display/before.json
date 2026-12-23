@@ -1,0 +1,80 @@
+{
+  "start": {
+    "size": [
+      589,
+      272
+    ],
+    "css": [
+      844,
+      390
+    ],
+    "zoom": 1,
+    "x": 0,
+    "y": 0,
+    "worldWidth": 589
+  },
+  "pinch": {
+    "size": [
+      589,
+      272
+    ],
+    "css": [
+      844,
+      390
+    ],
+    "zoom": 1,
+    "x": 0,
+    "y": 0,
+    "worldWidth": 589
+  },
+  "short": {
+    "size": [
+      717,
+      272
+    ],
+    "css": [
+      844,
+      320
+    ],
+    "zoom": 1,
+    "x": 0,
+    "y": 0,
+    "worldWidth": 717
+  },
+  "rotated": {
+    "size": [
+      589,
+      272
+    ],
+    "css": [
+      844,
+      390
+    ],
+    "zoom": 1,
+    "x": 0,
+    "y": 0,
+    "worldWidth": 589
+  },
+  "end": {
+    "size": [
+      589,
+      272
+    ],
+    "css": [
+      844,
+      390
+    ],
+    "zoom": 1,
+    "x": 0,
+    "y": 0,
+    "worldWidth": 589
+  },
+  "perf": {
+    "frames": 361,
+    "meanFPS": 60,
+    "p95Ms": 16.7,
+    "over25ms": 0,
+    "hudChanges": 1188
+  },
+  "errors": []
+}

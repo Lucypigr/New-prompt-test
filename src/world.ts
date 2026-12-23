@@ -138,16 +138,46 @@ const buffer = (w: number, h: number) => {
   b.height = h
   return b
 }
-const layers: HTMLCanvasElement[] = []
-export const ready = Promise.all([bossImg.decode(), roomImg.decode(), props.decode()]).then(() => {
-  for (const hue of [0, -58, 162, 52]) {
-    const layer = buffer(W, H),
-      g = layer.getContext('2d')!
+export const ready = Promise.all([bossImg.decode(), roomImg.decode(), props.decode()])
+// Keep only the current room's static art, at the current render scale. Lights remain animated.
+let floor: HTMLCanvasElement | undefined
+let cachedRoom: Room | undefined,
+  cachedDepth = -1
+function underlay(c: CanvasRenderingContext2D, room: Room, depth: number, camp: boolean) {
+  const key = camp ? 0 : depth
+  const scale = c.getTransform().a
+  const width = Math.min(roomImg.naturalWidth, Math.round(W * scale))
+  if (!floor || cachedRoom !== room || cachedDepth !== key || floor.width !== width) {
+    if (!floor || floor.width !== width) floor = buffer(width, Math.round((width * H) / W))
+    const g = floor.getContext('2d', { alpha: false })!
+    g.save()
+    const hue = camp || room.id === 8 ? 0 : [0, -58, 162, 52][(depth - 1) % 4]
     if (hue) g.filter = 'hue-rotate(' + hue + 'deg) saturate(.79)'
-    g.drawImage(roomImg, 0, 0, W, H)
-    layers.push(layer)
+    g.drawImage(room.id === 8 ? bossImg : roomImg, 0, 0, floor.width, floor.height)
+    g.restore()
+    g.save()
+    g.scale(floor.width / W, floor.height / H)
+    g.imageSmoothingEnabled = false
+    decorate(g, camp ? -1 : room.id, depth)
+    g.imageSmoothingEnabled = true
+    for (const p of room.props) prop(g, p.k, p.x, p.y, p.size)
+    g.restore()
+    cachedRoom = room
+    cachedDepth = key
   }
-})
+  // Copy at 1:1 whenever possible. Round only to backing pixels, not game units.
+  const m = c.getTransform()
+  if (width === Math.round(W * m.a) && floor.height === Math.round(H * m.d)) {
+    c.save()
+    c.resetTransform()
+    c.drawImage(floor, Math.round(m.e), Math.round(m.f))
+    c.restore()
+  } else {
+    c.imageSmoothingEnabled = true
+    c.drawImage(floor, 0, 0, W, H)
+    c.imageSmoothingEnabled = false
+  }
+}
 const glows = new Map<string, HTMLCanvasElement>()
 export function glow(c: CanvasRenderingContext2D, x: number, y: number, r: number, col: string, alpha: number) {
   let b = glows.get(col)
@@ -211,8 +241,7 @@ export function scenery(
   locked: boolean,
   camp: boolean,
 ) {
-  c.drawImage(room.id === 8 ? bossImg : layers[camp ? 0 : (depth - 1) % 4], 0, 0, W, H)
-  decorate(c, camp ? -1 : room.id, depth)
+  underlay(c, room, depth, camp)
   if (!camp) {
     if (depth % 4 === 2)
       for (let j = 0; j < 15; j++) {
@@ -330,7 +359,6 @@ export function scenery(
     label(c, '裝備', 410, 135, '#ffdc93')
   }
   for (const p of room.props) {
-    prop(c, p.k, p.x, p.y, p.size)
     if ([2, 3, 7, 11].includes(p.k))
       glow(
         c,

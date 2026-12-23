@@ -1,3 +1,4 @@
+import { Display } from './display'
 import { realm, pattern, waves } from './realms'
 import './main.css'
 import { actor, actorReady } from './actors'
@@ -115,12 +116,19 @@ const arts = Array.from({ length: 27 }, (_, i) => {
   a.src = icon(i)
   return a
 })
-const show = (id: string, b: boolean) => ($(id).hidden = !b)
+function show(id: string, b: boolean) {
+  const el = $(id)
+  if (el.hidden === b) el.hidden = !b
+}
+function setText(el: Element, value: string) {
+  if (el.textContent !== value) el.textContent = value
+}
 function say(s: string) {
   $('toast').textContent = s
   notice = 2
 }
 function clear() {
+  campTap = undefined
   dragAim = queuedAim = NaN
   pointers.clear()
   joystick = -1
@@ -393,7 +401,7 @@ function visit() {
 function contextual() {
   use = undefined
   const action = (s: string, fn: () => void) => {
-    $('use').textContent = s + (touch ? '' : '　F')
+    setText($('use'), s + (touch ? '' : '　F'))
     use = fn
   }
   if (camp) return
@@ -575,19 +583,48 @@ window.addEventListener('keyup', (e) => {
   held.delete(e.code)
 })
 function point(e: PointerEvent) {
-  mouseX = (e.clientX * canvas.width) / innerWidth
-  mouseY = (e.clientY * canvas.height) / innerHeight
+  const bounds = canvas.getBoundingClientRect()
+  mouseX = ((e.clientX - bounds.left) * display.width) / bounds.width
+  mouseY = ((e.clientY - bounds.top) * display.height) / bounds.height
   mouse = e.pointerType === 'mouse'
 }
-canvas.onpointermove = point
-canvas.onpointerdown = (e) => {
-  point(e)
+let campTap: { id: number; x: number; y: number } | undefined
+function campAction() {
   const x = mouseX + cameraX,
     y = mouseY + cameraY
+  if (Math.hypot(x - 219, y - 165) < 31) return () => open('gems')
+  if (Math.hypot(x - 409, y - 165) < 31) return () => open('gear')
+  if (Math.hypot(x - cx, y - 123) < 37) return start
+}
+window.addEventListener(
+  'pointerdown',
+  (e) => {
+    if (!e.isPrimary) campTap = undefined
+  },
+  true,
+)
+canvas.onpointermove = (e) => {
+  point(e)
+  if (campTap && Math.hypot(e.clientX - campTap.x, e.clientY - campTap.y) > 10) campTap = undefined
+}
+canvas.onpointercancel = () => {
+  campTap = undefined
+}
+canvas.onpointerup = (e) => {
+  if (campTap?.id !== e.pointerId) return
+  campTap = undefined
+  point(e)
+  if (camp) campAction()?.()
+}
+canvas.onpointerdown = (e) => {
+  point(e)
   if (camp) {
-    if (Math.hypot(x - 219, y - 165) < 31) return open('gems')
-    if (Math.hypot(x - 409, y - 165) < 31) return open('gear')
-    if (Math.hypot(x - cx, y - 123) < 37) return start()
+    if (e.pointerType === 'touch') {
+      if (e.isPrimary && campAction()) campTap = { id: e.pointerId, x: e.clientX, y: e.clientY }
+      return
+    }
+    const action = campAction()
+    if (action) return action()
   }
   if (e.pointerType === 'mouse') {
     canvas.setPointerCapture(e.pointerId)
@@ -687,7 +724,13 @@ document.onvisibilitychange = () => {
     if (!camp) pause()
   }
 }
+let mapRoom: Room | undefined,
+  mapState = ''
 function minimap() {
+  const state = String(room.cleared) + room.site
+  if (mapRoom === room && mapState === state) return
+  mapRoom = room
+  mapState = state
   map.clearRect(0, 0, 130, 94)
   map.fillStyle = '#050b19a6'
   map.fillRect(0, 0, 130, 94)
@@ -747,17 +790,17 @@ function hud() {
     ['mana', h.mp, st.mp],
   ] as const) {
     $(id).style.width = Math.min(100, (v / max) * 100) + '%'
-    $(id).nextElementSibling!.textContent = Math.ceil(v) + ' / ' + Math.round(max)
+    setText($(id).nextElementSibling!, Math.ceil(v) + ' / ' + Math.round(max))
   }
-  $('lv').textContent = '' + gear.level
+  setText($('lv'), '' + gear.level)
   $('xp').style.width = (gear.xp / gear.next) * 100 + '%'
   const crowd = [h, ...combat.enemies]
   $('commands').style.opacity =
-    touch && crowd.some((e) => e.x - cameraX > canvas.width * 0.74 && e.y - cameraY > canvas.height * 0.52)
+    touch && crowd.some((e) => e.x - cameraX > display.width * 0.74 && e.y - cameraY > display.height * 0.52)
       ? '.73'
       : '1'
   $('stick').style.opacity = crowd.some(
-    (e) => e.x - cameraX < canvas.width * 0.22 && e.y - cameraY > canvas.height * 0.62,
+    (e) => e.x - cameraX < display.width * 0.22 && e.y - cameraY > display.height * 0.62,
   )
     ? '.4'
     : '1'
@@ -785,26 +828,29 @@ function hud() {
     const boss = combat.enemies.find((e) => e.kind === 6)
     if (boss) {
       $('bossHp').style.setProperty('--hp', Math.max(0, boss.hp / boss.maxHp) * 100 + '%')
-      $('bossHp').textContent = realm(depth).boss + '　·　' + ['巡狩', '甦醒', '焚天'][boss.phase]
+      setText($('bossHp'), realm(depth).boss + '　·　' + ['巡狩', '甦醒', '焚天'][boss.phase])
     }
     show('bossHp', !!boss)
-    $('objective').textContent = boss
-      ? depth % 4 === 3 && boss.exposed > 0
-        ? '破綻 · 傷害 +45%'
-        : realm(depth).tip
-      : hunt > 0
-        ? '懸賞 · ' + hunt + ' 殺內擊敗精英'
-        : room.trial
-          ? '試煉 · ' + Math.ceil(trialLeft) + ' 秒 · 餘敵 ' + combat.enemies.length
-          : won
-            ? '王座已破　·　收集戰利品'
-            : room.cleared && room.site
-              ? '中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site)
-              : room.cleared
-                ? cleared() >= 6
-                  ? '前往王座'
-                  : '淨化 ' + cleared() + ' / 6　·　循金光前進'
-                : '第 ' + Math.max(1, wave) + ' / ' + waveCount() + ' 波　·　餘敵 ' + combat.enemies.length
+    setText(
+      $('objective'),
+      boss
+        ? depth % 4 === 3 && boss.exposed > 0
+          ? '破綻 · 傷害 +45%'
+          : realm(depth).tip
+        : hunt > 0
+          ? '懸賞 · ' + hunt + ' 殺內擊敗精英'
+          : room.trial
+            ? '試煉 · ' + Math.ceil(trialLeft) + ' 秒 · 餘敵 ' + combat.enemies.length
+            : won
+              ? '王座已破　·　收集戰利品'
+              : room.cleared && room.site
+                ? '中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site)
+                : room.cleared
+                  ? cleared() >= 6
+                    ? '前往王座'
+                    : '淨化 ' + cleared() + ' / 6　·　循金光前進'
+                  : '第 ' + Math.max(1, wave) + ' / ' + waveCount() + ' 波　·　餘敵 ' + combat.enemies.length,
+    )
   }
   $('sword').classList.toggle('charged', combat.combo === 2)
   contextual()
@@ -821,27 +867,26 @@ function hud() {
       }
       img.style.opacity = h.mp < cost(build) ? '.34' : '1'
     }
-    if (cd > 0) b.dataset.cd = (Math.ceil(cd * 10) / 10).toFixed(1)
-    else delete b.dataset.cd
+    if (cd > 0) {
+      const timer = (Math.ceil(cd * 10) / 10).toFixed(1)
+      if (b.dataset.cd !== timer) b.dataset.cd = timer
+    } else if (b.dataset.cd !== undefined) delete b.dataset.cd
   })
 }
-function resize() {
-  const aspect = innerWidth / innerHeight
-  canvas.height = Math.round(Math.min(366, Math.max(272, 500 / aspect)))
-  canvas.width = Math.round(canvas.height * aspect)
-  c.imageSmoothingEnabled = false
-}
-resize()
-window.onresize = resize
-function draw() {
+const display = new Display(c, touch)
+function draw(blend: number) {
   const h = hero(),
-    w = canvas.width,
-    v = canvas.height
-  const bound = (a: number, b: number) => Math.round(b < 0 ? b / 2 : Math.max(0, Math.min(a, b)))
-  cameraX = bound(h.x - w / 2, 624 - w)
-  cameraY = bound(camp ? 28 : Math.min(128, h.y - v * 0.55), 416 - v)
-  c.fillStyle = '#030715'
-  c.fillRect(0, 0, w, v)
+    w = display.width,
+    v = display.height
+  const bound = (a: number, b: number) => (b < 0 ? b / 2 : Math.max(0, Math.min(a, b)))
+  const hx = h.x + (h.previousX - h.x) * blend,
+    hy = h.y + (h.previousY - h.y) * blend
+  cameraX = bound(hx - w / 2, 624 - w)
+  cameraY = bound(camp ? Math.max(28, 164 - v / 2) : hy - v * 0.55, 416 - v)
+  if (combat.shake > 0 || v >= 415 || w >= 623) {
+    c.fillStyle = '#030715'
+    c.fillRect(0, 0, w, v)
+  }
   c.save()
   c.translate(
     -cameraX + Math.round((Math.random() - 0.5) * combat.shake),
@@ -917,29 +962,33 @@ function draw() {
   drawDanger()
   glow(c, h.x, h.y - 10, 50, '#4dccfe', 0.18)
   let silhouette: (() => void) | undefined
-  combat.draw(c, (k, x, y, a, t, state, p, f) => {
-    shadow(c, x, y, k === 6 ? 23 : 12)
-    actor(c, k, x, y, a, t, state, p, f)
-    if (k === 6 && state !== 'dead' && depth % 4 !== 1) {
-      const color = realm(depth).hue
-      for (let i = -2; i <= 2; i++) {
-        const u = x + i * 10,
-          v = y - 58 + Math.abs(i) * 4 + Math.sin(t * 3 + i) * 2
-        glow(c, u, v, 10, color, 0.55)
-        c.fillStyle = color
-        c.fillRect(Math.round(u) - 1, Math.round(v) - 2, 3, 5)
-        if (depth % 4 === 0) c.fillRect(Math.round(u) - 3, Math.round(v), 7, 1)
+  combat.draw(
+    c,
+    (k, x, y, a, t, state, p, f) => {
+      shadow(c, x, y, k === 6 ? 23 : 12)
+      actor(c, k, x, y, a, t, state, p, f)
+      if (k === 6 && state !== 'dead' && depth % 4 !== 1) {
+        const color = realm(depth).hue
+        for (let i = -2; i <= 2; i++) {
+          const u = x + i * 10,
+            v = y - 58 + Math.abs(i) * 4 + Math.sin(t * 3 + i) * 2
+          glow(c, u, v, 10, color, 0.55)
+          c.fillStyle = color
+          c.fillRect(Math.round(u) - 1, Math.round(v) - 2, 3, 5)
+          if (depth % 4 === 0) c.fillRect(Math.round(u) - 3, Math.round(v), 7, 1)
+        }
       }
-    }
-    if (k === -1 && state !== 'dead' && state !== 'dash') {
-      silhouette = () => {
-        c.save()
-        c.globalAlpha = 0.58
-        actor(c, k, x, y, a, t, state, p, false)
-        c.restore()
+      if (k === -1 && state !== 'dead' && state !== 'dash') {
+        silhouette = () => {
+          c.save()
+          c.globalAlpha = 0.58
+          actor(c, k, x, y, a, t, state, p, false)
+          c.restore()
+        }
       }
-    }
-  })
+    },
+    blend,
+  )
   for (const p of room.props)
     if (p.r && p.y > h.y && Math.abs(p.x - h.x) < p.size * 0.45 && p.y - h.y < p.size) {
       c.globalAlpha = 0.4
@@ -979,30 +1028,34 @@ function draw() {
       c.restore()
     }
   c.restore()
-  const gradient = c.createLinearGradient(0, 0, 0, v)
-  gradient.addColorStop(0, '#030616ce')
-  gradient.addColorStop(0.24, '#05082000')
-  gradient.addColorStop(0.73, '#05082000')
-  gradient.addColorStop(1, '#030417ac')
-  c.fillStyle = gradient
-  c.fillRect(0, 0, w, v)
+  display.shade()
 }
 let last = 0,
   acc = 0,
-  frame = 0
+  lastHud = 0,
+  stopped = false
 function loop(now: number) {
-  acc += Math.min(0.1, (now - last) / 1000)
+  const ms = now - last
   last = now
-  if (paused || gear.opened || innerWidth < innerHeight) {
+  const blocked = paused || gear.opened || innerWidth < innerHeight
+  const resized = display.frame(ms, !blocked)
+  if (blocked) {
     acc = 0
-    clear()
+    if (!stopped) clear()
+    if (resized && innerWidth >= innerHeight) draw(0)
+  } else {
+    acc += Math.max(0, Math.min(0.1, ms / 1000))
+    while (acc + 1e-9 >= 1 / 60) {
+      update(1 / 60)
+      acc = Math.max(0, acc - 1 / 60)
+    }
+    draw(Math.max(0, 1 - acc * 60))
   }
-  while (acc >= 1 / 60) {
-    update(1 / 60)
-    acc -= 1 / 60
+  if (blocked !== stopped || (!blocked && now - lastHud >= 49)) {
+    hud()
+    lastHud = now
   }
-  if (!paused && !gear.opened && innerWidth >= innerHeight) draw()
-  if (++frame % 3 === 0) hud()
+  stopped = blocked
   requestAnimationFrame(loop)
 }
 base()
