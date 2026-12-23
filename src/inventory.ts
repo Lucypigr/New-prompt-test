@@ -1,3 +1,4 @@
+import { combine, legal, balance, emptyBook, regions, type Ledger, type Boon } from './rifts'
 import { origins, valid, effects, points } from './stars'
 import { activeIds, supportIds } from './codex'
 import { seals, craft, forgeReason } from './forge'
@@ -99,6 +100,45 @@ export function outfit(origin: number) {
   })
 }
 export class Inventory {
+  ledger: Ledger = {}
+  boons: Boon[] = []
+  private ticket?: { index: number }
+  get stones() {
+    return balance(this.ledger)
+  }
+  book(i: number) {
+    return this.ledger[regions[i].id] ?? emptyBook()
+  }
+  private updateBook(index: number, branch = -1) {
+    if (this.failed || this.readOnly || !regions[index]) return false
+    const before = this.ledger,
+      old = this.book(index),
+      entry = { wins: old.wins, ranks: old.ranks.slice() }
+    if (branch < 0) entry.wins++
+    else {
+      if (!entry.wins || !Number.isInteger(branch) || branch > 3) return false
+      entry.ranks[branch]++
+    }
+    const next = { ...before, [regions[index].id]: entry }
+    if (!legal(next)) return false
+    this.ledger = next
+    this.save()
+    if (this.failed) this.ledger = before
+    return !this.failed
+  }
+  improve(index: number, branch: number) {
+    return !this.ticket && branch >= 0 && this.updateBook(index, branch)
+  }
+  expedition(index: number) {
+    this.boons = []
+    this.ticket = index < 0 ? undefined : { index }
+    return this.ticket
+  }
+  complete(ticket?: { index: number }) {
+    if (!ticket || this.ticket !== ticket || !this.updateBook(ticket.index)) return false
+    this.ticket = undefined
+    return true
+  }
   slot = 0
   origin = -1
   path: string[] = []
@@ -110,7 +150,7 @@ export class Inventory {
   get talents() {
     if (!this.cached || this.cached.origin !== this.origin || this.cached.path !== this.path)
       this.cached = { origin: this.origin, path: this.path, bonus: effects(this.origin, this.path) }
-    return this.cached.bonus
+    return combine(this.cached.bonus, this.boons)
   }
   choices() {
     if (this.failed) return []
@@ -253,6 +293,10 @@ export class Inventory {
       if (raw !== null) {
         const data = JSON.parse(raw)
         check(data.version === 2)
+        if (data.rifts !== undefined) {
+          check(legal(data.rifts))
+          this.ledger = data.rifts
+        }
         this.progress(data)
         if (data.origin !== undefined) {
           this.origin = origins.findIndex((o) => o.id === data.origin)
@@ -483,6 +527,7 @@ export class Inventory {
       if (this.storage!.getItem(target) !== this.previous) throw Error('存檔已更新')
       const raw = JSON.stringify({
         version: 2,
+        ...(Object.keys(this.ledger).length ? { rifts: this.ledger } : {}),
         ...(this.origin >= 0 ? { origin: origins[this.origin].id, path: this.path } : {}),
         ...(this.wallet.some(Boolean) ? { wallet: this.wallet } : {}),
         ...(this.embers !== 12 || this.record ? { hall: { embers: this.embers, record: this.record } } : {}),

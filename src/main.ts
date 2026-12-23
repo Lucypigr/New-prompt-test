@@ -1,3 +1,6 @@
+import { foe, scatter, riftReady } from './riftArt'
+import { rng, regions, configure, rates, traps, bonusLoot, drawBoons, common, native } from './rifts'
+import { panel } from './riftUI'
 import { atlas as openAtlas } from './atlas'
 import { seals } from './forge'
 import { dressed, identify } from './wardrobe'
@@ -38,6 +41,11 @@ const $ = (id: string) => document.getElementById(id)!
 const canvas = $('view') as HTMLCanvasElement,
   c = canvas.getContext('2d', { alpha: false })!
 const map = ($('map') as HTMLCanvasElement).getContext('2d')!
+let region = -1,
+  seed = 0,
+  ranks: number[] = [],
+  ticket: ReturnType<typeof gear.expedition>,
+  paid = false
 const gear = new Gear(dressed, actor)
 identify(gear.origin)
 let depth = gear.depth,
@@ -61,18 +69,24 @@ let hazardWait = 0,
   trialLeft = 0,
   hunt = 0
 const marks: ReturnType<typeof pattern> = []
+const zone = () => (region < 0 ? realm(depth) : regions[region])
 function waveCount() {
-  return room.trial || hunt === -1 ? 1 : waves(depth, room.id)
+  return room.trial || hunt === -1 ? 1 : region >= 0 ? (room.id === 3 ? 2 : 1) : waves(depth, room.id)
 }
 function danger(dt: number) {
-  if (depth % 4 === 1 || room.cleared || !combat.enemies.length) {
+  if ((region < 0 && depth % 4 === 1) || room.cleared || !combat.enemies.length) {
     marks.length = 0
     return
   }
   if ((hazardWait -= dt) <= 0) {
     const h = hero()
     hazardWait = Math.max(3.7, 6 - depth * 0.45)
-    marks.push(...pattern(depth, h.x, h.y, round++).filter((m) => walk(room, m.x, m.y, 2, true)))
+    marks.push(
+      ...(region < 0
+        ? pattern(depth, h.x, h.y, round++)
+        : traps(region, h.x, h.y, round++, combat.enemies.find((e) => e.kind === 6)?.phase ?? 0)
+      ).filter((m) => walk(room, m.x, m.y, 2, true)),
+    )
     sound('warning')
   }
   for (let i = marks.length - 1; i >= 0; i--) {
@@ -96,7 +110,7 @@ function drawDanger() {
     c.arc(0, 0, 35, 0, Math.PI * 2)
     c.fill()
     c.stroke()
-    c.strokeStyle = realm(depth).hue
+    c.strokeStyle = zone().hue
     c.beginPath()
     c.arc(0, 0, 35 * (1 - m.left / m.duration), 0, Math.PI * 2)
     c.stroke()
@@ -186,6 +200,11 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
   const boss = kind === 6,
     l = gear.level
   kills++
+  if (region >= 0 && (elite || boss)) {
+    const reward = bonusLoot(region, ranks, boss, elite, Math.random)
+    if (reward.gem !== undefined) room.items.push({ x: x + (x > cx ? -32 : 32), y, item: gem(reward.gem) })
+    if (reward.bonus) drop(x, y + (y > cy ? -24 : 24), 1, true)
+  }
   if (hunt > 0) {
     if (elite) {
       hunt = -1
@@ -257,7 +276,7 @@ function record(result: string) {
   gear.record =
     result +
     ' · ' +
-    realm(depth).name +
+    zone().name +
     ' ' +
     depth +
     'F' +
@@ -320,6 +339,7 @@ function draft() {
   const ids = choices[0]?.filter((i) => !traits.includes(i))
   const info =
     (bargain >= 0 ? contracts[bargain][0] + ' · ' + contracts[bargain][1] + '\n' : '') +
+    (gear.boons.length ? '異境 · ' + gear.boons.map((b) => b.name).join('、') + '\n' : '') +
     '已啟用 · ' +
     (traits.map((i) => omens[i][0]).join('、') || '無') +
     '\n本層免費輔助，僅套用相容技能，重複不疊加。'
@@ -339,11 +359,13 @@ function draft() {
   ])
 }
 function bonusBuilds() {
-  if (!traits.length && bargain < 0) return gear.builds
+  if (!gear.boons.length && !traits.length && bargain < 0) return gear.builds
   return gear.builds.map(applyFloor)
 }
 function applyFloor(b: (typeof gear.builds)[number]) {
   const supports = b.supports.slice()
+  for (const { support: n } of gear.boons)
+    if (n !== undefined && !supports.includes(n) && compatible(b.skill, n)) supports.push(n)
   for (const i of traits) {
     const n = omens[i][2]
     if (!supports.includes(n) && compatible(b.skill, n)) supports.push(n)
@@ -359,6 +381,7 @@ gear.context = () => ({
   apply: applyFloor,
   noRecovery: bargain === 1,
   floor: [
+    ...gear.boons.map((b) => '異境 · ' + b.name + ' ' + b.desc),
     ...(gear.gift ? [realm(depth).gift] : []),
     ...traits.map((i) => omens[i][0] + ' · ' + omens[i][1]),
     ...(bargain >= 0 ? [contracts[bargain][0] + ' · ' + contracts[bargain][1]] : []),
@@ -375,7 +398,10 @@ function bounty() {
     if (gear.collect(id)) drops.push(seals[id][0])
   }
   if (drops.length) currencyNotice = '獲得 ' + drops.join('、')
-  if (claimed.size === 2) offered = Math.floor(Math.random() * contracts.length)
+  if (claimed.size === 2) {
+    const offers = contracts.map((_, j) => j).filter((j) => !gear.boons.some((b) => b.support === contracts[j][2]))
+    offered = offers[Math.floor(Math.random() * offers.length)] ?? -1
+  }
   const n = (hard ? 2 : 1) + (room.id === 8 ? 4 : risks[room.id] === 1 ? 2 : 0)
   gear.embers += n
   earned += n
@@ -387,7 +413,7 @@ function bounty() {
       .filter(
         (i) =>
           !traits.includes(i) &&
-          gear.builds.some((b) => compatible(b.skill, omens[i][2]) && !b.supports.includes(omens[i][2])),
+          bonusBuilds().some((b) => compatible(b.skill, omens[i][2]) && !b.supports.includes(omens[i][2])),
       )
     const options: number[] = []
     for (let j = 0; j < 3 && available.length; j++)
@@ -397,6 +423,8 @@ function bounty() {
 }
 function base() {
   record(won ? '通關' : dead ? '陣亡' : '撤離')
+  region = combat.region = -1
+  gear.expedition(-1)
   training = hard = false
   traits = []
   choices = []
@@ -419,12 +447,27 @@ function base() {
   setDepth()
 }
 function setDepth() {
-  $('enter').textContent = realm(depth).name + '　·　第 ' + depth + ' 層'
+  $('enter').textContent = zone().name + '　·　第 ' + depth + ' 層'
   show('prev', gear.depth > 1)
   show('more', gear.depth > 1)
   ;($('prev') as HTMLButtonElement).disabled = depth === 1
   ;($('more') as HTMLButtonElement).disabled = depth === gear.depth
   $('hint').textContent = '點設施互動 · 點傳送門選難度'
+}
+$('riftGate').onclick = () => {
+  if (!camp || training || paused || gear.opened) return
+  clear()
+  paused = true
+  show('ui', false)
+  panel(gear, (i) => {
+    paused = false
+    clear()
+    if (i >= 0) {
+      region = i
+      hard = false
+      start()
+    }
+  })
 }
 function start() {
   record(won ? '通關' : '陣亡')
@@ -437,8 +480,19 @@ function start() {
   recorded = false
 
   clear()
-  rooms = dungeon(Math.random() * 4294967296)
-  risks = rooms.map((r) => (r.id === 0 || r.id === 8 || r.site || r.id === 3 ? 0 : Math.random() < 0.5 ? 1 : 2))
+  seed = (Math.random() * 4294967296) >>> 0
+  rooms = dungeon(seed)
+  ticket = gear.expedition(region)
+  combat.region = region
+  paid = false
+  if (region >= 0) {
+    depth = regions[region].level
+    ranks = gear.book(region).ranks.slice()
+  }
+  risks =
+    region >= 0
+      ? configure(rooms, region, seed, ranks)
+      : rooms.map((r) => (r.id === 0 || r.id === 8 || r.site || r.id === 3 ? 0 : Math.random() < 0.5 ? 1 : 2))
   kills = 0
   gear.gift = 0
   runTime = 0
@@ -463,32 +517,41 @@ function enter(id: number, from: number) {
   sound('portal')
   if (risks[id]) say(risks[id] === 1 ? '獵團 · 每波額外精英，清場多得 2 餘燼' : '寶庫 · 清場後中央掉落裝備與寶石')
   if (hunt) say('懸賞 · 前四殺擊敗精英，阻止援軍')
-  if (id === 0) say(realm(depth).intro)
+  if (id === 0) say(zone().intro)
+  if (region >= 0 && id === 7 && !room.cleared) say('王座前庭 · 清場取得賜福')
   if (room.site) say(room.site === 'trial' ? '血色試煉 · 可選挑戰換取遺物' : realm(depth).site + ' · 清場後可祈福')
-  if (id === 8) say(realm(depth).boss + ' · ' + realm(depth).tip)
+  if (id === 8) say(zone().boss + ' · ' + zone().tip)
 }
 function spawnWave() {
   wave++
   if (room.id === 8) {
     combat.spawn(6, cx + (hero().x > cx ? -109 : 109), cy, depth)
+    if (region >= 0) {
+      const b = combat.enemies[0]
+      b.hp = b.maxHp *= rates(ranks).life
+    }
     if (hard) {
       const boss = combat.enemies[0]
       boss.hp = boss.maxHp *= 1.45
-      combat.spawn(realm(depth).pack[0], cx + 64, cy + 46, depth, true)
+      combat.spawn(zone().pack[0], cx + 64, cy + 46, depth, true)
     }
     sound('roar')
     return
   }
-  const count = room.trial ? 5 + Math.min(depth, 4) : 7 + Math.min(3, depth) + Math.floor(Math.random() * 3)
+  const roll =
+    region < 0
+      ? Math.random
+      : rng(seed ^ Math.imul(room.id + 1, 1949659) ^ Math.imul(wave, 541239) ^ Number(room.trial || false))
+  const count = room.trial ? 5 + Math.min(depth, 4) : 7 + Math.min(3, depth) + Math.floor(roll() * 3)
   for (let n = 0; n < count; n++) {
     let x = 0,
       y = 0,
       valid = false
     for (let i = 0; i < 150; i++) {
-      x = 85 + Math.random() * 450
-      y = 110 + Math.random() * 185
+      x = 85 + roll() * 450
+      y = 110 + roll() * 185
       if (
-        (!touch || y < cy + 20 || x < cx + 110) &&
+        (region >= 0 || !touch || y < cy + 20 || x < cx + 110) &&
         walk(room, x, y, 10, true) &&
         nearest(x, y) > 105 &&
         combat.enemies.every((e) => Math.hypot(x - e.x, y - e.y) > 32)
@@ -497,10 +560,26 @@ function spawnWave() {
         break
       }
     }
+    if (!valid && region >= 0) {
+      // Preserve the trial and hunt elites even with unusually crowded terrain.
+      for (let px = 88; px <= 532 && !valid; px += 34)
+        for (let py = 116; py <= 290; py += 34) {
+          if (
+            walk(room, px, py, 10, true) &&
+            nearest(px, py) > 100 &&
+            combat.enemies.every((e) => Math.hypot(px - e.x, py - e.y) > 32)
+          ) {
+            x = px
+            y = py
+            valid = true
+            break
+          }
+        }
+    }
     if (!valid) continue
-    const pack = realm(depth).pack
+    const pack = zone().pack
     const k =
-      risks[room.id] === 1 && n === 2
+      region < 0 && risks[room.id] === 1 && n === 2
         ? Math.floor(Math.random() * 6)
         : pack[(room.group + n + wave * 3) % pack.length]
     combat.spawn(
@@ -520,14 +599,22 @@ function spawnWave() {
 }
 const cleared = () => rooms.filter((r) => r.cleared && r.id < 8).length
 function finish() {
+  const blessing = region >= 0 && (room.id === 0 || room.id === 7 || room.id === 3 || room.trial)
   bounty()
   room.cleared = true
   heal(20, 36)
   if (room.id === 8) {
     won = true
+    if (region >= 0) {
+      paid = gear.complete(ticket)
+      expire()
+      sound('level')
+      say(paid ? '異境通關 · 改格石 +1' : '存檔失敗，未獲改格石')
+      return
+    }
     gear.depth = Math.max(gear.depth, depth + 1)
     gear.save()
-    say(realm(depth).boss + '殞落　·　第 ' + (depth + 1) + ' 層已開放')
+    say(zone().boss + '殞落　·　第 ' + (depth + 1) + ' 層已開放')
     sound('level')
   } else if (room.trial) {
     room.trial = false
@@ -537,6 +624,46 @@ function finish() {
     say(trialLeft > 0 ? '試煉速勝 · 遺物與額外裝備' : '試煉完成 · 遺物已降臨')
   } else if (room.site) say('前往中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site))
   else say(room.chest ? '封印解除　·　寶箱已解鎖' : '封印解除　·　沿青光前進')
+  if (blessing) {
+    const pool = drawBoons(
+      region,
+      seed ^ Math.imul(room.id + 1, 0x884511),
+      bonusBuilds(),
+      gear.boons,
+      gear.talents.rules,
+      gear.origin,
+    )
+    let taken = false
+    menu(
+      '異境賜福',
+      '本次探索有效 · 同名限一次 · 已選 ' + (gear.boons.map((b) => b.name).join('、') || '無'),
+      pool.map((b) => [
+        b.name + '　' + b.desc,
+        () => {
+          if (!taken) {
+            taken = true
+            gear.boons.push(b)
+            choices = choices
+              .map((list) => list.filter((i) => omens[i][2] !== b.support))
+              .filter((list) => list.length)
+            say('獲得 ' + b.name)
+          }
+        },
+      ]),
+    )
+    pool.forEach((b, j) => {
+      const icon = document.createElement('i')
+      icon.style.backgroundPosition = -32 * [...common, ...native].indexOf(b) + 'px 0'
+      $('options').children[j].prepend(icon)
+    })
+  }
+}
+function expire() {
+  gear.expedition(-1)
+  traits = []
+  choices = []
+  offered = bargain = combat.contract = -1
+  gear.gift = 0
 }
 function menu(title: string, info: string, choices: [string, () => void][]) {
   $('counter')?.remove()
@@ -546,11 +673,13 @@ function menu(title: string, info: string, choices: [string, () => void][]) {
   show('dialog', true)
   $('dialog').querySelector('h1')!.textContent = title
   $('dialog').querySelector('p')!.textContent = info
+  $('options').classList.toggle('boons', title === '異境賜福')
   $('options').replaceChildren(
     ...choices.map(([name, fn]) => {
       const b = document.createElement('button')
       b.textContent = name
       b.onclick = () => {
+        if (!paused || !b.isConnected || $('dialog').hidden) return
         $('counter')?.remove()
         paused = false
         show('dialog', false)
@@ -577,7 +706,12 @@ function pause() {
   const info = attackInfo(gear.stats)
   menu(
     '深淵靜止',
-    (camp ? '' : titles[room.id] + ' · ' + (gear.gift ? realm(depth).gift : '金菱祈福，紅菱試煉') + '\n') +
+    (camp
+      ? ''
+      : (region < 0 ? titles[room.id] : zone().name) +
+        ' · ' +
+        (gear.gift ? realm(depth).gift : '金菱祈福，紅菱試煉') +
+        '\n') +
       '淨化六座廳室，再沿金色箭頭前往王座。\n' +
       info.name +
       ' · ' +
@@ -714,6 +848,17 @@ function contextual() {
       heal(25, 25)
       sound('chest')
     })
+  else if (won && region >= 0)
+    action('結算異境', () =>
+      menu(
+        zone().name + ' · 通關',
+        zone().boss + '殞落 · ' + (paid ? '改格石 +1' : '存檔失敗') + ' · 持有 ' + gear.stones + ' 顆',
+        [
+          ['再次挑戰', start],
+          ['整理戰利品', base],
+        ],
+      ),
+    )
   else if (won)
     action('結算本層', () =>
       menu(
@@ -785,6 +930,7 @@ function update(dt: number) {
   if (combat.accepted) buffer = 0
   if (h.hp <= 0) {
     record('陣亡')
+    if (!dead && region >= 0) expire()
     dead += dt
     if (dead > 0.86)
       menu(
@@ -795,7 +941,7 @@ function update(dt: number) {
           kills +
           '　·　淨化 ' +
           cleared() +
-          ' 座廳室\n保留經驗、裝備與餘燼。本層印記與契約重置。',
+          ' 座廳室\n保留經驗、裝備與餘燼。本層印記、賜福與契約重置。',
         [
           [
             '再次挑戰',
@@ -861,6 +1007,10 @@ function hold(id: string, action: number) {
 }
 window.addEventListener('pointerdown', unlock, { passive: true })
 window.addEventListener('keydown', (e) => {
+  if ($('riftPanel')) {
+    if (e.code === 'Escape') $('riftBack').click()
+    return
+  }
   if ($('astral')) {
     if (e.code === 'Escape') $('leaveStars').click()
     return
@@ -885,6 +1035,11 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (paused) {
+    if ($('options').classList.contains('boons')) {
+      const index = ['Digit1', 'Digit2', 'Digit3'].indexOf(k)
+      if (index >= 0) ($('options').children[index] as HTMLButtonElement)?.click()
+      return
+    }
     if (k === 'Escape' && ($('counter') || ['稍後', '返回'].includes($('options').lastChild?.textContent ?? ''))) {
       ;($('options').lastChild as HTMLElement).click()
       return
@@ -1162,22 +1317,28 @@ function hud() {
   $('title').style.opacity = !camp && h.y > 252 ? '.3' : '1'
   const title = camp
     ? '潮汐會館<small>冒 險 者 大 廳</small>'
-    : '第 ' +
-      depth +
-      ' 層<small>' +
-      (room.id === 8 ? realm(depth).boss : realm(depth).name) +
-      (gear.gift ? ' ◆' : '') +
-      '</small>'
+    : region >= 0
+      ? zone().name + '<small>異 境 · ' + cleared() + ' / 8</small>'
+      : '第 ' +
+        depth +
+        ' 層<small>' +
+        (room.id === 8 ? zone().boss : zone().name) +
+        (gear.gift ? ' ◆' : '') +
+        '</small>'
   if (camp) show('bossHp', false)
   if (title !== lastTitle) {
     $('title').innerHTML = title
     lastTitle = title
   }
   show('camp', camp)
-  if (camp) setText($('enter'), training ? '結束試煉' : realm(depth).name + '　·　第 ' + depth + ' 層')
+  show('riftGate', camp && !training)
+  if (camp) setText($('enter'), training ? '結束試煉' : zone().name + '　·　第 ' + depth + ' 層')
   if (training) setText($('hint'), '累積傷害 ' + Math.round(combat.dealt) + ' · 再點木樁結束')
   if (camp && !training) setText($('hint'), '點設施互動 · 點傳送門選難度')
-  show('fate', !camp && (offered >= 0 || choices.length > 0 || traits.length > 0 || bargain >= 0))
+  show(
+    'fate',
+    !camp && (gear.boons.length > 0 || offered >= 0 || choices.length > 0 || traits.length > 0 || bargain >= 0),
+  )
   setText(
     $('fate'),
     offered >= 0 ? '◇ 契約' : choices.length ? '✦ 選印記 ' + choices.length : '✦ 本層 ' + traits.length,
@@ -1190,15 +1351,15 @@ function hud() {
     const boss = combat.enemies.find((e) => e.kind === 6)
     if (boss) {
       $('bossHp').style.setProperty('--hp', Math.max(0, boss.hp / boss.maxHp) * 100 + '%')
-      setText($('bossHp'), realm(depth).boss + '　·　' + ['巡狩', '甦醒', '焚天'][boss.phase])
+      setText($('bossHp'), zone().boss + '　·　' + ['巡狩', '甦醒', '焚天'][boss.phase])
     }
     show('bossHp', !!boss)
     setText(
       $('objective'),
       boss
-        ? depth % 4 === 3 && boss.exposed > 0
+        ? (region === 4 || (region < 0 && depth % 4 === 3)) && boss.exposed > 0
           ? '破綻 · 傷害 +45%'
-          : realm(depth).tip
+          : zone().tip
         : hunt > 0
           ? '懸賞 · ' + hunt + ' 殺內擊敗精英'
           : room.trial
@@ -1335,7 +1496,7 @@ function draw(blend: number) {
     }
     if (room.site) {
       const trial = room.site === 'trial',
-        color = trial ? '#ff6153' : realm(depth).hue
+        color = trial ? '#ff6153' : zone().hue
       prop(c, trial ? 11 : 8, cx, cy, 52)
       glow(c, cx, cy - 24, 44, color, 0.44 + 0.1 * Math.sin(clock * 4))
       label(c, trial ? '血色試煉' : realm(depth).site, cx, cy - 56, color)
@@ -1383,9 +1544,10 @@ function draw(blend: number) {
     c,
     (k, x, y, a, t, state, p, f) => {
       shadow(c, x, y, k === 6 ? 23 : 12)
-      actor(c, k, x, y, a, t, state, p, f, gear.equipped)
-      if (k === 6 && state !== 'dead' && depth % 4 !== 1) {
-        const color = realm(depth).hue
+      if (region >= 0 && k >= 0 && k <= 6) foe(c, region, k, x, y, a, t, state, p, f)
+      else actor(c, k, x, y, a, t, state, p, f, gear.equipped)
+      if (region < 0 && k === 6 && state !== 'dead' && depth % 4 !== 1) {
+        const color = zone().hue
         for (let i = -2; i <= 2; i++) {
           const u = x + i * 10,
             v = y - 58 + Math.abs(i) * 4 + Math.sin(t * 3 + i) * 2
@@ -1409,7 +1571,8 @@ function draw(blend: number) {
   for (const p of room.props)
     if (p.r && p.y > h.y && Math.abs(p.x - h.x) < p.size * 0.45 && p.y - h.y < p.size) {
       c.globalAlpha = 0.4
-      prop(c, p.k, p.x, p.y, p.size)
+      if (region >= 0) scatter(c, region, p)
+      else prop(c, p.k, p.x, p.y, p.size)
       c.globalAlpha = 1
     }
   silhouette?.()
@@ -1503,6 +1666,15 @@ if (import.meta.env.DEV)
       get cleared() {
         return cleared()
       },
+      get region() {
+        return region
+      },
+      get seed() {
+        return seed
+      },
+      get ranks() {
+        return ranks
+      },
       get wave() {
         return wave
       },
@@ -1515,7 +1687,7 @@ if (import.meta.env.DEV)
       path,
     },
   })
-Promise.all([guildReady, actorReady, ready, atlas.decode()])
+Promise.all([riftReady, guildReady, actorReady, ready, atlas.decode()])
   .then(() => {
     show('loading', false)
     hud()

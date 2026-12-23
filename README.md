@@ -2,6 +2,10 @@
 
 [進入潮汐會館](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/armory7/four/classic-run-4.json)
 
+[八座異境與永久改造](docs/rifts.md) · [失落皇宮實玩片段](https://lucypigr.github.io/New-prompt-test/rifts.mp4)
+
+在大廳點「異境」，挑選主題與掉落。完成入口、懸賞、試煉或王座前庭後三選一。擊敗首領並清場可獲改格石，回廳投入已通關的異境，重入時生效。原戰役仍從層數按鈕進入。
+
 [六職業與 186 點天賦網](docs/stars.md) · [創角、配點和戰鬥錄影](https://lucypigr.github.io/New-prompt-test/stars.mp4)
 
 大廳右上點「選職」（桌面 T）建立角色，或替原角色補選職業。職業固定，回大廳可免費洗點。

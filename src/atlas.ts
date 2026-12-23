@@ -1,3 +1,4 @@
+import { combine } from './rifts'
 import { Inventory, outfit } from './inventory'
 import { origins, stars, effects, route, valid, type Star } from './stars'
 import { describe, source } from './starText'
@@ -343,7 +344,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
           })
           .join('')
       const old = g.stats,
-        st = calculate(g.level, g.equipped, g.gift, effects(g.origin, next))
+        st = calculate(g.level, g.equipped, g.gift, combine(effects(g.origin, next), g.boons))
       const preview = (name: string, a: number, b: number) =>
         Math.abs(a - b) < 0.001 ? '' : name + ' ' + +a.toFixed(1) + ' → ' + +b.toFixed(1) + '　'
       const summary =

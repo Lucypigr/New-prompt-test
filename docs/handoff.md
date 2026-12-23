@@ -1,6 +1,10 @@
 # 永墜深淵 · 交接
 
-## 最新更新 · 星契與六職業
+## 最新更新 · 異境航圖
+
+基準 main 99562754。[異境內容、實錄、機率及相容性](rifts.md)。src/rifts.ts 定義主題、抽選、賜福及改造上限。存檔只保存各角色的 rifts 勝場與投入，ID 不可改名。圖集順序對應 regions，pack 首次出現的三種敵人依序佔三列，第四列為首領。新增時同步更新 scripts/rifts.py、戰鬥規則、預警與 tests/rifts.mjs。執行 node tests/rift-ui.mjs 和 REGION=0 ROLE=0 FLOORS=1 SHOTS=/tmp/ node tests/run.mjs，逐一替換索引重跑。保留戰役、直橫向及六職業回歸。
+
+## 前版 · 星契與六職業
 
 基準 main 23125fe。[人物、天賦、存檔及驗收紀錄](stars.md)。職業與天賦定義見 src/stars.ts。職業順序同外觀軌，分支與節點序號構成存檔 ID，後續只能追加或明確遷移。保留原 v2 位置與首次備份。修改後執行 tests/stars.mjs、star-slice.mjs、star-ui.mjs、wardrobe.mjs 及六條 ROLE 路線。
 

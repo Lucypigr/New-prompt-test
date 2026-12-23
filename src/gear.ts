@@ -948,6 +948,15 @@ export class Gear extends Inventory {
             ? '範例 · 尚未鑲嵌'
             : ''
     target.outerHTML = showcase(id, pair, this.mode, ' ' + reason + (worn ? '' : ' · 試穿'))
+    if (ctx?.floor.length)
+      this.panel
+        .querySelector('.showcase .info')!
+        .insertAdjacentHTML(
+          'beforeend',
+          '<details><summary>本次探索 · 暫時效果</summary>' +
+            ctx.floor.map((t) => '<p>' + esc(t) + '</p>').join('') +
+            '</details>',
+        )
 
     if (this.origin >= 0) {
       const list = [origins[this.origin].id, ...this.path]

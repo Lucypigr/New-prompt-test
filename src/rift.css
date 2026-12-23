@@ -1,0 +1,167 @@
+#riftPanel {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: radial-gradient(ellipse at 25% 90%, #162937, #070d16 67%);
+  color: #d1ddd9;
+  display: grid;
+  grid-template-columns: minmax(136px, 28%) 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: max(6px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right), env(safe-area-inset-left), calc(50vw - 470px))
+    max(5px, env(safe-area-inset-bottom));
+  gap: 6px;
+  font: 14px/1.45 system-ui;
+}
+#riftPanel header {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffcd86;
+}
+#riftPanel b {
+  font-size: 17px;
+  color: var(--light);
+}
+#riftPanel nav,
+#riftPanel article {
+  overflow: auto;
+  touch-action: pan-y;
+}
+#riftPanel article {
+  padding: 4px 12px;
+}
+#riftPanel nav {
+  grid-row: 2/4;
+}
+#riftPanel button {
+  padding: 7px 12px;
+  font: inherit;
+  touch-action: manipulation;
+}
+#riftPanel nav button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  background-image: linear-gradient(90deg, #07101aec, #080e1855), url('/regions.png');
+  background-size: 100% auto;
+  margin-bottom: 4px;
+  border: 1px solid #564941;
+}
+#riftPanel nav .on {
+  border-color: var(--light);
+  color: var(--light);
+}
+#riftPanel p {
+  margin: 5px 0;
+  color: #a7baca;
+}
+#riftPanel h3 {
+  padding-top: 8px;
+  margin: 9px 0 3px;
+  border-top: 1px solid #a484535c;
+  color: #f8d598;
+}
+#riftPanel small {
+  display: block;
+  font-size: 12px;
+  color: #9fbbb9;
+}
+#riftPanel .node {
+  border-bottom: 1px solid #283943;
+  padding: 8px 0;
+}
+#riftPanel .node button,
+.portraitFoe {
+  float: right;
+}
+.portraitFoe {
+  width: 80px;
+  height: 80px;
+  background: url('/denizens.png');
+}
+#riftPanel #embark {
+  width: 100%;
+  color: #ffe5a7;
+  background: linear-gradient(120deg, #203432, #12505a);
+  border: 1px solid #d3ac69;
+}
+#ui #camp #riftGate {
+  color: #bbfadb;
+  padding-inline: 0.5rem;
+}
+#dialog #options.boons button {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  white-space: normal;
+  padding: 0.45rem;
+}
+.boons i {
+  background: url('/boons.png');
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+}
+@media (orientation: portrait) {
+  #riftPanel {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 62px minmax(0, 1fr) auto;
+  }
+  #riftPanel nav {
+    grid-row: 2;
+    display: flex;
+    touch-action: pan-x;
+  }
+  #riftPanel nav button {
+    flex: none;
+    width: 138px;
+  }
+}
+#riftPanel button {
+  background-color: #122131;
+  border: 1px solid #967549;
+  color: #ffe2ac;
+  border-radius: 2px;
+  cursor: pointer;
+}
+#riftPanel button:disabled {
+  opacity: 0.62;
+  color: #bcc8d3;
+  border-color: #556173;
+}
+#riftPanel nav button {
+  background-size:
+    100% 100%,
+    100% 800%;
+  text-shadow: 0 1px 2px #000;
+}
+#riftPanel .node {
+  color: #8be3db;
+}
+#riftPanel strong {
+  color: #fbd493;
+}
+#riftPanel #embark {
+  font-weight: bold;
+}
+#riftPanel nav button:hover,
+#riftPanel button:enabled:hover {
+  border-color: var(--light);
+}
+#riftPanel .node button {
+  min-height: 40px;
+}
+@media (max-height: 380px) {
+  #riftPanel {
+    font-size: 12px;
+  }
+  #riftPanel header button {
+    padding-block: 3px;
+  }
+  #dialog:has(.boons) :is(footer, small) {
+    display: none;
+  }
+}

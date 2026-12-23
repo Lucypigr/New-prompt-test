@@ -44,7 +44,11 @@ try {
         if (!g.allocate(route(3, [], 'tide-1-5', g.level))) throw Error('route')
       })
     }
-    await p.tap('#enter')
+    if (process.env.RIFT) {
+      await p.tap('#riftGate')
+      await p.tap('[data-rift="' + process.env.RIFT + '"]')
+      await p.tap('#embark')
+    } else await p.tap('#enter')
     await p.waitForTimeout(800)
     const c = await p.context().newCDPSession(p)
     const r = await p.locator('.skill').first().boundingBox()
@@ -83,7 +87,11 @@ try {
     await p.close()
   }
   writeFileSync(
-    process.env.STARS ? 'docs/stars/performance.json' : 'docs/turn/performance.json',
+    process.env.RIFT
+      ? 'docs/rifts/performance.json'
+      : process.env.STARS
+        ? 'docs/stars/performance.json'
+        : 'docs/turn/performance.json',
     JSON.stringify(samples, null, 2) + '\n',
   )
 } finally {

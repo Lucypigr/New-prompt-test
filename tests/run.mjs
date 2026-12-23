@@ -3,6 +3,7 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
+const region = Number(process.env.REGION)
 const variant = Number(process.env.SPELL || 0)
 const out = (process.env.SHOTS || 'docs/guild/') + (variant || 'classic') + '-'
 const browser = await chromium.launch({
@@ -38,6 +39,13 @@ try {
     await page.mouse.up()
     await page.mouse.move(410, 288)
   })
+  if (process.env.FILM) {
+    const frames = { pack: 0, throne: 0 }
+    await page.exposeFunction('film', async (name) => {
+      if (frames[name] >= (name === 'pack' ? 55 : 82)) return
+      await page.screenshot({ path: out + name + frames[name]++ + '.jpg', quality: 94 })
+    })
+  }
   await page.goto(process.env.GAME_URL || 'http://localhost:5185')
   await page.waitForFunction(() => window.testFrames.length > 0 && window.game, {}, { timeout: 6000 })
   await page.mouse.move(410, 288)
@@ -64,7 +72,12 @@ try {
     assert.equal(await page.evaluate(() => game.gear.builds[2].skill), variant - 92)
     await page.evaluate(() => window.testFrames.shift()(220))
   }
-  await page.locator('#enter').click()
+  if (region >= 0) {
+    await page.click('#riftGate', { timeout: 3000 })
+    await page.click('[data-rift="' + region + '"]')
+    await page.screenshot({ path: out + 'gate.png' })
+    await page.click('#embark')
+  } else await page.locator('#enter').click()
   const result = await page.evaluate(
     async (maxDepth) => {
       let cycle = false
@@ -129,7 +142,13 @@ try {
         const step = window.testFrames.shift()
         if (!step) throw Error('rAF queue empty')
         t += 83.333333333
-        step(t)
+        if (window.film && (r.id === 0 || r.id === 8) && C.enemies.length) {
+          const name = r.id === 0 ? 'pack' : 'throne'
+          step(t - 1000 / 24)
+          await window.film(name)
+          window.testFrames.shift()(t)
+          await window.film(name)
+        } else step(t)
         if (route && G.remaining && !game.paused && G.path.length < 6) {
           tap('KeyT')
           const search = document.querySelector('#findStar')
@@ -157,6 +176,13 @@ try {
           document.querySelector('#options button').click()
         }
         if (game.paused) {
+          if (document.querySelector('#options.boons')) {
+            if (document.querySelectorAll('#options button').length !== 3) throw Error('three choices required')
+            await capture('boon' + G.boons.length)
+            log('blessing', r.id, document.querySelector('#options button').textContent)
+            document.querySelector('#options button').click()
+            continue
+          }
           if (r.site && r.cleared) {
             encounters.push([game.depth, r.site])
             log('site', game.depth, r.site)
@@ -303,7 +329,19 @@ try {
           evade = false
         if (foe) {
           const d = dist(foe)
+          if (game.region >= 0 && !window.shot && game.runTime > 1) {
+            window.shot = true
+            await capture('pack')
+          }
           const king = C.enemies.find((e) => e.kind === 6)
+          if (game.region >= 0 && king && king.phase === 0 && !window.throne) {
+            window.throne = true
+            await capture('throne')
+          }
+          if (game.region >= 0 && king?.phase === 2 && !window.end) {
+            window.end = true
+            await capture('final')
+          }
           if (!thrones[game.depth] && king?.phase === 1 && king.mode === 'wind' && king.timer < 0.6) {
             thrones[game.depth] = document.querySelector('#view').toDataURL()
             if (!bossImage) bossImage = thrones[game.depth]
@@ -402,6 +440,8 @@ try {
           log('tick', f, 'hero', h.x | 0, h.y | 0, 'toward', target.x | 0, target.y | 0, 'stuck', stuck)
       }
       return {
+        region: game.region,
+        world: game.seed,
         cycle,
         origin: G.origin,
         path: G.path,
@@ -444,7 +484,27 @@ try {
     ),
   )
   assert.deepEqual(await page.evaluate(() => game.gear.path), result.path)
-  if (result.origin >= 0) {
+  if (region >= 0) {
+    assert.equal(result.depth, 1)
+    await page.waitForSelector('#loading', { state: 'hidden' })
+    assert.equal(await page.evaluate(() => game.gear.stones), 1)
+    await page.click('#riftGate')
+    await page.click('[data-rift="' + region + '"]')
+    for (let i = 0; i < 2; i++) await page.click('[data-branch="0"]')
+    await page.screenshot({ path: out + 'upgrade.png' })
+    await page.reload()
+    await page.waitForSelector('#loading', { state: 'hidden' })
+    await page.click('#riftGate')
+    await page.click('[data-rift="' + region + '"]')
+    await page.click('#embark')
+    assert.deepEqual(
+      await page.evaluate(() => [game.region, game.gear.stones, game.ranks, game.gear.boons.length]),
+      [region, 0, [1, 0, 0, 0], 0],
+    )
+    for (let j = 0; j < 19; j++) await page.evaluate((j) => window.testFrames.shift()(j * 83), j)
+    await page.screenshot({ path: out + 'reentry.png' })
+    console.log('REENTER OK', region)
+  } else if (result.origin >= 0) {
     await page.waitForSelector('#loading', { state: 'hidden' })
     const tap = (k) => page.locator('[data-cmd="' + k + '"]').click({ timeout: 4000 })
     const found = await page.evaluate(async () => {

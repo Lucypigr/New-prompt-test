@@ -1,0 +1,32 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "buffer": [
+      728,
+      831
+    ],
+    "enemies": 9,
+    "frames": 245,
+    "seconds": 4.1,
+    "damage": 402.9608046749971,
+    "fps": 59.8,
+    "intervalP95": 16.7,
+    "loopMsP95": 1.9
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "buffer": [
+      1178,
+      544
+    ],
+    "enemies": 9,
+    "frames": 245,
+    "seconds": 4.1,
+    "damage": 604.9674244185027,
+    "fps": 59.8,
+    "intervalP95": 16.7,
+    "loopMsP95": 1.9
+  }
+]

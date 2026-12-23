@@ -1,3 +1,5 @@
+import { floorArt, weather } from './riftArt'
+import { regions } from './rifts'
 import { realm, type Site } from './realms'
 import { decorate } from './decor'
 import type { Item } from './gear'
@@ -32,6 +34,7 @@ export const rarity = ['#dfdace', '#6cdbff', '#ffdc70', '#ffa467']
 export type Drop = { x: number; y: number; item: Item }
 export type Prop = { x: number; y: number; k: number; size: number; r: number }
 export type Room = {
+  region?: number
   x: number
   y: number
   exits: number[]
@@ -158,9 +161,12 @@ function underlay(c: CanvasRenderingContext2D, room: Room, depth: number, camp: 
     g.save()
     g.scale(floor.width / W, floor.height / H)
     g.imageSmoothingEnabled = false
-    decorate(g, camp ? -1 : room.id, depth)
-    g.imageSmoothingEnabled = true
-    for (const p of room.props) prop(g, p.k, p.x, p.y, p.size)
+    if (room.region !== undefined) floorArt(g, room)
+    else {
+      decorate(g, camp ? -1 : room.id, depth)
+      g.imageSmoothingEnabled = true
+      for (const p of room.props) prop(g, p.k, p.x, p.y, p.size)
+    }
     g.restore()
     cachedRoom = room
     cachedDepth = key
@@ -242,7 +248,7 @@ export function scenery(
   camp: boolean,
 ) {
   underlay(c, room, depth, camp)
-  if (!camp) {
+  if (!camp && room.region === undefined) {
     if (depth % 4 === 2)
       for (let j = 0; j < 15; j++) {
         const v = (j * 0.23 + t * 0.55) % 1
@@ -280,30 +286,32 @@ export function scenery(
         c.fillRect(x, y - 3, 1, 7)
       }
   }
-  for (const [x, y] of [
-    [268, 67],
-    [356, 67],
-    [55, 105],
-    [570, 105],
-    [59, 240],
-    [568, 240],
-    [268, 308],
-    [358, 308],
-  ]) {
-    glow(c, x, y, 51, '#ff631d', 0.26 + 0.055 * Math.cos(x + 9 * t) + 0.05 * Math.sin(t * 14 + y))
-    for (let i = 0; i < 4; i++) {
-      const v = (i * 0.25 + t * 0.85 + x) % 1
-      c.fillStyle = i % 2 ? '#ffab52' : '#fff2a5'
-      c.fillRect(x + Math.sin(t * 5 + i) * 4, y - v * 17, 1, 1)
+  if (room.region !== undefined) weather(c, room.region, t)
+  else
+    for (const [x, y] of [
+      [268, 67],
+      [356, 67],
+      [55, 105],
+      [570, 105],
+      [59, 240],
+      [568, 240],
+      [268, 308],
+      [358, 308],
+    ]) {
+      glow(c, x, y, 51, '#ff631d', 0.26 + 0.055 * Math.cos(x + 9 * t) + 0.05 * Math.sin(t * 14 + y))
+      for (let i = 0; i < 4; i++) {
+        const v = (i * 0.25 + t * 0.85 + x) % 1
+        c.fillStyle = i % 2 ? '#ffab52' : '#fff2a5'
+        c.fillRect(x + Math.sin(t * 5 + i) * 4, y - v * 17, 1, 1)
+      }
     }
-  }
   for (const x of [192, 430, 75, 556])
     glow(
       c,
       x,
       x < 150 || x > 480 ? 142 : 58,
       63,
-      camp ? '#12b9fc' : realm(depth).hue,
+      camp ? '#12b9fc' : room.region === undefined ? realm(depth).hue : regions[room.region].hue,
       0.17 + 0.05 * Math.sin(t * 2 + x),
     )
   for (let i = 0; i < 65; i++) {

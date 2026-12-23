@@ -154,6 +154,7 @@ class Unit {
   tox = 0
   poison = 0
   move = false
+  patternStep = 0
   cycle = 0
   duration = 1
   mode = 'idle'
@@ -241,6 +242,7 @@ class Grid {
   }
 }
 export class Combat {
+  region = -1
   private guard?: { z: Cast; left: number }
   private shelter = 0
   contract = -1
@@ -377,8 +379,16 @@ export class Combat {
     const crit =
       !dot &&
       ((this.starTime > 0 && has('veil')) || this.random() < st.crit + (relics & 8 && this.starTime > 0 ? 0.2 : 0))
-    const forged = e.kind === 6 && e.level % 4 === 3 && !dot
-    const tethered = e.kind === 6 && e.level % 4 === 2 && this.enemies.some((t) => t !== e && t.hp > 0)
+    const forged = this.region < 0 && e.kind === 6 && e.level % 4 === 3 && !dot
+    const tethered =
+      this.region < 0 && e.kind === 6 && e.level % 4 === 2 && this.enemies.some((t) => t !== e && t.hp > 0)
+    const guard =
+      this.region === 1 && e.kind !== 0 && this.enemies.some((t) => t.kind === 0 && t.hp > 0 && dist(e, t) < 100)
+    const shell =
+      this.region === 4 &&
+      (e.kind === 5 || e.kind === 6) &&
+      !dot &&
+      !(e.dot > 0 || e.tox > 0 || e.shock > 0 || e.slow > 0 || e.exposed > 0)
     const burning = e.dot > 0
     const execute = !dot && s.includes(27) && e.kind !== 6 && !e.elite && e.hp <= 0.15 * e.maxHp
     const m = st.bonus,
@@ -401,6 +411,7 @@ export class Combat {
         (!dot && pacts & 4 && this.hero.hp < st.hp / 2 ? 1.2 : 1) *
         (!dot && relics & 2 && (e.tox > 0 || e.slow > 0) ? 1.18 : 1) *
         (!dot && relics & 4 && (e.kind === 6 || e.elite) ? 1.14 : 1) *
+        (guard ? 0.55 : shell ? 0.72 : 1) *
         (tethered ? 0.6 : e.exposed > 0 ? 1.45 : forged ? (e.slow > 0 ? 0.88 : 0.58) : 1) *
         (e.kind === 6 && e.mode === 'wind' && e.cycle === 2 ? 0.58 : 1) *
         (crit ? 1.95 + (m?.impact ?? 0) : 1) *
@@ -457,7 +468,9 @@ export class Combat {
       const drain = this.contract === 1 ? 0 : Math.min(d * st.leech, this.leechBudget)
       this.hero.hp = Math.min(st.hp, this.hero.hp + drain)
       this.leechBudget -= drain
-      const push = (k === 5 ? 185 : k < 0 ? (z.heavy ? 156 : 58) : 35) * (e.kind === 6 ? 0.08 : e.elite ? 0.42 : 1)
+      const push =
+        (k === 5 ? 185 : k < 0 ? (z.heavy ? 156 : 58) : 35) *
+        (e.kind === 6 ? 0.08 : e.elite ? (this.region === 0 && k === 3 ? 0.94 : 0.42) : 1)
       e.vx = Math.cos(a) * push
       e.vy = Math.sin(a) * push
       if (s.includes(12) && e.kind !== 6) {
@@ -590,6 +603,7 @@ export class Combat {
             false,
           ),
         )
+      if (this.region === 2 && e.kind === 0) this.shootRadial(e, 5, 5, e.a)
       if (e.affix === 2) this.shootRadial(e, 7, 9, 0)
       this.killed(e.x, e.y, e.kind, e.elite)
     }
@@ -1083,6 +1097,14 @@ export class Combat {
       }
     }
   }
+  // The barrel count and angular spacing drive both warning strips and live projectiles.
+  private spokes(e: Unit) {
+    return this.region === 4 ? 8 : [7, 8, 9, 6, 8, 10, 12, 8][this.region] + e.phase * 2
+  }
+  private volley(e: Unit) {
+    const count = (this.region === 6 ? 2 : this.region === 7 ? 3 : 1) + (e.elite ? 2 : 0)
+    return Array.from({ length: count }, (_, j) => e.a + (j - (count - 1) / 2) * 0.21)
+  }
   private enemy(e: Unit, dt: number) {
     const h = this.hero,
       k = e.kind,
@@ -1091,7 +1113,7 @@ export class Combat {
       phase = k === 6 ? (e.hp < e.maxHp * 0.33 ? 2 : e.hp < e.maxHp * 0.66 ? 1 : 0) : 0
     if (k === 6 && phase > e.phase) {
       e.phase = phase
-      if (e.level % 4 === 0) {
+      if (this.region === 6 || (this.region < 0 && e.level % 4 === 0)) {
         // Blink across the central seal before winding up. Keep the destination in sight.
         const x = h.x < 312 ? Math.min(464, h.x + 136) : Math.max(160, h.x - 136)
         const y = h.y < 194 ? 228 : 160
@@ -1110,7 +1132,12 @@ export class Combat {
       this.fx.put('ring', e.x, e.y, 0, 51, 8, 0.88)
       this.fx.burst(e.x, e.y - 19, 8, 22)
       // Split the player's attention between the king and his ranged escort.
-      if (e.level >= 2) {
+      if (this.region === 0) {
+        for (let j = 0; j < phase * 2; j++) this.spawn(3, 312 + (j % 2 ? 155 : -155), j < 2 ? 135 : 255, 1)
+      } else if ([1, 2, 3, 7].includes(this.region)) {
+        for (const side of [-1, 1])
+          this.spawn([3, 0, 1, 4, 2, 5, 4, 1][this.region], 312 + side * 141, phase === 1 ? 140 : 250, e.level)
+      } else if (this.region < 0 && e.level >= 2) {
         for (const side of [-1, 1]) {
           const x = 312 + side * 155,
             y = phase === 1 ? 135 : 255
@@ -1159,19 +1186,37 @@ export class Combat {
       e.set('attack', k === 2 || (k === 6 && e.cycle % 3 === 1) ? 0.36 : 0.23)
       e.wait = (k === 6 ? 1.55 - phase * 0.24 : k === 1 || k === 4 ? 2 : 1.22) + this.random() * 0.4
       if (k === 1) {
-        const n = e.elite ? 3 : 1
-        for (let i = 0; i < n; i++)
-          this.shoot(e, e.a + (i - (n - 1) / 2) * 0.21, 94, { e: 8, d: damage, k: 8, s: [], r: 1 }, true)
+        for (const angle of this.volley(e)) this.shoot(e, angle, 94, { e: 8, d: damage, k: 8, s: [], r: 1 }, true)
       } else if (k === 4 || (k === 6 && e.cycle % 3 === 0)) {
         const r = k === 6 ? 54 : 32
         this.fx.put('ice', e.tx, e.ty, 0, r, 8, 0.41)
-        if (Math.hypot(h.x - e.tx, h.y - e.ty) < r) this.hurt(damage, e.a, true)
+        if (this.region === 3)
+          for (const t of this.enemies) {
+            if (t !== e && t.hp > 0 && dist(t, e) < 94 && t.hp < t.maxHp) {
+              t.hp = Math.min(t.maxHp, t.hp + 5)
+              this.fx.put('text', t.x, t.y - 32, 0, 0, 4, 0.52, '+')
+            }
+          }
+        if (Math.hypot(h.x - e.tx, h.y - e.ty) < r) {
+          const pull = this.region === 5 && this.inv <= 0
+          this.hurt(damage, e.a, true)
+          if (pull) {
+            h.vx = (e.x - h.x) * 3
+            h.vy = (e.y - h.y) * 3
+          }
+        }
       } else if (k === 6 && e.cycle % 3 === 2) {
-        if (e.level % 4 === 3) {
+        if (this.region === 4 || (this.region < 0 && e.level % 4 === 3)) {
           e.exposed = 1.85
           e.wait = Math.max(1.85, e.wait)
           this.fx.put('text', e.x, e.y - 50, 0, 0, 9, 1.35, '破綻 +45%')
           this.shootRadial(e, 8, damage * 0.73, e.a)
+        } else if (this.region >= 0) {
+          if (this.region === 5 && this.inv <= 0 && d > 56) {
+            h.vx = (e.x - h.x) * 2
+            h.vy = (e.y - h.y) * 2
+          }
+          this.shootRadial(e, this.spokes(e), damage * 0.66, e.a)
         } else this.shootRadial(e, e.level % 4 === 0 ? 10 + phase * 2 : 12 + phase * 4, damage * 0.73, e.a)
         this.fx.put('boom', e.x, e.y, 0, 55, 8, 0.54)
         if (d < 55) this.hurt(damage, e.a)
@@ -1182,8 +1227,13 @@ export class Combat {
       if (k === 6) {
         this.shake = 4
         this.sound('roar')
-        if (phase && e.cycle % 3 !== 2) this.shootRadial(e, 7 + phase * 2, damage * 0.6, e.a)
-        if ((phase === 2 || e.level % 4 === 0) && e.cycle % 3 === 2)
+        if ((this.region < 0 || this.region === 2 || this.region === 6) && phase && e.cycle % 3 !== 2)
+          this.shootRadial(e, 7 + phase * 2, damage * 0.6, e.a)
+        if (
+          (this.region < 0 || this.region === 3 || this.region === 7) &&
+          (phase === 2 || e.level % 4 === 0) &&
+          e.cycle % 3 === 2
+        )
           this.after(0.45, () => {
             if (e.hp > 0) this.shootRadial(e, e.level % 4 === 0 ? 10 + phase * 2 : 16, damage * 0.6, e.a + 0.23)
           })
@@ -1193,7 +1243,10 @@ export class Combat {
     e.mode = 'idle'
     e.a = a
     if (d < range[k] && e.wait <= 0 && this.line(e, a, d) >= d - 5) {
-      e.cycle++
+      if (k === 6 && this.region >= 0) {
+        const pattern = ['1021', '0112', '2201', '0020', '1121', '2020', '0201', '1002'][this.region]
+        e.cycle = +pattern[e.patternStep++ % pattern.length]
+      } else e.cycle++
       e.tx = h.x
       e.ty = h.y
       e.set('wind', wind[k] - phase * 0.12)
@@ -1207,7 +1260,9 @@ export class Combat {
     const side = e.id % 2 ? 1 : -1
     const flank =
       (k === 0 || k === 3) && d > 46 && d < 126
-        ? 0.42
+        ? this.region === 0 && k === 3
+          ? 0.94
+          : 0.42
         : (k === 1 || k === 4) && d < 130 && e.wait > 0.35
           ? 0.75
           : 0
@@ -1539,7 +1594,19 @@ export class Combat {
       c.restore()
     }
     for (const e of this.enemies) {
-      if (e.kind === 6 && e.level % 4 === 2) {
+      if (this.region === 1 && e.kind === 0 && e.hp > 0) {
+        c.save()
+        c.strokeStyle = '#ffda6566'
+        c.beginPath()
+        for (const other of this.enemies)
+          if (other.kind !== 0 && other.hp > 0 && dist(e, other) < 100) {
+            c.moveTo(e.x, e.y - 14)
+            c.lineTo(other.x, other.y - 14)
+          }
+        c.stroke()
+        c.restore()
+      }
+      if (this.region < 0 && e.kind === 6 && e.level % 4 === 2) {
         for (const guard of this.enemies)
           if (guard !== e && guard.hp > 0) {
             c.save()
@@ -1564,7 +1631,7 @@ export class Combat {
       c.strokeStyle = '#ff6257'
       c.lineWidth = 1
       if (charge || k === 1) {
-        for (const angle of k === 1 && e.elite ? [e.a - 0.21, e.a, e.a + 0.21] : [e.a]) {
+        for (const angle of k === 1 ? this.volley(e) : [e.a]) {
           c.save()
           const len = this.line(e, angle, charge ? 126 : 244),
             w = charge ? (k === 6 ? 25 : 15) : 4
@@ -1609,6 +1676,17 @@ export class Combat {
         c.strokeStyle = '#ffdc91'
         c.globalAlpha = u
         c.stroke()
+        if (k === 6 && !aim && this.region >= 0) {
+          const count = this.spokes(e)
+          c.globalAlpha = 0.72
+          c.beginPath()
+          for (let j = 0; j < count; j++) {
+            const a = e.a + (j * tau) / count
+            c.moveTo(R * Math.cos(a), R * Math.sin(a))
+            c.lineTo((R + 17) * Math.cos(a), (R + 17) * Math.sin(a))
+          }
+          c.stroke()
+        }
         if (aim || k === 6) {
           c.globalAlpha = 0.83
           c.rotate(u * 1.5)
@@ -1657,7 +1735,7 @@ export class Combat {
           c.fillRect(x, y, Math.max(1, Math.round((w * e.hp) / e.maxHp)), 2)
         }
         if (e.kind === 6) {
-          if (e.level % 4 === 3) {
+          if (this.region === 4 || (this.region < 0 && e.level % 4 === 3)) {
             c.fillStyle = e.exposed > 0 ? '#ffdc6f' : e.slow > 0 ? '#69e9ff' : '#cac2ac'
             c.fillRect(x, y + 4, w * (e.exposed > 0 ? e.exposed / 1.85 : 1), 2)
           }

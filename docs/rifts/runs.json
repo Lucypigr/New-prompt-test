@@ -1,0 +1,527 @@
+[
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 731,
+    "region": 0,
+    "world": 2230671998,
+    "cycle": false,
+    "origin": 0,
+    "path": [
+      "bell-1-0",
+      "bell-1-1",
+      "bell-1-2",
+      "bell-1-3",
+      "bell-1-4"
+    ],
+    "initial": 24,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 69.2,
+        "hp": 156,
+        "lvl": 4,
+        "deaths": 0,
+        "loots": 20,
+        "gear": 4,
+        "slashes": 54,
+        "casts": 100,
+        "dashes": 16,
+        "msg": "百齒獄母殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "trial"
+      ],
+      [
+        1,
+        "shrine"
+      ]
+    ],
+    "elapsed": 69.4,
+    "visited": 7,
+    "deaths": 0,
+    "loots": 20,
+    "gemDrops": [
+      217,
+      4,
+      4,
+      3,
+      104,
+      201,
+      216,
+      205
+    ],
+    "gear": 4,
+    "depth": 1,
+    "boons": [
+      "RUN blessing 0 回聲刃　相容技能重複施放，近戰增傷 10%",
+      "RUN blessing 5 暮鐘　普攻定身非首領，近身增傷 12%",
+      "RUN blessing 3 鼠王之血　普攻帶毒，疊毒上限 200%，毒素增傷 18%",
+      "RUN blessing 7 燐蝶　普攻附帶灼燒，灼毒跳傷 +20%"
+    ],
+    "reload": "REENTER OK 0"
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts. FILM samples 24fps in opening and boss rooms.",
+    "seed": 732,
+    "region": 1,
+    "world": 2232336523,
+    "cycle": true,
+    "origin": 1,
+    "path": [
+      "veil-1-0",
+      "veil-1-1",
+      "veil-1-2",
+      "veil-1-3",
+      "veil-1-4",
+      "veil-1-5"
+    ],
+    "initial": 23,
+    "reports": [
+      {
+        "floor": 2,
+        "secs": 86.9,
+        "hp": 169,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 22,
+        "gear": 4,
+        "slashes": 84,
+        "casts": 103,
+        "dashes": 14,
+        "msg": "空座攝政殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        2,
+        "trial"
+      ],
+      [
+        2,
+        "shrine"
+      ]
+    ],
+    "elapsed": 87.2,
+    "visited": 10,
+    "deaths": 0,
+    "loots": 22,
+    "gemDrops": [
+      109,
+      224,
+      208,
+      211,
+      214,
+      116
+    ],
+    "gear": 4,
+    "depth": 1,
+    "boons": [
+      "RUN blessing 0 分雷　相容技能連鎖兩次，閃電增傷 12%",
+      "RUN blessing 5 裂弓　投射技能分裂，遠程普攻增傷 15%",
+      "RUN blessing 3 攝政之印　普攻定身非首領，減傷 +5%",
+      "RUN blessing 7 燐蝶　普攻附帶灼燒，灼毒跳傷 +20%"
+    ],
+    "reload": "REENTER OK 1"
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 733,
+    "region": 2,
+    "world": 2234001048,
+    "cycle": true,
+    "origin": 2,
+    "path": [
+      "pine-2-0",
+      "pine-2-1",
+      "pine-2-2",
+      "pine-2-3",
+      "pine-2-4",
+      "pine-2-5"
+    ],
+    "initial": 16,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 89.6,
+        "hp": 158,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 16,
+        "gear": 5,
+        "slashes": 31,
+        "casts": 135,
+        "dashes": 13,
+        "msg": "編骨聖徒殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "shrine"
+      ],
+      [
+        1,
+        "trial"
+      ]
+    ],
+    "elapsed": 89.9,
+    "visited": 9,
+    "deaths": 0,
+    "loots": 16,
+    "gemDrops": [
+      215,
+      120,
+      206,
+      109,
+      109,
+      14
+    ],
+    "gear": 5,
+    "depth": 1,
+    "boons": [
+      "RUN blessing 0 霜火　相容技能追加結霜，冰緩增傷 15%",
+      "RUN blessing 5 鷹隼　遠程普攻冰緩，投射技能增傷 15%",
+      "RUN blessing 3 舍身　生命上限 −12，技能傷害 +25%",
+      "RUN blessing 7 裂弓　投射技能分裂，遠程普攻增傷 15%"
+    ],
+    "reload": "REENTER OK 2"
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 734,
+    "region": 3,
+    "world": 2235665573,
+    "cycle": true,
+    "origin": 3,
+    "path": [
+      "tide-1-0",
+      "tide-1-1",
+      "tide-1-2",
+      "tide-1-3",
+      "tide-1-4"
+    ],
+    "initial": 2,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 57.7,
+        "hp": 131,
+        "lvl": 4,
+        "deaths": 0,
+        "loots": 22,
+        "gear": 5,
+        "slashes": 7,
+        "casts": 68,
+        "dashes": 3,
+        "msg": "千眼菌后殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "shrine"
+      ],
+      [
+        1,
+        "trial"
+      ]
+    ],
+    "elapsed": 58,
+    "visited": 9,
+    "deaths": 0,
+    "loots": 22,
+    "gemDrops": [
+      111,
+      216,
+      15,
+      119,
+      224,
+      115,
+      218,
+      19,
+      113,
+      207
+    ],
+    "gear": 5,
+    "depth": 1,
+    "boons": [
+      "RUN blessing 0 舍身　生命上限 −12，技能傷害 +25%",
+      "RUN blessing 5 爆心　相容技能追加延遲爆炸，範圍增傷 10%",
+      "RUN blessing 7 倒鉤　相容技能牽引敵人，近身增傷 15%"
+    ],
+    "reload": "REENTER OK 3"
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 735,
+    "region": 4,
+    "world": 2237330098,
+    "cycle": false,
+    "origin": 4,
+    "path": [
+      "wake-2-0",
+      "wake-2-1",
+      "wake-2-2",
+      "wake-2-3",
+      "wake-2-4",
+      "wake-2-5"
+    ],
+    "initial": 6,
+    "reports": [
+      {
+        "floor": 2,
+        "secs": 96.7,
+        "hp": 180,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 30,
+        "gear": 8,
+        "slashes": 58,
+        "casts": 77,
+        "dashes": 19,
+        "msg": "裂晶鑽王殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        2,
+        "shrine"
+      ],
+      [
+        2,
+        "trial"
+      ]
+    ],
+    "elapsed": 96.9,
+    "visited": 13,
+    "deaths": 0,
+    "loots": 30,
+    "gemDrops": [
+      219,
+      204,
+      119,
+      111,
+      2,
+      12,
+      227,
+      211,
+      1,
+      7,
+      223
+    ],
+    "gear": 8,
+    "depth": 1,
+    "boons": [
+      "RUN blessing 0 鋼羽　閃避冷卻縮減 15%，閃後一秒增傷 20%",
+      "RUN blessing 5 倒鉤　相容技能牽引敵人，近身增傷 15%",
+      "RUN blessing 7 燐蝶　普攻附帶灼燒，灼毒跳傷 +20%"
+    ],
+    "reload": "REENTER OK 4"
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 736,
+    "region": 5,
+    "world": 2238994623,
+    "cycle": false,
+    "origin": 5,
+    "path": [
+      "brand-0-0",
+      "brand-0-1",
+      "brand-0-2",
+      "brand-0-3",
+      "brand-0-4",
+      "brand-0-5"
+    ],
+    "initial": 10,
+    "reports": [
+      {
+        "floor": 2,
+        "secs": 96.7,
+        "hp": 156,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 27,
+        "gear": 6,
+        "slashes": 88,
+        "casts": 116,
+        "dashes": 10,
+        "msg": "沉船領航者殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        2,
+        "trial"
+      ],
+      [
+        2,
+        "shrine"
+      ]
+    ],
+    "elapsed": 97,
+    "visited": 12,
+    "deaths": 0,
+    "loots": 27,
+    "gemDrops": [
+      204,
+      117,
+      108,
+      104,
+      203,
+      7,
+      117
+    ],
+    "gear": 6,
+    "depth": 1,
+    "boons": [
+      "RUN blessing 0 浪返　相容技能範圍擴展 40%，閃避冷卻縮減 10%",
+      "RUN blessing 5 燐蝶　普攻附帶灼燒，灼毒跳傷 +20%",
+      "RUN blessing 3 鐵露　暴擊縮短閃避冷卻 0.12 秒，暴擊率 +6%",
+      "RUN blessing 7 回聲刃　相容技能重複施放，近戰增傷 10%"
+    ],
+    "reload": "REENTER OK 5"
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 737,
+    "region": 6,
+    "world": 2240659148,
+    "cycle": false,
+    "origin": 0,
+    "path": [
+      "bell-1-0",
+      "bell-1-1",
+      "bell-1-2",
+      "bell-1-3",
+      "bell-1-4",
+      "bell-1-5"
+    ],
+    "initial": 24,
+    "reports": [
+      {
+        "floor": 2,
+        "secs": 116.2,
+        "hp": 137,
+        "lvl": 5,
+        "deaths": 0,
+        "loots": 30,
+        "gear": 7,
+        "slashes": 84,
+        "casts": 139,
+        "dashes": 29,
+        "msg": "抹名者殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        2,
+        "shrine"
+      ],
+      [
+        2,
+        "trial"
+      ]
+    ],
+    "elapsed": 116.5,
+    "visited": 12,
+    "deaths": 0,
+    "loots": 30,
+    "gemDrops": [
+      218,
+      222,
+      208,
+      207,
+      218,
+      15,
+      220,
+      116,
+      121,
+      215,
+      209,
+      209,
+      103
+    ],
+    "gear": 7,
+    "depth": 1,
+    "boons": [
+      "RUN blessing 0 舍身　生命上限 −12，技能傷害 +25%",
+      "RUN blessing 5 回聲刃　相容技能重複施放，近戰增傷 10%",
+      "RUN blessing 3 孤燈　靜止施放增傷 26%，每秒回能 +2",
+      "RUN blessing 7 霜火　相容技能追加結霜，冰緩增傷 15%"
+    ],
+    "reload": "REENTER OK 6"
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 738,
+    "region": 7,
+    "world": 2242323673,
+    "cycle": true,
+    "origin": 1,
+    "path": [
+      "veil-1-0",
+      "veil-1-1",
+      "veil-1-2",
+      "veil-1-3",
+      "veil-1-4",
+      "veil-1-5"
+    ],
+    "initial": 23,
+    "reports": [
+      {
+        "floor": 3,
+        "secs": 102.5,
+        "hp": 157,
+        "lvl": 6,
+        "deaths": 0,
+        "loots": 38,
+        "gear": 6,
+        "slashes": 87,
+        "casts": 143,
+        "dashes": 22,
+        "msg": "斷旗元帥殞落 · 改格石 +1 · 持有 1 顆"
+      }
+    ],
+    "encounters": [
+      [
+        3,
+        "shrine"
+      ],
+      [
+        3,
+        "trial"
+      ]
+    ],
+    "elapsed": 102.8,
+    "visited": 12,
+    "deaths": 0,
+    "loots": 38,
+    "gemDrops": [
+      8,
+      204,
+      113,
+      216,
+      222,
+      212,
+      221,
+      227,
+      205,
+      115,
+      102,
+      111
+    ],
+    "gear": 6,
+    "depth": 1,
+    "boons": [
+      "RUN blessing 0 血櫻　中毒增傷 20%，暴擊倍率 +25%",
+      "RUN blessing 3 引信　相容技能首擊埋火雷，火焰增傷 18%",
+      "RUN blessing 5 爆心　相容技能追加延遲爆炸，範圍增傷 10%",
+      "RUN blessing 7 裂弓　投射技能分裂，遠程普攻增傷 15%"
+    ],
+    "reload": "REENTER OK 7"
+  }
+]

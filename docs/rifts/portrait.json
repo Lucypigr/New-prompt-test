@@ -1,0 +1,50 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 918,
+  "region": 3,
+  "world": 2541938173,
+  "cycle": true,
+  "origin": -1,
+  "path": [],
+  "initial": 0,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 74.3,
+      "hp": 132,
+      "lvl": 5,
+      "deaths": 0,
+      "loots": 21,
+      "gear": 5,
+      "slashes": 20,
+      "casts": 79,
+      "dashes": 8,
+      "msg": "千眼菌后殞落 · 改格石 +1 · 持有 1 顆"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "trial"
+    ],
+    [
+      1,
+      "shrine"
+    ]
+  ],
+  "elapsed": 74.5,
+  "visited": 13,
+  "deaths": 0,
+  "loots": 21,
+  "gemDrops": [
+    217,
+    227,
+    1,
+    3,
+    204,
+    216,
+    113
+  ],
+  "gear": 5,
+  "depth": 1
+}
