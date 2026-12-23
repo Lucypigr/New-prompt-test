@@ -6,4 +6,10 @@ export const packed = (n: number) => (n === 20 || n === 21 ? n + 34 : n >= 192 &
 export const position = (n: number) =>
   (n % cells) * (100 / (cells - 1)) + '% ' + Math.floor(n / cells) * (100 / (cells - 1)) + '%'
 export const img = (n: number) =>
-  '<ins aria-hidden="true" class="art" data-art="' + n + '" style="background-position:' + position(n) + '"></ins>'
+  '<ins aria-hidden="true" class="art" data-art="' +
+  n +
+  '" style="' +
+  (n >= 256 ? 'background-image:url(./treasury.png);' : '') +
+  'background-position:' +
+  position(n % 256) +
+  '"></ins>'

@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[潮市商人、35 種新底材與 32 件流派傳奇](docs/treasury.md) · [三組流派實戰對照](https://lucypigr.github.io/New-prompt-test/treasury.mp4)
+
 [八套首領時裝、十六種製裝通貨與六連](docs/silk.md) · [遊戲錄影](https://lucypigr.github.io/New-prompt-test/silk.mp4)
 
 [進入潮汐會館](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/armory7/four/classic-run-4.json)

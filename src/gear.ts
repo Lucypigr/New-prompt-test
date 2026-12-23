@@ -1,3 +1,4 @@
+import { description } from './regalia'
 import { stars, origins } from './stars'
 import { source } from './starText'
 import { families, forgeReason, seals, socketLimit, previewJoin } from './forge'
@@ -71,7 +72,7 @@ function chain(it: Item, focus = -1, interactive = false) {
     '</div>'
   )
 }
-function compare(
+export function compare(
   it: Item,
   equipped: (Item | null)[],
   keys: string[],
@@ -110,6 +111,8 @@ function compare(
     )
     .join('')
   return (
+    (it.seal ? '<p class="gold">' + description(it) + '</p>' : '') +
+    (lost?.seal ? '<p>失去 ' + description(lost) + '</p>' : '') +
     (it.slot === 0
       ? '<div>' +
         prior.name +
@@ -735,6 +738,7 @@ export class Gear extends Inventory {
         ...new Set(
           this.equipped
             .flatMap((o) => [
+              description(o),
               o?.relic ? realm(o.relic).trait : '',
               o?.legend !== undefined ? legends[o.legend].name + ' · ' + legends[o.legend].desc : '',
             ])
@@ -892,6 +896,7 @@ export class Gear extends Inventory {
             legends[it.legend].desc +
             '（觸發效果不疊加）</p>'
           : '') +
+        (it.seal ? '<p class="gold">' + description(it) + ' · ' + mods.at(-1) + '</p>' : '') +
         spec +
         (!worn ? fold('換裝比較', compare(it, this.equipped, this.keys, this.level, this.gift, this.talents)) : '')
     const actions =

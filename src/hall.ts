@@ -1,5 +1,6 @@
+import { makeGem } from './market'
 import { activeIds, supportIds, isActive, activeIndex, supportIndex, stoneArt, effectArt } from './codex'
-import { artId, gem, nameOf } from './items'
+import { artId, nameOf } from './items'
 import { img } from './art'
 import { skills, supports, compatible } from './combat'
 import type { Inventory } from './inventory'
@@ -10,10 +11,13 @@ export const stations = [
   { x: 214, y: 226, name: '試煉木樁', light: '#ff7651' },
   { x: 410, y: 226, name: '冒險紀錄', light: '#ffcc62' },
   { x: 312, y: 125, name: '深淵之門', light: '#39e0ff' },
+  { x: 251, y: 169, name: '裝備商人', light: '#ffc66b' },
 ]
 const art = new Image()
 art.src = './guild.png'
-export const guildReady = art.decode()
+const merchant = new Image()
+merchant.src = './dealer.png'
+export const guildReady = Promise.all([art.decode(), merchant.decode()])
 export function drawGuild(c: CanvasRenderingContext2D, t: number, x: number, y: number, training: boolean) {
   if (training) {
     for (const [a, b] of [
@@ -29,6 +33,7 @@ export function drawGuild(c: CanvasRenderingContext2D, t: number, x: number, y: 
     return
   }
   c.drawImage(art, 0, 0)
+  c.drawImage(merchant, 232, 134)
   prop(c, 8, 312, 146, 60)
   for (const [i, spot] of stations.entries()) {
     const near = Math.hypot(x - spot.x, y - spot.y) < 48
@@ -73,9 +78,9 @@ export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => voi
           if (shop && g.embers < 3) return browse('餘燼不足 · 清理地城房間可取得')
           let ok = false
           if (id !== undefined) {
-            g.embers -= 3
-            ok = g.take(gem(id))
-            if (!ok) g.embers += 3
+            const error = makeGem(g, id)
+            if (error) return browse(error)
+            ok = true
           } else if (item) ok = storing ? g.deposit(item) : g.recover(item)
           browse(
             !ok

@@ -1,6 +1,10 @@
 # 永墜深淵 · 交接
 
-## 最新更新 · 首領時裝與製裝
+## 最新更新 · 潮市與核心傳奇
+
+基準 main 219e5b8。[流派、來源、素材重建與交易驗收](treasury.md)。新增底材與傳奇時保留 src/regalia.ts 的 code、seal 及圖集順序。同步更新戰鬥、預演與 tests/treasury.mjs，並重新產生 treasury、inlay 圖集。市場批次依實際通關計算。舊 legend 編號、寶石及時裝保持相容。
+
+## 首領時裝與製裝
 
 基準 main 164a5cda。[機制、資料遷移、測試與錄影](silk.md)。保留 src/silk.ts 的時裝 ID、src/forge.ts 的舊七個錢包索引及 src/inventory.ts 的逐欄備份。變更圖集或孔洞請重跑 tests/silk.mjs、silk-views.mjs、silk-ui.mjs 與直橫向回歸。
 

@@ -1,4 +1,4 @@
-import { bases, baseIndex, type Item } from './items'
+import { artId, bases, baseIndex, type Item } from './items'
 
 import { suits, Collection } from './silk'
 export let collection: Collection
@@ -55,6 +55,9 @@ export function sparkle(c: CanvasRenderingContext2D, id: number, t: number) {
   }
   c.restore()
 }
+const inlay = new Image()
+inlay.src = './inlay.png'
+let trim: Record<string, number[]>
 const silk = new Image()
 silk.src = './silk.png?v=3'
 const atlas = new Image()
@@ -62,6 +65,12 @@ atlas.src = './wardrobe.png?v=4'
 let layers: Record<string, number[]>
 let tracks: Record<string, number[]>
 export const wardrobeReady = Promise.all([
+  inlay.decode(),
+  fetch('./inlay.json')
+    .then((r) => r.json())
+    .then((data) => {
+      trim = data
+    }),
   silk.decode(),
   fetch('./silk.json?v=3')
     .then((r) => r.json())
@@ -85,9 +94,9 @@ ctx.imageSmoothingEnabled = false
 // Six integers per crop: atlas x/y, width/height, destination x/y.
 let last = ''
 function paint(track: string, index: number) {
-  const a = tracks[track] ?? layers[track]
+  const a = tracks[track] ?? layers[track] ?? trim[track]
   ctx.drawImage(
-    tracks[track] ? atlas : silk,
+    tracks[track] ? atlas : layers[track] ? silk : inlay,
     a[index],
     a[index + 1],
     a[index + 2],
@@ -123,24 +132,49 @@ export function dressed(
     armor = variant(gear, 2),
     hands = variant(gear, 3),
     boots = variant(gear, 4)
-  const key = [look, role, index, weapon, head, armor, hands, boots].join('/')
+  const pieces = gear?.slice(0, 5).map((it) => (it?.code ? artId(it) - 256 : -1)) ?? []
+  function over(slot: number) {
+    if (!(pieces[slot] >= 0)) return false
+    paint('i' + pieces[slot], index)
+    return true
+  }
+  const key = [pieces.join(','), look, role, index, weapon, head, armor, hands, boots].join('/')
   if (last === key) return frame
   ctx.clearRect(0, 0, 96, 96)
   // Rear attacks pass behind the helm and cloak. Mirror only the finished frame.
   const rear = sector < 0
   const wield = () => {
-    paint('weapon' + weapon, index)
-    paint('grip' + weapon + hands, index)
+    if (!over(0)) paint('weapon' + weapon, index)
+    const gauntlet = trim['hand' + pieces[3]]
+    if (gauntlet && pose !== 6) {
+      const anchor = tracks['grip' + weapon + '0']
+      const x = anchor[index + 4] + Math.floor(anchor[index + 2] / 2)
+      const y = anchor[index + 5] + Math.floor(anchor[index + 3] / 2)
+      ctx.drawImage(
+        inlay,
+        gauntlet[0],
+        gauntlet[1],
+        gauntlet[2],
+        gauntlet[3],
+        x + gauntlet[4] - 48,
+        y + gauntlet[5] - 62,
+        gauntlet[2],
+        gauntlet[3],
+      )
+    } else paint('grip' + weapon + hands, index)
   }
   if (look >= 0) paint('train' + look, index)
   if (look < 0 && !rear) paint('cape' + armor, index)
   if (rear) wield()
-  paint('boots' + boots, index)
+  if (!over(4)) paint('boots' + boots, index)
   const torso = role === 0 ? 'heavy' : role === 1 || role === 2 ? 'light' : 'body'
   paint(torso + armor, index)
+  over(2)
   paint('free' + hands, index)
+  over(3)
   if (look < 0 && rear) paint('cape' + armor, index)
   paint('head' + head, index)
+  over(1)
   if (look >= 0) paint('crest' + look, index)
   if (role >= 0) paint('origin' + role, index)
   if (!rear) wield()

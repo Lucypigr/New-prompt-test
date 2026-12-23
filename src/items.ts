@@ -1,3 +1,4 @@
+import { additions, pact, byId } from './regalia'
 import type { Weapon } from './weapons'
 import { isActive, activeIndex, supportIndex, gemIds, stoneArt } from './codex'
 import { compatible, element, skills, supports, type Build, type Stats } from './combat'
@@ -59,6 +60,8 @@ export type Item = {
   gem?: number
   relic?: number
   legend?: number
+  seal?: string
+  code?: string
   starter?: boolean
   legacy?: boolean
   locked?: boolean
@@ -97,7 +100,16 @@ export const gem = (n: number): Item => {
     pos: -1,
   }
 }
-type Base = { name: string; mod: Mod; cap: number; attack?: Weapon; art?: number; model?: number; unique?: number }
+type Base = {
+  code?: string
+  name: string
+  mod: Mod
+  cap: number
+  attack?: Weapon
+  art?: number
+  model?: number
+  unique?: number
+}
 export const bases: Base[][] = [
   [
     { name: '暮鋼長劍', attack: 'sword', mod: ['damage', 0.13], cap: 6 },
@@ -138,6 +150,7 @@ export const bases: Base[][] = [
     { name: '殉道聖印', mod: ['hp', 22], cap: 0 },
   ],
 ]
+additions.forEach((row, i) => bases[i].push(...row))
 const all = [0, 1, 2, 3, 4, 5, 6],
   focus = [0, 1, 3, 5, 6],
   guard = [1, 2, 3, 4, 6]
@@ -267,15 +280,17 @@ export const legends: { name: string; mods: Mod[]; desc: string; innate?: number
   },
 ]
 export function baseIndex(it: Item) {
-  return Math.max(0, bases[it.slot]?.findIndex((b) => b.name === it.base) ?? 0)
+  return Math.max(0, bases[it.slot]?.findIndex((b) => (it.code ? b.code === it.code : b.name === it.base)) ?? 0)
 }
 export const artId = (it: Item) =>
-  it.gem !== undefined
-    ? stoneArt(it.gem)
-    : (bases[it.slot]?.[baseIndex(it)]?.art ?? 20 + it.slot * 2 + baseIndex(it))
-const choose = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)]
-export function rollAffix(r: Rule, l: number): Affix {
-  const tier = r.key === 'projectiles' ? 3 : choose(l >= 10 ? [3, 2, 2, 1, 1] : l >= 5 ? [3, 2, 2] : [3])
+  it.seal
+    ? pact(it)!.art
+    : it.gem !== undefined
+      ? stoneArt(it.gem)
+      : (bases[it.slot]?.[baseIndex(it)]?.art ?? 20 + it.slot * 2 + baseIndex(it))
+
+export function rollAffix(r: Rule, l: number, random = Math.random): Affix {
+  const tier = r.key === 'projectiles' ? 3 : pick(random, l >= 10 ? [3, 2, 2, 1, 1] : l >= 5 ? [3, 2, 2] : [3])
   const scale = [0, 1.9, 1.4, 1][tier]
   const round = (v: number) => (flat(r.key) && r.key !== 'regen' ? Math.round(v) : +v.toFixed(3))
   const [lo, hi] = r.range.map((x) => round(x * scale))
@@ -287,46 +302,72 @@ export function rollAffix(r: Rule, l: number): Affix {
     tier,
     lo,
     hi,
-    value: round(lo + Math.random() * (hi - lo)),
+    value: round(lo + random() * (hi - lo)),
   }
 }
 export const socketCap = (cap: number, level: number) => Math.min(cap, 3 + Math.floor((level + 1) / 3))
-export function makeSockets(n: number, joined = 0): Socket[] {
+export function makeSockets(n: number, joined = 0, random = Math.random): Socket[] {
   let group = 0
   return Array.from({ length: n }, (_, i) => {
-    const start = i === 0 || (i >= joined && Math.random() < 0.28)
+    const start = i === 0 || (i >= joined && random() < 0.28)
     if (start && i) group++
-    return { group, type: start ? (i === 0 ? '主' : '通') : Math.random() < 0.25 ? '通' : '輔' }
+    return { group, type: start ? (i === 0 ? '主' : '通') : random() < 0.25 ? '通' : '輔' }
   })
 }
-export function generate(depth: number, q: number, slot: number, builds: Build[]): Item {
-  const r = Math.random(),
-    rarity =
-      q >= 2
-        ? r < 0.7
-          ? 3
-          : 2
-        : q === 1
-          ? r < 0.14
+const pick = <T>(rng: () => number, arr: T[]) => arr[Math.floor(rng() * arr.length)]
+export function generate(
+  depth: number,
+  q: number,
+  slot: number,
+  builds: Build[],
+  spec?: { base?: string; code?: string; seal?: string; level?: number; rarity?: number; random?: () => number },
+): Item {
+  const random = spec?.random ?? Math.random,
+    choose = <T>(arr: T[]) => pick(random, arr)
+  const mark = spec?.seal ? byId.get(spec.seal) : undefined
+  const code = mark?.base ?? spec?.code
+  if (spec?.seal && (!mark || mark.slot !== slot)) throw Error('錯誤傳奇')
+  const r = random(),
+    rarity = mark
+      ? 3
+      : (spec?.rarity ??
+        (q >= 2
+          ? r < 0.7
             ? 3
-            : r < 0.72
-              ? 2
-              : 1
-          : r < 0.026
-            ? 3
-            : r < 0.25
-              ? 2
-              : r < 0.68
-                ? 1
-                : 0
-  const level = Math.max(1, (depth - 1) * 3 + 1 + Math.floor(Math.random() * 3) + q)
-  const base = choose(bases[slot])
+            : 2
+          : q === 1
+            ? r < 0.14
+              ? 3
+              : r < 0.72
+                ? 2
+                : 1
+            : r < 0.026
+              ? 3
+              : r < 0.25
+                ? 2
+                : r < 0.68
+                  ? 1
+                  : 0))
+  const level = spec?.level ?? Math.max(1, (depth - 1) * 3 + 1 + Math.floor(random() * 3) + q)
+  const base = code
+    ? bases[slot].find((b) => b.code === code)!
+    : spec?.base
+      ? bases[slot].find((b) => b.name === spec.base)!
+      : choose(bases[slot])
   const affixes: Affix[] = []
   const elements = builds
     .filter((b) => b.skill >= 0)
     .map((b) => ['fire', 'cold', 'shock', '', 'poison'][element(b)])
-  const legend = rarity === 3 ? (base.unique ?? Math.floor(Math.random() * 3)) : undefined
-  const count = rarity === 0 ? 0 : rarity === 1 ? choose([1, 2]) : rarity === 2 ? choose([3, 4, 4, 5, 6]) : 3
+  const legend = !mark && rarity === 3 ? (base.unique ?? Math.floor(Math.random() * 3)) : undefined
+  const count = mark
+    ? 2
+    : rarity === 0
+      ? 0
+      : rarity === 1
+        ? choose([1, 2])
+        : rarity === 2
+          ? choose([3, 4, 4, 5, 6])
+          : 3
   for (let i = 0; i < count; i++) {
     let pool = rules.filter(
       (a) =>
@@ -338,24 +379,40 @@ export function generate(depth: number, q: number, slot: number, builds: Build[]
     if (!pool.length) break
     const matching = pool.filter((a) => elements.includes(a.key))
     if (!i && q >= 2 && matching.length) pool = matching
-    let w = Math.random() * pool.reduce((s, a) => s + a.weight, 0)
-    affixes.push(rollAffix(pool.find((a) => (w -= a.weight) < 0) ?? pool[0], level))
+    let w = random() * pool.reduce((s, a) => s + a.weight, 0)
+    affixes.push(rollAffix(pool.find((a) => (w -= a.weight) < 0) ?? pool[0], level, random))
   }
   const max = socketCap(base.cap, level)
-  const n = Math.min(max, 1 + Math.floor(Math.random() * max) + (q ? 1 : 0))
-  const sockets = makeSockets(n, q >= 2 ? 3 : 2)
+  const n = Math.min(max, 1 + Math.floor(random() * max) + (q ? 1 : 0))
+  const sockets = makeSockets(n, q >= 2 ? 3 : 2, random)
   const prefix = affixes.find((a) => a.side === '前')?.name ?? ''
   const suffix = affixes.find((a) => a.side === '後')?.name
-  const name =
-    legend !== undefined
+  const name = mark
+    ? mark.name + '・' + base.name
+    : legend !== undefined
       ? legends[legend].name + '・' + base.name
       : prefix + base.name + (suffix ? '・' + suffix : '')
   const mods: Mod[] = [
     base.mod,
     ...affixes.map((a) => [a.key, a.value] as Mod),
     ...(legend !== undefined ? legends[legend].mods : []),
+    ...(mark ? [mark.price] : []),
   ]
-  return { id: uid(), slot, name, base: base.name, rarity, level, mods, affixes, sockets, legend, pos: -1 }
+  return {
+    id: uid(),
+    slot,
+    name,
+    code: base.code,
+    seal: mark?.id,
+    base: base.name,
+    rarity,
+    level,
+    mods,
+    affixes,
+    sockets,
+    legend,
+    pos: -1,
+  }
 }
 export function relic(it: Item, depth: number) {
   it.relic = ((depth - 1) % 4) + 1
@@ -445,6 +502,8 @@ export function calculate(
     st.rules = talents.rules
     for (const k of Object.keys(talents.mod) as Key[]) if (Object.hasOwn(labels, k)) st[k] += talents.mod[k]!
   }
+  const marks = equipped.flatMap((it) => pact(it) ?? [])
+  if (marks.length) st.cores = marks.map((m) => m.id)
   st.hp = Math.max(1, Math.round(st.hp))
   st.mp = Math.max(1, Math.round(st.mp))
   st.armor = Math.min(0.55, Math.max(0, st.armor))

@@ -64,7 +64,7 @@ for (const it of [null, unique(3)]) {
   console.log('venom hp', c.hero.hp)
   assert.equal(c.hero.hp, it ? 54 : 50)
 }
-assert.equal(bases[0].length, 12)
+assert.equal(bases[0].length, 17)
 for (const base of bases[0]) {
   const k = base.attack
   for (let angle = 0; angle < 8; angle++) {

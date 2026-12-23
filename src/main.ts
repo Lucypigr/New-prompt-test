@@ -7,6 +7,7 @@ import { upgradeOtherSlots } from './inventory'
 import { salon } from './salon'
 import { collection, loadLooks, dressed, identify } from './wardrobe'
 import { ranged, attackInfo } from './weapons'
+import { market } from './dealer'
 import { stations, drawGuild, guildReady, counter, omens } from './hall'
 import { activeIds, gemIds } from './codex'
 import { artId, gem } from './items'
@@ -157,6 +158,8 @@ gear.vitals = hero
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
 const atlas = new Image()
 atlas.src = sheet
+const cacheArt = new Image()
+cacheArt.src = './treasury.png'
 // External production CSS resolves relative URLs from assets/, not the game page.
 document.documentElement.style.setProperty('--atlas', 'url("' + atlas.src + '")')
 $('sword').querySelector('img')!.outerHTML = artwork(56)
@@ -300,6 +303,16 @@ function record(result: string) {
 }
 function station(i: number) {
   sound('click')
+  if (i === 5) {
+    clear()
+    paused = true
+    show('ui', false)
+    return market(gear, (gems) => {
+      paused = false
+      clear()
+      if (gems) station(0)
+    })
+  }
   if (i === 0 || i === 1) return counter(gear, menu, i === 0, () => open(i === 0 ? 'gems' : 'gear'))
   if (i === 2) {
     training = !training
@@ -464,7 +477,7 @@ function setDepth() {
   show('more', gear.depth > 1)
   ;($('prev') as HTMLButtonElement).disabled = depth === 1
   ;($('more') as HTMLButtonElement).disabled = depth === gear.depth
-  $('hint').textContent = '點設施互動 · 點傳送門選難度'
+  $('hint').textContent = '點商人購物 · 晶石工坊製作寶石'
 }
 $('silkGate').onclick = () => {
   if (!camp || training || paused || gear.opened) return
@@ -631,15 +644,18 @@ function finish() {
     won = true
     if (region >= 0) {
       paid = gear.complete(ticket)
-      if (paid) silkNotice = collection?.award(region, depth) ?? ''
+      if (paid)
+        silkNotice = [collection?.award(region, depth), gear.reward(region, depth)].filter(Boolean).join(' · ')
       expire()
       sound('level')
       say(paid ? '異境通關 · 改格石 +1 ' + silkNotice : '存檔失敗，未獲改格石')
       return
     }
     gear.depth = Math.max(gear.depth, depth + 1)
+    gear.clears++
     gear.save()
-    if (!gear.failed) silkNotice = collection?.award(region, depth) ?? ''
+    if (!gear.failed)
+      silkNotice = [collection?.award(region, depth), gear.reward(region, depth)].filter(Boolean).join(' · ')
     say(silkNotice + ' ' + zone().boss + '殞落　·　第 ' + (depth + 1) + ' 層已開放')
     sound('level')
   } else if (room.trial) {
@@ -1076,6 +1092,10 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (paused) {
+    if ($('dealer')) {
+      if (k === 'Escape') $('leaveShop').click()
+      return
+    }
     if ($('options').classList.contains('boons')) {
       const index = ['Digit1', 'Digit2', 'Digit3'].indexOf(k)
       if (index >= 0) ($('options').children[index] as HTMLButtonElement)?.click()
@@ -1376,7 +1396,7 @@ function hud() {
   show('riftGate', camp && !training)
   if (camp) setText($('enter'), training ? '結束試煉' : zone().name + '　·　第 ' + depth + ' 層')
   if (training) setText($('hint'), '累積傷害 ' + Math.round(combat.dealt) + ' · 再點木樁結束')
-  if (camp && !training) setText($('hint'), '點設施互動 · 點傳送門選難度')
+  if (camp && !training) setText($('hint'), '點商人購物 · 晶石工坊製作寶石')
   show(
     'fate',
     !camp && (gear.boons.length > 0 || offered >= 0 || choices.length > 0 || traits.length > 0 || bargain >= 0),
@@ -1418,12 +1438,13 @@ function hud() {
     )
   }
   const basic = $('sword')
-  const key = [st.weapon, st.haste, st.gift, st.area, st.damage].join('/')
+  const weapon = gear.equipped[0]
+  const key = [weapon?.code, weapon?.seal, st.weapon, st.haste, st.gift, st.area, st.damage].join('/')
   if (basic.dataset.weapon !== key) {
     basic.dataset.weapon = key
     const w = attackInfo(st)
     basic.dataset.label = w.name.split('·')[1].trim()[0]
-    basic.querySelector('.art')!.outerHTML = artwork(w.icon)
+    basic.querySelector('.art')!.outerHTML = artwork(weapon?.code ? artId(weapon) : w.icon)
     basic.title = w.name + ' · ' + w.style + ' · 命中回能 ' + w.gain
     basic.setAttribute('aria-label', basic.title)
   }
@@ -1557,11 +1578,13 @@ function draw(blend: number) {
     glow(c, x, y - 4, 24, color, 0.4)
     c.fillStyle = color
     c.fillRect(x, y - 20 - item.rarity * 6, 1, 20 + item.rarity * 6)
-    const art = artId(item),
-      size = atlas.naturalWidth / cells
+    const id = artId(item),
+      art = id % 256,
+      texture = id >= 256 ? cacheArt : atlas,
+      size = texture.naturalWidth / cells
     if (size)
       c.drawImage(
-        atlas,
+        texture,
         (art % cells) * size,
         Math.floor(art / cells) * size,
         size,
@@ -1733,7 +1756,7 @@ if (import.meta.env.DEV)
       path,
     },
   })
-Promise.all([riftReady, guildReady, actorReady, ready, atlas.decode()])
+Promise.all([riftReady, guildReady, actorReady, ready, cacheArt.decode(), atlas.decode()])
   .then(() => {
     show('loading', false)
     if (!gear.failed) {

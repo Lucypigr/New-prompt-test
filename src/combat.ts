@@ -5,6 +5,7 @@ import { Effects, colors, tau, type Pt } from './combatFx'
 export type Stats = {
   bonus?: import('./stars').Bonus
   rules?: string[]
+  cores?: string[]
   weapon?: Weapon
   pacts?: number
   relics?: number
@@ -355,15 +356,25 @@ export class Combat {
     if (this.stats.rules?.includes('bond')) d *= 1 - 0.07 * this.ghosts.length
     if (this.starTime > 0 && this.stats.rules?.includes('wall')) d *= 0.5
     d = Math.max(1, d * (1 - Math.min(0.8, this.stats.armor)))
+    if (this.stats.cores?.includes('reservoir')) {
+      const absorb = Math.min(h.mp, d * 0.4)
+      h.mp -= absorb
+      d -= absorb
+    }
     if (this.contract === 3) h.mp = Math.max(0, h.mp - 6)
     h.hp = Math.max(0, h.hp - d)
     h.flash = 0.12
-    this.inv = 0.46
+    this.inv = this.stats.cores?.includes('carapace') && h.hp <= this.stats.hp / 2 ? 0.72 : 0.46
+    if (this.stats.cores?.includes('briar')) this.blast(h, 55, { d: d * 1.2, k: 30, s: [], r: 1, e: 5 }, false)
     this.shake = 3.5
     this.freeze = 0.044
     if (slow && this.stats.gift !== 2) h.slow = 1.25
     h.vx = Math.cos(a) * 99
     h.vy = Math.sin(a) * 99
+    if (this.stats.cores?.includes('anchor')) {
+      h.vx = h.vy = 0
+      h.mp = Math.min(this.stats.mp, h.mp + d * 0.5)
+    }
     h.set(h.hp ? 'hurt' : 'dead', h.hp ? 0.14 : 0.65)
     this.sound(h.hp ? 'hurt' : 'death')
     this.fx.burst(h.x, h.y - 12, 8, 13)
@@ -378,7 +389,11 @@ export class Combat {
     const has = (name: string) => st.rules?.includes(name)
     const crit =
       !dot &&
-      ((this.starTime > 0 && has('veil')) || this.random() < st.crit + (relics & 8 && this.starTime > 0 ? 0.2 : 0))
+      ((this.starTime > 0 && has('veil')) ||
+        this.random() <
+          st.crit +
+            (e.slow > 0 && st.cores?.includes('vapour') ? 0.22 : 0) +
+            (relics & 8 && this.starTime > 0 ? 0.2 : 0))
     const forged = this.region < 0 && e.kind === 6 && e.level % 4 === 3 && !dot
     const tethered =
       this.region < 0 && e.kind === 6 && e.level % 4 === 2 && this.enemies.some((t) => t !== e && t.hp > 0)
@@ -442,7 +457,7 @@ export class Combat {
         }
       }
       if (z.e === 1 && has('zero')) e.shock = Math.max(e.shock, 1.5)
-      if (z.e === 0 || (z.basic && has('kindle'))) {
+      if (z.e === 0 || (z.e === 2 && st.cores?.includes('conduct')) || (z.basic && has('kindle'))) {
         if (d * 0.19 >= e.dps) e.burnSource = z
         e.dot = Math.max(e.dot, 2 * time)
         e.dps = Math.max(d * 0.19, e.dps)
@@ -450,10 +465,63 @@ export class Combat {
       if (z.e === 1) e.slow = 1.6 * time
       if (z.e === 2) e.shock = 1.5 * time
       if (z.e === 4 || (z.basic && has('venom'))) {
+        if (e.tox > 0 && st.cores?.includes('venombank')) e.poisonCap = Math.max(e.poisonCap, 2.5 * d)
         e.venomSource = z
         e.tox = Math.max(e.tox, 3 * time)
+        if (st.cores?.includes('sepsis')) e.tox = Math.min(6, e.tox + 1)
         e.poisonCap = Math.max(e.poisonCap, d * (z.basic && has('venom') ? 2 : 1.4))
         e.poison = Math.min(e.poison + d * 0.36, e.poisonCap)
+      }
+      if ((procs || z.basic) && z.used && st.cores) {
+        const core = (id: string) => st.cores!.includes(id)
+        const once = (id: number) => !z.used!.has(id) && z.used!.add(id)
+        const point = { x: e.x, y: e.y }
+        const echo = (element: number, scale: number, radius: number, delay = 0.25) =>
+          this.after(delay, () =>
+            this.blast(point, radius * z.r, { e: element, d: z.d * scale, k: 30, r: 1, s: [] }, false),
+          )
+        const tags = skills[k]?.tags ?? ''
+        if (core('streak') && z.basic && once(-53) && crit)
+          this.blast(this.hero, 56, { d: z.d * 0.4, e: 3, k: 30, r: 1, s: [] }, false)
+        if (core('raincall') && tags.includes('圖騰') && once(-54))
+          this.shootRadialFriendly(e, { ...z, used: undefined })
+        if (core('mourn') && e.curse > 0 && once(-55)) echo(6, 0.44, 50)
+        if (core('charcoal') && burning) e.dot = Math.max(3, e.dot)
+        if (core('molt') && z.e === 1 && e.tox > 0) e.curse = Math.max(2, e.curse)
+        if (core('bloodwell') && !z.basic && this.hero.hp <= st.hp * 0.5 && once(-56)) echo(0, 0.55, 41)
+        if (core('echo') && z.basic && once(-57) && this.hero.mp >= 6) {
+          this.hero.mp -= 6
+          echo(2, 0.75, 43)
+        }
+        if (core('fault') && (z.basic === 'hammer' || tags.includes('地裂'))) e.exposed = Math.max(0.65, e.exposed)
+        if (core('weaver') && !z.basic && crit && once(-58)) this.cds = this.cds.map((t) => Math.max(0, t - 0.16))
+        if (core('shard') && tags.includes('投射') && once(-59))
+          for (const theta of [-0.46, 0.46])
+            this.shoot(point, a + theta, 198, { k: 30, d: z.d * 0.45, e: z.e, r: 1, s: [] }, false, true)?.hit.add(
+              e,
+            )
+        if (core('gravehand') && tags.includes('召喚') && once(-60)) e.curse = Math.max(e.curse, 3)
+        if (core('squall') && z.dashed && z.basic && once(-61)) echo(2, 0.5, 38)
+        if (core('snare') && tags.includes('陷阱') && once(-62)) echo(1, 0.65, 60, 0.6)
+        if (core('aftershock') && tags.includes('範圍') && once(-63))
+          this.blast(this.hero, 50 * z.r, { d: z.d * 0.46, e: 5, k: 30, r: 1, s: [] }, false)
+        if (core('quake') && (z.heavy || z.basic === 'hammer' || skills[k]?.tags.includes('地裂')) && once(-51))
+          echo(5, 0.58, 54)
+        if (core('thaw') && z.e === 1 && chilled) {
+          if (e.kind === 6 || e.elite) e.shock = 1.2
+          else e.root = Math.max(e.root, 0.8)
+        }
+        if (core('wildfire') && z.e === 0 && e.dot > 0 && once(-52))
+          for (const t of this.grid
+            .near(e, 74)
+            .filter((t) => t !== e && t.hp > 0 && this.line(e, dir(e, t), dist(e, t)) >= dist(e, t) - 4)
+            .slice(0, 3)) {
+            if (t.dps < e.dps * 0.7) {
+              t.burnSource = z
+              t.dps = e.dps * 0.7
+              t.dot = Math.max(t.dot, e.dot)
+            }
+          }
       }
       if (z.basic && e.kind !== 6 && st.rules?.includes('bell')) e.root = Math.max(e.root, 0.85)
       if (z.basic && !z.used?.has(-1)) {
@@ -473,7 +541,7 @@ export class Combat {
         (e.kind === 6 ? 0.08 : e.elite ? (this.region === 0 && k === 3 ? 0.94 : 0.42) : 1)
       e.vx = Math.cos(a) * push
       e.vy = Math.sin(a) * push
-      if (s.includes(12) && e.kind !== 6) {
+      if ((s.includes(12) || (z.basic && st.cores?.includes('undertow'))) && e.kind !== 6) {
         e.vx = (this.hero.x - e.x) * 1.7
         e.vy = (this.hero.y - e.y) * 1.7
       }
@@ -569,10 +637,11 @@ export class Combat {
           this.after(0.52, () => this.blast(mark, 36 * z.r, { ...z, d: z.d * 0.61 }, false))
         }
 
-        if (s.includes(2) || k === 2) {
+        const relays = z.e === 2 && st.cores?.includes('relay') ? 2 : 0
+        if (s.includes(2) || k === 2 || relays) {
           let last = e
           const seen = new Set([e])
-          for (let j = 0; j < (s.includes(2) ? 2 : 0) + (k === 2 ? 1 : 0); j++) {
+          for (let j = 0; j < (s.includes(2) ? 2 : 0) + (k === 2 ? 1 : 0) + relays; j++) {
             const n = this.grid
               .near(last, 77)
               .find((t) => !seen.has(t) && this.line(last, dir(last, t), dist(last, t)) >= dist(last, t) - 4)
@@ -628,6 +697,7 @@ export class Combat {
     s.enemy = enemy
     s.split = split
     s.pierce = (z.k === 27 ? 5 : z.k === 4 ? 1 : 0) + (z.s.includes(1) ? 3 : 0)
+    if (!enemy && this.stats.cores?.includes('piercer') && skills[z.k]?.tags.includes('投射')) s.pierce += 2
     this.shots.push(s)
     return s
   }
@@ -767,6 +837,8 @@ export class Combat {
       g.life = 8 * time
       g.src = z
       this.ghosts.push(g)
+      if (this.stats.cores?.includes('lantern'))
+        this.blast(g, 57, { d: z.d * 0.85, k: 30, s: [], r: 1, e: 1 }, false)
       if (this.ghosts.length > (this.stats.rules?.includes('host') ? 4 : 3)) {
         const weakest = this.ghosts.reduce((a, b) => (a.src!.d * a.life <= b.src!.d * b.life ? a : b))
         this.ghosts.splice(this.ghosts.indexOf(weakest), 1)
@@ -876,6 +948,8 @@ export class Combat {
       g.wait = 0.12
       if (this.ghosts.length >= (this.stats.rules?.includes('host') ? 4 : 3)) this.ghosts.shift()
       this.ghosts.push(g)
+      if (this.stats.cores?.includes('lantern'))
+        this.blast(g, 57, { d: z.d * 0.85, k: 30, s: [], r: 1, e: 1 }, false)
       this.fx.put('spin', g.x, g.y - 12, a, 24, e, 0.35)
     }
     if (k === 18) {
@@ -1359,6 +1433,14 @@ export class Combat {
       this.inv = 0.31
       this.starTime = 1
       this.dashCd = (stats.gift === 4 ? 0.616 : 0.88) * (1 - Math.min(0.55, stats.bonus?.roll ?? 0))
+      if (stats.cores?.includes('snowdrift')) {
+        this.dashCd *= 1.2
+        this.blast(h, 56, { d: 18 * stats.damage, k: 30, e: 1, r: 1, s: [] }, false)
+      }
+      if (stats.cores?.includes('pilgrim') && this.contract !== 1 && h.mp >= 9 && h.hp < stats.hp) {
+        h.mp -= 9
+        h.hp = Math.min(stats.hp, h.hp + 5)
+      }
       this.lock = 0.16
       this.sound('dash')
     }
@@ -1440,6 +1522,10 @@ export class Combat {
           if (!basic) {
             this.cds[input.action] = cooldown(b, stats)
             h.mp -= paid
+            if (stats.cores?.includes('bloodwell') && h.hp > stats.hp / 2 && h.hp > 4) {
+              h.hp -= 4
+              h.mp = Math.min(stats.mp, h.mp + 5)
+            }
           }
           this.sound(basic ? (heavy ? 'cleave' : profile.sound) : (sound[k] ?? 'rune' + k))
           const swing = ++this.swing
@@ -1486,7 +1572,10 @@ export class Combat {
         g.y += step * Math.sin(g.a)
       } else if (n && g.wait <= 0) {
         g.set('attack', 0.24)
-        g.wait = (z.k === 17 ? 0.8 : 0.64) * (z.s.includes(37) ? 0.7 : 1)
+        g.wait =
+          ((z.k === 17 ? 0.8 : 0.64) /
+            (stats.cores?.includes('heir') ? Math.max(1, Math.min(1.6, stats.haste)) : 1)) *
+          (z.s.includes(37) ? 0.7 : 1)
         if (z.k === 17) {
           this.shoot(g, g.a, 248, z)
           this.fx.put('ring', g.x, g.y - 9, 0, 13, 6, 0.22)

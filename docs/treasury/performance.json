@@ -1,0 +1,124 @@
+[
+  {
+    "look": -1,
+    "skill": 0,
+    "width": 390,
+    "height": 844,
+    "buffer": [
+      728,
+      831
+    ],
+    "enemies": 9,
+    "frames": 245,
+    "seconds": 4.08,
+    "damage": 568.7441936640815,
+    "fps": 59.8,
+    "intervalP95": 16.7,
+    "loopMsP95": 1.6
+  },
+  {
+    "look": -1,
+    "skill": 0,
+    "width": 844,
+    "height": 390,
+    "buffer": [
+      1178,
+      544
+    ],
+    "enemies": 10,
+    "frames": 246,
+    "seconds": 4.1,
+    "damage": 335.72364540000007,
+    "fps": 60,
+    "intervalP95": 16.7,
+    "loopMsP95": 1.4
+  },
+  {
+    "look": 1,
+    "cores": [
+      "shard",
+      "piercer",
+      "aftershock"
+    ],
+    "skill": 0,
+    "width": 390,
+    "height": 844,
+    "buffer": [
+      728,
+      831
+    ],
+    "enemies": 10,
+    "frames": 246,
+    "seconds": 4.08,
+    "damage": 821.0192213313088,
+    "fps": 60,
+    "intervalP95": 16.7,
+    "loopMsP95": 1.6
+  },
+  {
+    "look": 1,
+    "cores": [
+      "shard",
+      "piercer",
+      "aftershock"
+    ],
+    "skill": 0,
+    "width": 844,
+    "height": 390,
+    "buffer": [
+      1178,
+      544
+    ],
+    "enemies": 11,
+    "frames": 246,
+    "seconds": 4.1,
+    "damage": 691.0137623587156,
+    "fps": 60,
+    "intervalP95": 16.8,
+    "loopMsP95": 1.7
+  },
+  {
+    "look": 2,
+    "cores": [
+      "relay",
+      "wildfire",
+      "aftershock"
+    ],
+    "skill": 2,
+    "width": 390,
+    "height": 844,
+    "buffer": [
+      728,
+      831
+    ],
+    "enemies": 9,
+    "frames": 246,
+    "seconds": 3.75,
+    "damage": 982.7648160000001,
+    "fps": 60,
+    "intervalP95": 16.7,
+    "loopMsP95": 1.7
+  },
+  {
+    "look": 2,
+    "cores": [
+      "relay",
+      "wildfire",
+      "aftershock"
+    ],
+    "skill": 2,
+    "width": 844,
+    "height": 390,
+    "buffer": [
+      1178,
+      544
+    ],
+    "enemies": 11,
+    "frames": 246,
+    "seconds": 4.1,
+    "damage": 894.9684437760001,
+    "fps": 60,
+    "intervalP95": 16.7,
+    "loopMsP95": 1.5
+  }
+]

@@ -1,3 +1,4 @@
+import { byId } from './regalia'
 import {
   Combat,
   skills,
@@ -141,7 +142,12 @@ export function numbers({ build: b, stats: st, low }: Example) {
     19: 0.5,
     25: 0.65,
   }
-  if (interval[k]) put('間隔 秒', interval[k] * (s.includes(37) ? 0.7 : 1))
+  if (interval[k])
+    put(
+      '間隔 秒',
+      (interval[k] * (s.includes(37) ? 0.7 : 1)) /
+        ((k === 6 || k === 17) && st.cores?.includes('heir') ? Math.max(1, Math.min(1.6, st.haste)) : 1),
+    )
   if (skills[k].tags.includes('投射')) {
     put('正向／環射', missiles(k, s, st) + ' 枚')
     put(
@@ -150,7 +156,10 @@ export function numbers({ build: b, stats: st, low }: Example) {
         (s.includes(9) ? 1.32 : 1) *
         (s.includes(16) ? 0.85 : 1),
     )
-    put('穿透', (k === 27 ? 5 : k === 4 ? 1 : 0) + (s.includes(1) ? 3 : 0))
+    put(
+      '穿透',
+      (k === 27 ? 5 : k === 4 ? 1 : 0) + (s.includes(1) ? 3 : 0) + (st.cores?.includes('piercer') ? 2 : 0),
+    )
   }
   if (k === 6 || k === 17) put('追擊速度', s.includes(9) ? 171 : 117)
   if (k === 12) {
@@ -165,7 +174,12 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if ([13, 19, 20, 25].includes(k)) put('放置距離', 61)
   if (k === 15) put('施術距離', 66)
   if (k === 23) put('收割回復', 3)
-  if (k === 2 || s.includes(2)) put('跳躍衰減', '×75%')
+  const jumps = (k === 2 ? 1 : 0) + (s.includes(2) ? 2 : 0) + (e === 2 && st.cores?.includes('relay') ? 2 : 0)
+  if (jumps) {
+    put('跳躍衰減', '×75%')
+    put('跳躍次數', jumps)
+  }
+  if (st.cores?.includes('bloodwell') && !low) put('施法後', '生命 −4，能量 +5')
   if (skills[k].tags.includes('投射')) put('齊射再中', k === 4 ? '45%' : '23%')
   if (k === 15 || k === 22) put('詛咒承傷', '+28%')
   if (k === 23) put('收割加成', '最多 200%')
@@ -258,6 +272,7 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
     (pair[1].low ? '低血量試演。' : '') +
     (full.tax ? '契約能耗 ×1.25。' : '') +
     free +
+    (pair[1].stats.cores ?? []).map((id) => '<br>' + byId.get(id)!.name + ' · ' + byId.get(id)!.desc).join('') +
     (full.source ? '傳奇 · ' + full.source : '') +
     '</p><p>試演上方顯示生命、能量及剩餘冷卻。距離以遊戲座標計。</p>' +
     details +

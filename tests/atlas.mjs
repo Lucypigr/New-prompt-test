@@ -84,7 +84,7 @@ try {
     board.innerHTML +=
       '<h2>新兵器　／　裝備・行囊・普攻</h2><section style="grid-template-columns:repeat(5,1fr)">' +
       bases[0]
-        .slice(2)
+        .slice(2, 12)
         .map((b) => '<div>' + [0, 16, 32].map((i) => img(b.art + i)).join('') + '<br>' + b.name + '</div>')
         .join('') +
       '</section><h2>鍛造通貨</h2><section style="grid-template-columns:repeat(7,1fr)">' +

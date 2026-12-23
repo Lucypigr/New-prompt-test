@@ -1,0 +1,176 @@
+#dealer {
+  position: fixed;
+  inset: max(5px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(5px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  margin: auto;
+  max-width: 960px;
+  max-height: 580px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(145deg, #162737, #090e1b 76%);
+  box-shadow:
+    0 0 0 100vmax #030513da,
+    inset 0 0 24px #0007;
+  border: 1px solid #a8895d;
+  color: #eee0c8;
+  font: clamp(12px, 1.75vw, 16px) / 1.5 system-ui;
+  text-align: left;
+  touch-action: pan-y;
+  padding: 6px;
+  & header,
+  & nav,
+  & .product {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  & header {
+    justify-content: space-between;
+    color: #ffd791;
+    font-weight: bold;
+  }
+  & header img {
+    width: 35px;
+    image-rendering: pixelated;
+  }
+  & nav {
+    margin: 2px 0;
+  }
+  & button {
+    font: inherit;
+    flex: 1;
+    white-space: nowrap;
+    min-width: 0;
+    padding: 0.34em 0.38em;
+    border: 1px solid transparent;
+    color: #d6d9dd;
+    background: #23344a66;
+    border-radius: 2px;
+    height: auto;
+    width: auto;
+  }
+  & header button {
+    flex: auto;
+  }
+  & #leaveShop {
+    flex: none;
+  }
+  & .lit {
+    background: linear-gradient(#49362888, #94643255);
+    color: #ffeaba;
+    border-color: #ce9c55;
+  }
+  & button:disabled {
+    opacity: 0.65;
+  }
+  & .booth {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 56% 1fr;
+    min-height: 0;
+  }
+  & section,
+  & aside {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 4px;
+    min-width: 0;
+  }
+  & aside {
+    background: #04091775;
+    padding: 6px 9px;
+  }
+  & small {
+    font-size: 0.88em;
+    color: #c1ac90;
+    display: block;
+  }
+  & .lots,
+  & .details {
+    flex: 1;
+    overflow: auto;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+  & .lots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(138px, 48%), 1fr));
+    align-content: start;
+    grid-auto-rows: minmax(4em, auto);
+    gap: 3px;
+    margin-top: 5px;
+  }
+  & .lots button {
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+    touch-action: pan-y;
+    padding: 3px;
+  }
+  & .lots span {
+    white-space: normal;
+    line-height: 1.22;
+  }
+  & .art {
+    width: 3em;
+    height: 3em;
+  }
+  & .product .art {
+    width: 4em;
+    height: 4em;
+  }
+  & .details {
+    color: #c3c9d2;
+  }
+  & p,
+  & h4 {
+    margin: 0.4em 0;
+  }
+  & .loss {
+    color: #fc9887;
+  }
+  & .gain,
+  & output {
+    color: #83e6c8;
+  }
+  & strong {
+    color: #f5d28f;
+  }
+  & .chain {
+    display: none;
+  }
+  & #purchase {
+    min-height: 34px;
+  }
+}
+@media (orientation: portrait) {
+  #dealer {
+    max-height: none;
+    font-size: 13px;
+    & header img {
+      display: none;
+    }
+    & header {
+      flex-wrap: wrap;
+    }
+    & header nav {
+      order: 3;
+      width: 100%;
+    }
+    & .booth {
+      grid-template-columns: 1fr;
+      grid-template-rows: 56% 44%;
+    }
+    & .product .art {
+      width: 3em;
+      height: 3em;
+    }
+    & button {
+      padding: 5px 2px;
+    }
+  }
+}

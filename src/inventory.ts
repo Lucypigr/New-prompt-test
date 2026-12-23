@@ -1,3 +1,4 @@
+import { pact, prize } from './regalia'
 import { combine, legal, balance, emptyBook, regions, type Ledger, type Boon } from './rifts'
 import { origins, valid, effects, points } from './stars'
 import { activeIds, supportIds } from './codex'
@@ -237,6 +238,30 @@ export class Inventory {
     this.reserve.unshift(...stones)
     this.returns = stones.length + ' 顆寶石退回暫存' + (keys.length ? ' · 已解除 ' + keys.join('、') : '')
   }
+  clears = 0
+  sold: string[] = []
+  get voyage() {
+    return this.clears + Object.values(this.ledger).reduce((n, b) => n + b.wins, 0)
+  }
+  get stage() {
+    const rank = this.depth - 1 + Object.values(this.ledger).filter((b) => b.wins).length
+    return rank >= 4 ? 3 : rank >= 2 ? 2 : rank >= 1 ? 1 : 0
+  }
+  reward(zone: number, depth: number) {
+    const s = prize(zone, depth)
+    if (!s || this.failed || this.readOnly) return ''
+    const item = generate(depth, 2, s.slot, this.builds, { seal: s.id })
+    const pos = first(this.bag, item),
+      dest = pos < 0 ? this.reserve : this.bag
+    item.pos = pos
+    dest.unshift(item)
+    this.save()
+    if (this.failed) {
+      dest.shift()
+      return '傳奇儲存失敗'
+    }
+    return '◆ ' + s.name + (pos < 0 ? ' · 已入暫存' : ' · 已入袋')
+  }
   wallet: number[] = seals.map(() => 0)
   collect(n: number) {
     if (this.readOnly || !Number.isInteger(n) || !seals[n] || this.wallet[n] >= Number.MAX_SAFE_INTEGER)
@@ -335,6 +360,17 @@ export class Inventory {
               data.wallet.every((n: number) => Number.isSafeInteger(n) && n >= 0),
           )
           data.wallet.forEach((n: number, i: number) => (this.wallet[i] = n))
+        }
+        if (data.market) {
+          const { clears, sold } = data.market
+          check(
+            Number.isSafeInteger(clears) &&
+              clears >= 0 &&
+              Array.isArray(sold) &&
+              sold.every((id: unknown) => typeof id === 'string'),
+          )
+          this.clears = clears
+          this.sold = sold
         }
         if (data.hall) {
           check(
@@ -479,7 +515,17 @@ export class Inventory {
       check(Number.isInteger(it.slot) && Array.isArray(it.sockets))
       check(it.legend === undefined || (Number.isInteger(it.legend) && legends[it.legend] && it.rarity === 3))
       check(it.relic === undefined || (Number.isInteger(it.relic) && it.relic >= 1 && it.relic <= 4))
-      validMods(it.mods, it.legend === undefined ? [] : legends[it.legend].mods)
+      const mark = pact(it)
+      if (it.seal !== undefined)
+        check(
+          mark &&
+            it.rarity === 3 &&
+            it.legend === undefined &&
+            !it.legacy &&
+            mark.base === it.code &&
+            mark.slot === it.slot,
+        )
+      validMods(it.mods, mark ? [mark.price] : it.legend === undefined ? [] : legends[it.legend].mods)
       check(
         it.sockets.length <= ([6, 4, 6, 4, 4, 0, 0][it.slot] ?? 0) &&
           Array.isArray(it.affixes) &&
@@ -518,13 +564,16 @@ export class Inventory {
       }
       for (const side of ['前', '後'])
         check(it.affixes.filter((a) => a.side === side).length <= [0, 1, 3, 3][it.rarity])
-      const base = bases[it.slot]?.find((b) => b.name === it.base)
+      const base = bases[it.slot]?.find((b) => (it.code ? b.code === it.code : b.name === it.base))
+      if (it.code && base) it.base = base.name
+      check(base?.code === it.code)
       if ((it.legend ?? 0) >= 3) check(!it.legacy && it.slot === 0 && base?.unique === it.legend)
       if (base && !it.legacy) {
         const expected = [
           base.mod,
           ...it.affixes.map((a) => [a.key, a.value]),
           ...(it.legend === undefined ? [] : legends[it.legend].mods),
+          ...(mark ? [mark.price] : []),
         ]
         check(JSON.stringify(it.mods) === JSON.stringify(expected) && it.sockets.length <= socketLimit(it))
       } else if (!it.legacy) check(!it.mods.length && !it.affixes.length && it.legend === undefined)
@@ -565,6 +614,7 @@ export class Inventory {
       if (this.storage!.getItem(target) !== this.previous) throw Error('存檔已更新')
       const raw = JSON.stringify({
         version: 2,
+        ...(this.sold.length || this.clears ? { market: { clears: this.clears, sold: this.sold } } : {}),
         ...(this.migration ? { silkNotice: this.migration } : {}),
         ...(Object.keys(this.ledger).length ? { rifts: this.ledger } : {}),
         ...(this.origin >= 0 ? { origin: origins[this.origin].id, path: this.path } : {}),
@@ -607,6 +657,34 @@ export class Inventory {
   }
   relic(depth: number) {
     return relic(this.roll(depth, 2, true), depth)
+  }
+  purchase(it: Item, cost: number, lot?: string) {
+    if (
+      this.readOnly ||
+      this.failed ||
+      !Number.isSafeInteger(cost) ||
+      cost <= 0 ||
+      (lot && this.sold.includes(lot))
+    )
+      return '交易無效'
+    if (this.embers < cost) return '餘燼不足'
+    const pos = first(this.bag, it)
+    if (pos < 0) return '背包空間不足'
+    const prior = this.sold
+    if (lot) this.sold = [...prior.filter((k) => k.startsWith(this.voyage + '/')), lot]
+    it.pos = pos
+    this.bag.unshift(it)
+    this.embers -= cost
+    try {
+      this.verify()
+      this.save()
+      if (!this.failed) return ''
+    } catch {}
+    this.bag.shift()
+    it.pos = -1
+    this.embers += cost
+    this.sold = prior
+    return '交易失敗，未扣款'
   }
   take(it: Item) {
     const pos = first(this.bag, it)

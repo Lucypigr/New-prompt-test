@@ -41,7 +41,13 @@ try {
     const ctx = c.getContext('2d', { willReadFrequently: true })
     const set = (n) =>
       Array.from({ length: 5 }, (_, slot) =>
-        n ? { slot, base: bases[slot][(n - 1) % bases[slot].length].name } : null,
+        n
+          ? {
+              slot,
+              base: bases[slot][(n - 1) % bases[slot].length].name,
+              code: bases[slot][(n - 1) % bases[slot].length].code,
+            }
+          : null,
       )
     const states = ['idle', 'run', 'wind', 'attack', 'dash', 'hurt', 'dead', 'cast']
     const render = (gear, j = 0, state = 'idle', s = 0) => {
@@ -136,7 +142,7 @@ try {
   })
   console.log(report)
   assert.equal(report.variants, 243)
-  assert.equal(report.frames, 4992)
+  assert.equal(report.frames, 6912)
   assert.ok(Math.min(...report.reach) > 22)
   writeFileSync('docs/stars/check.json', JSON.stringify(report, null, 2) + '\n')
 } finally {

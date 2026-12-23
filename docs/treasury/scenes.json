@@ -1,0 +1,56 @@
+[
+  {
+    "seal": "relay",
+    "on": false,
+    "damage": 370.8672,
+    "role": 3,
+    "skill": 2,
+    "cores": []
+  },
+  {
+    "seal": "relay",
+    "on": true,
+    "damage": 468.05478719999996,
+    "role": 3,
+    "skill": 2,
+    "cores": [
+      "relay"
+    ]
+  },
+  {
+    "seal": "quake",
+    "on": false,
+    "damage": 613.7681568000003,
+    "role": 0,
+    "skill": 5,
+    "cores": []
+  },
+  {
+    "seal": "quake",
+    "on": true,
+    "damage": 217.558,
+    "role": 0,
+    "skill": 5,
+    "cores": [
+      "quake"
+    ]
+  },
+  {
+    "seal": "lantern",
+    "on": false,
+    "damage": 121.19492,
+    "role": 4,
+    "skill": 6,
+    "cores": []
+  },
+  {
+    "seal": "lantern",
+    "on": true,
+    "damage": 112.7112756,
+    "role": 4,
+    "skill": 6,
+    "cores": [
+      "lantern"
+    ]
+  }
+]

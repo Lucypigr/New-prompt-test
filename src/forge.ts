@@ -1,3 +1,4 @@
+import { pact } from './regalia'
 import { activeIndex, supportIndex } from './codex'
 import { compatible } from './combat'
 import { socketCap, bases, legends, rules, rollAffix, validateSockets, flat, type Item, type Mod } from './items'
@@ -183,6 +184,7 @@ export function craft(it: Item, n: number): Item | undefined {
     base.mod,
     ...next.affixes.map((a) => [a.key, a.value] as Mod),
     ...(it.legend === undefined ? [] : legends[it.legend].mods),
+    ...(it.seal ? [pact(it)!.price] : []),
   ]
   if (JSON.stringify(next.affixes) === JSON.stringify(it.affixes) && next.rarity === it.rarity && n < 5) return
   return next
