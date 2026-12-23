@@ -1,0 +1,327 @@
+{
+  "initial": 731627,
+  "rollsPerRow": 50000,
+  "seals": [
+    "月砂",
+    "赤銅",
+    "星針",
+    "蝕鹽",
+    "幽墨",
+    "潮鑽",
+    "金縷"
+  ],
+  "byBase": {
+    "暮鋼長劍": {
+      "rolls": 12289,
+      "unique": 0,
+      "bySource": {
+        "normal": 0,
+        "elite": 0,
+        "relic": 0
+      }
+    },
+    "迴聲法杖": {
+      "rolls": 12515,
+      "unique": 0,
+      "bySource": {
+        "normal": 0,
+        "elite": 0,
+        "relic": 0
+      }
+    },
+    "幽棘匕首": {
+      "legendary": "蛇后遺齒",
+      "rolls": 12491,
+      "unique": 3612,
+      "bySource": {
+        "normal": 115,
+        "elite": 586,
+        "relic": 2911
+      }
+    },
+    "燼牙戰斧": {
+      "legendary": "斷王遺恨",
+      "rolls": 12474,
+      "unique": 3602,
+      "bySource": {
+        "normal": 119,
+        "elite": 582,
+        "relic": 2901
+      }
+    },
+    "鐵誓重錘": {
+      "legendary": "沉鐘",
+      "rolls": 12538,
+      "unique": 3576,
+      "bySource": {
+        "normal": 100,
+        "elite": 597,
+        "relic": 2879
+      }
+    },
+    "霜棱槍": {
+      "legendary": "逐雷者",
+      "rolls": 12434,
+      "unique": 3594,
+      "bySource": {
+        "normal": 109,
+        "elite": 590,
+        "relic": 2895
+      }
+    },
+    "月杉弓": {
+      "legendary": "遠星弦",
+      "rolls": 12551,
+      "unique": 3685,
+      "bySource": {
+        "normal": 110,
+        "elite": 591,
+        "relic": 2984
+      }
+    },
+    "焰心短杖": {
+      "legendary": "燈下孿生",
+      "rolls": 12469,
+      "unique": 3696,
+      "bySource": {
+        "normal": 107,
+        "elite": 598,
+        "relic": 2991
+      }
+    },
+    "白鋼巨劍": {
+      "legendary": "冬葬",
+      "rolls": 12467,
+      "unique": 3462,
+      "bySource": {
+        "normal": 101,
+        "elite": 570,
+        "relic": 2791
+      }
+    },
+    "暮鴉鐮": {
+      "legendary": "渡夜人",
+      "rolls": 12743,
+      "unique": 3708,
+      "bySource": {
+        "normal": 112,
+        "elite": 606,
+        "relic": 2990
+      }
+    },
+    "獄機弩": {
+      "legendary": "碎鏡",
+      "rolls": 12437,
+      "unique": 3577,
+      "bySource": {
+        "normal": 113,
+        "elite": 596,
+        "relic": 2868
+      }
+    },
+    "金翎戟": {
+      "legendary": "群靈旗",
+      "rolls": 12399,
+      "unique": 3604,
+      "bySource": {
+        "normal": 106,
+        "elite": 601,
+        "relic": 2897
+      }
+    }
+  },
+  "rows": [
+    {
+      "floor": 1,
+      "source": "normal",
+      "weapons": 12591,
+      "legendaryWeapons": 328,
+      "exclusive": 279,
+      "eligible": [
+        8526,
+        9472,
+        4986,
+        8198,
+        8198,
+        9099,
+        1995
+      ]
+    },
+    {
+      "floor": 1,
+      "source": "elite",
+      "weapons": 12414,
+      "legendaryWeapons": 1758,
+      "exclusive": 1445,
+      "eligible": [
+        12414,
+        3406,
+        7501,
+        10656,
+        10656,
+        6214,
+        3850
+      ]
+    },
+    {
+      "floor": 1,
+      "source": "relic",
+      "weapons": 12476,
+      "legendaryWeapons": 8740,
+      "exclusive": 7257,
+      "eligible": [
+        12476,
+        0,
+        0,
+        0,
+        0,
+        6605,
+        1855
+      ]
+    },
+    {
+      "floor": 2,
+      "source": "normal",
+      "weapons": 12239,
+      "legendaryWeapons": 323,
+      "exclusive": 277,
+      "eligible": [
+        8241,
+        9196,
+        4806,
+        7918,
+        7918,
+        9473,
+        2786
+      ]
+    },
+    {
+      "floor": 2,
+      "source": "elite",
+      "weapons": 12494,
+      "legendaryWeapons": 1771,
+      "exclusive": 1454,
+      "eligible": [
+        12484,
+        3549,
+        7502,
+        10723,
+        10723,
+        6908,
+        4498
+      ]
+    },
+    {
+      "floor": 2,
+      "source": "relic",
+      "weapons": 12638,
+      "legendaryWeapons": 8774,
+      "exclusive": 7290,
+      "eligible": [
+        12638,
+        0,
+        0,
+        0,
+        0,
+        7136,
+        2556
+      ]
+    },
+    {
+      "floor": 3,
+      "source": "normal",
+      "weapons": 12430,
+      "legendaryWeapons": 322,
+      "exclusive": 263,
+      "eligible": [
+        8390,
+        9331,
+        4825,
+        8110,
+        8110,
+        9724,
+        3051
+      ]
+    },
+    {
+      "floor": 3,
+      "source": "elite",
+      "weapons": 12409,
+      "legendaryWeapons": 1790,
+      "exclusive": 1509,
+      "eligible": [
+        12373,
+        3534,
+        7366,
+        10619,
+        10619,
+        7048,
+        4642
+      ]
+    },
+    {
+      "floor": 3,
+      "source": "relic",
+      "weapons": 12475,
+      "legendaryWeapons": 8660,
+      "exclusive": 7191,
+      "eligible": [
+        12475,
+        0,
+        0,
+        0,
+        0,
+        6962,
+        2652
+      ]
+    },
+    {
+      "floor": 4,
+      "source": "normal",
+      "weapons": 12509,
+      "legendaryWeapons": 327,
+      "exclusive": 273,
+      "eligible": [
+        8398,
+        9458,
+        4924,
+        8122,
+        8122,
+        9725,
+        3120
+      ]
+    },
+    {
+      "floor": 4,
+      "source": "elite",
+      "weapons": 12566,
+      "legendaryWeapons": 1791,
+      "exclusive": 1509,
+      "eligible": [
+        12542,
+        3488,
+        7627,
+        10775,
+        10775,
+        7140,
+        4679
+      ]
+    },
+    {
+      "floor": 4,
+      "source": "relic",
+      "weapons": 12566,
+      "legendaryWeapons": 8787,
+      "exclusive": 7369,
+      "eligible": [
+        12566,
+        0,
+        0,
+        0,
+        0,
+        7044,
+        2618
+      ]
+    }
+  ]
+}
