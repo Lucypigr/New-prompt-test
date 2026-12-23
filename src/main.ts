@@ -120,7 +120,8 @@ function say(s: string) {
   notice = 2
 }
 function clear() {
-  dragAim = NaN
+  dragAim = queuedAim = NaN
+  pointers.clear()
   joystick = -1
   keys.clear()
   held.clear()
@@ -153,8 +154,8 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
   }
   if (elite || boss || Math.random() < 0.064) drop(x, y, boss ? 2 : elite ? 1 : 0)
 }
-function drop(x: number, y: number, q: number) {
-  const item = gear.roll(depth, q)
+function drop(x: number, y: number, q: number, chest = false) {
+  const item = gear.roll(depth, q, chest)
   room.items.push({ x, y, item })
   if (item.rarity > 1) sound('loot')
 }
@@ -279,7 +280,7 @@ function pause() {
   if (paused || gear.opened || dead) return
   menu(
     '深淵靜止',
-    '淨化六座廳室，再沿金色箭頭前往王座。\n長按連續施放，揮劍命中恢復能量。\n' +
+    '淨化六座廳室，再沿金色箭頭前往王座。\n長按連發，揮劍回能。連中兩劍後金光亮起，第三劍重斬。\n' +
       (touch ? '左側移動，右側拖曳瞄準。點按自動選敵。' : '左鍵揮劍　Q E R 技能　F 拾取　I 裝備　G 寶石') +
       '\n角色、裝備與解鎖層數自動儲存。回營會重置本層。',
     [
@@ -337,7 +338,7 @@ function contextual() {
   else if (room.cleared && room.chest && nearest(cx, cy) < 55)
     action('開啟寶箱', () => {
       room.chest = false
-      drop(cx, cy, 1)
+      drop(cx, cy, 1, true)
       heal(25, 25)
       sound('chest')
     })
@@ -386,19 +387,23 @@ function update(dt: number) {
   let x = stickX + key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft'),
     y = stickY + key('KeyS', 'ArrowDown') - key('KeyW', 'ArrowUp')
   const len = Math.max(1, Math.hypot(x, y))
-  const aim = Number.isFinite(dragAim)
-    ? dragAim
-    : mouse
-      ? Math.atan2(cameraY + mouseY - h.y + 10, cameraX + mouseX - h.x)
-      : NaN
+  for (const [id, p] of pointers) if (!held.has(id) && performance.now() >= p.ready) hold(id, p.action)
+  const lastKey = Array.from(held.keys()).at(-1)
+  dragAim = pointers.get(lastKey ?? '')?.aim ?? NaN
+  const aim =
+    buffer > 0 && Number.isFinite(queuedAim)
+      ? queuedAim
+      : Number.isFinite(dragAim)
+        ? dragAim
+        : mouse
+          ? Math.atan2(cameraY + mouseY - h.y + 10, cameraX + mouseX - h.x)
+          : NaN
   const heldAction = Array.from(held.values()).at(-1) ?? -2
   const action = buffer > 0 ? queued : heldAction
-  const was = h.mode,
-    old = h.mp
   combat.update(dt, { x: x / len, y: y / len, aim, action, dash }, stats, gear.builds)
   dash = false
   buffer -= dt
-  if (h.mp < old || (h.mode === 'attack' && was !== 'attack')) buffer = 0
+  if (combat.accepted) buffer = 0
   if (h.hp <= 0) {
     dead += dt
     if (dead > 0.86)
@@ -436,7 +441,7 @@ function update(dt: number) {
     } else if (wave >= waveCount()) finish()
     else {
       wait = 1.45
-      heal(12, 18)
+      heal(Math.max(5, 14 - depth * 2), 18)
       say(wave === 1 ? '第二波將至' : '精英援軍　·　最後一波')
     }
   }
@@ -453,6 +458,9 @@ function update(dt: number) {
   }
 }
 const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
+const pointers = new Map<string, { id: number; action: number; ready: number; aim: number }>()
+let queuedAim = NaN,
+  queuedId = ''
 let dragAim = NaN,
   joystick = -1
 const knob = $('stick').firstElementChild as HTMLElement
@@ -461,7 +469,9 @@ function hold(id: string, action: number) {
   if (action >= 0 && hero().mp < cost(gear.builds[action])) say('能量不足　·　揮劍命中回能')
   held.set(id, action)
   queued = action
-  buffer = 0.21
+  queuedAim = pointers.get(id)?.aim ?? NaN
+  queuedId = id
+  buffer = 0.25
 }
 window.addEventListener('pointerdown', unlock, { passive: true })
 window.addEventListener('keydown', (e) => {
@@ -523,6 +533,11 @@ function moveStick(e: PointerEvent) {
     dx = e.clientX - b.x - b.width / 2,
     dy = e.clientY - b.y - b.height / 2,
     d = Math.max(b.width * 0.28, Math.hypot(dx, dy))
+  if (Math.hypot(dx, dy) < b.width * 0.05) {
+    stickX = stickY = 0
+    knob.style.transform = ''
+    return
+  }
   stickX = dx / d
   stickY = dy / d
   knob.style.transform = 'translate(' + stickX * 65 + '%,' + stickY * 65 + '%)'
@@ -543,16 +558,34 @@ stick.onlostpointercapture = () => {
     sx = e.clientX
     sy = e.clientY
     b.classList.add('on')
-    if (i === 4) dash = true
-    else hold(code, i - 1)
+    if (i === 4) {
+      dash = true
+      return
+    }
+    const directional = i > 0 && [0, 2, 4, 5, 7].includes(gear.builds[i - 1].skill)
+    const delay = e.pointerType === 'touch' && directional ? 105 : 0
+    pointers.set(code, { action: i - 1, id: e.pointerId, ready: performance.now() + delay, aim: NaN })
+    if (!delay) hold(code, i - 1)
   }
   b.onpointermove = (e) => {
-    if (held.has(code) && Math.hypot(e.clientY - sy, e.clientX - sx) > 12)
-      dragAim = Math.atan2(e.clientY - sy, e.clientX - sx)
+    const p = pointers.get(code)
+    if (!p || p.id !== e.pointerId || Math.hypot(e.clientY - sy, e.clientX - sx) < 10) return
+    p.aim = Math.atan2(e.clientY - sy, e.clientX - sx)
+    if (!held.has(code)) hold(code, p.action)
+    if (queuedId === code) queuedAim = p.aim
   }
-  b.onlostpointercapture = () => {
+  b.onpointerup = (e) => {
+    const p = pointers.get(code)
+    if (p?.id === e.pointerId && !held.has(code)) hold(code, p.action)
+    pointers.delete(code)
     held.delete(code)
-    dragAim = NaN
+  }
+  b.onlostpointercapture = (e) => {
+    const p = pointers.get(code)
+    if (p && p.id !== e.pointerId) return
+    if (p && queuedId === code) buffer = 0
+    pointers.delete(code)
+    held.delete(code)
     b.classList.remove('on')
   }
 })
@@ -634,7 +667,7 @@ function hud() {
   const crowd = [h, ...combat.enemies]
   $('commands').style.opacity =
     touch && crowd.some((e) => e.x - cameraX > canvas.width * 0.74 && e.y - cameraY > canvas.height * 0.52)
-      ? '.44'
+      ? '.73'
       : '1'
   $('stick').style.opacity = crowd.some(
     (e) => e.x - cameraX < canvas.width * 0.22 && e.y - cameraY > canvas.height * 0.62,
@@ -673,6 +706,7 @@ function hud() {
             : '淨化 ' + cleared() + ' / 6　·　循金光前進'
           : '第 ' + Math.max(1, wave) + ' / ' + waveCount() + ' 波　·　餘敵 ' + combat.enemies.length
   }
+  $('sword').classList.toggle('charged', combat.combo === 2)
   contextual()
   show('use', !!use)
   ;[...skillButtons, $('dash')].forEach((b, i) => {
@@ -687,7 +721,7 @@ function hud() {
       }
       img.style.opacity = h.mp < cost(build) ? '.34' : '1'
     }
-    if (cd > 0) b.dataset.cd = cd.toFixed(1)
+    if (cd > 0) b.dataset.cd = (Math.ceil(cd * 10) / 10).toFixed(1)
     else delete b.dataset.cd
   })
 }
@@ -785,6 +819,29 @@ function draw() {
     c.lineTo(h.x + Math.cos(dragAim) * 110, h.y - 10 + Math.sin(dragAim) * 110)
     c.stroke()
   }
+  if (!camp && combat.enemies.length <= 2)
+    for (const e of combat.enemies) {
+      const x = e.x - cameraX,
+        y = e.y - cameraY
+      if (x >= 5 && x < w - 5 && y > 6 && y < v - 4) continue
+      const a = Math.atan2(e.y - h.y, e.x - h.x)
+      c.save()
+      c.translate(h.x + Math.cos(a) * 40, h.y - 8 + Math.sin(a) * 40)
+      c.rotate(a)
+      c.beginPath()
+      c.moveTo(6, 0)
+      c.lineTo(-4, -5)
+      c.lineTo(-2, 0)
+      c.lineTo(-4, 5)
+      c.closePath()
+      c.setLineDash([])
+      c.strokeStyle = '#250b21'
+      c.lineWidth = 3
+      c.stroke()
+      c.fillStyle = '#ff715e'
+      c.fill()
+      c.restore()
+    }
   c.restore()
   const gradient = c.createLinearGradient(0, 0, 0, v)
   gradient.addColorStop(0, '#030616ce')

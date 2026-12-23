@@ -446,3 +446,14 @@ body {
 #bossHp:not([hidden]) + #toast {
   top: 24%;
 }
+#ui #tools #pause {
+  min-width: 39px;
+  min-height: 38px;
+}
+#ui #commands #sword.charged {
+  border-color: #fff4b2;
+  box-shadow:
+    0 0 11px #ffb750,
+    inset 0 0 0 3px #492541,
+    inset 0 0 0 5px #ffc868;
+}

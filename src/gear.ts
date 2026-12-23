@@ -1,4 +1,4 @@
-import { cost, skills, supports, compatible, type Stats, type Build } from './combat'
+import { directDamage, element, cost, skills, supports, compatible, type Stats, type Build } from './combat'
 import './gear.css'
 
 const slots = ['武器', '頭盔', '護甲', '手套', '鞋', '戒指', '護符']
@@ -110,7 +110,10 @@ export class Gear {
     return 12 + this.level * 6
   }
   get stats(): Stats {
-    const l = this.level - 1
+    return Gear.calculate(this.level, this.equipped)
+  }
+  private static calculate(level: number, equipped: (Item | null)[]) {
+    const l = level - 1
     const a: Stats = {
       hp: 100 + l * 8,
       mp: 100 + l * 2,
@@ -128,7 +131,7 @@ export class Gear {
       area: 1,
       projectiles: 0,
     }
-    for (const it of this.equipped) if (it) for (const [k, n] of it.mods) a[k] += n
+    for (const it of equipped) if (it) for (const [k, n] of it.mods) a[k] += n
     a.hp = Math.round(a.hp)
     a.mp = Math.round(a.mp)
     a.armor = Math.min(0.55, a.armor)
@@ -154,8 +157,9 @@ export class Gear {
     }
     this.save()
   }
-  roll(depth: number, quality: number): Item {
-    const slot = Math.floor(Math.random() * 7),
+  roll(depth: number, quality: number, chest = false): Item {
+    const empty = chest ? slots.map((_, i) => i).filter((i) => !this.equipped[i]) : []
+    const slot = empty.length ? pick(empty) : Math.floor(Math.random() * 7),
       roll = Math.random()
     const rarity =
       quality >= 2
@@ -183,7 +187,13 @@ export class Gear {
     const mods = [scale(basic[slot])]
     let name = bases[slot]
     if (rarity) {
-      const [p, k, v] = pick(prefixes)
+      const matching =
+        quality >= 2 && this.builds
+          ? prefixes.filter(([, key]) =>
+              this.builds.some((b) => ['fire', 'cold', 'shock', '', 'poison'][element(b)] === key),
+            )
+          : []
+      const [p, k, v] = pick(matching.length ? matching : prefixes)
       name = p + name
       mods.push(scale([k, v]))
     }
@@ -313,6 +323,29 @@ export class Gear {
     this.save()
     this.render()
   }
+  private itemChanges(item: Item) {
+    const current = this.stats,
+      next = Gear.calculate(
+        this.level,
+        this.equipped.map((v, i) => (i === item.slot ? item : v)),
+      )
+    const delta = (label: string, value: number, unit = '') =>
+      value
+        ? `<span class="gmod${value < 0 ? ' neg' : ''}">${label} ${value > 0 ? '+' : ''}${value}${unit}</span>`
+        : ''
+    const changes = this.builds
+      .map((b) => delta(skills[b.skill].name, +(directDamage(b, next) - directDamage(b, current)).toFixed(1)))
+      .join('')
+    const extra = (
+      ['hp', 'armor', 'crit', 'projectiles', 'area', 'haste', 'mp', 'speed', 'leech', 'regen'] as const
+    )
+      .map((k) => {
+        const flat = ['hp', 'mp', 'projectiles', 'regen'].includes(k)
+        return delta(labels[k], +((next[k] - current[k]) * (flat ? 1 : 100)).toFixed(1), flat ? '' : '%')
+      })
+      .join('')
+    return '<h4>換裝變化 · 技能按單次非暴擊計</h4>' + (changes || '<small>技能單次傷害不變</small>') + extra
+  }
   private itemInfo(it?: Item | null) {
     if (!it) return '<small>尚未裝備</small>'
     return `<strong style="color:${colors[it.rarity]}">${it.name}</strong><small>${rares[it.rarity]} ${slots[it.slot]} · 等級 ${it.level}</small><div>${it.mods.map(([k, v]) => `<span class="gmod${v < 0 ? ' neg' : ''}">${labels[k]} ${v > 0 ? '+' : ''}${display(k, v)}</span>`).join('')}</div>`
@@ -328,7 +361,7 @@ export class Gear {
     .map((k) => `<span class="gmod">${labels[k]} ${display(k, a[k])}</span>`)
     .join('')}</p></section>
   <section><h3>背包　${this.bag.length} / 48</h3>${this.bag.length >= 12 && this.bag.some((it) => it.rarity < 2) ? btn('tidy', this.cleanup ? '確定銷毀全部白、藍裝？' : '清理白、藍裝') : ''}<div class="gstash">${this.bag.map((v, i) => btn('item:' + i, `<div style="border-color:${colors[v.rarity]}">${img(v.slot + 20)}<small>${v.level}</small></div>`, this.selected === i)).join('')}</div>${this.bag.length ? '' : '<p>擊敗敵人或開啟寶箱，拾取戰利品後在此換裝。</p>'}</section>
-  <section><h3>${slots[slot]} · 比較</h3><div class="ginfo">${it ? this.itemInfo(it) : ''}<h4>已穿戴</h4>${this.itemInfo(old)}</div>
+  <section><h3>${slots[slot]} · 比較</h3><div class="ginfo">${it ? this.itemInfo(it) + this.itemChanges(it) : ''}<h4>已穿戴</h4>${this.itemInfo(old)}</div>
   <div class="gbottom">${it ? btn('drop', this.warn ? '確認銷毀' : '丟棄') + btn('equip', '穿戴', true) : old ? btn('remove', '卸下', true, this.bag.length >= 48) : ''}</div></section>`
   }
   private gems() {

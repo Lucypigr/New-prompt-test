@@ -19,10 +19,13 @@
 
 | 測試 | 結果 |
 |---|---|
-| node tests/run.mjs | [四層連跑](evidence/run-4.json)，種子 627，實際瀏覽器以合成鍵盤與指標操作，靜音並加速遊戲時鐘。每層 125.7、155.1、145.9、173.3 秒，合計 600 秒。855 次擊殺、124 次拾取、35 次換裝、等級 18，重載解鎖第五層。選裝由腳本立即完成，不能推定真人通關時間。 |
+| node tests/run.mjs | [四層連跑](evidence/run-4.json)，種子 627，實際瀏覽器以合成鍵盤與指標操作，靜音並加速遊戲時鐘。成功各層 140.8、143.7、147.5、179.6 秒，合計 611.6 秒、759 次擊殺，不計第四層首次陣亡的那輪。包含重試共記錄 136 次拾取操作、33 次換裝操作、等級 19，重載解鎖第五層。選裝由腳本立即完成，不能推定真人通關時間。 |
+| node tests/build-review.mjs | [構築交叉測試](build-review.md)，含連鎖、正面投射、異常與裝備搭配。 |
+| node tests/feel.mjs | 844×390 雙指移動與向上甩射。首輪三發的中心角由 [−0.35](director/before.json) 修正為 [−1.57](director/after.json) 弧度。時間欄包含測試觸控派送與瀏覽器排程。另見[小螢幕審查](director-visual.md)。 |
+| node tests/motion.mjs | [八方向出劍與步態](motion.md)。 |
 | node tests/combat.mjs | 8 顆主動與 12 顆輔助之間的相容配對抽測、各怪攻擊、群體戰和首領。並未窮舉所有排列。 |
 | node tests/touch.mjs | 844×390 雙指搖桿、施法、閃避、暫停、寶石。[實際畫面](evidence/cast.png) |
-| node tests/session.mjs | 更換射線、重載、實際施法、死亡後重試。[6 秒取樣](evidence/frames.json) 平均 59 FPS，幀間隔第 95 百分位約 16.7 ms。僅代表這次雲端 Chromium 短測。 |
+| node tests/session.mjs | 更換射線、重載、實際施法、死亡後重試。[6 秒取樣](evidence/frames.json) 平均 58.8 FPS，幀間隔第 95 百分位約 16.8 ms。僅代表這次雲端 Chromium 短測。 |
 | node tests/desktop.mjs | 實際鍵鼠、暫停，另在場景放入三件測試用掉落物，以檢查拾取、換裝、重載。[裝備](evidence/inventory.png) |
 | node tests/gear.mjs http://localhost:5185 | 獨立模組，以測試物品確認滿背包、窄幅捲動、換裝、寶石互斥與保存。 |
 | node tests/actors-audio.mjs | 動畫格、音效解碼、觸控解鎖及靜音。 |

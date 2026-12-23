@@ -297,3 +297,8 @@
     height: 1.93em;
   }
 }
+@media (pointer: coarse) {
+  #vault .glist button {
+    min-height: 36px;
+  }
+}

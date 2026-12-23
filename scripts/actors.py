@@ -18,9 +18,18 @@ def sword(x,y,size,k):
  if pose==2:angle=-.8-t*1.38
  if pose==3:angle=[-2.1,-1.36,-.48,.13,.4,.1][i]
  if back:angle-=.28
+ if kind==-1:
+  if pose==3:
+   angle=[-1.95,-1.28,yaw,yaw+.62,yaw+.38,-.63+yaw*.45][i]
+   if facing<0 and i<2:angle=[-.4,-.8][i]
+   if facing>0:angle=[-1.72,yaw-1.2,yaw,yaw+.57,yaw*.72,-.63+yaw*.45][i]
+  elif running:angle=-.6+yaw*.50-.22*s
+  elif dashing:angle=pi+yaw*.75+.12*s
+  elif pose==0:angle=-.74+yaw*.45+s*.08
+ elif pose==3:angle=[-.17,.16,.38,.26,-.3,-.74][i]-.35*back
  def v(u,v):
   return (x+u*cos(angle)-v*sin(angle),y+u*sin(angle)+v*cos(angle))
- w=4 if size>18 else 2
+ w=3 if size>18 else 2
  l(brass,*v(-4,0),*v(4,0),w=2)
  p(metal,*v(3,-w),*v(size-3,-w),*v(size+1,0),*v(3,w))
  p(k,*v(4,-w),*v(size-3,-w),*v(size+1,0),*v(3,0))
@@ -49,13 +58,54 @@ def cape(x,y,h,pal):
   p(base,x-3,y,x+2,y,u,v-5,u-5,v-3,u-2,v-7)
   l(mid,x-4,y+1,u-2,v-7,u-5,v-4)
   l(hi,x-4,y+1,x-7,y+4)
+def walk(j,spacing):
+ # Opposing legs lift for three frames and plant for three. The planted
+ # foot travels backward relative to the torso while the actor moves.
+ step=(i+3*(j>0))%6
+ dx=[-8,0,8,8,2,-4][step]
+ dz=[-4,-6,-3,0,0,0][step]
+ if kind==-1:
+  dz+=round(sin(yaw)*[-4,0,4,4,0,-3][step])
+  dx=round(dx*cos(yaw))
+ return j*spacing+dx,dz
 def hero():
+ vertical=abs(facing)==2
  x,y=lean,-14+dy
+ if pose==3:
+  x=round([-2,0,6,7,4,1][i]*cos(yaw))
+  y=-14+[1,-1,1,3,2,0][i]+round(4*sin(yaw)*sin(pi*t))
+ if dashing:
+  x=round([4,7,9,8,6,3][i]*cos(yaw))
+  y=-14+[3,5,7,6,4,2][i]
+ if running:
+  x=round((3+cos(2*a))*cos(yaw))
+  y=-14+[-1,0,2,-1,0,2][i]
  pal=('06394b','086071','1cb7af','69f5dc')
- if not back:cape(x,y-8,16,pal)
+ def mantle():
+  if not vertical:
+   cape(x+3*back,y-8,16+2*back,pal)
+   return
+  for j in [-1,0,1]:
+   u=x+j*(7+2*running+4*dashing)+round(2*sin(a+j))
+   v=y+9-abs(j)*3+round(1.5*sin(a+j))
+   if not back:v-=5*running+8*dashing
+   p(pal[0],x-6,y-8,x+6,y-7,u+6,v-4,u+2,v-2,u+3,v,u-5,v-1)
+   p(pal[1],x-5,y-7,x+4,y-8,u+4,v-5,u+1,v-3,u-4,v-2)
+   l(pal[2],x+j*4,y-7,u-2,v-5,u-3,v-3)
+   l(pal[3],x+j*4,y-7,x+j*5,y-4)
+ if not back:mantle()
  for j in [-1,1]:
   foot=j*(4+stride);z=lift(j)
-  l(dark,x,y,foot-1,z-4,w=5);l('425273',x+1,y,foot+1,z-6,w=2)
+  if running:
+   foot,z=walk(j,4 if vertical else 1)
+  elif pose==3:
+   foot=j*(4+round(4*sin(pi*t)*cos(yaw)))
+   z=round(j*3*sin(pi*t)*sin(yaw))
+  elif dashing:
+   foot=j*(4+round(7*sin(pi*t)*cos(yaw)))
+   z=-round(5*sin(pi*t)) if j<0 else 0
+  knee=(x+foot)//2+(3 if running and not vertical else 1)
+  l(dark,x,y,knee,y+6,foot-1,z-4,w=5);l('425273',x+1,y,knee+1,y+5,foot+1,z-6,w=2)
   b(brown,foot-2,z-5,foot+1,z-1);l(brass,foot-2,z-4,foot+1,z-4)
   b(dark,foot-2,z-2,foot+3,z);l(silver,foot+1,z-2,foot+3,z-1)
  p('273755',x-5,y-8,x+5,y-7,x+6,y+5,x-1,y+2,x-7,y+5)
@@ -63,20 +113,31 @@ def hero():
  l('495b85',x-5,y-6,x+3,y+2,w=2)
  l(brass,x-6,y-1,x+5,y,w=2);b(gold,x+1,y-1,x+3,y)
  hand=x+7+reach;z=y-2+raisehand
+ if running:
+  hand+=round(2*s);z+=round(2*cos(a))
+ if pose==0:hand+=round(cos(a));z-=round(.8*s)
+ if pose==3:
+  hand=x+[6,10,round(6+7*cos(yaw)),10,9,7][i]
+  z=y+[-5,-9,-3+round(9*sin(yaw)),-1+round(6*sin(yaw)),round(3*sin(yaw)),-2][i]
+ if dashing:hand=x-4;z=y-4
  l(dark,x+4,y-6,hand,z,w=4);l(silver,x+4,y-7,hand,z-2,w=2)
- sword(hand,z,15,ice)
+ sword(hand,z,19 if pose==3 and i in [2,3] else 15,ice)
  e(brown,hand,z,1,2)
  e(metal,x-5,y-5,3,3)
  l(silver,x-8,y-6,x-6,y-8,x-3,y-8)
  l(gold,x-7,y-4,x-4,y-3)
- if back:cape(x+3,y-8,18,pal)
+ if back:mantle()
  h=y-12
  # pointed ivory hood; the deep face remains dark to separate eyes from cloth
  p('66759b',x-9,h+3,x-6,h-4,x-2,h-7,x+3,h-6,x+6,h-3,x+7,h+3,x+2,h+6,x-7,h+4)
  p('becbdb',x-9,h+3,x-6,h-4,x-2,h-7,x+4,h-5,x+6,h-2,x-2,h,x-6,h+1)
  l('fffbe8',x-7,h,x-5,h-4,x-2,h-6,x+2,h-6,x+5,h-3,w=2)
  l('f1dfbb',x-5,h-2,x-3,h-4,x+2,h-5)
- if not back:
+ if facing==2:
+  p(ink,x-6,h+2,x,h-3,x+5,h+1,x+4,h+4,x,h+6,x-5,h+4)
+  l('fffbef',x-7,h+2,x-1,h-4,x+5,h,w=2)
+  for j in [-1,1]:l(ice,x+2*j,h+2,x+3*j,h+1)
+ elif not back:
   p(ink,x-3,h+2,x,h-2,x+4,h-3,x+6,h,x+5,h+4,x+1,h+6)
   l('fffbef',x-4,h+3,x-2,h,x+3,h-4,x+6,h-2,w=2)
   l(ice,x,h+1,x+1,h+1);l(ice,x+5,h,x+5,h+1)
@@ -87,7 +148,7 @@ def hero():
 def skeleton():
  x=lean;y=-12+dy
  for j in [-1,1]:
-  f=j*(4+stride);z=lift(j)
+  f,z=walk(j,1) if running else (j*(4+stride),0)
   l(brown,x,y,f+1,y+5,f,z,w=3);l(bone,x,y,f+1,y+5,f,z,w=2)
   e(brass,f+1,y+5,1,1);l(bone,f,z,f+3,z,w=2)
  l(bone,x,y+1,x-1,y-9,w=2)
@@ -192,7 +253,7 @@ def brute(boss):
  x=lean;y=-16+dy
  hot='ff4222' if boss else 'ff9938'
  for j in [-1,1]:
-  f=j*(6+stride);z=lift(j)
+  f,z=walk(j,3) if running else (j*(6+stride),0)
   l(dark,x+j*4,y,f,z-2,w=7)
   b(metal,f-3,z-7,f+2,z-2);l(silver,f-3,z-7,f+2,z-7)
   l(brass,f-3,z-5,f+2,z-5);b(dark,f-3,z-2,f+4,z)
@@ -220,10 +281,16 @@ def brute(boss):
   l(brass,x+12,y-5,u,v,w=2)
   sword(u,v,13 if pose in [3,6] else 18,hot)
  else:
-  l(brass,u,v+5,u+5,v-14,w=3)
-  p(metal,u,v-15,u+11,v-12,u+9,v-4,u-2,v-8)
-  l(silver,u,v-15,u+11,v-12,u+9,v-4,w=2)
-  l(gold,u+1,v-12,u+9,v-10,w=2)
+  angle=.05*s
+  if pose==2: angle=-.63*t;v-=round(7*t);u+=round(3*t)
+  if pose==3: angle=[.86,1.39,1.55,1.29,.6,0][i]-.28*back;v+=[3,7,7,5,2,0][i]
+  def q(a,b):return u+a*cos(angle)-b*sin(angle),v+a*sin(angle)+b*cos(angle)
+  l(dark,x+10,y-6,u,v,w=6)
+  l(metal,x+11,y-7,u,v-1,w=3)
+  l(brass,*q(0,5),*q(5,-14),w=3)
+  p(metal,*q(0,-15),*q(11,-12),*q(9,-4),*q(-2,-8))
+  l(silver,*q(0,-15),*q(11,-12),*q(9,-4),w=2)
+  l(gold,*q(1,-12),*q(9,-10),w=2)
  e(brass,u,v,2,2)
  h=y-15
  e(dark,x,h,6,6)
@@ -258,10 +325,12 @@ def frame(kind):
  edge.putalpha(ImageChops.lighter(alpha.filter(ImageFilter.MaxFilter(3)),alpha))
  edge.paste(im,(0,0),alpha)
  return edge
-atlas=Image.new('RGBA',(96*42,96*18))
+atlas=Image.new('RGBA',(96*42,96*21))
 preview=Image.new('RGBA',(96*9,96*4),'#262a42')
-for kind in range(-1,8):
- for back in [0,1]:
+rows=[(k,f) for k in range(-1,8) for f in [0,-1]]+[(-1,-2),(-1,1),(-1,2)]
+for row,(kind,facing) in enumerate(rows):
+  back=int(facing<0)
+  yaw=facing*pi/4
   for pose in range(7):
    for i in range(6):
     t=i/5;a=i*pi/3;s=sin(a)
@@ -272,12 +341,18 @@ for kind in range(-1,8):
     def lift(j):return -round(max(0,j*cos(a)*5)) if running else 0
     reach=round(5*sin(t*pi)) if pose==3 else 0
     raisehand=-round(t*6) if pose==2 else -round(6*(1-t)) if pose==3 else 0
-    if kind==6 and pose==3: lean//=2
+    if kind in (0,5,6):
+     if running:dy=[-1,0,1,-1,0,1][i]
+     if pose==2:lean=-round(t*3)
+     if pose==3:
+      lean=[3,6,6,4,2,0][i]//(2 if kind==6 else 1)
+      dy=[0,3,4,3,1,0][i]
+      reach=[4,5,4,3,1,0][i]
     im=frame(kind)
     x1,y1,x2,y2=im.getbbox()
     assert min(x1,y1,96-x2,96-y2)>0,(kind,pose,i,im.getbbox())
-    atlas.paste(im,((pose*6+i)*96,((kind+1)*2+back)*96))
-    if (back,pose,i) in [(0,0,0),(1,1,1),(0,3,2),(0,6,5)]:
+    atlas.paste(im,((pose*6+i)*96,row*96))
+    if row<18 and (back,pose,i) in [(0,0,0),(1,1,1),(0,3,2),(0,6,5)]:
      preview.paste(im,((kind+1)*96,[0,1,0,2,0,0,3][pose]*96),im)
 atlas.save('public/actors.png')
 preview.resize((1728,768),0).save('docs/actors.png')

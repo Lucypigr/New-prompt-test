@@ -1,0 +1,94 @@
+[
+  {
+    "stage": "start",
+    "t": 1.17,
+    "wave": 1,
+    "enemies": 9,
+    "x": 312,
+    "y": 194,
+    "a": -0.85,
+    "state": "idle",
+    "mp": 100,
+    "hp": 100,
+    "bullets": [],
+    "cleared": false
+  },
+  {
+    "stage": "pre-drag",
+    "t": 1.25,
+    "wave": 1,
+    "enemies": 9,
+    "x": 312,
+    "y": 194,
+    "a": -0.86,
+    "state": "idle",
+    "mp": 100,
+    "hp": 100,
+    "bullets": [],
+    "cleared": false
+  },
+  {
+    "stage": "drag left",
+    "t": 1.42,
+    "wave": 1,
+    "enemies": 9,
+    "x": 312,
+    "y": 194,
+    "a": 3.14,
+    "state": "attack",
+    "mp": 87,
+    "hp": 100,
+    "bullets": [
+      3.14,
+      3.28,
+      3
+    ],
+    "cleared": false
+  },
+  {
+    "stage": "released",
+    "t": 2.17,
+    "wave": 1,
+    "enemies": 9,
+    "x": 312,
+    "y": 194,
+    "a": -1,
+    "state": "idle",
+    "mp": 96,
+    "hp": 100,
+    "bullets": [],
+    "cleared": false
+  },
+  {
+    "stage": "run southeast",
+    "t": 3.45,
+    "wave": 1,
+    "enemies": 6,
+    "x": 386,
+    "y": 258,
+    "a": -0.98,
+    "state": "attack",
+    "mp": 67,
+    "hp": 85,
+    "bullets": [
+      -0.98,
+      -0.84,
+      -1.12
+    ],
+    "cleared": false
+  },
+  {
+    "stage": "dash",
+    "t": 4.02,
+    "wave": 1,
+    "enemies": 5,
+    "x": 362,
+    "y": 307,
+    "a": -1.03,
+    "state": "idle",
+    "mp": 73,
+    "hp": 85,
+    "bullets": [],
+    "cleared": false
+  }
+]

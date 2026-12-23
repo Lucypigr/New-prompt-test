@@ -47,6 +47,13 @@ export function compatible(k: number, s: number) {
   if (s === 4) return [0, 1, 3, 5, 7].includes(k)
   return s !== 8 || ![5, 7].includes(k)
 }
+export function element(b: Build) {
+  return b.supports.includes(6) ? (b.skill === 1 ? 0 : 1) : b.skill
+}
+export function directDamage(b: Build, st: Stats) {
+  const bonus = [st.fire, st.cold, st.shock, 0, st.poison][element(b)] || 0
+  return [33, 36, 44, 14, 17, 31, 22, 24][b.skill] * st.damage * (1 + bonus) * (b.supports.includes(0) ? 0.78 : 1)
+}
 export function cost(b: Build) {
   return Math.ceil(skills[b.skill].cost * (1 + 0.16 * b.supports.length))
 }
@@ -57,7 +64,9 @@ const hp = [44, 34, 56, 30, 42, 78, 2000]
 const range = [27, 155, 110, 28, 150, 41, 130]
 const wind = [0.46, 0.68, 0.76, 0.38, 0.91, 0.85, 1.05]
 const sound = ['fire', 'ice', 'bolt', 'spin', 'venom', 'shake', 'ghost', 'beam']
+let serial = 0
 class Unit {
+  readonly id = serial++
   hp = 100
   maxHp = 100
   mp = 100
@@ -83,7 +92,9 @@ class Unit {
   ty = 0
   affix = -1
   src?: Cast
-  ailment?: Cast
+  burnSource?: Cast
+  venomSource?: Cast
+  poisonCap = 0
   constructor(
     public kind: number,
     public x: number,
@@ -96,7 +107,17 @@ class Unit {
     this.timer = this.duration = t
   }
 }
-type Cast = { k: number; s: number[]; d: number; e: number; r: number; volley?: Set<Unit> }
+type Cast = {
+  k: number
+  s: number[]
+  d: number
+  e: number
+  r: number
+  volley?: Set<Unit>
+  depth?: number
+  arc?: boolean
+  heavy?: boolean
+}
 type Shot = Pt & {
   a: number
   speed: number
@@ -142,6 +163,9 @@ export class Combat {
   shots: Shot[] = []
   pool: Shot[] = []
   cds = [0, 0, 0]
+  combo = 0
+  accepted = false
+  private comboTime = 0
   dashCd = 0
   shake = 0
   private fx = new Effects()
@@ -172,6 +196,7 @@ export class Combat {
     this.fx.clear()
     this.grid.cells.clear()
     this.lock = this.shake = this.dashCd = this.inv = this.freeze = this.dashBuffer = 0
+    this.combo = this.comboTime = 0
     this.cds.fill(0)
   }
   spawn(k: number, x: number, y: number, level: number, elite = false) {
@@ -232,22 +257,23 @@ export class Combat {
     if (!dot) {
       if (e.mode === 'idle' && e.hp > 0 && e.kind !== 6) e.set('hurt', 0.105)
       if (z.e === 0) {
-        e.ailment = z
-        e.dot = 2 * time
+        if (d * 0.19 >= e.dps) e.burnSource = z
+        e.dot = Math.max(e.dot, 2 * time)
         e.dps = Math.max(d * 0.19, e.dps)
       }
       if (z.e === 1) e.slow = 1.6 * time
       if (z.e === 2) e.shock = 1.5 * time
       if (z.e === 4) {
-        e.ailment = z
-        e.tox = 3 * time
-        e.poison = Math.min(e.poison + d * 0.36, d * 1.4)
+        e.venomSource = z
+        e.tox = Math.max(e.tox, 3 * time)
+        e.poisonCap = Math.max(e.poisonCap, d * 1.4)
+        e.poison = Math.min(e.poison + d * 0.36, e.poisonCap)
       }
       if (k < 0) this.hero.mp = Math.min(st.mp, this.hero.mp + 6)
       const drain = Math.min(d * st.leech, this.leechBudget)
       this.hero.hp = Math.min(st.hp, this.hero.hp + drain)
       this.leechBudget -= drain
-      const push = (k === 5 ? 185 : k < 0 ? 93 : 35) * (e.kind === 6 ? 0.08 : e.elite ? 0.42 : 1)
+      const push = (k === 5 ? 185 : k < 0 ? (z.heavy ? 156 : 58) : 35) * (e.kind === 6 ? 0.08 : e.elite ? 0.42 : 1)
       e.vx = Math.cos(a) * push
       e.vy = Math.sin(a) * push
       e.flash = 0.09
@@ -267,8 +293,24 @@ export class Combat {
         this.sound(crit ? 'crit' : 'hit')
       }
       if (k < 0 || crit) {
-        this.freeze = crit ? 0.047 : 0.032
-        this.shake = crit ? 2 : 1.2
+        this.freeze = z.heavy ? 0.062 : crit ? 0.047 : 0.032
+        this.shake = z.heavy ? 3 : crit ? 2 : 1.2
+      }
+      // A secondary hit may spark once. Resolve after the original chain selects its targets.
+      if (crit && s.includes(7) && !z.arc) {
+        const from = { x: e.x, y: e.y }
+        this.after(0.075, () => {
+          const target =
+            this.grid
+              .near(from, 76)
+              .filter((t) => t !== e && this.line(from, dir(from, t), dist(from, t)) >= dist(from, t) - 4)
+              .sort((a, b) => dist(from, a) - dist(from, b))[0] ?? (e.hp > 0 ? e : undefined)
+          if (!target) return
+          this.fx.put('bolt', from.x, from.y - 11, dir(from, target), dist(from, target), 2, 0.22)
+          this.fx.put('ring', target.x, target.y - 9, 0, 18, 2, 0.22)
+          this.sound('spark')
+          this.hit(target, { ...z, d: z.d * 0.52, e: 2, arc: true }, dir(from, target), false)
+        })
       }
       if (procs) {
         const mark = { x: e.x, y: e.y }
@@ -276,7 +318,7 @@ export class Combat {
           this.fx.put('ring', e.x, e.y, 0, 14, z.e, 0.52)
           this.after(0.52, () => this.blast(mark, 36 * z.r, { ...z, d: z.d * 0.61 }, false))
         }
-        if (crit && s.includes(7)) this.blast(mark, 54 * z.r, { ...z, d: z.d * 0.8, e: 2 }, false)
+
         if (s.includes(2) || k === 2) {
           let last = e
           const seen = new Set([e])
@@ -297,9 +339,16 @@ export class Combat {
       e.set('dead', 0.49)
       this.fx.burst(e.x, e.y - 10, z.e, 12)
       const mark = { x: e.x, y: e.y }
-      const killing = dot ? e.ailment : procs ? z : undefined
-      if (killing?.s.includes(10))
-        this.after(0.1, () => this.blast(mark, 53 * killing.r, { ...killing, d: killing.d * 0.68, s: [] }, false))
+      const killing = dot ? (z.e === 4 ? e.venomSource : e.burnSource) : z
+      if (killing?.s.includes(10) && (killing.depth ?? 0) < 3)
+        this.after(0.1, () =>
+          this.blast(
+            mark,
+            53 * killing.r,
+            { ...killing, d: killing.d * 0.68, depth: (killing.depth ?? 0) + 1, s: [10] },
+            false,
+          ),
+        )
       if (e.affix === 2) this.shootRadial(e, 7, 9, 0)
       this.killed(e.x, e.y, e.kind, e.elite)
     }
@@ -334,24 +383,29 @@ export class Combat {
     const speed = s.includes(9) ? 1.32 : 1,
       time = s.includes(8) ? 1.7 : 1
     if (k < 0) {
-      this.fx.put('arc', h.x, h.y - 9, a, 43 * r, e, 0.2)
-      for (const t of this.grid.near(h, 49 * r))
-        if (
-          (dist(h, t) < 17 || Math.cos(dir(h, t) - a) > 0.09) &&
-          this.line(h, dir(h, t), dist(h, t)) >= dist(h, t) - 4
+      const targets = this.grid
+        .near(h, 49 * r)
+        .filter(
+          (t) =>
+            (dist(h, t) < 17 || Math.cos(dir(h, t) - a) > (z.heavy ? -0.38 : 0.09)) &&
+            this.line(h, dir(h, t), dist(h, t)) >= dist(h, t) - 4,
         )
-          this.hit(t, z, dir(h, t))
+      this.combo = targets.length && !z.heavy ? this.combo + 1 : 0
+      this.comboTime = 0.82
+      if (z.heavy) this.fx.put('arc', h.x, h.y - 9, a, 35 * r, 3, 0.25)
+      this.fx.put('arc', h.x, h.y - 9, a, 43 * r, e, 0.2)
+      for (const t of targets) this.hit(t, z, dir(h, t))
     } else if (k === 0 || k === 4) {
       z.volley = new Set()
       const count = (k === 4 ? 2 : 1) + (s.includes(0) ? 2 : 0) + this.stats.projectiles
       for (let i = 0; i < count; i++)
-        this.shoot(h, a + (i - (count - 1) / 2) * 0.14, (k === 4 ? 175 : 222) * speed, z)
+        this.shoot(h, a + Math.ceil(i / 2) * (i % 2 ? 1 : -1) * 0.14, (k === 4 ? 205 : 222) * speed, z)
     } else if (k === 1) this.blast(h, 66 * r, z)
     else if (k === 2) {
       const t = this.grid
         .near(h, 188)
         .filter((t) => Math.cos(dir(h, t) - a) > 0.65 && this.line(h, dir(h, t), dist(h, t)) >= dist(h, t) - 4)
-        .sort((x, y) => dist(h, x) - dist(h, y))[0]
+        .sort((x, y) => Math.cos(dir(h, y) - a) - Math.cos(dir(h, x) - a) || dist(h, x) - dist(h, y))[0]
       const p = t ?? offset(h, a, this.line(h, a, 134))
       this.fx.put('bolt', h.x, h.y - 13, dir(h, p), dist(h, p), e, 0.25)
       this.fx.put('bolt', p.x, p.y - 9, -Math.PI / 2, 190, e, 0.23)
@@ -378,7 +432,11 @@ export class Combat {
       g.life = 8 * time
       g.src = z
       this.ghosts.push(g)
-      if (this.ghosts.length > 3) this.ghosts.shift()
+      if (this.ghosts.length > 3) {
+        const weakest = this.ghosts.reduce((a, b) => (a.src!.d * a.life <= b.src!.d * b.life ? a : b))
+        this.ghosts.splice(this.ghosts.indexOf(weakest), 1)
+        if (weakest === g) for (const ally of this.ghosts) ally.wait = Math.max(0, ally.wait - 0.32)
+      }
       this.fx.put('ring', h.x, h.y, 0, 28, e, 0.4)
     } else {
       const len = this.line(h, a, 214)
@@ -460,12 +518,16 @@ export class Combat {
     e.shock -= dt
     e.slow -= dt
     if (e.tox > 0 || e.dot > 0) {
-      if (e.tox > 0) e.tox -= dt
-      else e.poison = 0
-      if (e.dot > 0) e.dot -= dt
-      else e.dps = 0
-      const tick = ((e.dot > 0 ? e.dps : 0) + (e.tox > 0 ? e.poison : 0)) * dt
-      if (tick > 0) this.hit(e, { k: 4, s: [], d: tick, e: e.tox > 0 ? 4 : 0, r: 1 }, 0, false, true)
+      if (e.dot > 0) this.hit(e, { k: 0, s: [], d: e.dps * Math.min(dt, e.dot), e: 0, r: 1 }, 0, false, true)
+      if (e.tox > 0) this.hit(e, { k: 4, s: [], d: e.poison * Math.min(dt, e.tox), e: 4, r: 1 }, 0, false, true)
+      if ((e.dot -= dt) <= 0) {
+        e.dps = 0
+        e.burnSource = undefined
+      }
+      if ((e.tox -= dt) <= 0) {
+        e.poison = e.poisonCap = 0
+        e.venomSource = undefined
+      }
       if (e.hp <= 0) return
       if (Math.random() < 0.12) this.fx.put('spark', e.x, e.y - 7, -Math.PI * 0.5, 26, e.tox > 0 ? 4 : 0, 0.4)
     } else e.dps = e.poison = 0
@@ -527,6 +589,15 @@ export class Combat {
     let toward = d > range[k] * 0.86 || this.line(e, a, d) < d - 5 ? 1 : (k === 1 || k === 4) && d < 79 ? -1 : 0
     let x = Math.cos(a) * toward,
       y = Math.sin(a) * toward
+    const side = e.id % 2 ? 1 : -1
+    const flank =
+      (k === 0 || k === 3) && d > 46 && d < 126
+        ? 0.42
+        : (k === 1 || k === 4) && d < 130 && e.wait > 0.35
+          ? 0.75
+          : 0
+    x -= Math.sin(a) * side * flank
+    y += Math.cos(a) * side * flank
     for (const n of this.grid.near(e, 19)) {
       if (n === e) continue
       const away = dir(n, e),
@@ -550,12 +621,14 @@ export class Combat {
     e.move = Math.hypot(e.x - X, e.y - Y) > 0.05
   }
   update(dt: number, input: Input, stats: Stats, builds: Build[]) {
+    this.accepted = false
     if (input.dash) this.dashBuffer = 0.13
     this.stats = stats
     this.shake = Math.max(0, this.shake - dt * 26)
     this.freeze -= dt
     if (this.freeze > 0) return
     this.time += dt
+    if ((this.comboTime -= dt) <= 0) this.combo = 0
     this.fx.update(dt)
     this.lock -= dt
     this.inv -= dt
@@ -588,7 +661,7 @@ export class Combat {
     if (this.dashBuffer > 0 && this.dashCd <= 0) {
       this.dashBuffer = 0
       h.set('dash', 0.19)
-      h.a = moving ? direction : aim
+      h.a = moving ? direction : nearest ? aim + Math.PI : aim
       this.inv = 0.31
       this.dashCd = 0.88
       this.lock = 0.16
@@ -612,23 +685,20 @@ export class Combat {
         if (basic || (skill && this.cds[input.action] === 0 && h.mp >= cost(b))) {
           const k = basic ? -1 : b.skill,
             s = basic ? [] : [...b.supports]
-          const e = s.includes(6) ? (k === 1 ? 0 : 1) : basic ? 9 : k
-          const bonus = [stats.fire, stats.cold, stats.shock, 0, stats.poison][e] || 0
-          const d =
-            (basic ? 22 : [33, 36, 44, 14, 17, 31, 22, 24][k]) *
-            stats.damage *
-            (1 + bonus) *
-            (s.includes(0) ? 0.78 : 1)
-          const z = { k, s, d, e, r: stats.area * (s.includes(4) ? 1.4 : 1) }
+          const e = basic ? 9 : element(b)
+          this.accepted = true
+          const heavy = basic && this.combo === 2
+          const d = basic ? (heavy ? 32 : 19) * stats.damage : directDamage(b, stats)
+          const z = { k, s, d, e, heavy, r: (heavy ? 1.23 : 1) * stats.area * (s.includes(4) ? 1.4 : 1) }
           h.a = aim
-          h.set('attack', 0.25 / stats.haste)
-          this.lock = (basic ? 0.36 : 0.22) / stats.haste
+          h.set('attack', (heavy ? 0.34 : 0.25) / stats.haste)
+          this.lock = (basic ? (heavy ? 0.43 : 0.3) : 0.22) / stats.haste
           if (!basic) {
             this.cds[input.action] = (skill!.cd / stats.haste) * (s.includes(9) ? 0.74 : 1)
             h.mp -= cost(b)
           }
-          this.sound(basic ? 'slash' : sound[k])
-          this.after((basic ? 0.095 : 0.065) / stats.haste, () => this.cast(aim, z))
+          this.sound(basic ? (heavy ? 'cleave' : 'slash') : sound[k])
+          this.after(dt + (basic ? (heavy ? 0.136 : 0.08) : 0.065) / stats.haste, () => this.cast(aim, z))
           if (s.includes(5)) this.after(0.29, () => this.cast(aim, { ...z, d: d * 0.62 }))
         }
       }
@@ -714,35 +784,46 @@ export class Combat {
       c.strokeStyle = '#ff6257'
       c.lineWidth = 1
       if (charge || k === 1) {
-        const len = charge ? 126 : 187,
-          w = charge ? (k === 6 ? 25 : 15) : 4
-        c.rotate(e.a)
-        c.globalAlpha = 0.21
-        c.fillRect(0, -w, len, w * 2)
-        c.globalAlpha = 0.84
-        c.strokeRect(0, -w, len, w * 2)
-        c.fillRect(0, -1, len * u, 2)
-        if (charge) {
-          c.strokeStyle = '#ffb068'
-          for (let i = 0; i < 3; i++) {
-            const v = i * 34 + 19 + ((u * 3) % 1) * 21
-            c.beginPath()
-            c.moveTo(v - 5, -7)
-            c.lineTo(v, 0)
-            c.lineTo(v - 5, 7)
-            c.stroke()
+        for (const angle of k === 1 && e.elite ? [e.a - 0.21, e.a, e.a + 0.21] : [e.a]) {
+          c.save()
+          const len = this.line(e, angle, charge ? 126 : 244),
+            w = charge ? (k === 6 ? 25 : 15) : 4
+          c.rotate(angle)
+          c.globalAlpha = 0.21
+          c.fillRect(0, -w, len, w * 2)
+          c.globalAlpha = 0.84
+          c.strokeRect(0, -w, len, w * 2)
+          c.fillRect(0, -1, len * u, 2)
+          if (charge) {
+            c.strokeStyle = '#ffb068'
+            for (let i = 0; i < 3; i++) {
+              const v = i * 34 + 19 + ((u * 3) % 1) * 21
+              c.beginPath()
+              if (v > len) break
+              c.moveTo(v - 5, -7)
+              c.lineTo(v, 0)
+              c.lineTo(v - 5, 7)
+              c.stroke()
+            }
           }
+          c.restore()
         }
       } else {
-        const R = aim ? (k === 6 ? 54 : 32) : k === 6 ? 55 : range[k] + 6
-        c.beginPath()
-        c.arc(0, 0, R, 0, tau)
+        const R = aim ? (k === 6 ? 54 : 32) : k === 6 ? 55 : range[k] + 7
+        const region = (radius: number) => {
+          c.beginPath()
+          if (k === 0 || k === 3) {
+            c.moveTo(0, 0)
+            c.arc(0, 0, radius, e.a - Math.acos(0.05), e.a + Math.acos(0.05))
+            c.closePath()
+          } else c.arc(0, 0, radius, 0, tau)
+        }
+        region(R)
         c.globalAlpha = 0.16
         c.fill()
         c.globalAlpha = 0.96
         c.stroke()
-        c.beginPath()
-        c.arc(0, 0, R * u, 0, tau)
+        region(R * u)
         c.globalAlpha = 0.22
         c.fill()
         c.strokeStyle = '#ffdc91'
@@ -767,7 +848,16 @@ export class Combat {
       const mode = e.mode === 'idle' && e.move ? 'run' : e.mode
       const p = Math.min(1, 1 - e.timer / e.duration)
       c.globalAlpha = mode === 'dead' ? 1 - p * p : e.kind === 7 ? 0.75 : e.kind === -1 && this.inv > 0 ? 0.72 : 1
-      drawActor(e.kind, e.x, e.y, e.a, this.time, mode, p, mode !== 'dead' && e.flash > 0.043)
+      drawActor(
+        e.kind,
+        e.x,
+        e.y,
+        e.a,
+        this.time + (e.kind >= 0 && (mode === 'idle' || mode === 'run') ? e.id * 0.137 : 0),
+        mode,
+        p,
+        mode !== 'dead' && e.flash > 0.043,
+      )
       c.globalAlpha = 1
       if (e.kind >= 0 && e.kind <= 6 && e.hp > 0) {
         const w = e.kind === 6 ? 62 : e.elite ? 34 : 20,

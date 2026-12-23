@@ -169,6 +169,15 @@ export function sound(id: string) {
   recent.set(id, now)
   const r = random()
   switch (id) {
+    case 'cleave':
+      voice('air', 3100, 92, 0.37, 0.38, 0, 0.09)
+      voice('triangle', 164, 42, 0.27, 0.32, 0.12)
+      bell(813 * r, 0.072, 0.13, 0.34)
+      break
+    case 'spark':
+      voice('air', 5600, 910, 0.13, 0.18, 0, 0.01)
+      bell(2217 * r, 0.032, 0.02, 0.12)
+      break
     case 'slash':
     case 'dash':
     case 'spin':
