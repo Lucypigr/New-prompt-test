@@ -60,8 +60,8 @@ export class Display {
       canvas = c.canvas
     const w = canvas.clientWidth,
       h = canvas.clientHeight
-    this.pending = false
     if (!w || !h) return false
+    this.pending = false
     const portrait = document.documentElement.hasAttribute('data-tall')
     const changed = this.portrait !== portrait
     this.portrait = portrait

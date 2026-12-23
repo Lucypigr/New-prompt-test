@@ -1760,7 +1760,6 @@ if (import.meta.env.DEV)
   })
 Promise.all([riftReady, guildReady, actorReady, ready, cacheArt.decode(), atlas.decode()])
   .then(() => {
-    show('loading', false)
     if (!gear.failed) {
       const skipped = upgradeOtherSlots(localStorage, gear.slot)
       if (gear.migration || skipped.length)
@@ -1771,7 +1770,11 @@ Promise.all([riftReady, guildReady, actorReady, ready, cacheArt.decode(), atlas.
         )
       gear.migration = ''
     }
+    // The first tappable frame must already have world-space camera coordinates.
+    display.frame(0, false)
+    draw(0)
     hud()
+    show('loading', false)
     requestAnimationFrame(loop)
   })
   .catch(() => {

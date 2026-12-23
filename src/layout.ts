@@ -84,14 +84,24 @@ export function viewport(cancel: () => void) {
     h = height
     keyboard()
   }
-  window.addEventListener('resize', () => fit())
+  // WebKit can report the previous layout viewport during a rotation.
+  let recheck = 0
+  function resize() {
+    fit()
+    cancelAnimationFrame(recheck)
+    recheck = requestAnimationFrame(() => fit())
+  }
+  window.addEventListener('resize', resize)
   window.addEventListener('pageshow', () => fit())
-  window.addEventListener('orientationchange', interrupt)
+  window.addEventListener('orientationchange', () => {
+    interrupt()
+    resize()
+  })
   window.addEventListener('blur', interrupt)
   document.addEventListener('visibilitychange', () => (document.hidden ? interrupt() : fit()))
   document.addEventListener('focusout', () => requestAnimationFrame(() => fit()))
   document.addEventListener('focusin', keyboard)
-  vv?.addEventListener('resize', keyboard)
+  vv?.addEventListener('resize', resize)
   vv?.addEventListener('scroll', keyboard)
   fit()
   return {
