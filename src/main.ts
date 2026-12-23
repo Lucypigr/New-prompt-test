@@ -1,0 +1,856 @@
+import './main.css'
+import { actor, actorReady } from './actors'
+import { sound, unlock, mute } from './audio'
+import { Combat, skills, cost } from './combat'
+import { Gear, icon } from './gear'
+import {
+  cx,
+  cy,
+  dirs,
+  doors,
+  dungeon,
+  walk,
+  rarity,
+  scenery,
+  prop,
+  glow,
+  label,
+  shadow,
+  ready,
+  titles,
+  type Room,
+} from './world'
+const $ = (id: string) => document.getElementById(id)!
+const canvas = $('view') as HTMLCanvasElement,
+  c = canvas.getContext('2d', { alpha: false })!
+const map = ($('map') as HTMLCanvasElement).getContext('2d')!
+const gear = new Gear()
+let depth = gear.depth,
+  rooms: Room[] = [],
+  room: Room,
+  camp = true,
+  paused = false,
+  muted = false
+let cameraX = 0,
+  cameraY = 0,
+  clock = 0,
+  notice = 0,
+  dead = 0,
+  kills = 0,
+  wave = 0,
+  wait = 0,
+  won = false,
+  runTime = 0
+let hazardWait = 0
+const marks: { x: number; y: number; left: number }[] = []
+function waveCount() {
+  return room.id === 8 ? 1 : depth === 1 ? 2 : depth === 2 && room.id % 2 === 0 ? 2 : 3
+}
+function danger(dt: number) {
+  if (depth < 2 || room.cleared || !combat.enemies.length) {
+    marks.length = 0
+    return
+  }
+  if ((hazardWait -= dt) <= 0) {
+    const h = hero()
+    hazardWait = Math.max(3.2, 6 - depth * 0.55)
+    const offset = room.id % 2 === 0 ? 0 : Math.PI / 2
+    for (let j = -1; j <= 1; j++) {
+      const x = h.x + j * 67 * Math.cos(offset),
+        y = h.y + j * 67 * Math.sin(offset)
+      if (walk(room, x, y, 2, true)) marks.push({ x, y, left: 1.28 })
+    }
+    sound('warning')
+  }
+  for (let i = marks.length - 1; i >= 0; i--) {
+    const m = marks[i]
+    if ((m.left -= dt) <= 0) {
+      combat.hazard(m.x, m.y, depth)
+      marks.splice(i, 1)
+    }
+  }
+}
+function drawDanger() {
+  for (const m of marks) {
+    c.save()
+    c.translate(m.x, m.y)
+    c.rotate(clock * 1.4)
+    c.strokeStyle = '#ff6650'
+    c.fillStyle = '#ff292932'
+    c.beginPath()
+    c.arc(0, 0, 35, 0, Math.PI * 2)
+    c.fill()
+    c.stroke()
+    c.strokeStyle = '#ffca73'
+    c.beginPath()
+    c.arc(0, 0, 35 * (1 - m.left / 1.28), 0, Math.PI * 2)
+    c.stroke()
+    for (let j = 0; j < 6; j++) {
+      c.rotate(Math.PI / 3)
+      c.beginPath()
+      c.moveTo(-4, 39)
+      c.lineTo(0, 29)
+      c.lineTo(4, 39)
+      c.stroke()
+    }
+    c.restore()
+  }
+}
+let stickX = 0,
+  stickY = 0,
+  mouseX = 0,
+  mouseY = 0,
+  mouse = false,
+  dash = false,
+  queued = -2,
+  buffer = 0
+const held = new Map<string, number>(),
+  keys = new Set<string>()
+const combat = new Combat((x, y, r) => walk(room, x, y, r, !room.cleared), killed, sound)
+const hero = () => combat.hero
+const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
+const arts = Array.from({ length: 27 }, (_, i) => {
+  let a = new Image()
+  a.src = icon(i)
+  return a
+})
+const show = (id: string, b: boolean) => ($(id).hidden = !b)
+function say(s: string) {
+  $('toast').textContent = s
+  notice = 2
+}
+function clear() {
+  dragAim = NaN
+  joystick = -1
+  keys.clear()
+  held.clear()
+  dash = false
+  queued = -2
+  buffer = stickX = stickY = 0
+  knob.style.transform = ''
+  document.querySelectorAll('#commands .on').forEach((b) => b.classList.remove('on'))
+}
+function full() {
+  hero().hp = gear.stats.hp
+  hero().mp = gear.stats.mp
+}
+function nearest(x: number, y: number) {
+  return Math.hypot(x - hero().x, y - hero().y)
+}
+function heal(hp: number, mp: number) {
+  hero().hp = Math.min(gear.stats.hp, hero().hp + hp)
+  hero().mp = Math.min(gear.stats.mp, hero().mp + mp)
+}
+function killed(x: number, y: number, kind: number, elite: boolean) {
+  const boss = kind === 6,
+    l = gear.level
+  kills++
+  gear.gain(boss ? 20 : elite ? 5 : 1)
+  if (l !== gear.level) {
+    say('靈魂升階　Lv. ' + gear.level)
+    sound('level')
+    heal(35, 30)
+  }
+  if (elite || boss || Math.random() < 0.064) drop(x, y, boss ? 2 : elite ? 1 : 0)
+}
+function drop(x: number, y: number, q: number) {
+  const item = gear.roll(depth, q)
+  room.items.push({ x, y, item })
+  if (item.rarity > 1) sound('loot')
+}
+function base() {
+  marks.length = 0
+  camp = true
+  won = false
+  wave = dead = wait = notice = 0
+  room = dungeon(34)[0]
+  rooms = [room]
+  room.exits = [-1, -1, -1, -1]
+  room.props = []
+  room.cleared = true
+  room.chest = false
+  combat.reset(cx, cy + 20)
+  full()
+  depth = gear.depth
+  clear()
+  setDepth()
+}
+function setDepth() {
+  $('enter').textContent = '踏入深淵　·　第 ' + depth + ' 層'
+  show('prev', gear.depth > 1)
+  show('more', gear.depth > 1)
+  ;($('prev') as HTMLButtonElement).disabled = depth === 1
+  ;($('more') as HTMLButtonElement).disabled = depth === gear.depth
+  $('hint').textContent = touch
+    ? '可先配置寶石與裝備　·　拖曳技能瞄準'
+    : 'WASD 移動　·　滑鼠瞄準　·　Q E R 施法　·　空白鍵閃避'
+}
+function start() {
+  clear()
+  rooms = dungeon(Math.random() * 4294967296)
+  kills = 0
+  runTime = 0
+  camp = false
+  won = false
+  full()
+  enter(0, -1)
+}
+function enter(id: number, from: number) {
+  hazardWait = 3
+  marks.length = 0
+  room = rooms[id]
+  room.seen = true
+  wave = 0
+  notice = 0
+  wait = room.cleared ? 0 : 0.82
+  const [dx, dy] = dirs[from] || [0, 0]
+  combat.reset(cx + dx * 188, cy + (dy < 0 ? -64 : dy > 0 ? 86 : 0))
+  if (!walk(room, hero().x, hero().y, 7, true)) combat.reset(cx, cy)
+  sound('portal')
+  if (id === 0 && depth > 1) say('詛咒廳堂　·　離開紅色咒印')
+  if (id === 8) say('深淵守門人　·　厄燈王')
+}
+function spawnWave() {
+  wave++
+  if (room.id === 8) {
+    combat.spawn(6, cx + (hero().x > cx ? -109 : 109), cy, depth)
+    sound('roar')
+    return
+  }
+  const count = 7 + Math.min(4, depth) + Math.floor(Math.random() * 3)
+  for (let n = 0; n < count; n++) {
+    let x = 0,
+      y = 0
+    for (let i = 0; i < 150; i++) {
+      x = 85 + Math.random() * 450
+      y = 110 + Math.random() * 185
+      if (
+        (!touch || y < cy + 20 || x < cx + 110) &&
+        walk(room, x, y, 10, true) &&
+        nearest(x, y) > 105 &&
+        combat.enemies.every((e) => Math.hypot(x - e.x, y - e.y) > 32)
+      )
+        break
+    }
+    const k =
+      wave === 3
+        ? [2, 4, 5, 3, 1, 0][(n + room.group) % 6]
+        : n < 3
+          ? room.group
+          : Math.random() < 0.39
+            ? 0
+            : Math.floor(Math.random() * 6)
+    combat.spawn(k, x, y, depth, (n === 0 && wave === 2 && room.id > 0) || (wave === 3 && n < 2))
+  }
+}
+const cleared = () => rooms.filter((r) => r.cleared && r.id < 8).length
+function finish() {
+  room.cleared = true
+  heal(20, 36)
+  if (room.id === 8) {
+    won = true
+    gear.depth = Math.max(gear.depth, depth + 1)
+    gear.save()
+    say('厄燈王殞落　·　第 ' + (depth + 1) + ' 層已開放')
+    sound('level')
+  } else say(room.chest ? '封印解除　·　寶箱已解鎖' : '封印解除　·　沿青光前進')
+}
+function menu(title: string, info: string, choices: [string, () => void][]) {
+  clear()
+  paused = true
+  show('dialog', true)
+  $('dialog').querySelector('h1')!.textContent = title
+  $('dialog').querySelector('p')!.textContent = info
+  $('options').replaceChildren(
+    ...choices.map(([name, fn]) => {
+      const b = document.createElement('button')
+      b.textContent = name
+      b.onclick = () => {
+        paused = false
+        show('dialog', false)
+        clear()
+        fn()
+      }
+      return b
+    }),
+  )
+}
+function pause() {
+  if (paused || gear.opened || dead) return
+  menu(
+    '深淵靜止',
+    '淨化六座廳室，再沿金色箭頭前往王座。\n長按連續施放，揮劍命中恢復能量。\n' +
+      (touch ? '左側移動，右側拖曳瞄準。點按自動選敵。' : '左鍵揮劍　Q E R 技能　F 拾取　I 裝備　G 寶石') +
+      '\n角色、裝備與解鎖層數自動儲存。回營會重置本層。',
+    [
+      ['繼續', () => {}],
+      [
+        muted ? '開啟音效' : '靜音',
+        () => {
+          mute((muted = !muted))
+          pause()
+        },
+      ],
+      ['回營', base],
+    ],
+  )
+}
+function open(t: 'gear' | 'gems') {
+  if (dead || paused) return
+  clear()
+  sound('click')
+  gear.open(t)
+}
+function path() {
+  const queue = [{ n: room.id, d: -1 }],
+    seen = new Set([room.id])
+  while (queue.length) {
+    const { n, d } = queue.shift()!
+    if (cleared() >= 6 ? n === 8 : !rooms[n].cleared && n !== 8) return d
+    rooms[n].exits.forEach((a, i) => {
+      if (a >= 0 && !seen.has(a)) {
+        seen.add(a)
+        queue.push({ n: a, d: d < 0 ? i : d })
+      }
+    })
+  }
+  return -1
+}
+let use: undefined | (() => void)
+function contextual() {
+  use = undefined
+  const action = (s: string, fn: () => void) => {
+    $('use').textContent = s + (touch ? '' : '　F')
+    use = fn
+  }
+  if (camp) return
+  const drops = room.items.sort((a, b) => nearest(a.x, a.y) - nearest(b.x, b.y))
+  const loot = drops[0]
+  if (loot && nearest(loot.x, loot.y) < 48)
+    action('拾取 ' + loot.item.name, () => {
+      if (gear.take(loot.item)) {
+        drops.splice(drops.indexOf(loot), 1)
+        sound('loot')
+        say('已拾取　' + loot.item.name)
+      } else say('背包已滿，請整理裝備')
+    })
+  else if (room.cleared && room.chest && nearest(cx, cy) < 55)
+    action('開啟寶箱', () => {
+      room.chest = false
+      drop(cx, cy, 1)
+      heal(25, 25)
+      sound('chest')
+    })
+  else if (won)
+    action('結算本層', () =>
+      menu(
+        depth === 4 ? '聖堂解咒' : '破除封印',
+        '第 ' +
+          depth +
+          ' 層　·　擊殺 ' +
+          kills +
+          '　·　歷時 ' +
+          Math.floor(runTime / 60) +
+          ' 分 ' +
+          Math.floor(runTime % 60) +
+          ' 秒\n' +
+          (depth === 4 ? '你已走出沉水聖堂。更深處仍在呼喚。' : '新深度與裝備已儲存。'),
+        [
+          [
+            '挑戰下一層',
+            () => {
+              depth++
+              start()
+            },
+          ],
+          ['整理戰利品', base],
+        ],
+      ),
+    )
+}
+function interact() {
+  if (dead || paused) return
+  if (camp) start()
+  else {
+    contextual()
+    use?.()
+  }
+}
+function update(dt: number) {
+  const h = hero(),
+    stats = gear.stats
+  clock += dt
+  notice -= dt
+  if (!camp) runTime += dt
+  const key = (a: string, b: string) => Number(keys.has(a) || keys.has(b))
+  let x = stickX + key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft'),
+    y = stickY + key('KeyS', 'ArrowDown') - key('KeyW', 'ArrowUp')
+  const len = Math.max(1, Math.hypot(x, y))
+  const aim = Number.isFinite(dragAim)
+    ? dragAim
+    : mouse
+      ? Math.atan2(cameraY + mouseY - h.y + 10, cameraX + mouseX - h.x)
+      : NaN
+  const heldAction = Array.from(held.values()).at(-1) ?? -2
+  const action = buffer > 0 ? queued : heldAction
+  const was = h.mode,
+    old = h.mp
+  combat.update(dt, { x: x / len, y: y / len, aim, action, dash }, stats, gear.builds)
+  dash = false
+  buffer -= dt
+  if (h.mp < old || (h.mode === 'attack' && was !== 'attack')) buffer = 0
+  if (h.hp <= 0) {
+    dead += dt
+    if (dead > 0.86)
+      menu(
+        '魂歸聖堂',
+        '第 ' +
+          depth +
+          ' 層　·　擊殺 ' +
+          kills +
+          '　·　淨化 ' +
+          cleared() +
+          ' 座廳室\n保留經驗與裝備。閃避可穿過紅色預警。',
+        [
+          [
+            '再次挑戰',
+            () => {
+              dead = 0
+              start()
+            },
+          ],
+          ['回營整備', base],
+        ],
+      )
+    return
+  }
+  if (camp) {
+    full()
+    return
+  }
+  danger(dt)
+  if (!room.cleared && combat.enemies.length === 0) {
+    if (wait > 0) {
+      wait -= dt
+      if (wait <= 0) spawnWave()
+    } else if (wave >= waveCount()) finish()
+    else {
+      wait = 1.45
+      heal(12, 18)
+      say(wave === 1 ? '第二波將至' : '精英援軍　·　最後一波')
+    }
+  }
+  if (room.cleared && !won) {
+    const d = h.x < 48 ? 3 : h.x > 576 ? 1 : h.y < 74 ? 0 : h.y > 342 ? 2 : -1
+    if (d >= 0 && room.exits[d] >= 0) {
+      const next = room.exits[d]
+      if (next === 8 && cleared() < 6) {
+        say('王座封鎖　·　還需淨化 ' + (6 - cleared()) + ' 座廳室')
+        h.x -= dirs[d][0] * 45
+        h.y -= dirs[d][1] * 45
+      } else enter(next, (d + 2) % 4)
+    }
+  }
+}
+const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
+let dragAim = NaN,
+  joystick = -1
+const knob = $('stick').firstElementChild as HTMLElement
+const keyActions: Record<string, number> = { KeyQ: 0, KeyE: 1, KeyR: 2, Digit1: 0, Digit2: 1, Digit3: 2 }
+function hold(id: string, action: number) {
+  if (action >= 0 && hero().mp < cost(gear.builds[action])) say('能量不足　·　揮劍命中回能')
+  held.set(id, action)
+  queued = action
+  buffer = 0.21
+}
+window.addEventListener('pointerdown', unlock, { passive: true })
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return
+  unlock()
+  const k = e.code
+  if (['Space', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k) && !gear.opened)
+    e.preventDefault()
+  if (gear.opened) {
+    if (['Escape', 'KeyI', 'KeyG'].includes(k)) gear.close()
+    return
+  }
+  if (paused) {
+    if (k === 'Escape' || k === 'Enter') ($('options').firstChild as HTMLElement)?.click()
+    return
+  }
+  keys.add(k)
+  if (k in keyActions) hold(k, keyActions[k])
+  if (k === 'Space') dash = true
+  if (k === 'KeyF' || k === 'Enter') interact()
+  if (k === 'KeyI' || k === 'KeyG') open(k === 'KeyI' ? 'gear' : 'gems')
+  if (k === 'Escape') pause()
+})
+window.addEventListener('keyup', (e) => {
+  keys.delete(e.code)
+  held.delete(e.code)
+})
+function point(e: PointerEvent) {
+  mouseX = (e.clientX * canvas.width) / innerWidth
+  mouseY = (e.clientY * canvas.height) / innerHeight
+  mouse = e.pointerType === 'mouse'
+}
+canvas.onpointermove = point
+canvas.onpointerdown = (e) => {
+  point(e)
+  const x = mouseX + cameraX,
+    y = mouseY + cameraY
+  if (camp) {
+    if (Math.hypot(x - 219, y - 165) < 31) return open('gems')
+    if (Math.hypot(x - 409, y - 165) < 31) return open('gear')
+    if (Math.hypot(x - cx, y - 123) < 37) return start()
+  }
+  if (e.pointerType === 'mouse') {
+    canvas.setPointerCapture(e.pointerId)
+    hold('mouse', e.button === 2 ? 0 : -1)
+  }
+}
+canvas.onlostpointercapture = () => held.delete('mouse')
+window.oncontextmenu = (e) => e.preventDefault()
+const stick = $('stick')
+stick.onpointerdown = (e) => {
+  joystick = e.pointerId
+  stick.setPointerCapture(joystick)
+  moveStick(e)
+}
+function moveStick(e: PointerEvent) {
+  if (joystick !== e.pointerId) return
+  const b = stick.getBoundingClientRect(),
+    dx = e.clientX - b.x - b.width / 2,
+    dy = e.clientY - b.y - b.height / 2,
+    d = Math.max(b.width * 0.28, Math.hypot(dx, dy))
+  stickX = dx / d
+  stickY = dy / d
+  knob.style.transform = 'translate(' + stickX * 65 + '%,' + stickY * 65 + '%)'
+}
+stick.onpointermove = moveStick
+stick.onlostpointercapture = () => {
+  stickX = stickY = 0
+  joystick = -1
+  knob.style.transform = ''
+}
+;[$('sword'), ...skillButtons, $('dash')].forEach((b, i) => {
+  const code = 'b' + i
+  let sx = 0,
+    sy = 0
+  b.onpointerdown = (e) => {
+    mouse = false
+    b.setPointerCapture(e.pointerId)
+    sx = e.clientX
+    sy = e.clientY
+    b.classList.add('on')
+    if (i === 4) dash = true
+    else hold(code, i - 1)
+  }
+  b.onpointermove = (e) => {
+    if (held.has(code) && Math.hypot(e.clientY - sy, e.clientX - sx) > 12)
+      dragAim = Math.atan2(e.clientY - sy, e.clientX - sx)
+  }
+  b.onlostpointercapture = () => {
+    held.delete(code)
+    dragAim = NaN
+    b.classList.remove('on')
+  }
+})
+$('use').onclick = interact
+$('enter').onclick = start
+$('prev').onclick = () => {
+  depth--
+  setDepth()
+}
+$('more').onclick = () => {
+  depth++
+  setDepth()
+}
+$('pause').onclick = pause
+$('bag').onclick = () => open('gear')
+$('gems').onclick = () => open('gems')
+window.onblur = () => {
+  clear()
+  if (!camp) pause()
+}
+document.onvisibilitychange = () => {
+  if (document.hidden) {
+    clear()
+    if (!camp) pause()
+  }
+}
+function minimap() {
+  map.clearRect(0, 0, 130, 94)
+  map.fillStyle = '#050b19a6'
+  map.fillRect(0, 0, 130, 94)
+  const X = rooms.map((r) => r.x),
+    Y = rooms.map((r) => r.y)
+  const scale = Math.min(19, 112 / (Math.max(...X) - Math.min(...X)), 75 / (Math.max(...Y) - Math.min(...Y)))
+  const pos = (a: Room) => [
+    Math.round(65 + scale * (a.x - (Math.max(...X) + Math.min(...X)) / 2)),
+    Math.round(47 + scale * (a.y - (Math.max(...Y) + Math.min(...Y)) / 2)),
+  ]
+  map.strokeStyle = '#83796a'
+  map.lineWidth = 2
+  map.beginPath()
+  for (const r of rooms)
+    for (const id of r.exits)
+      if (id > r.id) {
+        const [x, y] = pos(r),
+          [u, v] = pos(rooms[id])
+        map.moveTo(x, y)
+        map.lineTo(u, v)
+      }
+  map.stroke()
+  for (const r of rooms) {
+    const [x, y] = pos(r)
+    map.fillStyle = r === room ? '#fff5b9' : r.id === 8 ? '#fb7557' : r.cleared ? '#4dcbc4' : '#9d94a2'
+    map.fillRect(x - 5, y - 4, 10, 8)
+    if (!r.cleared && r !== room) {
+      map.fillStyle = '#131528'
+      map.fillRect(x - 3, y - 2, 6, 4)
+    }
+    if (r === room) {
+      map.strokeStyle = '#f9d568'
+      map.strokeRect(x - 7, y - 6, 14, 12)
+    }
+  }
+}
+let lastTitle = ''
+function hud() {
+  show('ui', !gear.opened && !paused && !dead)
+  if (gear.opened || paused || dead) return
+  const h = hero(),
+    st = gear.stats
+  for (const [id, v, max] of [
+    ['life', h.hp, st.hp],
+    ['mana', h.mp, st.mp],
+  ] as const) {
+    $(id).style.width = Math.min(100, (v / max) * 100) + '%'
+    $(id).nextElementSibling!.textContent = Math.ceil(v) + ' / ' + Math.round(max)
+  }
+  $('lv').textContent = '' + gear.level
+  $('xp').style.width = (gear.xp / gear.next) * 100 + '%'
+  const crowd = [h, ...combat.enemies]
+  $('commands').style.opacity =
+    touch && crowd.some((e) => e.x - cameraX > canvas.width * 0.74 && e.y - cameraY > canvas.height * 0.52)
+      ? '.44'
+      : '1'
+  $('stick').style.opacity = crowd.some(
+    (e) => e.x - cameraX < canvas.width * 0.22 && e.y - cameraY > canvas.height * 0.62,
+  )
+    ? '.4'
+    : '1'
+  $('map').style.opacity = h.y > 235 ? '.42' : '.92'
+  $('title').style.opacity = !camp && h.y > 252 ? '.3' : '1'
+  const title = camp
+    ? 'A B Y S S F A L L<small>永 墜 深 淵</small>'
+    : '第 ' + depth + ' 層<small>' + titles[room.id] + '</small>'
+  if (camp) show('bossHp', false)
+  if (title !== lastTitle) {
+    $('title').innerHTML = title
+    lastTitle = title
+  }
+  show('camp', camp)
+  show('map', !camp && room.id !== 8)
+  show('toast', notice > 0)
+  show('objective', !camp)
+  if (!camp) {
+    minimap()
+    const boss = combat.enemies.find((e) => e.kind === 6)
+    if (boss) {
+      $('bossHp').style.setProperty('--hp', Math.max(0, boss.hp / boss.maxHp) * 100 + '%')
+      $('bossHp').textContent = ['厄燈王　·　巡狩', '厄燈王　·　甦醒', '厄燈王　·　焚天'][boss.phase]
+    }
+    show('bossHp', !!boss)
+    $('objective').textContent = boss
+      ? '避開火網　·　擊敗厄燈王'
+      : won
+        ? '王座已破　·　收集戰利品'
+        : room.cleared
+          ? cleared() >= 6
+            ? '前往王座'
+            : '淨化 ' + cleared() + ' / 6　·　循金光前進'
+          : '第 ' + Math.max(1, wave) + ' / ' + waveCount() + ' 波　·　餘敵 ' + combat.enemies.length
+  }
+  contextual()
+  show('use', !!use)
+  ;[...skillButtons, $('dash')].forEach((b, i) => {
+    const cd = i === 3 ? combat.dashCd : combat.cds[i]
+    if (i < 3) {
+      const build = gear.builds[i],
+        img = b.querySelector('img')!,
+        url = icon(build.skill)
+      if (img.getAttribute('src') !== url) {
+        img.src = url
+        b.title = skills[build.skill].name
+      }
+      img.style.opacity = h.mp < cost(build) ? '.34' : '1'
+    }
+    if (cd > 0) b.dataset.cd = cd.toFixed(1)
+    else delete b.dataset.cd
+  })
+}
+function resize() {
+  const aspect = innerWidth / innerHeight
+  canvas.height = Math.round(Math.min(366, Math.max(272, 500 / aspect)))
+  canvas.width = Math.round(canvas.height * aspect)
+  c.imageSmoothingEnabled = false
+}
+resize()
+window.onresize = resize
+function draw() {
+  const h = hero(),
+    w = canvas.width,
+    v = canvas.height
+  const bound = (a: number, b: number) => Math.round(b < 0 ? b / 2 : Math.max(0, Math.min(a, b)))
+  cameraX = bound(h.x - w / 2, 624 - w)
+  cameraY = bound(camp ? 28 : Math.min(128, h.y - v * 0.55), 416 - v)
+  c.fillStyle = '#030715'
+  c.fillRect(0, 0, w, v)
+  c.save()
+  c.translate(
+    -cameraX + Math.round((Math.random() - 0.5) * combat.shake),
+    -cameraY + Math.round((Math.random() - 0.5) * combat.shake),
+  )
+  scenery(c, room, clock, depth, !room.cleared, camp)
+  if (!camp && room.cleared && !won) {
+    const d = path()
+    if (d >= 0) {
+      const [x, y] = doors[d]
+      const a = Math.atan2(y - h.y, x - h.x)
+      const dist = Math.min(53, nearest(x, y) * 0.6)
+      c.save()
+      c.translate(h.x + Math.cos(a) * dist, h.y + Math.sin(a) * dist)
+      c.rotate(a)
+      glow(c, 0, 0, 18, '#efb74c', 0.52)
+      c.fillStyle = '#ffe59c'
+      c.beginPath()
+      c.moveTo(7, 0)
+      c.lineTo(-6, -5)
+      c.lineTo(-2, 0)
+      c.lineTo(-6, 5)
+      c.fill()
+      c.restore()
+      label(c, room.exits[d] === 8 ? '王座' : '前進', x - dirs[d][0] * 32, y - dirs[d][1] * 32, '#ffe59c')
+    }
+    if (room.chest) {
+      prop(c, 4, cx, cy, 36)
+      glow(c, cx, cy - 14, 34, '#ffb835', 0.27)
+    }
+  }
+  const labels: { x: number; y: number }[] = []
+  for (const { x, y, item } of room.items) {
+    const color = rarity[item.rarity]
+    glow(c, x, y - 4, 24, color, 0.4)
+    c.fillStyle = color
+    c.fillRect(x, y - 20 - item.rarity * 6, 1, 20 + item.rarity * 6)
+    const art = arts[20 + item.slot]
+    if (art.naturalWidth) c.drawImage(art, x - 8, y - 14 + Math.sin(clock * 3), 16, 16)
+    if (room.cleared) {
+      const lx = Math.min(cameraX + w - 48, Math.max(cameraX + 48, x))
+      let ly = Math.max(y - 27, cameraY + 47)
+      while (labels.some((l) => Math.abs(l.x - lx) < 88 && Math.abs(l.y - ly) < 12)) ly += 12
+      labels.push({ x: lx, y: ly })
+      label(c, item.name, lx, ly, color, 9)
+    }
+  }
+  drawDanger()
+  glow(c, h.x, h.y - 10, 50, '#4dccfe', 0.18)
+  let silhouette: (() => void) | undefined
+  combat.draw(c, (k, x, y, a, t, state, p, f) => {
+    shadow(c, x, y, k === 6 ? 23 : 12)
+    actor(c, k, x, y, a, t, state, p, f)
+    if (k === -1 && state !== 'dead' && state !== 'dash') {
+      silhouette = () => {
+        c.save()
+        c.globalAlpha = 0.58
+        actor(c, k, x, y, a, t, state, p, false)
+        c.restore()
+      }
+    }
+  })
+  for (const p of room.props)
+    if (p.r && p.y > h.y && Math.abs(p.x - h.x) < p.size * 0.45 && p.y - h.y < p.size) {
+      c.globalAlpha = 0.4
+      prop(c, p.k, p.x, p.y, p.size)
+      c.globalAlpha = 1
+    }
+  silhouette?.()
+  if (Number.isFinite(dragAim)) {
+    c.strokeStyle = '#93fbff'
+    c.setLineDash([4, 4])
+    c.beginPath()
+    c.moveTo(h.x, h.y - 10)
+    c.lineTo(h.x + Math.cos(dragAim) * 110, h.y - 10 + Math.sin(dragAim) * 110)
+    c.stroke()
+  }
+  c.restore()
+  const gradient = c.createLinearGradient(0, 0, 0, v)
+  gradient.addColorStop(0, '#030616ce')
+  gradient.addColorStop(0.24, '#05082000')
+  gradient.addColorStop(0.73, '#05082000')
+  gradient.addColorStop(1, '#030417ac')
+  c.fillStyle = gradient
+  c.fillRect(0, 0, w, v)
+}
+let last = 0,
+  acc = 0,
+  frame = 0
+function loop(now: number) {
+  acc += Math.min(0.1, (now - last) / 1000)
+  last = now
+  if (paused || gear.opened || innerWidth < innerHeight) {
+    acc = 0
+    clear()
+  }
+  while (acc >= 1 / 60) {
+    update(1 / 60)
+    acc -= 1 / 60
+  }
+  if (!paused && !gear.opened && innerWidth >= innerHeight) draw()
+  if (++frame % 3 === 0) hud()
+  requestAnimationFrame(loop)
+}
+base()
+if (import.meta.env.DEV)
+  Object.assign(window, {
+    game: {
+      combat,
+      gear,
+      get room() {
+        return room
+      },
+      get rooms() {
+        return rooms
+      },
+      get depth() {
+        return depth
+      },
+      get runTime() {
+        return runTime
+      },
+      get cleared() {
+        return cleared()
+      },
+      get wave() {
+        return wave
+      },
+      get won() {
+        return won
+      },
+      get paused() {
+        return paused
+      },
+      path,
+    },
+  })
+Promise.all([actorReady, ready])
+  .then(() => {
+    show('loading', false)
+    hud()
+    requestAnimationFrame(loop)
+  })
+  .catch(() => {
+    $('loading').textContent = '素材讀取失敗，請重新整理'
+  })

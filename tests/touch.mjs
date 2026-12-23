@@ -1,0 +1,43 @@
+import assert from "node:assert/strict"
+import { chromium } from 'playwright'
+const b = await chromium.launch({
+  executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
+  args: ['--no-sandbox'],
+})
+try {
+  const p = await b.newPage({ isMobile: true, hasTouch: true, viewport: { width: 844, height: 390 } })
+  const errors=[]; p.on('pageerror', e=>errors.push(e.message))
+  const snap = (name) => p.screenshot({ path: 'docs/evidence/' + name + '.png' })
+  await p.goto(process.env.GAME_URL || 'http://localhost:5185/')
+  await p.waitForSelector('#loading', { state: 'hidden', timeout: 12000 })
+  await p.waitForTimeout(400)
+  await snap('camp')
+  await p.tap('#enter')
+  await p.waitForTimeout(1200)
+  await snap('mob')
+  const session = await p.context().newCDPSession(p)
+  const touch = (type, ...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints })
+  const coord = async (s, id) => {
+    let r = await p.locator(s).first().boundingBox()
+    return { id, x: r.x + r.width / 2, y: r.y + r.height / 2 }
+  }
+  const a = await coord('#stick', 1),
+    f = await coord('.skill', 2)
+  await touch('touchStart', a, f)
+  await touch('touchMove', { ...a, x: a.x + 29, y: a.y + 12 }, f)
+  await p.waitForTimeout(685)
+  await snap('cast')
+  assert.ok(await p.locator('#mana').evaluate(e=>parseFloat(e.style.width)<100))
+  await touch('touchEnd')
+  await p.tap('#dash')
+  await p.waitForTimeout(700)
+  await p.tap('#pause')
+  await snap('pause')
+  await p.locator('#options button').first().tap()
+  await p.tap('#gems')
+  await snap('gems')
+  await p.locator('#vault .grow').first().waitFor();assert.deepEqual(errors,[])
+  console.log(await p.locator('#vitals').innerText())
+} finally {
+  await b.close()
+}

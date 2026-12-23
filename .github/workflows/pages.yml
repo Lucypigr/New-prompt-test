@@ -1,0 +1,108 @@
+name: ABYSSFALL · Build and publish
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: abyssfall-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node tests/combat.mjs
+      - run: npm run build
+      - name: Smoke test compiled build
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          python3 -m http.server 4180 -d dist --bind 127.0.0.1 &
+          sleep 1
+          GAME_URL=http://127.0.0.1:4180/ node tests/touch.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Play public build on a mobile viewport
+        env:
+          GAME_URL: ${{ needs.deploy.outputs.url }}
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsSL "$GAME_URL" | grep -q '永墜深淵'; then break; fi
+            sleep 10
+          done
+          node tests/touch.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-game-evidence
+          path: |
+            docs/evidence/camp.png
+            docs/evidence/cast.png
+            docs/evidence/gems.png
+          retention-days: 5
+  webkit:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - name: Test public URL in mobile WebKit
+        env:
+          GAME_URL: ${{ needs.deploy.outputs.url }}
+        run: node tests/webkit.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webkit-evidence
+          path: docs/evidence/webkit.png
+          retention-days: 5

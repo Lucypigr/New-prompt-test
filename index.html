@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>ABYSSFALL · 永墜深淵</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="theme-color" content="#060912" />
+    <link rel="icon" href="./runes/7.png" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="ui">
+      <div id="vitals">
+        <b id="lv"></b>
+        <div>
+          <div class="bar"><i id="life"></i><span></span></div>
+          <div class="bar"><i id="mana"></i><span></span></div>
+          <div id="xp"></div>
+        </div>
+      </div>
+      <div id="title">A B Y S S F A L L<small>永 墜 深 淵</small></div>
+      <div id="tools">
+        <button id="gems"><img src="./runes/15.png" />寶石</button
+        ><button id="bag"><img src="./runes/22.png" />裝備</button><button id="pause" aria-label="暫停">Ⅱ</button>
+      </div>
+      <canvas id="map" width="130" height="94"></canvas>
+      <div id="bossHp" hidden></div>
+      <div id="toast"></div>
+      <div id="stick"><i></i></div>
+      <div id="commands">
+        <button id="sword"><img src="./runes/20.png" /><kbd>左鍵</kbd></button
+        ><button id="dash"><img src="./runes/17.png" /><kbd>空白</kbd></button
+        ><button class="skill"><img /><kbd>Q</kbd></button><button class="skill"><img /><kbd>E</kbd></button
+        ><button class="skill"><img /><kbd>R</kbd></button>
+      </div>
+      <div id="camp">
+        <div><button id="prev">‹</button><button id="enter"></button><button id="more">›</button></div>
+        <small id="hint"></small>
+      </div>
+      <div id="objective"></div>
+      <button id="use"></button>
+    </div>
+    <div id="dialog" hidden>
+      <article>
+        <small>◆　A B Y S S F A L L　◆</small>
+        <h1></h1>
+        <p></p>
+        <div id="options"></div>
+        <footer><a href="./runes/CREDITS.txt" target="_blank">圖示授權</a></footer>
+      </article>
+    </div>
+    <div id="loading">ABYSSFALL　·　喚醒聖堂</div>
+    <div id="rotate">請橫放手機遊玩</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

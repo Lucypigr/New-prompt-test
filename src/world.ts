@@ -1,0 +1,291 @@
+import { decorate } from './decor'
+import type { Item } from './gear'
+export const W = 624,
+  H = 416,
+  cx = 312,
+  cy = 194
+export const dirs = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+]
+export const doors = [
+  [312, 79],
+  [579, 194],
+  [312, 344],
+  [45, 194],
+]
+export const titles = [
+  '緘默迴廊',
+  '守望者墓室',
+  '潮汐聖壇',
+  '破碎詩班席',
+  '寂水祭廳',
+  '遺骨長廊',
+  '灰燼書庫',
+  '無聲禮拜堂',
+  '沉淵王座',
+]
+export const rarity = ['#dfdace', '#6cdbff', '#ffdc70', '#ffa467']
+export type Drop = { x: number; y: number; item: Item }
+export type Prop = { x: number; y: number; k: number; size: number; r: number }
+export type Room = {
+  x: number
+  y: number
+  exits: number[]
+  props: Prop[]
+  items: Drop[]
+  cleared: boolean
+  chest: boolean
+  seen: boolean
+  id: number
+  group: number
+}
+export function dungeon(seed: number) {
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  const rooms: Room[] = []
+  for (let id = 0; id <= 8; id++) {
+    let x = 0,
+      y = 0,
+      parent = 0,
+      d = 0
+    if (id) {
+      do {
+        parent = id === 8 ? 7 : id < 4 ? id - 1 : Math.floor(random() * id)
+        d = Math.floor(random() * 4)
+        x = rooms[parent].x + dirs[d][0]
+        y = rooms[parent].y + dirs[d][1]
+      } while (
+        rooms.some((a) => a.x === x && a.y === y) ||
+        (id === 7 && dirs.every(([a, b]) => rooms.some((r) => r.x === x + a && r.y === y + b)))
+      )
+    }
+    const room: Room = {
+      x,
+      y,
+      id,
+      items: [],
+      seen: false,
+      exits: [-1, -1, -1, -1],
+      props: [],
+      cleared: false,
+      chest: id !== 8 && (id === 2 || id === 5 || random() < 0.33),
+      group: Math.floor(random() * 6),
+    }
+    if (id) {
+      room.exits[(d + 2) % 4] = parent
+      rooms[parent].exits[d] = id
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = (i % 2 ? 1 : -1) * (88 + random() * 67) + cx,
+        y = cy + (i < 2 ? -1 : 1) * (49 + random() * 25)
+      const k = [1, 2, 3, 0, 11][Math.floor(random() * 5)]
+      if (id !== 8 && random() < 0.78) room.props.push({ x, y, k, size: k === 0 ? 67 : k === 2 ? 38 : 49, r: 11 })
+      room.props.push({
+        x: Math.round(97 + random() * 430),
+        y: i < 2 ? 113 : 305,
+        k: random() < 0.5 ? 6 : 7,
+        size: 14 + random() * 11,
+        r: 0,
+      })
+    }
+    rooms.push(room)
+  }
+  return rooms
+}
+export function walk(room: Room, x: number, y: number, r: number, locked: boolean) {
+  if (room.props.some((p) => p.r && Math.hypot(p.x - x, p.y - y) < p.r + r)) return false
+  if (x > 64 + r && x < 558 - r && y > 96 + r && y < 315 - r) return true
+  if (locked) return false
+  const d = x < 64 + r ? 3 : x > 558 - r ? 1 : y < 96 + r ? 0 : 2
+  return (
+    room.exits[d] >= 0 &&
+    (d % 2
+      ? Math.abs(y - cy) < 17 - r * 0.4 && x > 9 && x < W - 9
+      : Math.abs(x - cx) < 21 - r * 0.4 && y > 48 && y < 400)
+  )
+}
+const image = (name: string) => {
+  let im = new Image()
+  im.src = './' + name + '.png'
+  return im
+}
+const bossImg = image('throne'),
+  roomImg = image('chapel'),
+  props = image('props')
+const buffer = (w: number, h: number) => {
+  const b = document.createElement('canvas')
+  b.width = w
+  b.height = h
+  return b
+}
+const layers: HTMLCanvasElement[] = []
+export const ready = Promise.all([bossImg.decode(), roomImg.decode(), props.decode()]).then(() => {
+  for (const hue of [0, -42, 42, 137]) {
+    const layer = buffer(W, H),
+      g = layer.getContext('2d')!
+    if (hue) g.filter = 'hue-rotate(' + hue + 'deg) saturate(.79)'
+    g.drawImage(roomImg, 0, 0, W, H)
+    layers.push(layer)
+  }
+})
+const glows = new Map<string, HTMLCanvasElement>()
+export function glow(c: CanvasRenderingContext2D, x: number, y: number, r: number, col: string, alpha: number) {
+  let b = glows.get(col)
+  if (!b) {
+    b = buffer(128, 128)
+    const g = b.getContext('2d')!,
+      f = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+    f.addColorStop(0, col)
+    f.addColorStop(0.42, col + '60')
+    f.addColorStop(1, col + '00')
+    g.fillStyle = f
+    g.fillRect(0, 0, 128, 128)
+    glows.set(col, b)
+  }
+  c.save()
+  c.globalCompositeOperation = 'lighter'
+  c.globalAlpha = alpha
+  c.drawImage(b, x - r, y - r, r * 2, r * 2)
+  c.restore()
+}
+export function shadow(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  c.fillStyle = '#02041490'
+  c.beginPath()
+  c.ellipse(x, y, r, r * 0.38, 0, 0, 7)
+  c.fill()
+}
+export function prop(c: CanvasRenderingContext2D, k: number, x: number, y: number, size: number) {
+  const top = [0, 376, 695],
+    bottom = [367, 686, 1070],
+    j = Math.floor(k / 4)
+  shadow(c, x, y - 2, size * 0.33)
+  c.drawImage(
+    props,
+    (k % 4) * 362,
+    top[j],
+    362,
+    bottom[j] - top[j],
+    Math.round(x - size / 2),
+    Math.round(y - size),
+    Math.round(size),
+    Math.round(size),
+  )
+}
+export function label(c: CanvasRenderingContext2D, text: string, x: number, y: number, color: string, size = 10) {
+  c.save()
+  c.font = 'bold ' + size + 'px serif'
+  c.textAlign = 'center'
+  c.lineJoin = 'round'
+  c.lineWidth = 3
+  c.strokeStyle = '#040718'
+  c.strokeText(text, Math.round(x), Math.round(y))
+  c.fillStyle = color
+  c.fillText(text, Math.round(x), Math.round(y))
+  c.restore()
+}
+export function scenery(
+  c: CanvasRenderingContext2D,
+  room: Room,
+  t: number,
+  depth: number,
+  locked: boolean,
+  camp: boolean,
+) {
+  c.drawImage(room.id === 8 ? bossImg : layers[(depth - 1) % 4], 0, 0, W, H)
+  decorate(c, camp ? -1 : room.id, depth)
+  for (const [x, y] of [
+    [268, 67],
+    [356, 67],
+    [55, 105],
+    [570, 105],
+    [59, 240],
+    [568, 240],
+    [268, 308],
+    [358, 308],
+  ]) {
+    glow(c, x, y, 51, '#ff631d', 0.26 + 0.055 * Math.cos(x + 9 * t) + 0.05 * Math.sin(t * 14 + y))
+    for (let i = 0; i < 4; i++) {
+      const v = (i * 0.25 + t * 0.85 + x) % 1
+      c.fillStyle = i % 2 ? '#ffab52' : '#fff2a5'
+      c.fillRect(x + Math.sin(t * 5 + i) * 4, y - v * 17, 1, 1)
+    }
+  }
+  for (const x of [192, 430, 75, 556])
+    glow(
+      c,
+      x,
+      x < 150 || x > 480 ? 142 : 58,
+      63,
+      room.id === 8 ? '#e72e04' : '#12b9fc',
+      0.17 + 0.05 * Math.sin(t * 2 + x),
+    )
+  for (let i = 0; i < 65; i++) {
+    const x = (i * 79.7 + Math.cos(i + t * 0.6) * 9) % W,
+      y = H - ((i * 53 + t * ((i % 6) + 4)) % H)
+    c.fillStyle = i % 4 ? '#acebff6b' : '#fff8999b'
+    c.fillRect(x | 0, y | 0, 1, 1)
+  }
+  for (let d = 0; d < 4; d++) {
+    const [x, y] = doors[d],
+      exit = room.exits[d],
+      closed = locked || exit < 0
+    c.save()
+    c.translate(x, y)
+    c.rotate((d * Math.PI) / 2)
+    if (closed) {
+      c.fillStyle = '#030615ab'
+      c.fillRect(-23, -84, 46, 84)
+      for (let i = -20; i <= 20; i += 5) {
+        c.fillStyle = '#0b1022'
+        c.fillRect(i, -20, 4, 24)
+        c.fillStyle = '#777986'
+        c.fillRect(i, -20, 1, 22)
+      }
+      for (let j of [-18, -5]) {
+        c.fillStyle = '#18182b'
+        c.fillRect(-23, j, 46, 4)
+        c.fillStyle = '#827358'
+        c.fillRect(-23, j, 46, 1)
+      }
+    } else {
+      const col = exit === 8 ? '#ff996b' : '#73f8ff'
+      glow(c, 0, 11, 30, col, 0.28)
+      c.strokeStyle = col
+      c.lineWidth = 2
+      for (let j of [0, 6]) {
+        const v = j + 10 + Math.sin(t * 4) * 2
+        c.beginPath()
+        c.moveTo(-7, v)
+        c.lineTo(0, v - 5)
+        c.lineTo(7, v)
+        c.stroke()
+      }
+    }
+    c.restore()
+  }
+  if (camp) {
+    prop(c, 9, 219, 190, 55)
+    prop(c, 10, 409, 190, 52)
+    prop(c, 8, 312, 151, 64)
+    glow(c, 312, 124, 45, '#1ae9ff', 0.32 + 0.12 * Math.sin(t * 3))
+    label(c, '寶石', 219, 133, '#ffdc93')
+    label(c, '裝備', 410, 135, '#ffdc93')
+  }
+  for (const p of room.props) {
+    prop(c, p.k, p.x, p.y, p.size)
+    if ([2, 3, 7, 11].includes(p.k))
+      glow(
+        c,
+        p.x,
+        p.y - p.size * 0.68,
+        p.size * 1.24,
+        p.k === 2 ? '#1fefff' : p.k === 11 ? '#c14dff' : '#ff7725',
+        0.29 + 0.05 * Math.sin(p.x + t * 7),
+      )
+  }
+}

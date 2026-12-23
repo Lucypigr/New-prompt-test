@@ -1,0 +1,32 @@
+Skill, support and equipment icons adapted from Game-icons.net
+https://github.com/game-icons/icons/blob/master/license.txt
+Creative Commons Attribution 3.0 https://creativecommons.org/licenses/by/3.0/
+Lorc (http://lorcblog.blogspot.com) except 23 by Delapouite (http://delapouite.com).
+Original source per index below. Adapted with translucent backgrounds, gem gradients and 32px rasterization.
+0 https://github.com/game-icons/icons/blob/master/lorc/fireball.svg
+1 https://github.com/game-icons/icons/blob/master/lorc/snowflake-2.svg
+2 https://github.com/game-icons/icons/blob/master/lorc/heavy-lightning.svg
+3 https://github.com/game-icons/icons/blob/master/lorc/sword-spin.svg
+4 https://github.com/game-icons/icons/blob/master/lorc/chemical-bolt.svg
+5 https://github.com/game-icons/icons/blob/master/lorc/quake-stomp.svg
+6 https://github.com/game-icons/icons/blob/master/lorc/ghost.svg
+7 https://github.com/game-icons/icons/blob/master/lorc/laser-blast.svg
+8 https://github.com/game-icons/icons/blob/master/lorc/arrow-cluster.svg
+9 https://github.com/game-icons/icons/blob/master/lorc/pierced-heart.svg
+10 https://github.com/game-icons/icons/blob/master/lorc/crossed-chains.svg
+11 https://github.com/game-icons/icons/blob/master/lorc/branch-arrow.svg
+12 https://github.com/game-icons/icons/blob/master/lorc/explosion-rays.svg
+13 https://github.com/game-icons/icons/blob/master/lorc/echo-ripples.svg
+14 https://github.com/game-icons/icons/blob/master/lorc/magic-swirl.svg
+15 https://github.com/game-icons/icons/blob/master/lorc/deadly-strike.svg
+16 https://github.com/game-icons/icons/blob/master/lorc/hourglass.svg
+17 https://github.com/game-icons/icons/blob/master/lorc/fast-arrow.svg
+18 https://github.com/game-icons/icons/blob/master/lorc/broken-skull.svg
+19 https://github.com/game-icons/icons/blob/master/lorc/time-bomb.svg
+20 https://github.com/game-icons/icons/blob/master/lorc/broadsword.svg
+21 https://github.com/game-icons/icons/blob/master/lorc/visored-helm.svg
+22 https://github.com/game-icons/icons/blob/master/lorc/breastplate.svg
+23 https://github.com/game-icons/icons/blob/master/delapouite/gauntlet.svg
+24 https://github.com/game-icons/icons/blob/master/lorc/walking-boot.svg
+25 https://github.com/game-icons/icons/blob/master/lorc/engagement-ring.svg
+26 https://github.com/game-icons/icons/blob/master/lorc/gem-necklace.svg
