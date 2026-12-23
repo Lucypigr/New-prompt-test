@@ -1,4 +1,4 @@
-import assert from "node:assert/strict"
+import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 const b = await chromium.launch({
   executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
@@ -6,7 +6,8 @@ const b = await chromium.launch({
 })
 try {
   const p = await b.newPage({ isMobile: true, hasTouch: true, viewport: { width: 844, height: 390 } })
-  const errors=[]; p.on('pageerror', e=>errors.push(e.message))
+  const errors = []
+  p.on('pageerror', (e) => errors.push(e.message))
   const snap = (name) => p.screenshot({ path: 'docs/evidence/' + name + '.png' })
   await p.goto(process.env.GAME_URL || 'http://localhost:5185/')
   await p.waitForSelector('#loading', { state: 'hidden', timeout: 12000 })
@@ -27,7 +28,7 @@ try {
   await touch('touchMove', { ...a, x: a.x + 29, y: a.y + 12 }, f)
   await p.waitForTimeout(685)
   await snap('cast')
-  assert.ok(await p.locator('#mana').evaluate(e=>parseFloat(e.style.width)<100))
+  assert.ok(await p.locator('#mana').evaluate((e) => parseFloat(e.style.width) < 100))
   await touch('touchEnd')
   await p.tap('#dash')
   await p.waitForTimeout(700)
@@ -35,8 +36,10 @@ try {
   await snap('pause')
   await p.locator('#options button').first().tap()
   await p.tap('#gems')
+  await p.locator('#vault .chain [data-type]').first().waitFor()
   await snap('gems')
-  await p.locator('#vault .grow').first().waitFor();assert.deepEqual(errors,[])
+  await p.locator('#vault .grow').first().waitFor()
+  assert.deepEqual(errors, [])
   console.log(await p.locator('#vitals').innerText())
 } finally {
   await b.close()

@@ -24,12 +24,25 @@ try {
     +(process.env.SEED || 627),
   )
   await page.routeWebSocket('**/*', () => {})
+  await page.exposeFunction('capture', (name) =>
+    page.screenshot({ path: 'docs/forge/' + name + '.png' }).then(() => true),
+  )
+  await page.exposeFunction('equipLoot', () => page.locator('[data-cmd="equip"]').click())
+  await page.exposeFunction('dragLoot', async (x, y) => {
+    const tile = await page.locator('[data-tile="0"]').boundingBox()
+    await page.mouse.move(tile.x + 6, tile.y + 6)
+    await page.mouse.down()
+    await page.mouse.move(x + 6, y + 6, { steps: 6 })
+    await page.mouse.up()
+    await page.mouse.move(410, 288)
+  })
   await page.goto(process.env.GAME_URL || 'http://localhost:5185')
   await page.waitForFunction(() => window.testFrames.length > 0 && window.game, {}, { timeout: 6000 })
   await page.mouse.move(410, 288)
   await page.locator('#enter').click()
   const result = await page.evaluate(
-    (maxDepth) => {
+    async (maxDepth) => {
+      let cycle = false
       const game = window.game,
         G = game.gear,
         C = game.combat
@@ -144,28 +157,74 @@ try {
         const foe = nearest(C.enemies),
           loot = nearest(r.items)
         for (const code of ['KeyA', 'KeyS', 'KeyD', 'KeyW']) up(code)
-        if (!foe && loot && dist(loot) < 46 && G.bag.length < 47) {
+        if (G.used > 35) {
+          tap('KeyI')
+          while (G.used > 19) {
+            const i = G.bag.findIndex((o) => o.slot >= 0 && !o.sockets.some((s) => s.gem))
+            const n = G.bag.length
+            cmds('item:' + (i < 0 ? 0 : i))
+            cmds('drop')
+            cmds('drop')
+            if (n === G.bag.length) throw Error('cleanup failed')
+          }
+          cmds('sort')
+          cmds('close')
+        }
+        if (!foe && loot && dist(loot) < 46) {
+          const count = G.bag.length
           tap('KeyF')
+          if (G.bag.length === count) continue
           loots++
-          const i = 0,
-            o = G.bag[i]
-          if (o && score(o) > score(G.equipped[o.slot])) {
+          const o = G.bag[0]
+          if (o.slot >= 3 && score(o) > score(G.equipped[o.slot])) {
             tap('KeyI')
-            cmds('item:' + i)
-            cmds('equip')
+            cmds('item:0')
+            const demo = !cycle && o.sockets.length >= 2
+            if (demo) {
+              await capture('found')
+              const cell = document.querySelector('[data-cmd="cell:32"]').getBoundingClientRect()
+              await dragLoot(cell.x, cell.y)
+              if (o.pos !== 32) throw Error('loot drag')
+              document.querySelector('.info').scrollTop = 999
+              await capture('comparison')
+            }
+            if (demo) await equipLoot()
+            else cmds('equip')
+            if (demo) {
+              cmds('edit')
+              cmds('gem:7')
+              cmds('link')
+              cmds('bind:0')
+              cmds('socket:1')
+              cmds('gem:13')
+              cmds('link')
+              if (G.builds[0].skill !== 7 || !G.builds[0].supports.includes(5)) throw Error('link')
+              await capture('linked')
+              cmds('close')
+              const advance = () => window.testFrames.shift()((t += 1000 / 60))
+              for (let i = 0; i < 180 && (C.cds[0] > 0 || h.mp < 12 || C.lock > 0); i++) advance()
+              const mp = h.mp
+              tap('KeyQ')
+              for (let i = 0; i < 8; i++) advance()
+              if (C.cds[0] <= 0 || mp <= h.mp) throw Error('cast')
+              await capture('cast')
+              tap('KeyG')
+              cmds('slot:' + o.slot)
+              cmds('socket:1')
+              cmds('clear')
+              if (G.builds[0].supports.length) throw Error('detach')
+              cmds('socket:0')
+              cmds('clear')
+              cmds('slot:0')
+              cmds('bind:0')
+              if (G.builds[0].skill !== 0) throw Error('rebind')
+              cycle = true
+              log('equipment loop passed', o.name, mp, h.mp)
+            }
             cmds('close')
             gear++
           }
           continue
-        }
-        if (G.bag.length > 40) {
-          tap('KeyI')
-          for (let j = 0; j < 16; j++) {
-            cmds('item:' + (G.bag.length - 1))
-            cmds('drop')
-            cmds('drop')
-          }
-          cmds('close')
         }
         if (game.won && !loot) {
           tap('KeyF')
@@ -214,7 +273,7 @@ try {
             tap('KeyF')
             continue
           }
-          if (loot && G.bag.length < 47) target = loot
+          if (loot) target = loot
           else if (r.chest) target = { x: 312, y: 194 }
           else {
             // Seek both marked branches before following the normal route to the throne.
@@ -272,6 +331,7 @@ try {
           log('tick', f, 'hero', h.x | 0, h.y | 0, 'toward', target.x | 0, target.y | 0, 'stuck', stuck)
       }
       return {
+        cycle,
         reports,
         encounters,
         thrones,
@@ -293,11 +353,15 @@ try {
   delete result.thrones
   delete result.bossImage
   console.log(result)
+  if (result.reports.length === 4) assert.ok(result.cycle)
   assert.equal(result.reports.length, +(process.env.FLOORS || 4))
   await page.screenshot({ path: 'docs/evidence/clear-' + result.reports.length + '.png' })
   await page.reload()
   await page.waitForFunction(() => window.testFrames.length > 0 && window.game)
   assert.equal(await page.evaluate(() => window.game.gear.depth), result.depth)
+  assert.ok(
+    await page.evaluate(() => !game.gear.failed && game.gear.builds[0].skill === 0 && game.gear.verify().size > 0),
+  )
   writeFileSync(
     'docs/evidence/run-' + result.reports.length + '.json',
     JSON.stringify(

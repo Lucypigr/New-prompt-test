@@ -1,0 +1,345 @@
+import { compatible, element, skills, supports, type Build, type Stats } from './combat'
+import { realm } from './realms'
+
+export const slots = ['武器', '頭盔', '護甲', '手套', '鞋', '戒指', '護符']
+export const rares = ['普通', '魔法', '稀有', '傳奇']
+export const colors = ['#dfded0', '#76caff', '#f3d273', '#ff9257']
+export const labels = {
+  hp: '生命',
+  mp: '能量',
+  damage: '傷害',
+  armor: '減傷',
+  crit: '暴擊率',
+  speed: '移速',
+  haste: '施放速度',
+  regen: '每秒回血',
+  leech: '吸血',
+  fire: '火焰',
+  cold: '冰霜',
+  shock: '閃電',
+  poison: '毒素',
+  area: '範圍',
+  projectiles: '投射數',
+}
+export type Key = keyof typeof labels
+export type Mod = [Key, number]
+export type Affix = {
+  side: '前' | '後'
+  name: string
+  group: string
+  key: Key
+  tier: number
+  lo: number
+  hi: number
+  value: number
+}
+type Rule = {
+  side: Affix['side']
+  name: string
+  key: Key
+  group: string
+  weight: number
+  slots: number[]
+  min: number
+  range: [number, number]
+}
+export type Socket = { type: '主' | '輔' | '通'; group: number; gem?: Item }
+export type Item = {
+  id: string
+  slot: number
+  name: string
+  base: string
+  level: number
+  rarity: number
+  mods: Mod[]
+  affixes: Affix[]
+  sockets: Socket[]
+  gem?: number
+  relic?: number
+  legend?: number
+  legacy?: boolean
+  locked?: boolean
+  pos: number
+}
+export const uid = () =>
+  crypto.randomUUID?.() ??
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('')
+export const shapes = [
+  [1, 3],
+  [2, 2],
+  [2, 3],
+  [2, 1],
+  [1, 2],
+  [1, 1],
+  [1, 2],
+]
+export const shape = (it: Item) => shapes[it.slot] ?? [1, 1]
+export const flat = (k: Key) => ['hp', 'mp', 'projectiles', 'regen'].includes(k)
+export const value = (k: Key, v: number) => +(v * (flat(k) ? 1 : 100)).toFixed(2) + (flat(k) ? '' : '%')
+export const signed = (k: Key, v: number) => (v > 0 ? '+' : '') + value(k, v)
+export const nameOf = (n: number) => (n < 8 ? skills[n].name : supports[n - 8].name)
+export const gem = (n: number): Item => {
+  if (!Number.isInteger(n) || n < 0 || n >= 20) throw Error('寶石編號無效')
+  return {
+    id: uid(),
+    slot: -1,
+    gem: n,
+    name: nameOf(n),
+    rarity: 1,
+    level: 1,
+    base: n < 8 ? '主動寶石' : '輔助寶石',
+    mods: [],
+    affixes: [],
+    sockets: [],
+    pos: -1,
+  }
+}
+type Base = { name: string; mod: Mod; cap: number }
+export const bases: Base[][] = [
+  [
+    { name: '暮鋼長劍', mod: ['damage', 0.13], cap: 6 },
+    { name: '迴聲法杖', mod: ['haste', 0.11], cap: 5 },
+  ],
+  [
+    { name: '沉鐘盔', mod: ['armor', 0.05], cap: 3 },
+    { name: '潮汐冠', mod: ['mp', 17], cap: 4 },
+  ],
+  [
+    { name: '祈禱板甲', mod: ['armor', 0.085], cap: 5 },
+    { name: '星紋法衣', mod: ['hp', 19], cap: 6 },
+  ],
+  [
+    { name: '聖火護手', mod: ['haste', 0.08], cap: 3 },
+    { name: '獵影腕甲', mod: ['crit', 0.05], cap: 4 },
+  ],
+  [
+    { name: '游隼靴', mod: ['speed', 0.095], cap: 3 },
+    { name: '苔石脛甲', mod: ['regen', 1.1], cap: 2 },
+  ],
+  [
+    { name: '灰月戒', mod: ['crit', 0.045], cap: 1 },
+    { name: '殘燭環', mod: ['leech', 0.008], cap: 2 },
+  ],
+  [
+    { name: '晨星墜', mod: ['area', 0.12], cap: 3 },
+    { name: '殉道聖印', mod: ['hp', 22], cap: 2 },
+  ],
+]
+const all = [0, 1, 2, 3, 4, 5, 6],
+  focus = [0, 1, 3, 5, 6],
+  guard = [1, 2, 3, 4, 6]
+const rule = (
+  side: Affix['side'],
+  name: string,
+  key: Key,
+  group: string,
+  weight: number,
+  slots: number[],
+  min: number,
+  lo: number,
+  hi: number,
+): Rule => ({ side, name, key, group, weight, slots, min, range: [lo, hi] })
+export const rules = [
+  rule('前', '赤燼', 'fire', 'element', 14, all, 1, 0.11, 0.18),
+  rule('前', '凝霜', 'cold', 'element', 14, all, 1, 0.11, 0.18),
+  rule('前', '雷鳴', 'shock', 'element', 14, all, 1, 0.11, 0.18),
+  rule('前', '荊毒', 'poison', 'element', 14, all, 1, 0.11, 0.18),
+  rule('前', '銳刃', 'damage', 'force', 17, focus, 1, 0.04, 0.075),
+  rule('前', '汲魂', 'leech', 'sustain', 7, [0, 3, 5, 6], 3, 0.004, 0.007),
+  rule('前', '鎮石', 'hp', 'vital', 24, guard, 1, 7, 14),
+  rule('前', '星潮', 'area', 'reach', 13, all, 1, 0.05, 0.09),
+  rule('前', '雙生', 'projectiles', 'reach', 3, [0, 3, 6], 7, 1, 1),
+  rule('後', '獵隼', 'crit', 'aim', 16, focus, 1, 0.022, 0.042),
+  rule('後', '遠泉', 'mp', 'reserve', 22, all, 1, 6, 12),
+  rule('後', '鐵壁', 'armor', 'guard', 15, guard, 1, 0.022, 0.04),
+  rule('後', '流風', 'haste', 'tempo', 19, all, 1, 0.026, 0.05),
+  rule('後', '復甦', 'regen', 'sustain', 16, all, 1, 0.36, 0.65),
+  rule('後', '輕羽', 'speed', 'stride', 12, [2, 4, 5], 2, 0.03, 0.06),
+]
+export const legends: { name: string; mods: Mod[]; desc: string }[] = [
+  {
+    name: '碎日',
+    mods: [
+      ['projectiles', 1],
+      ['damage', -0.08],
+    ],
+    desc: '直接擊殺回能 4，投射數 +1，傷害 −8%',
+  },
+  {
+    name: '遠鐘',
+    mods: [
+      ['area', 0.32],
+      ['haste', -0.06],
+    ],
+    desc: '重斬使敵緩速 1 秒，範圍 +32%，施放速度 −6%',
+  },
+  {
+    name: '血誓',
+    mods: [
+      ['leech', 0.016],
+      ['crit', 0.05],
+      ['hp', -14],
+    ],
+    desc: '半血以下直接命中增傷 20%，吸血 +1.6%，暴擊率 +5%，生命 −14',
+  },
+]
+export function baseIndex(it: Item) {
+  return Math.max(0, bases[it.slot]?.findIndex((b) => b.name === it.base) ?? 0)
+}
+export const artId = (it: Item) => it.gem ?? 20 + it.slot * 2 + baseIndex(it)
+const choose = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)]
+function rollAffix(r: Rule, l: number): Affix {
+  const tier = r.key === 'projectiles' ? 3 : choose(l >= 10 ? [3, 2, 2, 1, 1] : l >= 5 ? [3, 2, 2] : [3])
+  const scale = [0, 1.9, 1.4, 1][tier]
+  const round = (v: number) => (flat(r.key) && r.key !== 'regen' ? Math.round(v) : +v.toFixed(3))
+  const [lo, hi] = r.range.map((x) => round(x * scale))
+  return {
+    name: r.name,
+    key: r.key,
+    group: r.group,
+    side: r.side,
+    tier,
+    lo,
+    hi,
+    value: round(lo + Math.random() * (hi - lo)),
+  }
+}
+export function makeSockets(n: number, joined = 0): Socket[] {
+  let group = 0
+  return Array.from({ length: n }, (_, i) => {
+    const start = i === 0 || (i >= joined && Math.random() < 0.28)
+    if (start && i) group++
+    return { group, type: start ? (i === 0 ? '主' : '通') : Math.random() < 0.25 ? '通' : '輔' }
+  })
+}
+export function generate(depth: number, q: number, slot: number, builds: Build[]): Item {
+  const r = Math.random(),
+    rarity =
+      q >= 2
+        ? r < 0.7
+          ? 3
+          : 2
+        : q === 1
+          ? r < 0.14
+            ? 3
+            : r < 0.72
+              ? 2
+              : 1
+          : r < 0.026
+            ? 3
+            : r < 0.25
+              ? 2
+              : r < 0.68
+                ? 1
+                : 0
+  const level = Math.max(1, (depth - 1) * 3 + 1 + Math.floor(Math.random() * 3) + q)
+  const base = choose(bases[slot])
+  const affixes: Affix[] = []
+  const elements = builds
+    .filter((b) => b.skill >= 0)
+    .map((b) => ['fire', 'cold', 'shock', '', 'poison'][element(b)])
+  const legend = rarity === 3 ? Math.floor(Math.random() * legends.length) : undefined
+  const count = rarity === 0 ? 0 : rarity === 1 ? choose([1, 2]) : rarity === 2 ? choose([3, 4, 4, 5, 6]) : 3
+  for (let i = 0; i < count; i++) {
+    let pool = rules.filter(
+      (a) =>
+        a.slots.includes(slot) &&
+        level >= a.min &&
+        !affixes.some((f) => f.group === a.group) &&
+        affixes.filter((f) => f.side === a.side).length < (rarity === 1 ? 1 : 3),
+    )
+    if (!pool.length) break
+    const matching = pool.filter((a) => elements.includes(a.key))
+    if (!i && q >= 2 && matching.length) pool = matching
+    let w = Math.random() * pool.reduce((s, a) => s + a.weight, 0)
+    affixes.push(rollAffix(pool.find((a) => (w -= a.weight) < 0) ?? pool[0], level))
+  }
+  const max = Math.min(base.cap, 3 + Math.floor((level + 1) / 3))
+  const n = Math.min(max, 1 + Math.floor(Math.random() * max) + (q ? 1 : 0))
+  const sockets = makeSockets(n, q >= 2 ? 3 : 2)
+  const prefix = affixes.find((a) => a.side === '前')?.name ?? ''
+  const suffix = affixes.find((a) => a.side === '後')?.name
+  const name =
+    legend !== undefined
+      ? legends[legend].name + '・' + base.name
+      : prefix + base.name + (suffix ? '・' + suffix : '')
+  const mods: Mod[] = [
+    base.mod,
+    ...affixes.map((a) => [a.key, a.value] as Mod),
+    ...(legend !== undefined ? legends[legend].mods : []),
+  ]
+  return { id: uid(), slot, name, base: base.name, rarity, level, mods, affixes, sockets, legend, pos: -1 }
+}
+export function relic(it: Item, depth: number) {
+  it.relic = ((depth - 1) % 4) + 1
+  it.name = realm(depth).relic + '・' + it.base
+  return it
+}
+export const socketsOf = (it: Item, g: number) => it.sockets.filter((s) => s.group === g)
+export function linked(it: Item, index: number): Build {
+  const socket = it.sockets[index],
+    skill = socket.gem?.gem ?? -1
+  if (skill < 0 || skill >= 8 || socket.type === '輔') return { skill: -1, supports: [] }
+  const list = new Set<number>()
+  for (const s of socketsOf(it, socket.group)) {
+    const n = (s.gem?.gem ?? -1) - 8
+    if (s.type !== '主' && compatible(skill, n)) list.add(n)
+  }
+  return { skill, supports: [...list] }
+}
+export function validateSockets(it: Item) {
+  for (const s of it.sockets) {
+    const n = s.gem?.gem
+    if (n === undefined) continue
+    if (n < 8 ? s.type === '輔' : s.type === '主') return '孔型不符'
+    const group = socketsOf(it, s.group)
+    if (n < 8 && group.some((o) => o !== s && (o.gem?.gem ?? 99) < 8)) return '每組限一顆主動'
+    if (n >= 8 && group.some((o) => o !== s && o.gem?.gem === n)) return '同組輔助不可重複'
+  }
+  return ''
+}
+export function resolve(equipped: (Item | null)[], keys: string[]): Build[] {
+  return keys.map((id) => {
+    for (const it of equipped)
+      if (it) {
+        const i = it.sockets.findIndex((s) => s.gem?.id === id)
+        if (i !== -1) return linked(it, i)
+      }
+    return { skill: -1, supports: [] }
+  })
+}
+export function calculate(level: number, equipped: (Item | null)[], gift = 0): Stats {
+  const l = level - 1
+  const st: Stats = {
+    hp: 100 + l * 8,
+    mp: 100 + l * 2,
+    damage: 1 + l * 0.074,
+    armor: 0,
+    crit: 0.07,
+    speed: 1,
+    haste: 1,
+    regen: 0,
+    leech: 0,
+    fire: 0,
+    cold: 0,
+    shock: 0,
+    poison: 0,
+    area: 1,
+    projectiles: 0,
+    gift,
+  }
+  for (const it of equipped)
+    if (it) for (const [k, n] of it.mods) if (Object.hasOwn(labels, k) && Number.isFinite(n)) st[k] += n
+  st.hp = Math.max(1, Math.round(st.hp))
+  st.mp = Math.max(1, Math.round(st.mp))
+  st.armor = Math.min(0.55, Math.max(0, st.armor))
+  st.leech = Math.min(0.035, Math.max(0, st.leech))
+  st.crit = Math.min(0.65, Math.max(0, st.crit))
+  st.projectiles = Math.min(3, Math.max(0, Math.floor(st.projectiles)))
+  st.haste = Math.max(0.2, st.haste)
+  st.damage = Math.max(0.1, st.damage)
+  if (gift === 3) st.damage *= 1.15
+  st.pacts = equipped.reduce((m, it) => (it?.legend !== undefined ? m | (1 << it.legend) : m), 0)
+  st.relics = equipped.reduce((m, it) => (it?.relic ? m | (1 << (it.relic - 1)) : m), 0)
+  return st
+}

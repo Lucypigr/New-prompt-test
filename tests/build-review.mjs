@@ -183,7 +183,7 @@ function buildKit(profile) {
   return gear.stats
 }
 const profiles = {
-  bare: Object.getOwnPropertyDescriptor(Gear.prototype, 'stats').get.call({ level: 15, equipped: [] }),
+  bare: Object.assign(Object.create(Gear.prototype), { level: 15, equipped: [] }).stats,
   fire: buildKit({ fire: 3, damage: 1, haste: 2, projectiles: 0.4, crit: 1 }),
   frost: buildKit({ cold: 3, area: 2, damage: 1, haste: 2, crit: 1 }),
   guard: buildKit({ armor: 4, hp: 0.01, regen: 0.2, leech: 17 }),

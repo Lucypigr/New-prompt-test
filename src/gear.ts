@@ -1,404 +1,530 @@
+import { cost, skills, supports, compatible, directDamage, type Build } from './combat'
 import { realm } from './realms'
-import { directDamage, element, cost, skills, supports, compatible, type Stats, type Build } from './combat'
+import {
+  artId,
+  labels,
+  colors,
+  rares,
+  slots,
+  shape,
+  signed,
+  value,
+  linked,
+  resolve,
+  calculate,
+  legends,
+  type Item,
+  type Key,
+} from './items'
+import { Inventory, columns, capacity, canDrop, fits } from './inventory'
 import './gear.css'
-
-const slots = ['武器', '頭盔', '護甲', '手套', '鞋', '戒指', '護符']
-const bases = ['斷刃', '鐵盔', '鎖甲', '護手', '旅靴', '指環', '聖印']
-const rares = ['普通', '魔法', '稀有', '傳奇']
-const colors = ['#e2e2d4', '#8acafa', '#ffdd79', '#ff9556']
-const labels: Record<Exclude<keyof Stats, 'gift' | 'relics'>, string> = {
-  hp: '最大生命',
-  mp: '最大能量',
-  damage: '傷害',
-  armor: '減傷',
-  crit: '暴擊率',
-  speed: '移速',
-  haste: '施放速度',
-  regen: '每秒回血',
-  leech: '吸血',
-  fire: '火焰',
-  cold: '冰霜',
-  shock: '閃電',
-  poison: '毒素',
-  area: '範圍',
-  projectiles: '額外投射',
-}
-type Mod = [keyof typeof labels, number]
-export type Item = { relic?: number; slot: number; name: string; rarity: number; level: number; mods: Mod[] }
-const basic: Mod[] = [
-  ['damage', 0.12],
-  ['mp', 12],
-  ['armor', 0.065],
-  ['haste', 0.075],
-  ['speed', 0.07],
-  ['crit', 0.04],
-  ['hp', 20],
-]
-const prefixes: [string, ...Mod][] = [
-  ['熔金', 'fire', 0.22],
-  ['霜痕', 'cold', 0.22],
-  ['風暴', 'shock', 0.22],
-  ['蛇吻', 'poison', 0.22],
-  ['斬魂', 'damage', 0.075],
-  ['噬血', 'leech', 0.009],
-  ['巨人', 'area', 0.085],
-]
-const suffixes: [string, ...Mod][] = [
-  ['獵隼', 'crit', 0.03],
-  ['潮汐', 'mp', 9],
-  ['荊棘', 'armor', 0.04],
-  ['疾風', 'haste', 0.05],
-  ['荒野', 'regen', 0.7],
-  ['磐石', 'hp', 12],
-]
-const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)]
-const round = (n: number) => +n.toFixed(3)
-const key = 'abyssfall.gear.v1'
-export const icon = (n: number) => './runes/' + n + '.png'
+export type { Item } from './items'
+export const icon = (n: number) => './forge/' + n + '.svg'
 const img = (n: number) => '<img draggable="false" src="' + icon(n) + '" alt="">'
-const btn = (cmd: string, txt: string, active = false, dis = false) =>
-  `<button data-cmd="${cmd}" class="${active ? 'glit' : ''}" ${dis ? 'disabled' : ''}>${txt}</button>`
-function display(k: keyof Stats, v: number) {
-  return ['hp', 'mp', 'projectiles', 'regen'].includes(k) ? String(+v.toFixed(1)) : +(v * 100).toFixed(1) + '%'
+const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const btn = (cmd: string, txt: string, on = false, disabled = false, extra = '') =>
+  `<button data-cmd="${cmd}" class="${on ? 'glit' : ''}" ${disabled ? 'disabled' : ''} ${extra}>${txt}</button>`
+const tone = (it: Item) => (it.relic ? '#72e8d4' : colors[it.rarity])
+const desc = (it: Item) => esc(it.gem! < 8 ? skills[it.gem!].desc : supports[it.gem! - 8].desc)
+const hot = 'QER'
+const summary = (b: Build) =>
+  b.skill < 0
+    ? '空格'
+    : [skills[b.skill].name, ...b.supports.map((i) => supports[i].name)].join('・') + '  ◇' + cost(b)
+function chain(it: Item, focus = -1, interactive = false) {
+  return (
+    '<div class="chain">' +
+    it.sockets
+      .map((s, i) => {
+        const wire = i && s.group === it.sockets[i - 1].group ? '<i></i>' : i ? '<u></u>' : ''
+        const dot = `<span data-type="${s.type}" title="${s.type}孔">${s.gem ? img(artId(s.gem)) : s.type}</span>`
+        return wire + (interactive ? btn('socket:' + i, dot, i === focus) : dot)
+      })
+      .join('') +
+    '</div>'
+  )
 }
-
-export class Gear {
-  gift = 0
-  level = 1
-  depth = 1
-  xp = 0
+function compare(it: Item, equipped: (Item | null)[], keys: string[], level: number, gift: number) {
+  const set = equipped.map((o, i) => (i === it.slot ? it : o))
+  const before = calculate(level, equipped, gift),
+    after = calculate(level, set, gift)
+  const prev = resolve(equipped, keys),
+    next = resolve(set, keys)
+  const delta = (name: string, n: number, str: string) =>
+    Math.abs(n) < 0.00001 ? '' : `<span class="${n < 0 ? 'loss' : 'gain'}">${name} ${str}</span> `
+  const stats = (Object.keys(labels) as Key[])
+    .map((k) => delta(labels[k], after[k] - before[k], signed(k, after[k] - before[k])))
+    .join('')
+  const changes = prev
+    .map((b, i) => {
+      const a = next[i]
+      if (summary(a) !== summary(b))
+        return '<div>' + hot[i] + ' <s>' + summary(b) + '</s> → ' + summary(a) + '</div>'
+      if (a.skill < 0) return ''
+      const d = +(directDamage(a, after) - directDamage(b, before)).toFixed(1)
+      return delta(hot[i] + ' 單擊', d, (d > 0 ? '+' : '') + d)
+    })
+    .join('')
+  const lost = equipped[it.slot]
+  const unbound = it.sockets
+    .map((s, i) =>
+      s.gem && s.gem.gem! < 8 && !keys.includes(s.gem.id)
+        ? '<div>可指派 ' + summary(linked(it, i)) + '</div>'
+        : '',
+    )
+    .join('')
+  return (
+    '<h4>換裝後 · 含上限</h4>' +
+    (stats + changes + unbound || '數值及快捷鍵不變') +
+    (lost
+      ? '<h4>原裝備 · ' +
+        esc(lost.name) +
+        '</h4>' +
+        chain(lost) +
+        lost.sockets
+          .map((s, i) =>
+            s.gem && s.gem.gem! < 8 ? '<div class="loss">卸下 ' + summary(linked(lost, i)) + '</div>' : '',
+          )
+          .join('') +
+        (lost.legend !== undefined ? legends[lost.legend].desc : '') +
+        (lost.relic ? realm(lost.relic).trait : '')
+      : '')
+  )
+}
+export class Gear extends Inventory {
   opened = false
-  builds: Build[] = [
-    { skill: 0, supports: [0, 11] },
-    { skill: 1, supports: [4, 10] },
-    { skill: 2, supports: [2, 7] },
-  ]
-  equipped: (Item | null)[] = slots.map(() => null)
-  bag: Item[] = []
-  private panel: HTMLDivElement
+  private panel = document.createElement('div')
   private tab = 'gear'
-  private row = 0
+  private selected?: Item
   private socket = 0
-  private selected = 0
-  private preview = -1
-  private cleanup = false
-  private warn = false
-  private failed = false
+  private stone?: Item
+  private filter = 0
+  private warning = ''
+  private message = ''
+  private dragging?: { id: number; item: Item; x: number; y: number; dx: number; dy: number; ghost?: HTMLElement }
+  private ignoreClick = false
   constructor() {
-    try {
-      const save = JSON.parse(localStorage.getItem(key) || 'null')
-      if (save && save.builds?.length === 3 && save.equipped?.length === 7 && Array.isArray(save.bag)) {
-        const { builds, level, xp, depth, equipped, bag } = save
-        Object.assign(this, { builds, level, xp, depth, equipped, bag })
-      }
-    } catch {
-      this.failed = true
-    }
-    this.panel = document.createElement('div')
-    this.panel.id = 'vault'
-    this.panel.hidden = true
-    this.panel.setAttribute('role', 'dialog')
-    this.panel.setAttribute('aria-label', '角色整備')
-    document.body.appendChild(this.panel)
-    this.panel.onclick = (e) => {
+    super()
+    const p = this.panel
+    p.style.setProperty('--chapel', 'url(./chapel.png)')
+    p.hidden = true
+    p.id = 'vault'
+    p.setAttribute('role', 'dialog')
+    p.setAttribute('aria-label', '角色整備')
+    document.body.append(p)
+    p.onclick = (e) => {
       e.stopPropagation()
-      const cmd = (e.target as Element).closest('button')?.dataset.cmd
+      if (this.dragging) return
+      if (this.ignoreClick) {
+        this.ignoreClick = false
+        return
+      }
+      const el = e.target as HTMLElement
+      const cmd = el.closest('button')?.dataset.cmd
       if (cmd) this.act(cmd)
-      else if (e.target === this.panel) this.close()
+      else if (el === p) this.close()
     }
-    this.panel.onpointerdown = this.panel.onpointerup = (e) => e.stopPropagation()
-  }
-  get next() {
-    return 12 + this.level * 6
-  }
-  get stats(): Stats {
-    return Gear.calculate(this.level, this.equipped, this.gift)
-  }
-  private static calculate(level: number, equipped: (Item | null)[], gift = 0) {
-    const l = level - 1
-    const a: Stats = {
-      hp: 100 + l * 8,
-      mp: 100 + l * 2,
-      damage: 1 + l * 0.074,
-      armor: 0,
-      crit: 0.07,
-      speed: 1,
-      haste: 1,
-      regen: 0,
-      leech: 0,
-      fire: 0,
-      cold: 0,
-      shock: 0,
-      poison: 0,
-      area: 1,
-      projectiles: 0,
+    // Browsers may suppress the next synthetic click after a captured touch drag.
+    let touch: { id: number; button: HTMLButtonElement; x: number; y: number } | undefined
+    p.addEventListener(
+      'touchend',
+      (e) => {
+        if (e.cancelable && this.ignoreClick) e.preventDefault()
+      },
+      { passive: false },
+    )
+    p.onpointerdown = (e) => {
+      e.stopPropagation()
+      if (!e.isPrimary) return
+      this.ignoreClick = false
+      const button = (e.target as HTMLElement).closest('button')
+      touch =
+        e.pointerType === 'touch' && button && !button.disabled
+          ? { id: e.pointerId, button, x: e.clientX, y: e.clientY }
+          : undefined
+      const tile = (e.target as HTMLElement).closest<HTMLElement>('[data-tile]')
+      if (!tile || this.dragging) return
+      const box = tile.getBoundingClientRect()
+      this.dragging = {
+        id: e.pointerId,
+        item: this.bag[+tile.dataset.tile!],
+        x: e.clientX,
+        y: e.clientY,
+        dx: e.clientX - box.x,
+        dy: e.clientY - box.y,
+      }
+      tile.setPointerCapture(e.pointerId)
     }
-    for (const it of equipped) if (it) for (const [k, n] of it.mods) a[k] += n
-    a.hp = Math.round(a.hp)
-    a.mp = Math.round(a.mp)
-    a.armor = Math.min(0.55, a.armor)
-    a.leech = Math.min(0.035, a.leech)
-    a.crit = Math.min(0.65, a.crit)
-    a.projectiles = Math.min(3, a.projectiles)
-    a.gift = gift
-    if (gift === 3) a.damage *= 1.15
-    a.relics = equipped.reduce((mask, it) => (it?.relic ? mask | (1 << (it.relic - 1)) : mask), 0)
-    return a
-  }
-  save() {
-    const { level, depth, xp, builds, equipped, bag } = this
-    try {
-      localStorage.setItem(key, JSON.stringify({ level, depth, xp, builds, equipped, bag }))
-      this.failed = false
-    } catch {
-      this.failed = true
+    p.onpointermove = (e) => {
+      const d = this.dragging
+      if (!d || e.pointerId !== d.id || (!d.ghost && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6)) return
+      if (!d.ghost) {
+        const tile = p.querySelector<HTMLElement>('[data-tile="' + this.bag.indexOf(d.item) + '"]')!
+        const box = tile.getBoundingClientRect()
+        d.ghost = tile.cloneNode(true) as HTMLElement
+        d.ghost.removeAttribute('data-cmd')
+        d.ghost.className = 'ghost'
+        Object.assign(d.ghost.style, { width: box.width + 'px', height: box.height + 'px' })
+        p.append(d.ghost)
+      }
+      d.ghost.style.left = e.clientX - d.dx + 'px'
+      d.ghost.style.top = e.clientY - d.dy + 'px'
+      const pos = this.target(e)
+      d.ghost.classList.toggle('bad', !fits(this.bag, d.item, pos))
+    }
+    p.onpointerup = (e) => {
+      e.stopPropagation()
+      const d = this.dragging
+      if (touch?.id === e.pointerId && !d?.ghost) {
+        const { button, x, y } = touch
+        touch = undefined
+        this.dragging = undefined
+        this.ignoreClick = true
+        if (
+          button.dataset.cmd &&
+          Math.hypot(x - e.clientX, y - e.clientY) < 10 &&
+          button.contains(document.elementFromPoint(e.clientX, e.clientY))
+        )
+          this.act(button.dataset.cmd)
+        return
+      }
+      if (!d || d.id !== e.pointerId) return
+      if (d.ghost) {
+        this.ignoreClick = true
+        const pos = this.target(e)
+        const slot = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-slot]')
+        this.selected = d.item
+        const ok = slot ? +slot.dataset.slot! === d.item.slot && this.equip(d.item) : this.move(d.item, pos)
+        this.message = ok ? '' : '位置無效，已復原'
+        this.warning = ''
+        d.ghost.remove()
+        this.render()
+      }
+      this.dragging = undefined
+    }
+    p.onpointercancel = () => {
+      touch = undefined
+      this.cancel()
     }
   }
-  gain(amount: number) {
-    this.xp += amount
-    while (this.xp >= this.next) {
-      this.xp -= this.next
-      this.level++
-    }
-    this.save()
+  private target(e: PointerEvent) {
+    const b = this.panel.querySelector('.grid')!.getBoundingClientRect()
+    const d = this.dragging!,
+      cell = b.width / columns
+    const x = Math.round((e.clientX - d.dx - b.x) / cell),
+      y = Math.round((e.clientY - d.dy - b.y) / cell)
+    return x < 0 ||
+      x >= columns ||
+      y < 0 ||
+      e.clientX < b.x ||
+      e.clientX >= b.right ||
+      e.clientY < b.top ||
+      e.clientY >= b.bottom
+      ? -1
+      : y * columns + x
   }
-  roll(depth: number, quality: number, chest = false): Item {
-    const empty = chest ? slots.map((_, i) => i).filter((i) => !this.equipped[i]) : []
-    const slot = empty.length ? pick(empty) : Math.floor(Math.random() * 7),
-      roll = Math.random()
-    const rarity =
-      quality >= 2
-        ? roll < 0.7
-          ? 3
-          : 2
-        : quality === 1
-          ? roll < 0.14
-            ? 3
-            : roll < 0.72
-              ? 2
-              : 1
-          : roll < 0.026
-            ? 3
-            : roll < 0.25
-              ? 2
-              : roll < 0.68
-                ? 1
-                : 0
-    const level = Math.max(1, (depth - 1) * 3 + Math.ceil(Math.random() * 3) + quality)
-    const scale = (m: Mod): Mod => [
-      m[0],
-      round(m[1] * (0.86 + 0.055 * level + 0.12 * rarity + Math.random() * 0.22)),
-    ]
-    const mods = [scale(basic[slot])]
-    let name = bases[slot]
-    if (rarity) {
-      const matching =
-        quality >= 2 && this.builds
-          ? prefixes.filter(([, key]) =>
-              this.builds.some((b) => ['fire', 'cold', 'shock', '', 'poison'][element(b)] === key),
-            )
-          : []
-      const [p, k, v] = pick(matching.length ? matching : prefixes)
-      name = p + name
-      mods.push(scale([k, v]))
-    }
-    if (rarity >= 2) {
-      const [s, k, v] = pick(suffixes)
-      name += '・' + s
-      mods.push(scale([k, v]))
-    }
-    if (rarity === 3) {
-      const i = Math.floor(Math.random() * 3)
-      name = ['千矢', '長夜', '亡息'][i] + '・' + bases[slot]
-      mods.push(
-        ...(
-          [
-            [
-              ['projectiles', 1],
-              ['damage', -0.08],
-            ],
-            [
-              ['area', 0.32],
-              ['haste', -0.05],
-            ],
-            [
-              ['leech', 0.02],
-              ['crit', 0.065],
-            ],
-          ] as Mod[][]
-        )[i],
-      )
-    }
-    return { slot, name, rarity, mods, level }
-  }
-  relic(depth: number) {
-    const item = this.roll(depth, 2, true)
-    item.relic = ((depth - 1) % 4) + 1
-    item.name = realm(depth).relic + '・' + bases[item.slot]
-    return item
-  }
-  take(it: Item) {
-    if (this.bag.length >= 48) return false
-    this.bag.unshift(it)
-    this.selected = 0
-    this.save()
-    return true
+  private cancel() {
+    this.dragging?.ghost?.remove()
+    this.dragging = undefined
   }
   open(tab: 'gear' | 'gems') {
-    this.cleanup = this.warn = false
     this.opened = true
     this.panel.hidden = false
     this.tab = tab
-    this.preview = -1
+    this.selected =
+      tab === 'gear'
+        ? (this.bag.find((o) => o.slot >= 0) ?? this.equipped.find((o) => o) ?? this.bag[0])
+        : (this.equipped.find((o) => o?.sockets.length) ?? this.bag.find((o) => o.slot >= 0))
+    this.socket = 0
+    this.stone = undefined
+    this.warning = this.message = ''
+    this.filter = 0
     this.panel.innerHTML = ''
-    this.selected = this.bag.length ? 0 : -1
-    this.warn = false
     this.render()
   }
   close() {
+    this.cancel()
     this.opened = false
     this.panel.hidden = true
     this.save()
   }
   private act(cmd: string) {
-    const [op, id] = cmd.split(':'),
-      n = +id,
-      bag = this.bag,
-      b = this.builds[this.row],
-      item = bag[this.selected]
-    const confirm = this.warn,
-      cleanup = this.cleanup
-    this.warn = this.cleanup = false
-    switch (op) {
-      case 'tidy':
-        if (cleanup) {
-          this.bag = bag.filter((it) => it.rarity >= 2)
-          this.selected = this.bag.length ? 0 : -1
-        } else this.cleanup = true
-        break
+    if (this.dragging) return
+    const [action, id] = cmd.split(':'),
+      n = Number(id),
+      it = this.selected,
+      s = it?.sockets[this.socket],
+      confirm = this.warning === cmd
+    this.warning = this.message = ''
+    switch (action) {
       case 'close':
         return this.close()
       case 'gear':
       case 'gems':
-        return this.open(op)
+        return this.open(action)
+      case 'filter':
+        this.filter = n
+        break
+      case 'sort':
+        if (!this.sort()) this.message = '無法重新排列，保留原位'
+        break
+      case 'tidy':
+        if (!confirm) this.warning = cmd
+        else {
+          this.tidy()
+          if (it && !this.all().includes(it)) this.selected = undefined
+        }
+        break
       case 'slot':
-        this.selected = -1 - n
+        this.selected = this.equipped[n] ?? undefined
+        this.socket = 0
+        this.stone = undefined
         break
       case 'item':
-        this.selected = n
+        this.selected = this.bag[n]
+        this.socket = 0
+        this.stone = undefined
+        break
+      case 'cell':
+        if (it && this.bag.includes(it) && !this.move(it, n)) this.message = '沒有足夠的相鄰空格'
+        break
+      case 'recover':
+        if (this.recover(this.reserve[n])) {
+          this.selected = this.bag[0]
+          this.filter = 0
+        } else this.message = '請先騰出空格'
+        break
+      case 'lock':
+        if (it) {
+          it.locked = !it.locked
+          this.save()
+        }
         break
       case 'drop':
-        if (item && confirm) {
-          bag.splice(this.selected, 1)
-          this.selected = Math.min(this.selected, bag.length - 1)
-        } else this.warn = true
+        if (it && canDrop(it)) {
+          if (!confirm) this.warning = cmd
+          else if (this.discard(it)) this.selected = undefined
+        }
         break
       case 'equip':
-        if (item) {
-          const old = this.equipped[item.slot]
-          this.equipped[item.slot] = item
-          if (old) bag[this.selected] = old
-          else bag.splice(this.selected, 1)
-          this.selected = -item.slot - 1
-        }
+        if (it) this.equip(it)
         break
-      case 'remove': {
-        const idx = -this.selected - 1,
-          old = this.equipped[idx]
-        if (old && this.take(old)) this.equipped[idx] = null
+      case 'remove':
+        if (it && !this.remove(it.slot)) this.message = '背包空間不足'
         break
-      }
+      case 'edit':
+        this.tab = 'gems'
+        this.socket = 0
+        this.stone = undefined
+        break
       case 'socket':
-        this.row = Math.floor(n / 3)
-        this.socket = n % 3
-        this.preview = -1
+        this.socket = n
+        this.stone = undefined
         break
       case 'gem':
-        this.preview = n
+        this.stone = this.bag.find((o) => o.gem === n)
         break
-      case 'clear':
-        b.supports.splice(this.socket - 1, 1)
-        this.preview = -1
+      case 'pick':
+        this.stone = this.bag[n]
         break
       case 'link':
-        if (this.socket === 0) {
-          b.skill = this.preview
-          b.supports = b.supports.filter((s) => compatible(b.skill, s))
-        } else if (compatible(b.skill, this.preview)) {
-          b.supports.splice(this.socket - 1, 1, this.preview)
-          this.socket = b.supports.indexOf(this.preview) + 1
+        if (it && this.stone) {
+          this.message = this.reason(it, this.socket, this.stone)
+          if (!this.message && this.insert(it, this.socket, this.stone)) {
+            this.stone = undefined
+            this.message = '已鑲嵌'
+          }
         }
-        this.preview = -1
+        break
+      case 'clear':
+        if (it && !this.extract(it, this.socket)) this.message = '背包已滿，寶石留在原孔'
+        else this.stone = undefined
+        break
+      case 'bind':
+        if (s?.gem) this.assign(s.gem.id, n)
+        break
+      case 'unbind':
+        this.unbind(n)
         break
     }
-    this.save()
     this.render()
   }
-  private itemChanges(item: Item) {
-    const current = this.stats,
-      next = Gear.calculate(
-        this.level,
-        this.equipped.map((v, i) => (i === item.slot ? item : v)),
-        this.gift,
-      )
-    const delta = (label: string, value: number, unit = '') =>
-      value
-        ? `<span class="gmod${value < 0 ? ' neg' : ''}">${label} ${value > 0 ? '+' : ''}${value}${unit}</span>`
-        : ''
-    const changes = this.builds
-      .map((b) => delta(skills[b.skill].name, +(directDamage(b, next) - directDamage(b, current)).toFixed(1)))
-      .join('')
-    const extra = (
-      ['hp', 'armor', 'crit', 'projectiles', 'area', 'haste', 'mp', 'speed', 'leech', 'regen'] as const
+  private equippedList(gems = false) {
+    return (
+      '<section><h3>穿戴部位</h3><div class="geq">' +
+      slots
+        .map((name, i) => {
+          const it = this.equipped[i]
+          return btn(
+            'slot:' + i,
+            img(it ? artId(it) : 20 + i * 2) + '<b>' + name + '</b>' + (it ? chain(it) : '<small>空</small>'),
+            !!it && it === this.selected,
+            !it,
+            `data-slot="${i}" style="--tone:${it ? tone(it) : '#5d6470'}"`,
+          )
+        })
+        .join('') +
+      '</div>' +
+      (gems
+        ? '<h4>已指派 · 能耗</h4>' +
+          this.builds.map((b, i) => '<div class="binding">' + hot[i] + ' ' + summary(b) + '</div>').join('')
+        : '<h4>角色屬性</h4>' + this.statsHTML()) +
+      '</section>'
     )
-      .map((k) => {
-        const flat = ['hp', 'mp', 'projectiles', 'regen'].includes(k)
-        return delta(labels[k], +((next[k] - current[k]) * (flat ? 1 : 100)).toFixed(1), flat ? '' : '%')
+  }
+  private statsHTML() {
+    const a = this.stats
+    return (Object.keys(labels) as Key[])
+      .filter((k) => a[k] > 0)
+      .map((k) => '<div class="stat">' + labels[k] + '<b>' + value(k, a[k]) + '</b></div>')
+      .join('')
+  }
+  private grid() {
+    const list = this.bag
+    const filters = [
+      '全部',
+      '裝備',
+      '寶石',
+      '保護',
+      ...(this.reserve.length ? ['暫存 ' + this.reserve.length] : []),
+    ]
+    const controls = filters.map((f, i) => btn('filter:' + i, f, this.filter === i)).join('')
+    const tiles = list
+      .map((it, i) => {
+        const [w, h] = shape(it),
+          shown = [true, it.slot >= 0, it.slot < 0, it.locked][this.filter]
+        const style = `grid-column:${(it.pos % columns) + 1}/span ${w};grid-row:${Math.floor(it.pos / columns) + 1}/span ${h};--tone:${tone(it)}`
+        return btn(
+          'item:' + i,
+          img(artId(it)) + (it.locked ? '<b>◆</b>' : '') + (it.slot >= 0 ? chain(it) : ''),
+          it === this.selected,
+          false,
+          `data-tile="${i}" data-width="${w}" aria-label="${esc(it.name).replaceAll('"', '&quot;')}" style="${style}" ${shown ? '' : 'data-dim'}`,
+        )
       })
       .join('')
-    return '<h4>換裝變化 · 技能按單次非暴擊計</h4>' + (changes || '<small>技能單次傷害不變</small>') + extra
+    const cells = Array.from({ length: capacity }, (_, i) =>
+      btn(
+        'cell:' + i,
+        '',
+        false,
+        false,
+        `aria-label="格 ${i + 1}" style="grid-column:${(i % columns) + 1};grid-row:${Math.floor(i / columns) + 1}"`,
+      ),
+    ).join('')
+    return (
+      '<section class="pack"><h3>行囊 <small>' +
+      this.used +
+      ' / ' +
+      capacity +
+      ' 格</small></h3><nav>' +
+      controls +
+      '</nav>' +
+      (this.filter === 4
+        ? '<div class="reserve">' +
+          this.reserve.map((it, i) => btn('recover:' + i, img(artId(it)) + esc(it.name) + ' · 取回')).join('') +
+          '</div>'
+        : '<div class="grid">' + cells + tiles + '</div>') +
+      '<nav>' +
+      btn('sort', '整理') +
+      btn('tidy', this.warning === 'tidy' ? '確定清理未鎖定空孔白藍裝？' : '清理白藍裝') +
+      '</nav></section>'
+    )
   }
-  private itemInfo(it?: Item | null) {
-    if (!it) return '<small>尚未裝備</small>'
-    return `<strong style="color:${colors[it.rarity]}">${it.name}</strong>${it.relic ? '<small style="color:#ffcf80">' + realm(it.relic).trait + '（同名不疊加）</small>' : ''}<small>${rares[it.rarity]} ${slots[it.slot]} · 等級 ${it.level}</small><div>${it.mods.map(([k, v]) => `<span class="gmod${v < 0 ? ' neg' : ''}">${labels[k]} ${v > 0 ? '+' : ''}${display(k, v)}</span>`).join('')}</div>`
-  }
-  private gear() {
-    const it = this.bag[this.selected],
-      slot = it?.slot ?? -1 - this.selected,
-      old = this.equipped[slot],
-      a = this.stats
-    return `<section><h3>已穿戴</h3><div class="geq">${slots.map((s, i) => btn('slot:' + i, `${img(20 + i)}<span style="color:${colors[this.equipped[i]?.rarity ?? 0]}">${s} ${this.equipped[i] ? '◆' : '·'}</span>`, slot === i)).join('')}</div>
-  <p>${(Object.keys(labels) as (keyof typeof labels)[])
-    .filter((k) => (a[k] ?? 0) > 0)
-    .map((k) => `<span class="gmod">${labels[k]} ${display(k, a[k] ?? 0)}</span>`)
-    .join('')}</p></section>
-  <section><h3>背包　${this.bag.length} / 48</h3>${this.bag.length >= 12 && this.bag.some((it) => it.rarity < 2) ? btn('tidy', this.cleanup ? '確定銷毀全部白、藍裝？' : '清理白、藍裝') : ''}<div class="gstash">${this.bag.map((v, i) => btn('item:' + i, `<div style="border-color:${colors[v.rarity]}">${img(v.slot + 20)}<small>${v.level}</small></div>`, this.selected === i)).join('')}</div>${this.bag.length ? '' : '<p>擊敗敵人或開啟寶箱，拾取戰利品後在此換裝。</p>'}</section>
-  <section class="compare"><h3>${slots[slot]} · 比較</h3><div class="ginfo">${it ? this.itemInfo(it) + this.itemChanges(it) : ''}<h4>已穿戴</h4>${this.itemInfo(old)}</div>
-  <div class="gbottom">${it ? btn('drop', this.warn ? '確認銷毀' : '丟棄') + btn('equip', '穿戴', true) : old ? btn('remove', '卸下', true, this.bag.length >= 48) : ''}</div></section>`
+  private detail() {
+    const it = this.selected
+    if (!it)
+      return '<section><h3>物品詳情</h3><p>點選物品，再點空格或拖曳放置。拖至對應部位可穿戴。</p><p>◆ 保護物品與已鑲寶石的裝備不會被清理。</p></section>'
+    const worn = this.equipped.includes(it),
+      stone = it.gem !== undefined
+    const line = (k: Key, v: number) =>
+      '<span class="' + (v < 0 ? 'loss' : 'gain') + '">' + labels[k] + ' ' + signed(k, v) + '</span>'
+    const mods = it.mods.map(([k, v]) => line(k, v))
+    const affixes = it.affixes
+      .map(
+        (a) =>
+          `<div class="affix"><small>${a.side} · T${a.tier} ${esc(a.name)}</small> ${line(a.key, a.value)}<small> 〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</small></div>`,
+      )
+      .join('')
+    const spec = it.relic ? '<p class="gold">' + realm(it.relic).trait + '（同名不疊加）</p>' : ''
+    const attrs = stone
+      ? desc(it)
+      : chain(it) +
+        (it.legacy
+          ? '<h4>舊裝 · 保留原值</h4>' + mods.join(' ')
+          : '<div>固定 ' + (mods[0] ?? '初始刻座') + '</div>' + affixes) +
+        (it.legend !== undefined
+          ? '<p class="gold">' +
+            legends[it.legend].name +
+            ' · ' +
+            legends[it.legend].desc +
+            '（觸發效果不疊加）</p>'
+          : '') +
+        spec +
+        (!worn ? compare(it, this.equipped, this.keys, this.level, this.gift) : '')
+    const actions =
+      (stone ? '' : btn('edit', '鑲嵌') + btn(worn ? 'remove' : 'equip', worn ? '卸裝' : '穿戴', true)) +
+      btn('lock', it.locked ? '解鎖' : '保護') +
+      (!worn ? btn('drop', this.warning === 'drop' ? '確定銷毀' : '丟棄', false, !canDrop(it)) : '')
+    return `<section class="detail"><h3>${stone ? esc(it.base) : slots[it.slot] + (worn ? ' · 已穿戴' : ' · 比較')}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' ' + esc(it.base) + ' · Lv.' + it.level} · ${shape(it).join('×')}</small></div></div>${attrs}${!worn ? '<p class="hint">選取後點空格放置，亦可拖曳。</p>' : ''}</div><nav>${actions}</nav></section>`
   }
   private gems() {
-    const b = this.builds[this.row],
-      aux = !!this.socket,
-      list = aux ? supports : skills,
-      current = aux ? b.supports[this.socket - 1] : b.skill
-    const i = this.preview < 0 ? current : this.preview,
-      g = list[i],
-      invalid = aux && !compatible(b.skill, i),
-      linked = aux && b.supports.includes(i) && i !== current
-    const future: Build = { skill: aux || i === undefined ? b.skill : i, supports: b.supports.slice() }
-    if (aux && i !== undefined) future.supports.splice(this.socket - 1, 1, i)
-    future.supports = future.supports.filter((s) => compatible(future.skill, s))
-    const lost = !aux ? b.supports.filter((s) => !compatible(i, s)).map((s) => supports[s].name) : []
-    return `<section><h3>技能連結</h3>${this.builds.map((build, j) => `<div class="grow"><small>${j + 1}　${skills[build.skill].name}　·　${cost(build)}</small><div>${[build.skill, build.supports[0], build.supports[1]].map((s, k) => btn('socket:' + (j * 3 + k), s === undefined ? '＋' : img(s + (k ? 8 : 0)), j === this.row && this.socket === k)).join('')}</div></div>`).join('')}</section>
-  <section><h3>${aux ? '輔助' : '主動'}寶石</h3><div class="glist">${list.map((v, k) => btn('gem:' + k, `${img(k + (aux ? 8 : 0))}<span>${v.name}</span>`, k === i, aux && !compatible(b.skill, k))).join('')}</div></section>
-  <section><h3>${skills[b.skill].name} · ${aux ? '輔助 ' + this.socket : '主動'}</h3>
-  <div class="ginfo">${g ? `<strong>${g.name}</strong><small>${skills[future.skill].tags} · 能量 ${cost(b)}${cost(future) === cost(b) ? '' : ' → ' + cost(future)}</small><p>${g.desc}</p>` : ''}
-  <small>${linked ? '此技能已連結此寶石' : lost.length ? '將卸下不相容的' + lost.join('、') : aux ? '灰色寶石與此技能不相容。' : '選擇左欄的第二或第三格，鑲入輔助寶石。'}</small></div>
-  <div class="gbottom">${aux && current !== undefined ? btn('clear', '卸下') : ''}${this.preview >= 0 && i !== current ? btn('link', '鑲入', true, linked || invalid) : ''}</div></section>`
+    const it = this.selected,
+      s = it?.sockets[this.socket]
+    if (!it || !s) return '<section>請先穿戴裝備，或在行囊選裝備後按「鑲嵌」。</section><section></section>'
+    const active = (s.gem?.gem ?? 99) < 8
+    const preview = this.stone ?? s.gem
+    const list = this.bag
+      .map((o, i) => ({ o, i }))
+      .filter(({ o }) => o.gem !== undefined && (s.type === '通' || (s.type === '主') === o.gem < 8))
+      .sort((a, b) => a.o.gem! - b.o.gem!)
+    const shelf = list
+      .map(({ o, i }, j) => {
+        const cmd = j && list[j - 1].o.gem === o.gem ? 'pick:' + i : 'gem:' + o.gem
+        const reason = this.reason(it, this.socket, o)
+        return btn(
+          cmd,
+          img(artId(o)) + '<span>' + esc(o.name) + (reason ? '<small>' + reason + '</small>' : '') + '</span>',
+          this.stone === o,
+          !!reason,
+        )
+      })
+      .join('')
+    const sample = this.stone
+      ? { ...it, sockets: it.sockets.map((o, i) => (i === this.socket ? { ...o, gem: this.stone } : o)) }
+      : it
+    const primary = sample.sockets.findIndex((o) => o.group === s.group && (o.gem?.gem ?? 99) < 8)
+    const b = primary < 0 ? undefined : linked(sample, primary)
+    const row = this.keys.indexOf(s.gem?.id ?? '-')
+    const worn = this.equipped.includes(it)
+    const group = sample.sockets.filter((o) => o.group === s.group)
+    const inactive = group.filter((o) => o.gem && o.gem.gem! >= 8 && (!b || !compatible(b.skill, o.gem.gem! - 8)))
+    const bind =
+      !this.stone && active && worn
+        ? '<h4>指派快捷鍵</h4><nav>' +
+          this.builds.map((_, i) => btn('bind:' + i, hot[i], row === i)).join('') +
+          (row >= 0 ? btn('unbind:' + row, '取消指派') : '') +
+          '</nav>'
+        : ''
+    const actions =
+      (s.gem ? btn('clear', '取下') : '') + (this.stone ? btn('link', s.gem ? '交換' : '鑲入', true) : '')
+    return `<section class="grow"><h3 style="color:${tone(it)}">${esc(it.name)}</h3>${chain(it, this.socket, true)}<small>主 · 主動　輔 · 輔助　通 · 通用<br>金線相連才生效，每組一顆主動。</small><h4>背包 · ${s.type}孔可選寶石</h4><div class="glist">${shelf || '尚無對應寶石，可先從其他部位取下。'}</div></section>
+   <section class="detail"><h3>第 ${s.group + 1} 組 · ${worn ? '已穿戴' : '未穿戴'}</h3><div class="info">${this.stone ? '預覽 · ' : ''}${b ? summary(b) : '未連結主動寶石'}${inactive.map((o) => '<div class="loss">' + esc(o.gem!.name) + ' · 未生效</div>').join('')}${bind}
+    ${preview ? '<h4>' + (this.stone ? '待鑲入' : '已鑲嵌') + '</h4><strong>' + esc(preview.name) + '</strong><p>' + desc(preview) + '</p>' : '<p>選擇寶石後按「鑲入」。</p>'}
+   </div><nav>${actions}</nav></section>`
   }
   private render() {
-    const middle = this.panel.querySelectorAll('section')[1]?.scrollTop || 0
-    this.panel.innerHTML = `<article><header>${btn('gear', '裝備', this.tab === 'gear')}${btn('gems', '寶石', this.tab === 'gems')}<em aria-hidden="true">◇　A B Y S S F A L L　◇</em><b>Lv. ${this.level}　${this.failed ? '無法存檔' : 'EXP ' + this.xp + ' / ' + this.next}</b>${btn('close', '返回 ×')}</header><div class="gcols">${this.tab === 'gear' ? this.gear() : this.gems()}</div></article>`
-    this.panel.querySelectorAll('section')[1].scrollTop = middle
+    const p = this.panel,
+      old = Array.from(p.querySelectorAll('section,.info,.glist,.reserve')).map((e) => e.scrollTop)
+    p.innerHTML = `<article><header>${btn('gear', '裝備', this.tab === 'gear')}${btn('gems', '寶石', this.tab === 'gems')}<em>◇　A B Y S S F A L L　◇</em><b>${this.failed ? '存檔異常 · 暫停寫入' : 'Lv. ' + this.level + '　' + this.xp + ' / ' + this.next}</b>${btn('close', '返回 ×')}</header><div class="gcols">${this.equippedList(this.tab === 'gems')}${this.tab === 'gear' ? this.grid() + this.detail() : this.gems()}</div></article>`
+    p.querySelectorAll('section,.info,.glist,.reserve').forEach((e, i) => {
+      if (old[i] && !e.classList.contains('info')) e.scrollTop = old[i]
+    })
+    if (this.message) {
+      const note = document.createElement('aside')
+      note.textContent = this.message
+      p.append(note)
+      setTimeout(() => note.remove(), 1800)
+    }
   }
 }

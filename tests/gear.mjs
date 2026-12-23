@@ -1,72 +1,116 @@
-// Usage: run the Vite dev server and then node tests/gear.mjs [http://localhost:5173]
+// Real browser input on a fresh development profile. Fixture drops use the game's item generator.
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
-
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
   args: ['--no-sandbox'],
 })
 try {
-  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true })
-  const url = (process.argv[2] || 'http://localhost:5173') + '/gear-check.html'
-  await page.route(url, (r) =>
-    r.fulfill({
-      contentType: 'text/html',
-      body: `<!doctype html>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-    <script type=module>
-      import '/src/main.css'
-      import {Gear} from '/src/gear.ts'
-      window.v=new Gear()
-      v.open('gems')
-    </script>`,
-    }),
-  )
-  await page.goto(url)
-  const tap = (cmd) => page.locator('[data-cmd="' + cmd + '"]').tap({ timeout: 3000 })
+  const p = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })
+  const errors = []
+  p.on('pageerror', (e) => errors.push(e.message))
+  p.setDefaultTimeout(5000)
+  await p.routeWebSocket('**/*', () => {})
+  await p.goto(process.argv[2] || 'http://localhost:5185/')
+  await p.waitForSelector('#loading', { state: 'hidden' })
+  const button = (c) => p.locator('[data-cmd="' + c + '"]')
+  const tap = async (c) => {
+    await button(c).tap()
+    await p.waitForTimeout(70)
+  }
+  const session = await p.context().newCDPSession(p)
+  const drag = async (from, to) => {
+    const box = async (c) => {
+      const { x, y, width, height } = await button(c).boundingBox()
+      return { x: x + width / 2, y: y + height / 2, id: 1 }
+    }
+    const start = await box(from),
+      end = await box(to)
+    const touch = (type, ...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints })
+    await touch('touchStart', start)
+    for (let i = 1; i <= 5; i++)
+      await touch('touchMove', {
+        id: 1,
+        x: start.x + ((end.x - start.x) * i) / 5,
+        y: start.y + ((end.y - start.y) * i) / 5,
+      })
+    await touch('touchEnd')
+    await p.waitForTimeout(80)
+  }
+  await p.tap('#enter')
+  await p.waitForTimeout(850)
+  await p.tap('#bag')
+  const mana = await p.evaluate(() => game.combat.hero.mp)
+  const pos = () => p.evaluate(() => game.gear.bag[0].pos)
+  await tap('item:0')
+  await tap('cell:55')
+  assert.equal(await pos(), 55)
+  await drag('item:0', 'cell:22')
+  assert.equal(await pos(), 22)
+  await drag('item:0', 'cell:1')
+  assert.equal(await pos(), 22)
+  await tap('lock')
+  assert.ok(await button('drop').isDisabled())
+  await tap('filter:3')
+  await tap('filter:0')
+  await tap('sort')
+  await tap('gems')
   await tap('socket:1')
-  await tap('gem:1')
+  await tap('gem:9')
   await tap('link')
-  assert.deepEqual(await page.evaluate(() => v.builds[0].supports), [1, 11])
+  assert.deepEqual(await p.evaluate(() => game.gear.builds[0].supports), [1, 11])
   await tap('socket:0')
   await tap('gem:6')
   await tap('link')
-  assert.deepEqual(await page.evaluate(() => v.builds[0]), { skill: 6, supports: [11] })
+  assert.deepEqual(await p.evaluate(() => game.gear.builds[0]), { skill: 6, supports: [11] })
   await tap('socket:1')
-  assert.equal(await page.locator('[data-cmd="gem:0"]').isEnabled(), false)
+  assert.ok(await button('gem:8').isDisabled())
   await tap('clear')
-  await tap('gem:9')
+  await tap('gem:17')
   await tap('link')
-  assert.deepEqual(await page.evaluate(() => v.builds[0].supports), [9])
-  await page.setViewportSize({ width: 667, height: 320 })
-  assert.equal(
-    await page.evaluate(() => {
-      v.gain(18)
-      for (let i = 0; i < 48; i++) if (!v.take(v.roll(4, i % 3))) throw Error('capacity')
-      return v.take(v.roll(1, 0))
-    }),
-    false,
-  )
+  await tap('socket:0')
+  await tap('unbind:0')
+  assert.equal(await p.evaluate(() => game.gear.builds[0].skill), -1)
+  await tap('bind:0')
+  assert.equal(await p.evaluate(() => game.combat.hero.mp), mana)
+  await p.setViewportSize({ width: 667, height: 320 })
+  await p.evaluate(async () => {
+    const { generate, gem } = await import('/src/items.ts')
+    const g = game.gear
+    g.gain(18)
+    g.take(generate(3, 2, 2, g.builds))
+    while (g.used < 56) if (!g.take(gem(0))) throw Error('fill')
+  })
   await tap('gear')
-  await tap('item:47')
-  const stats = await page.evaluate(() => v.stats)
-  await tap('equip')
-  assert.notDeepEqual(await page.evaluate(() => v.stats), stats)
+  await tap('slot:0')
   await tap('remove')
-  assert.deepEqual(await page.evaluate(() => v.stats), stats)
-  await tap('item:0')
+  assert.ok(await button('remove').isVisible())
+  await tap('edit')
+  await tap('clear')
+  assert.equal(await p.evaluate(() => game.gear.builds[0].skill), 6)
+  await tap('gear')
+  const idx = await p.evaluate(() => game.gear.bag.findIndex((o) => o.slot === 2))
+  const stats = await p.evaluate(() => game.gear.stats)
+  await drag('item:' + idx, 'slot:2')
+  assert.notDeepEqual(await p.evaluate(() => game.gear.stats), stats)
+  assert.equal(await p.evaluate(() => game.gear.builds[1].skill), -1)
+  await tap('item:' + idx)
+  assert.ok(await button('drop').isDisabled())
   await tap('equip')
+  assert.deepEqual(await p.evaluate(() => game.gear.stats), stats)
   await tap('item:0')
   await tap('drop')
+  assert.equal(await p.evaluate(() => game.gear.used), 56)
   await tap('drop')
   await tap('close')
-  await page.reload()
-  await tap('gear')
+  await p.reload()
+  await p.waitForFunction(() => window.game)
   assert.deepEqual(
-    await page.evaluate(() => [v.level, v.bag.length, v.equipped.filter(Boolean).length, v.builds[0]]),
-    [2, 46, 1, { skill: 6, supports: [9] }],
+    await p.evaluate(() => [game.gear.level, game.gear.used, game.gear.builds[0], game.gear.failed]),
+    [2, 55, { skill: 6, supports: [9, 11] }, false],
   )
-  console.log('Gem compatibility, swapping, equipment, capacity, level and reload passed')
+  assert.deepEqual(errors, [])
+  console.log('Touch placement, drag rollback, protection, links, full grid, swaps, reload passed')
 } finally {
   await browser.close()
 }

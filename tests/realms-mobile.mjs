@@ -48,17 +48,21 @@ try {
     ],
     bag: [{ slot: 4, name: '旅靴', level: 3, rarity: 0, mods: [['speed', 0.07]] }],
   }
-  await p.evaluate((s) => localStorage.setItem('abyssfall.gear.v1', JSON.stringify(s)), legacy)
+  await p.evaluate((s) => {
+    localStorage.removeItem('abyssfall.gear.v2')
+    localStorage.setItem('abyssfall.gear.v1', JSON.stringify(s))
+  }, legacy)
   await p.reload()
   await p.waitForFunction(() => window.game)
   assert.deepEqual(
     await p.evaluate(() => {
       game.gear.save()
-      const s = JSON.parse(localStorage.getItem('abyssfall.gear.v1'))
+      const s = JSON.parse(localStorage.getItem('abyssfall.gear.v2'))
+      localStorage.removeItem('abyssfall.gear.v2')
       localStorage.removeItem('abyssfall.gear.v1')
-      return s
+      return [s.version, s.depth, s.level, s.xp, game.gear.builds, s.equipped[0].mods, s.bag[0].mods]
     }),
-    legacy,
+    [2, 4, 12, 7, legacy.builds, legacy.equipped[0].mods, legacy.bag[0].mods],
   )
   await p.reload()
   await p.waitForFunction(() => window.game)

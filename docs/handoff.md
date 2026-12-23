@@ -11,7 +11,7 @@
 - Vite 與 TypeScript。評估了 Phaser 3.90 搭配 WebGL、Shader 與原生 Canvas 2D。這一版每次只需顯示一座固定尺寸房間，使用快取地板、圖集裁切、加色光斑及粒子便能完成。選用 Canvas 2D，免去 WebGL 上下文與著色器管理，也能逐像素檢查碰撞。實測見下，沒有對兩種引擎做跑分比較。
 - src/main.ts 管理營地、房間切換、戰役結算、觸控與鍵鼠、HUD 和固定 60 Hz 更新。長幀最多追趕 100 ms。視窗失焦暫停，縱向畫面暫停模擬。src/world.ts 以種子產生九室相連的地圖，各房出口、障礙、寶箱與敵群不同，共用聖堂結構，以橋道切換場景。src/decor.ts 按房號快取單層地飾。
 - src/combat.ts 管理技能資料、相容規則、命中事件、敵人與王的狀態機。64 像素分格查詢、投射物回收、src/combatFx.ts 的 128 效果槽與 260 粒子槽有助控制密集施法的分配。src/actors.ts 切換圖集。src/audio.ts 使用 Web Audio。
-- src/gear.ts 管理七部位、四種稀有度、詞綴、寶石與存檔 abyssfall.gear.v1。主動技能與輔助索引有存檔意義，擴充時應新增在尾端或遷移舊存檔。輔助每顆增加 16% 基礎能耗，單技能不可重複裝同一輔助。過量吸血受回復額度限制。
+- 裝備 v2 基於 3d91822。src/items.ts 管理物品與詞綴，src/inventory.ts 管理格線及 abyssfall.gear.v1 → v2 遷移，src/gear.ts 管理面板。[更新內容、存檔、授權及畫面證據](gear.md)。主動技能與輔助索引有存檔意義，擴充時應新增在尾端或遷移舊存檔。輔助每顆增加 16% 基礎能耗，單技能不可重複裝同一輔助。過量吸血受回復額度限制。
 
 ## 實際遊玩與驗收範圍
 
@@ -19,17 +19,18 @@
 
 | 測試 | 結果 |
 |---|---|
-| node tests/run.mjs | [種子 627](evidence/run-4.json) 四層 130.4、103.4、109.1、113 秒，共 455.9 秒，630 次擊殺，99 次拾取操作、26 次換裝操作。 |
-| SEED=918 node tests/run.mjs | [種子 918](realms/seed-918.json) 四層 116.2、106.3、124.4、163.9 秒，共 510.8 秒，605 次擊殺，104 次拾取操作、24 次換裝操作。 |
+| node tests/run.mjs | [種子 627](evidence/run-4.json) 四層 125.9、119.6、148.7、154.3 秒，共 548.5 秒，649 次擊殺，136 次拾取、14 次換裝。 |
+| 舊版基準 SEED=918 node tests/run.mjs | [種子 918](realms/seed-918.json) 四層 116.2、106.3、124.4、163.9 秒，共 510.8 秒，605 次擊殺，104 次拾取操作、24 次換裝操作。 |
 | node tests/realms-mobile.mjs | 1,000 張地圖雙向通路與王座連接檢查、v1 舊格式樣本讀寫、844×390 四層入場與觸控、568×320 [祈福](realms/shrine.png)、[試煉](realms/trial.png)、[穿戴](realms/relic.png)、重載。以指定存檔進入各層，事件排版測試另置已清場房間。 |
 | node tests/build-review.mjs | [構築交叉測試](build-review.md)，含連鎖、正面投射、異常與裝備搭配。 |
 | node tests/feel.mjs | 844×390 雙指移動與向上甩射。首輪三發的中心角由 [−0.35](director/before.json) 修正為 [−1.57](director/after.json) 弧度。時間欄包含測試觸控派送與瀏覽器排程。另見[小螢幕審查](director-visual.md)。 |
 | node tests/motion.mjs | [八方向出劍與步態](motion.md)。 |
 | node tests/combat.mjs | 8 顆主動與 12 顆輔助之間的相容配對抽測、各怪攻擊、群體戰和首領。並未窮舉所有排列。 |
 | node tests/touch.mjs | 844×390 雙指搖桿、施法、閃避、暫停、寶石。[實際畫面](evidence/cast.png) |
-| node tests/session.mjs | 更換射線、重載、實際施法、死亡後重試。[6 秒取樣](evidence/frames.json) 平均 59.8 FPS，幀間隔第 95 百分位約 16.7 ms。僅代表這次雲端 Chromium 短測。 |
+| node tests/session.mjs | 更換射線、重載、實際施法、死亡後重試。[6 秒取樣](evidence/frames.json) 平均 59.8 FPS，幀間隔第 95 百分位約 16.8 ms。僅代表這次雲端 Chromium 短測。 |
 | node tests/desktop.mjs | 實際鍵鼠、暫停，另在場景放入三件測試用掉落物，以檢查拾取、換裝、重載。[裝備](evidence/inventory.png) |
-| node tests/gear.mjs http://localhost:5185 | 獨立模組，以測試物品確認滿背包、窄幅捲動、換裝、寶石互斥與保存。 |
+| node tests/inventory.mjs、node tests/forge-ui.mjs | 詞綴抽樣、存檔、連線實傷及四種尺寸，詳見[裝備驗收](gear.md)。 |
+| node tests/gear.mjs http://localhost:5185 | 開發站以測試物品確認滿背包、窄幅捲動、換裝、寶石互斥與保存。 |
 | node tests/actors-audio.mjs | 動畫格、音效解碼、觸控解鎖及靜音。 |
 | node tests/decor.mjs | 輸出房間畫面對照。 |
 | GAME_URL=http://localhost:5185 node tests/combatVisual.mjs | 獨立戰場檢查技能光效與角色。 |

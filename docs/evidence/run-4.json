@@ -1,58 +1,59 @@
 {
   "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
   "seed": 627,
+  "cycle": true,
   "reports": [
     {
       "floor": 1,
-      "secs": 130.4,
-      "hp": 170,
-      "lvl": 6,
+      "secs": 125.9,
+      "hp": 176,
+      "lvl": 7,
       "deaths": 0,
-      "loots": 21,
-      "gear": 11,
-      "slashes": 68,
-      "casts": 170,
-      "dashes": 21,
-      "msg": "第 1 層　·　擊殺 132　·　歷時 2 分 10 秒\n新深度與裝備已儲存。"
+      "loots": 34,
+      "gear": 7,
+      "slashes": 61,
+      "casts": 168,
+      "dashes": 13,
+      "msg": "第 1 層　·　擊殺 144　·　歷時 2 分 5 秒\n新深度與裝備已儲存。"
     },
     {
       "floor": 2,
-      "secs": 103.4,
-      "hp": 205,
+      "secs": 119.6,
+      "hp": 71,
       "lvl": 10,
       "deaths": 0,
-      "loots": 47,
-      "gear": 19,
-      "slashes": 108,
-      "casts": 314,
-      "dashes": 32,
-      "msg": "第 2 層　·　擊殺 153　·　歷時 1 分 43 秒\n新深度與裝備已儲存。"
+      "loots": 61,
+      "gear": 10,
+      "slashes": 126,
+      "casts": 337,
+      "dashes": 31,
+      "msg": "第 2 層　·　擊殺 156　·　歷時 1 分 59 秒\n新深度與裝備已儲存。"
     },
     {
       "floor": 3,
-      "secs": 109.1,
-      "hp": 188,
+      "secs": 148.7,
+      "hp": 223,
       "lvl": 13,
       "deaths": 0,
-      "loots": 73,
-      "gear": 23,
-      "slashes": 169,
-      "casts": 462,
-      "dashes": 48,
-      "msg": "第 3 層　·　擊殺 183　·　歷時 1 分 49 秒\n新深度與裝備已儲存。"
+      "loots": 100,
+      "gear": 13,
+      "slashes": 205,
+      "casts": 531,
+      "dashes": 46,
+      "msg": "第 3 層　·　擊殺 189　·　歷時 2 分 28 秒\n新深度與裝備已儲存。"
     },
     {
       "floor": 4,
-      "secs": 113,
-      "hp": 189,
-      "lvl": 15,
+      "secs": 154.3,
+      "hp": 119,
+      "lvl": 16,
       "deaths": 0,
-      "loots": 99,
-      "gear": 26,
-      "slashes": 243,
-      "casts": 609,
-      "dashes": 76,
-      "msg": "第 4 層　·　擊殺 162　·　歷時 1 分 53 秒\n你已走出沉水聖堂。更深處仍在呼喚。"
+      "loots": 136,
+      "gear": 14,
+      "slashes": 323,
+      "casts": 727,
+      "dashes": 82,
+      "msg": "第 4 層　·　擊殺 160　·　歷時 2 分 34 秒\n你已走出沉水聖堂。更深處仍在呼喚。"
     }
   ],
   "encounters": [
@@ -74,11 +75,11 @@
     ],
     [
       3,
-      "shrine"
+      "trial"
     ],
     [
       3,
-      "trial"
+      "shrine"
     ],
     [
       4,
@@ -89,10 +90,10 @@
       "shrine"
     ]
   ],
-  "elapsed": 457.2,
-  "visited": 39,
+  "elapsed": 549.4,
+  "visited": 44,
   "deaths": 0,
-  "loots": 99,
-  "gear": 26,
+  "loots": 136,
+  "gear": 14,
   "depth": 5
 }

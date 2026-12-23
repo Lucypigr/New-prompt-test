@@ -1,0 +1,448 @@
+import { type Build, type Stats, compatible } from './combat'
+import {
+  type Item,
+  type Mod,
+  labels,
+  slots,
+  resolve,
+  shape,
+  uid,
+  gem,
+  generate,
+  calculate,
+  relic,
+  validateSockets,
+  legends,
+  rules,
+  bases,
+} from './items'
+export const columns = 8,
+  rows = 7,
+  capacity = columns * rows
+export const key = 'abyssfall.gear.v2',
+  oldKey = 'abyssfall.gear.v1'
+export const hasGems = (it: Item) => it.sockets.some((s) => s.gem)
+export const canDrop = (it: Item) => !it.locked && !hasGems(it)
+export const area = (it: Item) => shape(it)[0] * shape(it)[1]
+export function fits(bag: Item[], it: Item, p: number) {
+  const [w, h] = shape(it),
+    x = p % columns,
+    y = Math.floor(p / columns)
+  return (
+    Number.isInteger(p) &&
+    p >= 0 &&
+    x + w <= columns &&
+    y + h <= rows &&
+    !bag.some((o) => {
+      if (o === it) return false
+      const [a, b] = shape(o),
+        u = o.pos % columns,
+        v = Math.floor(o.pos / columns)
+      return x < u + a && x + w > u && y < v + b && y + h > v
+    })
+  )
+}
+export function first(bag: Item[], it: Item) {
+  for (let p = 0; p < capacity; p++) if (fits(bag, it, p)) return p
+  return -1
+}
+const original: Build[] = [
+  { skill: 0, supports: [0, 11] },
+  { skill: 1, supports: [4, 10] },
+  { skill: 2, supports: [2, 7] },
+]
+const oldBases = ['斷刃', '鐵盔', '鎖甲', '護手', '旅靴', '指環', '聖印']
+function legacy(it: Item): Item {
+  return { ...it, id: uid(), base: oldBases[it.slot], affixes: [], legacy: true, pos: -1, sockets: [] }
+}
+function frame(slot: number): Item {
+  return {
+    slot,
+    id: uid(),
+    base: '守夜' + oldBases[slot],
+    name: '守夜' + oldBases[slot],
+    level: 1,
+    rarity: 0,
+    mods: [],
+    affixes: [],
+    pos: -1,
+    sockets: [],
+  }
+}
+function check(ok: unknown): asserts ok {
+  if (!ok) throw Error('存檔資料不完整')
+}
+function validMods(mods: Mod[]) {
+  check(
+    Array.isArray(mods) &&
+      mods.every(
+        ([k, v]) =>
+          Object.hasOwn(labels, k) &&
+          Number.isFinite(v) &&
+          Math.abs(v) < 100000 &&
+          (v >= 0 || ['damage', 'haste', 'hp'].includes(k)),
+      ),
+  )
+}
+export class Inventory {
+  gift = 0
+  level = 1
+  xp = 0
+  depth = 1
+  equipped: (Item | null)[] = slots.map(() => null)
+  bag: Item[] = []
+  reserve: Item[] = []
+  keys = ['', '', '']
+  builds: Build[] = []
+  failed = false
+  private readOnly = false
+  constructor(private storage?: Storage) {
+    try {
+      this.storage ??= localStorage
+      const raw = this.storage.getItem(key)
+      if (raw !== null) {
+        const data = JSON.parse(raw)
+        check(data.version === 2)
+        this.progress(data)
+        this.keys = data.keys
+        this.bag = data.bag
+        this.reserve = data.reserve
+        this.equipped = data.equipped
+      } else {
+        const old = this.storage.getItem(oldKey)
+        this.start(old === null ? null : JSON.parse(old))
+      }
+      this.verify()
+      this.refresh()
+      if (raw === null) this.save()
+    } catch {
+      // Never replace a save that could not be read.
+      this.readOnly = this.failed = true
+      this.level = this.depth = 1
+      this.xp = 0
+      this.bag = []
+      this.reserve = []
+      this.keys = ['', '', '']
+      this.equipped = slots.map(() => null)
+      this.start(null)
+      this.refresh()
+    }
+  }
+  private progress(data: { level: number; depth: number; xp: number }) {
+    check(
+      [data.level, data.depth, data.xp].every(Number.isSafeInteger) &&
+        data.level > 0 &&
+        data.depth > 0 &&
+        data.xp >= 0,
+    )
+    this.level = data.level
+    this.xp = data.xp
+    this.depth = data.depth
+  }
+  private start(
+    data: {
+      level: number
+      depth: number
+      xp: number
+      equipped: (Item | null)[]
+      bag: Item[]
+      builds: Build[]
+    } | null,
+  ) {
+    const owned = new Set<number>()
+    if (data) {
+      this.progress(data)
+      check(data.equipped.length === 7 && data.builds.length === 3 && Array.isArray(data.bag))
+      this.equipped = data.equipped.map((it) => (it ? legacy(it) : null))
+      for (const o of data.bag) this.store(legacy(o))
+    }
+    const grant = (n: number) => {
+      owned.add(n)
+      return gem(n)
+    }
+    for (const [i, b] of (data?.builds ?? original).entries()) {
+      check(b.skill >= 0 && b.skill < 8 && b.supports.length <= 2)
+      const slot = [0, 2, 1][i],
+        it = (this.equipped[slot] ??= frame(slot))
+      const main = grant(b.skill)
+      this.keys[i] = main.id
+      it.sockets = [
+        { type: '主', group: 0, gem: main },
+        ...[0, 1].map((j) => ({
+          type: '輔' as const,
+          group: 0,
+          gem: b.supports[j] === undefined ? undefined : grant(8 + b.supports[j]),
+        })),
+      ]
+    }
+    for (const it of [...this.equipped, ...this.bag, ...this.reserve])
+      if (it && !it.sockets.length) {
+        it.sockets = [{ type: '主', group: 0 }]
+        if (it.slot !== 5) it.sockets.push({ type: '輔', group: 0 })
+      }
+    // The original catalogue was available at camp. Grant the remaining designs once.
+    for (let n = 0; n < 20; n++) if (!owned.has(n)) this.store(gem(n))
+  }
+  private store(it: Item) {
+    it.pos = first(this.bag, it)
+    if (it.pos < 0) this.reserve.push(it)
+    else this.bag.push(it)
+  }
+  all() {
+    return [...this.bag, ...this.reserve, ...this.equipped.filter((it): it is Item => !!it)]
+  }
+  verify() {
+    check(
+      this.equipped.length === 7 &&
+        this.keys.length === 3 &&
+        Array.isArray(this.reserve) &&
+        Array.isArray(this.bag),
+    )
+    const ids = new Set<string>(),
+      actives = new Set<string>()
+    function visit(it: Item) {
+      check(typeof it.id === 'string' && it.id.length && !ids.has(it.id))
+      ids.add(it.id)
+      if (it.gem !== undefined && it.gem < 8) actives.add(it.id)
+      check(
+        typeof it.name === 'string' &&
+          typeof it.base === 'string' &&
+          Number.isInteger(it.level) &&
+          it.level > 0 &&
+          Number.isInteger(it.rarity) &&
+          it.rarity >= 0 &&
+          it.rarity <= 3,
+      )
+      check(Number.isInteger(it.slot) && Array.isArray(it.sockets))
+      check(it.legend === undefined || (Number.isInteger(it.legend) && legends[it.legend] && it.rarity === 3))
+      check(it.relic === undefined || (Number.isInteger(it.relic) && it.relic >= 1 && it.relic <= 4))
+      validMods(it.mods)
+      check(it.sockets.length <= 6 && Array.isArray(it.affixes) && !validateSockets(it))
+      if (it.slot === -1)
+        check(
+          it.gem !== undefined &&
+            Number.isInteger(it.gem) &&
+            it.gem >= 0 &&
+            it.gem < 20 &&
+            it.sockets.length === 0,
+        )
+      else check(slots[it.slot] && it.gem === undefined)
+      const groups = new Set<string>()
+      for (const a of it.affixes) {
+        check(
+          rules.some(
+            (r) =>
+              r.name === a.name &&
+              r.group === a.group &&
+              r.side === a.side &&
+              r.key === a.key &&
+              r.slots.includes(it.slot) &&
+              it.level >= r.min,
+          ),
+        )
+        check(
+          [1, 2, 3].includes(a.tier) &&
+            [a.lo, a.value, a.hi].every(Number.isFinite) &&
+            a.lo <= a.value &&
+            a.value <= a.hi &&
+            !groups.has(a.group),
+        )
+        groups.add(a.group)
+      }
+      for (const side of ['前', '後'])
+        check(it.affixes.filter((a) => a.side === side).length <= [0, 1, 3, 3][it.rarity])
+      const base = bases[it.slot]?.find((b) => b.name === it.base)
+      if (base && !it.legacy) {
+        const expected = [
+          base.mod,
+          ...it.affixes.map((a) => [a.key, a.value]),
+          ...(it.legend === undefined ? [] : legends[it.legend].mods),
+        ]
+        check(JSON.stringify(it.mods) === JSON.stringify(expected) && it.sockets.length <= base.cap)
+      } else if (!it.legacy) check(!it.mods.length && !it.affixes.length && it.legend === undefined)
+      for (const socket of it.sockets) {
+        check(['主', '輔', '通'].includes(socket.type) && Number.isInteger(socket.group))
+        if (socket.gem) {
+          check(socket.gem.slot === -1)
+          visit(socket.gem)
+        }
+      }
+    }
+    for (const it of this.all()) visit(it)
+    this.equipped.forEach((it, i) => check(!it || it.slot === i))
+    for (const it of this.bag) check(fits(this.bag, it, it.pos))
+    check(
+      this.keys.every((k) => typeof k === 'string' && (!k || actives.has(k))) &&
+        new Set(this.keys.filter(Boolean)).size === this.keys.filter(Boolean).length,
+    )
+    return ids
+  }
+  get next() {
+    return 12 + this.level * 6
+  }
+  get stats(): Stats {
+    return calculate(this.level, this.equipped, this.gift)
+  }
+  get used() {
+    return this.bag.reduce((sum, it) => sum + area(it), 0)
+  }
+  refresh() {
+    this.builds = resolve(this.equipped, this.keys)
+  }
+  save() {
+    if (this.readOnly) return
+    const { level, xp, depth, equipped, bag, reserve, keys } = this
+    try {
+      this.storage!.setItem(key, JSON.stringify({ version: 2, level, xp, depth, equipped, bag, reserve, keys }))
+      this.failed = false
+    } catch {
+      this.failed = true
+    }
+  }
+  private commit() {
+    this.refresh()
+    this.save()
+    return true
+  }
+  gain(amount: number) {
+    this.xp += amount
+    while (this.xp >= this.next) {
+      this.xp -= this.next
+      this.level++
+    }
+    this.save()
+  }
+  roll(depth: number, q: number, chest = false) {
+    const empty = chest ? slots.map((_, i) => i).filter((i) => !this.equipped[i]) : []
+    const slot = empty.length ? empty[Math.floor(Math.random() * empty.length)] : Math.floor(Math.random() * 7)
+    return generate(depth, q, slot, this.builds)
+  }
+  relic(depth: number) {
+    return relic(this.roll(depth, 2, true), depth)
+  }
+  take(it: Item) {
+    const pos = first(this.bag, it)
+    if (pos < 0 || this.all().some((o) => o.id === it.id || o.sockets.some((s) => s.gem?.id === it.id)))
+      return false
+    it.pos = pos
+    this.bag.unshift(it)
+    return this.commit()
+  }
+  recover(it: Item) {
+    const i = this.reserve.indexOf(it),
+      pos = first(this.bag, it)
+    if (i < 0 || pos < 0) return false
+    this.reserve.splice(i, 1)
+    it.pos = pos
+    this.bag.unshift(it)
+    return this.commit()
+  }
+  move(it: Item, pos: number) {
+    if (!this.bag.includes(it) || !fits(this.bag, it, pos)) return false
+    it.pos = pos
+    return this.commit()
+  }
+  sort() {
+    const plan: Item[] = []
+    for (const it of [...this.bag].sort((a, b) => area(b) - area(a) || b.rarity - a.rarity || a.slot - b.slot)) {
+      const pos = first(plan, it)
+      if (pos < 0) return false
+      plan.push({ ...it, pos })
+    }
+    for (const it of this.bag) it.pos = plan.find((x) => x.id === it.id)!.pos
+    return this.commit()
+  }
+  equip(it: Item) {
+    const i = this.bag.indexOf(it)
+    if (i < 0 || it.slot < 0) return false
+    const old = this.equipped[it.slot]
+    if (old) {
+      old.pos = it.pos
+      this.bag[i] = old
+    } else this.bag.splice(i, 1)
+    it.pos = -1
+    this.equipped[it.slot] = it
+    return this.commit()
+  }
+  remove(slot: number) {
+    const it = this.equipped[slot]
+    if (!it) return false
+    const pos = first(this.bag, it)
+    if (pos < 0) return false
+    this.equipped[slot] = null
+    it.pos = pos
+    this.bag.unshift(it)
+    return this.commit()
+  }
+  assign(id: string, row: number) {
+    if (
+      ![0, 1, 2].includes(row) ||
+      !this.equipped.some((o) => o?.sockets.some((s) => s.gem?.id === id && (s.gem.gem ?? 99) < 8))
+    )
+      return false
+    const i = this.keys.indexOf(id)
+    if (i >= 0) this.keys[i] = this.keys[row]
+    this.keys[row] = id
+    return this.commit()
+  }
+  unbind(row: number) {
+    if (![0, 1, 2].includes(row)) return false
+    this.keys[row] = ''
+    return this.commit()
+  }
+  reason(it: Item, index: number, stone: Item) {
+    const s = it.sockets[index]
+    if (
+      !s ||
+      stone.gem === undefined ||
+      !this.bag.includes(stone) ||
+      (!this.bag.includes(it) && !this.equipped.includes(it))
+    )
+      return '無法鑲嵌'
+    const copy = { ...it, sockets: it.sockets.map((o, i) => (i === index ? { ...o, gem: stone } : o)) }
+    const invalid = validateSockets(copy)
+    if (invalid) return invalid
+    const active = copy.sockets.find((o) => o.group === s.group && (o.gem?.gem ?? 99) < 8)?.gem?.gem
+    if (active !== undefined && stone.gem >= 8 && !compatible(active, stone.gem - 8)) return '輔助與主動不相容'
+    return ''
+  }
+  insert(it: Item, index: number, stone: Item) {
+    if (this.reason(it, index, stone)) return false
+    const s = it.sockets[index],
+      old = s.gem,
+      i = this.bag.indexOf(stone)
+    if (old) {
+      old.pos = stone.pos
+      this.bag[i] = old
+    } else this.bag.splice(i, 1)
+    stone.pos = -1
+    s.gem = stone
+    if (old && this.keys.includes(old.id)) {
+      const row = this.keys.indexOf(old.id)
+      this.keys[row] = stone.gem! < 8 && !this.keys.includes(stone.id) ? stone.id : ''
+    }
+    return this.commit()
+  }
+  extract(it: Item, index: number) {
+    const s = it.sockets[index],
+      stone = s?.gem
+    if (!stone || (!this.bag.includes(it) && !this.equipped.includes(it))) return false
+    const pos = first(this.bag, stone)
+    if (pos < 0) return false
+    delete s.gem
+    stone.pos = pos
+    this.bag.unshift(stone)
+    return this.commit()
+  }
+  discard(it: Item) {
+    const i = this.bag.indexOf(it)
+    if (i < 0 || !canDrop(it)) return false
+    this.keys = this.keys.map((k) => (k === it.id ? '' : k))
+    this.bag.splice(i, 1)
+    return this.commit()
+  }
+  tidy() {
+    this.bag = this.bag.filter((it) => it.slot < 0 || it.legacy || it.rarity > 1 || it.relic || !canDrop(it))
+    return this.commit()
+  }
+}

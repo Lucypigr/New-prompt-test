@@ -33,12 +33,12 @@ export class Display {
       if (ms > 24) this.late++
       if (++this.samples >= 90) {
         const old = this.ceiling
-        if (this.late >= 12) {
+        if (this.late >= 8) {
           this.ceiling = Math.max(1.5, this.ceiling - 0.5)
           this.stable = 0
         } else if (this.late <= 2) {
           if (++this.stable >= 6) {
-            this.ceiling = Math.min(this.touch ? 2 : 2.5, this.ceiling + 0.5)
+            this.ceiling = Math.min(2.5, this.ceiling + 0.5)
             this.stable = 0
           }
         } else this.stable = 0

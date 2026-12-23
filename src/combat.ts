@@ -1,6 +1,7 @@
 import { realm } from './realms'
 import { Effects, colors, tau, type Pt } from './combatFx'
 export type Stats = {
+  pacts?: number
   relics?: number
   gift?: number
   hp: number
@@ -54,10 +55,12 @@ export function element(b: Build) {
   return b.supports.includes(6) ? (b.skill === 1 ? 0 : 1) : b.skill
 }
 export function directDamage(b: Build, st: Stats) {
+  if (!skills[b.skill]) return 0
   const bonus = [st.fire, st.cold, st.shock, 0, st.poison][element(b)] || 0
   return [33, 36, 44, 14, 17, 31, 22, 24][b.skill] * st.damage * (1 + bonus) * (b.supports.includes(0) ? 0.78 : 1)
 }
 export function cost(b: Build) {
+  if (!skills[b.skill]) return 0
   return Math.ceil(skills[b.skill].cost * (1 + 0.16 * b.supports.length))
 }
 const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y)
@@ -259,12 +262,14 @@ export class Combat {
     if (e.hp <= 0 || this.hero.hp <= 0) return
     const { s, k } = z,
       st = this.stats
-    const relics = st.relics ?? 0
+    const relics = st.relics ?? 0,
+      pacts = st.pacts ?? 0
     const crit = !dot && Math.random() < st.crit + (relics & 8 && this.starTime > 0 ? 0.2 : 0)
     const forged = e.kind === 6 && e.level % 4 === 3 && !dot
     const tethered = e.kind === 6 && e.level % 4 === 2 && this.enemies.some((t) => t !== e && t.hp > 0)
     const d =
       z.d *
+      (!dot && pacts & 4 && this.hero.hp < st.hp / 2 ? 1.2 : 1) *
       (!dot && relics & 2 && (e.tox > 0 || e.slow > 0) ? 1.18 : 1) *
       (!dot && relics & 4 && (e.kind === 6 || e.elite) ? 1.14 : 1) *
       (tethered ? 0.6 : e.exposed > 0 ? 1.45 : forged ? (e.slow > 0 ? 0.88 : 0.58) : 1) *
@@ -275,6 +280,8 @@ export class Combat {
     const time = s.includes(8) ? 1.7 : 1
     e.hp -= d
     if (!dot) {
+      if (pacts & 1 && e.hp <= 0) this.hero.mp = Math.min(st.mp, this.hero.mp + 4)
+      if (pacts & 2 && z.heavy) e.slow = Math.max(e.slow, 1)
       if (e.mode === 'idle' && e.hp > 0 && e.kind !== 6) e.set('hurt', 0.105)
       if (z.e === 0) {
         if (d * 0.19 >= e.dps) e.burnSource = z

@@ -59,6 +59,7 @@ try {
   await page.locator('#options button').first().tap()
   await page.tap('#bag')
   await page.locator('#vault .geq').waitFor()
+  await page.locator('#vault .grid [data-tile]').first().waitFor()
   assert.deepEqual(errors, [])
   console.log('WebKit mobile viewport verified gem swap, reload, cast, dodge, pause, resume and equipment UI')
 } finally {

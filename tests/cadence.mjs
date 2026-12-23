@@ -63,10 +63,12 @@ try {
     sizes.push(probe.width)
     for (let n = 0; n < 540; n++) display.frame(16.7, true)
     sizes.push(probe.width)
+    for (let n = 0; n < 540; n++) display.frame(16.7, true)
+    sizes.push(probe.width)
     return sizes
   })
   console.log('Render width under simulated load and recovery', sizes)
-  assert.ok(sizes[0] > sizes[1] && sizes[0] === sizes[2])
+  assert.ok(sizes[0] > sizes[1] && sizes[0] === sizes[2] && sizes[3] > sizes[2])
 } finally {
   await browser.close()
 }

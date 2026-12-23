@@ -1,3 +1,4 @@
+import { artId, gem } from './items'
 import { Display } from './display'
 import { realm, pattern, waves } from './realms'
 import './main.css'
@@ -111,7 +112,7 @@ const held = new Map<string, number>(),
 const combat = new Combat((x, y, r) => walk(room, x, y, r, !room.cleared), killed, sound)
 const hero = () => combat.hero
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
-const arts = Array.from({ length: 27 }, (_, i) => {
+const arts = Array.from({ length: 34 }, (_, i) => {
   let a = new Image()
   a.src = icon(i)
   return a
@@ -173,6 +174,10 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
 function drop(x: number, y: number, q: number, chest = false) {
   const item = q === 2 ? gear.relic(depth) : gear.roll(depth, q, chest)
   room.items.push({ x, y, item })
+  if (chest || q === 2 || (q === 1 && Math.random() < 0.18)) {
+    const stone = gem(Math.floor(Math.random() * 20))
+    room.items.push({ x: x + (x > cx ? -19 : 19), y, item: stone })
+  }
   if (item.rarity > 1) sound('loot')
 }
 function base() {
@@ -549,6 +554,10 @@ let dragAim = NaN,
 const knob = $('stick').firstElementChild as HTMLElement
 const keyActions: Record<string, number> = { KeyQ: 0, KeyE: 1, KeyR: 2, Digit1: 0, Digit2: 1, Digit3: 2 }
 function hold(id: string, action: number) {
+  if (action >= 0 && gear.builds[action].skill < 0) {
+    say('空格 · 在寶石面板指派技能')
+    return
+  }
   if (action >= 0 && hero().mp < cost(gear.builds[action])) say('能量不足　·　揮劍命中回能')
   held.set(id, action)
   queued = action
@@ -859,8 +868,21 @@ function hud() {
     const cd = i === 3 ? combat.dashCd : combat.cds[i]
     if (i < 3) {
       const build = gear.builds[i],
-        img = b.querySelector('img')!,
-        url = icon(build.skill)
+        img = b.querySelector('img')!
+      if (build.skill < 0) {
+        if (img.hidden) return
+        img.hidden = true
+        b.title = '尚未指派'
+        b.classList.add('empty')
+        img.removeAttribute('src')
+        delete b.dataset.cd
+        return
+      }
+      if (img.hidden) {
+        img.hidden = false
+        b.classList.remove('empty')
+      }
+      const url = icon(build.skill)
       if (img.getAttribute('src') !== url) {
         img.src = url
         b.title = skills[build.skill].name
@@ -949,7 +971,7 @@ function draw(blend: number) {
     glow(c, x, y - 4, 24, color, 0.4)
     c.fillStyle = color
     c.fillRect(x, y - 20 - item.rarity * 6, 1, 20 + item.rarity * 6)
-    const art = arts[20 + item.slot]
+    const art = arts[artId(item)]
     if (art.naturalWidth) c.drawImage(art, x - 8, y - 14 + Math.sin(clock * 3), 16, 16)
     if (room.cleared) {
       const lx = Math.min(cameraX + w - 48, Math.max(cameraX + 48, x))
