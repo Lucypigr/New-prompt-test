@@ -3,11 +3,10 @@ import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
-const manifest = JSON.parse(readFileSync('assets/armory/manifest.json'))
+const manifest = JSON.parse(readFileSync('scripts/pixel/manifest.json'))
 const checksum = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
-assert.equal(checksum('public/armory-v3.webp'), manifest.sha256)
-for (const [key, value] of Object.entries(manifest.sources))
-  assert.equal(checksum('assets/armory/' + key + '.png'), value)
+assert.equal(checksum('public/relics-v4.png'), manifest.sha256)
+for (const [key, value] of Object.entries(manifest.sources)) assert.equal(checksum(key), value)
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
   args: ['--no-sandbox'],
@@ -23,57 +22,71 @@ try {
     atlas.src = sheet
     await atlas.decode()
     const c = document.createElement('canvas')
-    c.width = c.height = 192
+    c.width = c.height = 32
     const ctx = c.getContext('2d', { willReadFrequently: true })
     const errors = []
-    for (let n = 0; n < 34; n++) {
-      ctx.clearRect(0, 0, 192, 192)
-      ctx.drawImage(atlas, (n % 6) * 192, Math.floor(n / 6) * 192, 192, 192, 0, 0, 192, 192)
-      const data = ctx.getImageData(0, 0, 192, 192).data
+    const unique = new Set()
+    for (let n = 0; n < 58; n++) {
+      ctx.clearRect(0, 0, 32, 32)
+      ctx.drawImage(atlas, (n % 8) * 32, Math.floor(n / 8) * 32, 32, 32, 0, 0, 32, 32)
+      const data = ctx.getImageData(0, 0, 32, 32).data
+      unique.add(data.join(','))
+      if (data.some((v, i) => i % 4 === 3 && v !== 0 && v !== 255)) errors.push(n)
       let count = 0
       for (let i = 3; i < data.length; i += 4)
-        if (data[i] > 96) {
-          const x = (i >> 2) % 192,
-            y = Math.floor(i / 768)
-          if (x < 4 || y < 4 || x > 187 || y > 187) errors.push(n)
+        if (data[i]) {
+          const x = (i >> 2) % 32,
+            y = Math.floor(i / 128)
+          if (x < 1 || y < 1 || x > 30 || y > 30) errors.push(n)
           count++
         }
-      if (count < 1600) errors.push(n)
+      if (count < 75) errors.push(n)
     }
     const board = document.createElement('main')
     board.innerHTML =
-      '<style>main{position:absolute;inset:0;z-index:10000;background:radial-gradient(ellipse at top,#243745,#07111c 70%);padding:38px 50px;color:#e8d7b1;font:20px Georgia,"Noto Serif TC",serif}main h1{letter-spacing:.28em;font:28px Georgia;text-align:center;color:#f6d698;margin:0}main h2{color:#8cd5d1;font-size:19px;letter-spacing:.2em;border-bottom:1px solid #75909455;padding-bottom:10px;margin:24px 0 8px}main section{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:15px}main .art{display:block;width:132px;height:132px;margin:0 auto 6px}</style><h1>A B Y S S F A L L　 /　聖堂藏品</h1>'
+      '<style>main{position:absolute;top:0;left:0;right:0;z-index:10000;background:radial-gradient(ellipse at top,#213747,#07111c 75%);padding:36px 50px;color:#e8d7b1;font:19px Georgia,"Noto Serif TC",serif}main h1{letter-spacing:.25em;font:28px Georgia;text-align:center;color:#f6d698;margin:0}main h2{color:#8cd5d1;font-size:19px;letter-spacing:.15em;border-bottom:1px solid #75909455;padding-bottom:10px;margin:24px 0 14px}main section{display:grid;text-align:center;row-gap:16px}main .art{display:inline-block;width:96px;height:96px;margin:0 6px 6px}</style><h1>ABYSSFALL　 /　聖堂藏品</h1>'
     const names = [...Array.from({ length: 20 }, (_, i) => nameOf(i)), ...bases.flat().map((b) => b.name)]
-    for (const [title, start, end] of [
-      ['裝備底材　14', 20, 34],
-      ['主動寶石　08', 0, 8],
-      ['輔助寶石　12', 8, 20],
+    for (const [title, start, count, cols] of [
+      ['裝備底材　14', 20, 14, 7],
+      ['主動　08 組　／　左・晶石　右・施法', 0, 8, 4],
+      ['輔助　12 組　／　左・晶石　右・效果', 8, 12, 4],
+      ['行囊直向武器　／　基礎動作', 54, 4, 4],
     ]) {
       board.innerHTML +=
         '<h2>' +
         title +
         '</h2><section style="grid-template-columns:repeat(' +
-        (start === 0 ? 8 : start === 8 ? 6 : 7) +
+        cols +
         ',1fr)">' +
-        names
-          .slice(start, end)
-          .map((name, i) => '<div>' + img(i + start) + name + '</div>')
-          .join('') +
+        Array.from({ length: count }, (_, i) => {
+          const id = start + i
+          return (
+            '<div>' +
+            img(id) +
+            (id < 20 ? img(id + 34) : '') +
+            '<br>' +
+            (names[id] ?? [names[20], names[21], '普攻', '閃避'][i]) +
+            '</div>'
+          )
+        }).join('') +
         '</section>'
     }
     document.body.appendChild(board)
     return [
       atlas.width,
       atlas.height,
-      names.length,
+      unique.size,
       errors,
-      performance.getEntriesByType('resource').filter((e) => e.name.includes('armory-v3.webp')).length,
+      performance.getEntriesByType('resource').filter((e) => e.name.includes('relics-v4.png')).length,
+      getComputedStyle(board.querySelector('.art')).imageRendering,
+      board.offsetHeight,
     ]
   })
+  const height = result.pop()
   console.log(result)
-  assert.deepEqual(result, [1152, 1152, 34, [], 1])
-  await p.setViewportSize({ width: 1220, height: 1220 })
-  await p.screenshot({ path: 'docs/armory/overview.png' })
+  assert.deepEqual(result, [256, 256, 58, [], 1, 'pixelated'])
+  await p.setViewportSize({ width: 1220, height })
+  await p.screenshot({ path: 'docs/pixel/overview.png' })
 } finally {
   await browser.close()
 }

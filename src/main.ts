@@ -6,7 +6,7 @@ import { actor, actorReady } from './actors'
 import { sound, unlock, mute } from './audio'
 import { Combat, skills, cost } from './combat'
 import { Gear } from './gear'
-import { sheet, cells, position, img as artwork } from './art'
+import { sheet, cells, position, effect, img as artwork } from './art'
 import { loadout } from './loadout'
 import './loadout.css'
 import {
@@ -119,7 +119,8 @@ const atlas = new Image()
 atlas.src = sheet
 // External production CSS resolves relative URLs from assets/, not the game page.
 document.documentElement.style.setProperty('--atlas', 'url("' + atlas.src + '")')
-$('sword').querySelector('img')!.outerHTML = artwork(20)
+$('sword').querySelector('img')!.outerHTML = artwork(56)
+$('dash').querySelector('img')!.outerHTML = artwork(57)
 $('gems').querySelector('img')!.outerHTML = artwork(7)
 $('bag').querySelector('img')!.outerHTML = artwork(24)
 const config = loadout(gear, skillButtons, clear)
@@ -896,9 +897,9 @@ function hud() {
         img.hidden = false
         b.classList.remove('empty')
       }
-      if (img.dataset.art !== String(build.skill)) {
-        img.dataset.art = String(build.skill)
-        img.style.backgroundPosition = position(build.skill)
+      if (img.dataset.art !== String(effect(build.skill))) {
+        img.dataset.art = String(effect(build.skill))
+        img.style.backgroundPosition = position(effect(build.skill))
         b.title = skills[build.skill].name
       }
       img.style.opacity = h.mp < cost(build) ? '.34' : '1'

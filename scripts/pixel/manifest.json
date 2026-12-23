@@ -1,0 +1,10 @@
+{
+  "file": "public/relics-v4.png",
+  "sha256": "78524df88dc2e8718ae699441f05e39c3774badeca0764a32d0922911498a0ca",
+  "sources": {
+    "scripts/pixel/paint.mjs": "8ced530f1712e2661faa18fd2dcff680895eee34ff4ddf4110aa26b8a8bb0d22",
+    "scripts/pixel/gear.mjs": "e28da35dad026a5b5228405c8621b63e27cf8e5661057aa60762a3e49b1e84e9",
+    "scripts/pixel/stones.mjs": "140e0b28e890990e7b4449bedb69a0e0a48615a8b1267e371c66ad2e7b8f593d",
+    "scripts/pixel/actions.mjs": "a3f4b4334ea0e62985af2e562003e530f777aba767fd0a72b1f7832d30e0b804"
+  }
+}

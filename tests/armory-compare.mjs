@@ -1,4 +1,4 @@
-// Serve the unmodified 0cad4ba checkout on port 5197 and the current source on port 5185.
+// Serve the unmodified 2fd9fa8 checkout on port 5198 and the current source on port 5185.
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch({
@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 try {
   let save
   for (const [name, url] of [
-    ['before', 'http://127.0.0.1:5197/'],
+    ['before', 'http://127.0.0.1:5198/'],
     ['after', 'http://localhost:5185/'],
   ]) {
     const p = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })
@@ -32,16 +32,19 @@ try {
     for (const tab of ['bag', 'gems']) {
       if (tab === 'gems') await p.tap('[data-cmd=gems]')
       await p.waitForTimeout(250)
-      await p.screenshot({ path: 'docs/armory/' + name + '-' + tab + '.png' })
+      await p.screenshot({ path: 'docs/pixel/' + name + '-' + tab + '.png' })
     }
     await p.tap('[data-cmd=close]')
     assert.deepEqual(
       await p.evaluate(() => JSON.parse(localStorage.getItem('abyssfall.gear.v2'))),
       JSON.parse(save),
     )
+    await p.tap('#enter')
+    await p.waitForTimeout(800)
+    await p.screenshot({ path: 'docs/pixel/' + name + '-hud.png' })
     await p.close()
   }
-  console.log('v2 from 0cad4ba round-tripped with all properties intact')
+  console.log('v2 from 2fd9fa8 round-tripped with all properties intact')
 } finally {
   await browser.close()
 }

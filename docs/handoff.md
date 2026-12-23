@@ -1,8 +1,12 @@
 # 永墜深淵 · 交接
 
-## 最新更新 · 裝備與技能配置
+## 最新更新 · 像素美術 v4
 
-以 0cad4ba 為基準，存檔沿用 v2。src/loadout.ts 和 src/loadout.css 負責戰鬥技能列配置，src/art.ts 提供 HUD、掉落物及整備共用的圖集映射。見[來源、重建方法、同存檔對照、四種尺寸與驗收限制](armory.md)。執行 node tests/atlas.mjs 可重新驗證透明邊和校驗碼。
+核對 main 2fd9fa8 後沿用 v2 存檔及既有裝備規則。新增 32 像素晶石、裝備及獨立技能效果圖。先讀[圖集重建、畫面對照、回歸與限制](pixel.md)。保留 main.ts 以圖集絕對網址設定 CSS 的修正，避免 Pages 巢狀路徑造成物品空白。
+
+## 前版 · 裝備與技能配置
+
+以 0cad4ba 為基準，存檔沿用 v2。src/loadout.ts 和 src/loadout.css 負責戰鬥技能列配置，src/art.ts 提供 HUD、掉落物及整備共用的圖集映射。見[來源、重建方法、同存檔對照、四種尺寸與驗收限制](armory.md)。
 
 ## 視覺基準與授權
 

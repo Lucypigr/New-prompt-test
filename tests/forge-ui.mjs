@@ -32,7 +32,7 @@ try {
     const cmd = (c) => '[data-cmd="' + c + '"]'
     const tap = (s) => (width < 1000 ? p.tap(s) : p.click(s))
     const press = (c) => tap(cmd(c))
-    const shot = (k) => p.screenshot({ path: 'docs/armory/new-' + width + '-' + k + '.png' })
+    const shot = (k) => p.screenshot({ path: 'docs/pixel/new-' + width + '-' + k + '.png' })
     await p.evaluate(async () => {
       const { generate } = await import('/src/items.ts')
       const g = game.gear
@@ -103,10 +103,17 @@ try {
     assert.equal(await p.evaluate(() => game.gear.builds[1].skill), 1)
     await press('gems')
     await shot('gems')
+    const art = async (selector) => Number(await p.locator(selector).first().getAttribute('data-art'))
+    assert.equal(await art('.grow .chain .art'), 0)
+    assert.equal(await art('.bindings .art'), 34)
     assert.equal(await p.locator('#vault [data-cmd^="bind:"]').count(), 0)
     await tap('.info summary')
     assert.ok(await p.locator('.info details[open]').count())
+    assert.equal(await art('.effect .art'), 34)
+    if (width === 844) await shot('effect')
     await press('socket:1')
+    await tap('.info summary')
+    assert.equal(await art('.effect .art'), 42)
     await shot('supports')
     await press('socket:0')
     await press('gem:7')
@@ -121,7 +128,10 @@ try {
       await tap('#configure')
       const before = await p.evaluate(() => game.combat.hero.mp)
       await tap('.skill:nth-child(' + (row + 3) + ')')
-      if (row === 1) await shot('configure')
+      if (row === 1) {
+        assert.equal(await art('[data-skill="7"] .art'), 41)
+        await shot('configure')
+      }
       assert.equal(await p.locator('#choices [data-source]').count(), 3)
       await tap(sel)
       assert.ok(await p.locator('#loadout').isHidden())
@@ -135,6 +145,8 @@ try {
     await configure(0, '[data-skill="1"]')
     await tap('.skill:nth-child(4)')
     await p.waitForFunction(() => game.combat.cds[1] > 0)
+    assert.equal(await art('.skill:nth-child(4) .art'), 41)
+    await p.waitForTimeout(90)
     await shot('cast')
     await p.reload()
     await p.waitForSelector('#loading', { state: 'hidden' })

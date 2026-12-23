@@ -1,9 +1,12 @@
 // Check the actual CSS URLs. The same atlas can load for Canvas while CSS returns 404.
 export async function verifyArtwork(page, selector) {
-  await page.locator('#vault ' + selector).first().waitFor()
+  await page
+    .locator('#vault ' + selector)
+    .first()
+    .waitFor()
   await page.evaluate(async (selector) => {
     for (const [target, file] of [
-      ['#vault ' + selector, 'armory-v3.webp'],
+      ['#vault ' + selector, 'relics-v4.png'],
       ['#vault article', 'chapel.png'],
     ]) {
       const el = document.querySelector(target)
@@ -13,6 +16,13 @@ export async function verifyArtwork(page, selector) {
       const image = new Image()
       image.src = url
       await image.decode()
+      if (
+        file.endsWith('v4.png') &&
+        (image.naturalWidth !== 256 ||
+          image.naturalHeight !== 256 ||
+          getComputedStyle(el).imageRendering !== 'pixelated')
+      )
+        throw Error('Invalid pixel atlas or sampling')
       if (!image.naturalWidth || !el.offsetWidth || !el.offsetHeight) throw Error('Invisible ' + target)
     }
   }, selector)

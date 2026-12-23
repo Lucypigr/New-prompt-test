@@ -1,4 +1,4 @@
-import { img } from './art'
+import { img, effect, packed } from './art'
 import { cost, skills, supports, compatible, directDamage, type Build } from './combat'
 import { realm } from './realms'
 import {
@@ -26,7 +26,11 @@ const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').re
 const btn = (cmd: string, txt: string, on = false, disabled = false, extra = '') =>
   `<button data-cmd="${cmd}" class="${on ? 'glit' : ''}" ${disabled ? 'disabled' : ''} ${extra}>${txt}</button>`
 const tone = (it: Item) => (it.relic ? '#72e8d4' : colors[it.rarity])
-const desc = (it: Item) => esc(it.gem! < 8 ? skills[it.gem!].desc : supports[it.gem! - 8].desc)
+function desc(it: Item) {
+  const n = it.gem!
+  const info = n < 8 ? skills[n] : supports[n - 8]
+  return '<div class="effect">' + img(effect(n)) + '<span>' + esc(info.desc) + '</span></div>'
+}
 const hot = 'QER'
 const summary = (b: Build) =>
   b.skill < 0
@@ -362,7 +366,9 @@ export class Gear extends Inventory {
       '</div>' +
       (gems
         ? '<div class="bindings">' +
-          this.builds.map((b, i) => '<span>' + hot[i] + (b.skill < 0 ? ' —' : img(b.skill)) + '</span>').join('') +
+          this.builds
+            .map((b, i) => '<span>' + hot[i] + (b.skill < 0 ? ' —' : img(effect(b.skill))) + '</span>')
+            .join('') +
           '</div>'
         : fold('角色屬性', this.statsHTML())) +
       '</section>'
@@ -392,7 +398,7 @@ export class Gear extends Inventory {
         const style = `grid-column:${(it.pos % columns) + 1}/span ${w};grid-row:${Math.floor(it.pos / columns) + 1}/span ${h};--tone:${tone(it)}`
         return btn(
           'item:' + i,
-          img(artId(it)) + (it.locked ? '<b>◆</b>' : '') + (it.slot >= 0 ? chain(it) : ''),
+          img(packed(artId(it))) + (it.locked ? '<b>◆</b>' : '') + (it.slot >= 0 ? chain(it) : ''),
           it === this.selected,
           false,
           `data-tile="${i}" data-slot-kind="${it.slot}" data-width="${w}" aria-label="${esc(it.name).replaceAll('"', '&quot;')}" style="${style}" ${shown ? '' : 'data-dim'}`,

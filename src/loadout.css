@@ -1,7 +1,8 @@
 .art {
   display: inline-block;
   background-image: var(--atlas);
-  background-size: 600% 600%;
+  background-size: 800% 800%;
+  image-rendering: pixelated;
   background-repeat: no-repeat;
   pointer-events: none;
   vertical-align: middle;
@@ -10,10 +11,9 @@
 #commands .art {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 1px 2px #010411);
 }
 #ui #commands .skill {
-  padding: 0.33rem;
+  padding: 0.22rem;
   background: radial-gradient(#2f5265, #04101b 70%);
   box-shadow:
     0 0 0 2px #07111d,
@@ -157,4 +157,11 @@
 }
 #ui #commands #sword {
   padding: 0.7rem;
+}
+
+#ui #commands #dash {
+  padding: 0.24rem;
+}
+#ui #commands #sword {
+  padding: 0.31rem;
 }

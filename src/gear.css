@@ -535,9 +535,9 @@
 }
 #vault .grid [data-slot-kind='0'] > .art,
 #vault .ghost[data-slot-kind='0'] > .art {
-  width: 185cqw;
-  height: 185cqw;
-  transform: translateY(-6%) rotate(-33deg);
+  width: min(231cqw, 86cqh);
+  height: min(231cqw, 86cqh);
+  transform: translateY(-5%);
 }
 #vault .grid [data-slot-kind='4'] > .art,
 #vault .grid [data-slot-kind='6'] > .art {
@@ -546,9 +546,9 @@
   transform: translateY(-9%);
 }
 #vault .grid [data-slot-kind='3'] > .art {
-  width: 115cqh;
-  height: 115cqh;
-  transform: translate(-16%, -6%) rotate(40deg);
+  width: 104cqh;
+  height: 104cqh;
+  transform: translate(-16%, -6%);
 }
 #vault .grid [data-slot-kind='3'] .chain {
   width: auto;
@@ -711,7 +711,7 @@
   overflow: hidden;
 }
 #vault .grid [data-slot-kind='0'] > .art {
-  left: 48%;
+  left: 50%;
 }
 #vault .grid .chain:has(.art) span:has(.art) {
   background: #80f2ed;
@@ -804,4 +804,19 @@
 }
 #vault .identity .art {
   filter: drop-shadow(0 3px 3px #020812);
+}
+
+#vault .effect {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin: 0.25em 0 0.65em;
+}
+#vault .effect .art {
+  width: 3em;
+  height: 3em;
+}
+#vault .geq .chain .filled {
+  background: #281d1c;
+  box-shadow: inset 0 0 3px #fbcd68;
 }
