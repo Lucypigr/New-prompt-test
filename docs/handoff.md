@@ -1,6 +1,10 @@
 # 永墜深淵 · 交接
 
-## 最新更新 · 守夜人整備
+## 最新更新 · 上下行囊與技能試演
+
+基準 main 3cb8951。[實際畫面、錄影、效能與驗證](folio.md)。沿用 v2 與角色外觀。新增技能需同步檢查 src/folio.ts 的案例、目標、條件及數值，並執行 tests/folio.mjs、folio-ui.mjs、folio-small.mjs 及 vault.mjs。不要從展示場呼叫正式戰鬥、音效、掉落或存檔。背包格子寬高各自量測。
+
+## 前版 · 守夜人整備
 
 基準 21cb135。[前後畫面、操作說明與可重現驗收](vault.md)。整備使用 src/gear.ts、gear.css 與 vault.css。保留 v2，測試需先啟動 Vite 5185。
 

@@ -76,6 +76,7 @@ try {
         ]),
       ]),
     )
+    await press('dismiss')
     const tile = await p.evaluate(() => game.gear.bag.findIndex((it) => it.gem === 3))
     const box = async (id) => {
       const r = await p.locator(cmd(id)).boundingBox()
@@ -97,6 +98,7 @@ try {
       await p.mouse.up()
     }
     await p.waitForFunction((i) => game.gear.bag[i].pos === 55, tile)
+    await press('dismiss')
     await press('item:0')
     await press('equip')
     assert.equal(await p.evaluate(() => game.gear.builds[1].skill), -1)

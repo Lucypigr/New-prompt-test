@@ -26,6 +26,7 @@ type F = {
 }
 export const tau = 2 * Math.PI
 export class Effects {
+  constructor(private random: () => number = () => Math.random()) {}
   slots: F[] = []
   head = 0
   sparks: F[] = []
@@ -47,18 +48,18 @@ export class Effects {
     f.t = 0
     f.max = max
     f.label = label
-    f.seed = Math.random() * 99
+    f.seed = this.random() * 99
   }
-  burst(x: number, y: number, col: number, n = 8, angle = Math.random() * tau, spread = tau) {
+  burst(x: number, y: number, col: number, n = 8, angle = this.random() * tau, spread = tau) {
     for (let i = 0; i < n; i++)
       this.put(
         'spark',
         x,
         y,
-        angle + (Math.random() - 0.5) * spread,
-        5 + Math.random() * 23,
+        angle + (this.random() - 0.5) * spread,
+        5 + this.random() * 23,
         col,
-        0.16 + Math.random() * 0.24,
+        0.16 + this.random() * 0.24,
       )
   }
   update(dt: number) {

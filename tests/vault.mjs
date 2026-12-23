@@ -76,7 +76,20 @@ try {
     await tap('gems')
     await shot('gems')
     if (!process.env.BEFORE) {
+      await tap('category:book')
+      assert.equal(await p.locator('[data-cmd^="study:"]').count(), 70)
+      await p.fill('.finder input', '雙生')
+      await tap('study:203')
+      await tap('mode:0')
+      await tap('mode:1')
+      assert.match(await p.locator('.showcase .caption').textContent(), /燈塔哨衛/)
+      const pixels = () => p.locator('.showcase canvas').evaluate((el) => el.toDataURL())
+      const start = await pixels()
+      await p.waitForTimeout(730)
+      assert.notEqual(await pixels(), start)
+      await shot('book')
       await tap('gear')
+      assert.equal(await p.locator('.showcase canvas').count(), 0)
       const read = () =>
         p.evaluate(() => ({
           weapon: game.gear.stats.weapon,

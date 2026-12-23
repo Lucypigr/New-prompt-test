@@ -73,6 +73,13 @@ export function element(b: Build) {
   const e = spells[b.skill - 8]?.[7] ?? b.skill
   return b.supports.includes(6) ? (e === 1 ? 0 : 1) : e
 }
+export const cooldown = (b: Build, st: Stats) =>
+  (skills[b.skill].cd / st.haste) * (b.supports.includes(22) ? 0.6 : 1) * (b.supports.includes(9) ? 0.74 : 1)
+export const radiusScale = (s: number[], st: Stats, heavy = false) =>
+  (s.includes(21) ? 0.65 : 1) * (heavy ? 1.23 : 1) * st.area * (s.includes(4) ? 1.4 : 1)
+export const durationScale = (s: number[]) => (s.includes(8) ? 1.7 : 1) * (s.includes(37) ? 0.7 : 1)
+export const missiles = (k: number, s: number[], st: Stats) =>
+  (k === 16 ? 5 : k === 21 ? 8 : k === 26 ? 3 : k === 4 ? 2 : 1) + Number(s.includes(0)) * 2 + st.projectiles
 export function directDamage(b: Build, st: Stats) {
   if (!skills[b.skill]) return 0
   const bonus = [st.fire, st.cold, st.shock, 0, st.poison][element(b)] || 0
@@ -104,11 +111,9 @@ const hp = [44, 34, 56, 30, 42, 78, 2000]
 const range = [27, 155, 110, 28, 150, 41, 130]
 const wind = [0.46, 0.68, 0.76, 0.38, 0.91, 0.85, 1.05]
 const sound = ['fire', 'ice', 'bolt', 'spin', 'venom', 'shake', 'ghost', 'beam']
-let serial = 0
 class Unit {
   root = 0
   curse = 0
-  readonly id = serial++
   hp = 100
   maxHp = 100
   mp = 100
@@ -141,6 +146,7 @@ class Unit {
   previousX: number
   previousY: number
   constructor(
+    readonly id: number,
     public kind: number,
     public x: number,
     public y: number,
@@ -223,7 +229,8 @@ export class Combat {
   private focusKey = -1
   private fields: (Pt & { z: Cast; left: number; tick: number })[] = []
   private casting = false
-  hero = new Unit(-1, 0, 0)
+  private serial = 0
+  hero = new Unit(this.serial++, -1, 0, 0)
   enemies: Unit[] = []
   ghosts: Unit[] = []
   corpses: Unit[] = []
@@ -235,7 +242,7 @@ export class Combat {
   private comboTime = 0
   dashCd = 0
   shake = 0
-  private fx = new Effects()
+  private fx: Effects
   private grid = new Grid()
   private leechBudget = 4
   private dashBuffer = 0
@@ -253,10 +260,13 @@ export class Combat {
     private walk: (x: number, y: number, r: number) => boolean,
     private killed: (x: number, y: number, kind: number, elite: boolean) => void,
     private sound: (id: string) => void,
-  ) {}
+    private random: () => number = () => Math.random(),
+  ) {
+    this.fx = new Effects(random)
+  }
   reset(x: number, y: number) {
     const { hp, mp } = this.hero
-    this.hero = new Unit(-1, x, y)
+    this.hero = new Unit(this.serial++, -1, x, y)
     Object.assign(this.hero, { hp, mp })
     this.enemies = []
     this.ghosts = []
@@ -277,10 +287,10 @@ export class Combat {
     this.cds.fill(0)
   }
   spawn(k: number, x: number, y: number, level: number, elite = false) {
-    const e = new Unit(k, x, y, level, elite)
+    const e = new Unit(this.serial++, k, x, y, level, elite)
     e.hp = e.maxHp = hp[k] * (1 + (k === 6 ? 0.69 : 0.49) * (level - 1)) * (elite && k !== 6 ? 2.45 : 1)
-    if (elite && k !== 6) e.affix = Math.floor(Math.random() * 3)
-    e.wait = 0.35 + Math.random() * 0.53
+    if (elite && k !== 6) e.affix = Math.floor(this.random() * 3)
+    e.wait = 0.35 + this.random() * 0.53
     this.enemies.push(e)
     this.fx.put('ring', x, y, 0, k === 6 ? 40 : 14, 8, 0.39)
   }
@@ -336,7 +346,7 @@ export class Combat {
       st = this.stats
     const relics = st.relics ?? 0,
       pacts = st.pacts ?? 0
-    const crit = !dot && Math.random() < st.crit + (relics & 8 && this.starTime > 0 ? 0.2 : 0)
+    const crit = !dot && this.random() < st.crit + (relics & 8 && this.starTime > 0 ? 0.2 : 0)
     const forged = e.kind === 6 && e.level % 4 === 3 && !dot
     const tethered = e.kind === 6 && e.level % 4 === 2 && this.enemies.some((t) => t !== e && t.hp > 0)
     const burning = e.dot > 0
@@ -398,7 +408,7 @@ export class Combat {
       this.fx.burst(e.x, e.y - 10, z.e, crit ? 13 : 5, a, 2.8)
       this.fx.put(
         'text',
-        e.x + Math.random() * 10 - 5,
+        e.x + this.random() * 10 - 5,
         e.y - (e.kind === 6 ? 45 : 20),
         0,
         0,
@@ -554,7 +564,7 @@ export class Combat {
       { k, s, r, d, e } = z
     if (h.hp <= 0) return
     const speed = s.includes(9) ? 1.32 : 1,
-      time = (s.includes(8) ? 1.7 : 1) * (s.includes(37) ? 0.7 : 1)
+      time = durationScale(s)
     if (s.includes(17)) this.shoot(h, a + Math.PI, 195, { ...z, d: d * 0.7 }, false, true)
     if (z.basic && ranged(z.basic)) {
       const kind = z.basic,
@@ -643,7 +653,7 @@ export class Combat {
     } else if (k >= 8) this.invoke(a, z, time)
     else if (k === 0 || k === 4) {
       z.volley = new Set()
-      const count = (k === 4 ? 2 : 1) + (s.includes(0) ? 2 : 0) + this.stats.projectiles
+      const count = missiles(k, s, this.stats)
       for (let i = 0; i < count; i++)
         this.shoot(h, a + Math.ceil(i / 2) * (i % 2 ? 1 : -1) * 0.14, (k === 4 ? 205 : 222) * speed, z)
     } else if (k === 1) this.blast(h, 66 * r, z)
@@ -674,7 +684,7 @@ export class Combat {
         })
       }
     } else if (k === 6) {
-      const g = new Unit(7, h.x, h.y)
+      const g = new Unit(this.serial++, 7, h.x, h.y)
       g.life = 8 * time
       g.src = z
       this.ghosts.push(g)
@@ -773,8 +783,7 @@ export class Combat {
         this.fx.put('arc', h.x, h.y - 8, a, 29, e, 0.23)
         if (s.includes(38)) this.blast(origin, 36, { ...z, d: z.d * 0.65 }, false)
       }
-      const m =
-        (k === 16 ? 5 : k === 21 ? 8 : k === 26 ? 3 : 1) + Number(s.includes(0)) * 2 + this.stats.projectiles
+      const m = missiles(k, s, this.stats)
       z.volley = new Set()
       for (let i = 0; i < m; i++) {
         const theta = k === 21 ? (i * tau) / m : Math.ceil(i / 2) * (i % 2 ? 1 : -1) * (k === 16 ? 0.26 : 0.17)
@@ -782,7 +791,7 @@ export class Combat {
       }
     }
     if (k === 17) {
-      const g = new Unit(7, h.x, h.y)
+      const g = new Unit(this.serial++, 7, h.x, h.y)
       g.life = 7 * time
       g.src = z
       g.wait = 0.12
@@ -1065,7 +1074,7 @@ export class Combat {
         e.venomSource = undefined
       }
       if (e.hp <= 0) return
-      if (Math.random() < 0.12) this.fx.put('spark', e.x, e.y - 7, -Math.PI * 0.5, 26, e.tox > 0 ? 4 : 0, 0.4)
+      if (this.random() < 0.12) this.fx.put('spark', e.x, e.y - 7, -Math.PI * 0.5, 26, e.tox > 0 ? 4 : 0, 0.4)
     } else e.dps = e.poison = 0
     this.move(e, e.vx * dt, e.vy * dt)
     e.vx *= 0.82
@@ -1083,7 +1092,7 @@ export class Combat {
     if (e.mode === 'wind') {
       if (e.timer > 0) return
       e.set('attack', k === 2 || (k === 6 && e.cycle % 3 === 1) ? 0.36 : 0.23)
-      e.wait = (k === 6 ? 1.55 - phase * 0.24 : k === 1 || k === 4 ? 2 : 1.22) + Math.random() * 0.4
+      e.wait = (k === 6 ? 1.55 - phase * 0.24 : k === 1 || k === 4 ? 2 : 1.22) + this.random() * 0.4
       if (k === 1) {
         const n = e.elite ? 3 : 1
         for (let i = 0; i < n; i++)
@@ -1296,7 +1305,7 @@ export class Combat {
             e,
             heavy,
             used: new Set(),
-            r: (s.includes(21) ? 0.65 : 1) * (heavy ? 1.23 : 1) * stats.area * (s.includes(4) ? 1.4 : 1),
+            r: radiusScale(s, stats, heavy),
           }
           this.basicCast = basic
           this.casting = !basic || ranged(kind)
@@ -1304,8 +1313,7 @@ export class Combat {
           h.set('attack', (heavy ? 0.34 : basic ? profile.duration : 0.25) / stats.haste)
           this.lock = (basic ? (heavy ? 0.43 : profile.interval) : 0.22) / stats.haste
           if (!basic) {
-            this.cds[input.action] =
-              (skill!.cd / stats.haste) * (s.includes(22) ? 0.6 : 1) * (s.includes(9) ? 0.74 : 1)
+            this.cds[input.action] = cooldown(b, stats)
             h.mp -= paid
           }
           this.sound(basic ? (heavy ? 'cleave' : profile.sound) : (sound[k] ?? 'rune' + k))

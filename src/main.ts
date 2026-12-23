@@ -35,7 +35,7 @@ const $ = (id: string) => document.getElementById(id)!
 const canvas = $('view') as HTMLCanvasElement,
   c = canvas.getContext('2d', { alpha: false })!
 const map = ($('map') as HTMLCanvasElement).getContext('2d')!
-const gear = new Gear(dressed)
+const gear = new Gear(dressed, actor)
 let depth = gear.depth,
   rooms: Room[] = [],
   room: Room,
@@ -351,6 +351,7 @@ function applyFloor(b: (typeof gear.builds)[number]) {
   return { ...b, supports, tax: bargain === 0, free: (b.free ?? 0) + supports.length - b.supports.length }
 }
 gear.context = () => ({
+  contract: bargain,
   apply: applyFloor,
   noRecovery: bargain === 1,
   floor: [

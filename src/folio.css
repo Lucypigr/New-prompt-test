@@ -1,0 +1,296 @@
+#vault .gcols.gear {
+  grid-template-columns: 100%;
+  grid-template-rows: 37% minmax(0, 1fr);
+}
+#vault .gear .paper {
+  padding: 0;
+  border-bottom: 1px solid #ac895f;
+}
+#vault .gear .paper .stage {
+  inset: 0 79% 0 0;
+}
+#vault .gear .paper :is(.title, .foot) {
+  left: 79%;
+  width: 21%;
+}
+#vault .gear .paper .title {
+  top: 12%;
+}
+#vault .gear .paper .foot {
+  bottom: 10%;
+}
+#vault .gear .paper .geq {
+  position: absolute;
+  inset: 3px 21%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 2px 4px;
+}
+#vault .gear .paper .geq button[data-slot] {
+  grid-column: 2;
+  grid-template-columns: 62% 38%;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+  box-shadow: inset 0 -1px var(--tone);
+}
+#vault .gear .paper .geq button[data-slot='0'] {
+  grid-area: 1/1/3/2;
+}
+#vault .gear .paper .geq button[data-slot='3'] {
+  grid-area: 3/1;
+}
+#vault .gear .paper .geq button[data-slot='4'] {
+  grid-row: 3;
+}
+#vault .gear .paper .geq button[data-slot='6'] {
+  grid-area: 1/3/3/4;
+}
+#vault .gear .paper .geq button[data-slot='5'] {
+  grid-area: 3/3;
+}
+#vault .gear .paper .geq b {
+  grid-area: 1/2;
+  font-size: 0.94em;
+}
+#vault .gear .paper .geq button[data-slot] > .art {
+  width: min(61cqw, 100cqh);
+  height: min(61cqw, 100cqh);
+}
+#vault .gear .paper .geq .chain {
+  bottom: 0;
+  left: 31%;
+  translate: -50%;
+  --line: 1.7cqw;
+}
+#vault .gear .paper .geq .chain span {
+  width: min(8cqw, 10px);
+  height: min(8cqw, 10px);
+}
+#vault .gear .pack {
+  grid-template-columns: 1fr min(72%, 240cqh) 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0.28em 0.5em;
+  gap: 0.5em;
+  background: linear-gradient(90deg, #101d2d, #020811 28%, #020811 72%, #101d2d);
+}
+#vault .gear .pack nav:first-child {
+  grid-area: 1/1;
+}
+#vault .gear .pack nav:last-child {
+  grid-area: 1/3;
+}
+#vault .gear .pack nav {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+#vault .gear .pack nav button {
+  max-width: 9em;
+  min-height: 0;
+  max-height: 3.4em;
+}
+#vault .gear .pack :is(.grid, .reserve) {
+  grid-area: 1/2;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+#vault .gear .pack .grid button[data-tile] > .art {
+  width: min(100cqh, 100cqw);
+  height: min(100cqh, 100cqw);
+}
+#vault .gear .pack .grid button[data-slot-kind='0'] > .art {
+  width: min(96cqh, 163cqw);
+  height: min(96cqh, 163cqw);
+}
+#vault .gear .float nav button {
+  padding-inline: 0.3em;
+}
+#vault .gcols.gems {
+  grid-template-columns: 29% 35% 36%;
+}
+#vault .gems :is(.catalog, .side) {
+  padding: 0.35em;
+}
+#vault .gems .glist {
+  grid-template-columns: 100%;
+}
+#vault .gems .finder nav {
+  gap: 0;
+}
+#vault .gems .finder button {
+  padding-inline: 0;
+}
+#vault .gems .finder input {
+  padding: 0.3em;
+  width: 100%;
+}
+#vault .gems .geq {
+  gap: 1px;
+}
+#vault .gems .geq button {
+  min-width: 0;
+}
+#vault .gems .geq b {
+  font-size: 0.84em;
+}
+#vault .gems .grow {
+  padding: 0.25em;
+}
+#vault .gems .grow nav button {
+  padding-inline: 0.32em;
+}
+#vault .gems .grow .chain {
+  --line: 0.3em;
+}
+#vault .gems .grow .chain button {
+  min-width: 0;
+  flex-shrink: 1;
+}
+#vault .showcase {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 31% auto minmax(0, 1fr);
+  padding: 0.35em 0.5em;
+  border-left: 1px solid #ad8d5e70;
+  background: #060f1bd9;
+}
+#vault .showcase .identity {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  line-height: 1.3;
+  padding: 0 0 0.25em;
+}
+#vault .showcase strong {
+  color: #ffdd99;
+}
+#vault .showcase small {
+  display: block;
+  font-size: 0.84em;
+  color: #aed1dc;
+}
+#vault .showcase .identity .art {
+  width: 2.5em;
+  height: 2.5em;
+  flex: none;
+}
+#vault .showcase canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background:
+    linear-gradient(#040a1744, #041527b0),
+    var(--chapel) center 74% / cover;
+}
+#vault .showcase nav {
+  margin: 0.18em 0;
+  gap: 1px;
+}
+#vault .showcase nav button {
+  min-height: 2.3em;
+}
+#vault .showcase .info {
+  padding: 0.1em;
+  line-height: 1.4;
+  font-size: 0.94em;
+  min-height: 0;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#vault .showcase p {
+  margin: 0.25em 0;
+  color: #c0ced7;
+}
+#vault .caption {
+  color: #f1c786;
+}
+#vault .showcase table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#vault .showcase :is(th, td) {
+  padding: 0.18em;
+  text-align: right;
+}
+#vault .showcase th {
+  color: #d8b988;
+  background: #162333;
+  position: sticky;
+  top: 0;
+}
+#vault .showcase tr:nth-child(even) {
+  background: #18273780;
+}
+#vault .showcase tr > :first-child {
+  text-align: left;
+}
+@media (max-width: 690px) {
+  #vault .gems .finder button {
+    font-size: 0.82em;
+  }
+  #vault .gems .finder input {
+    padding-inline: 2px;
+  }
+  #vault .gems .side .grow nav {
+    gap: 2px;
+  }
+  #vault .gems .grow nav small {
+    font-size: 0.82em;
+  }
+  #vault .gems .geq b {
+    font-size: 0.78em;
+  }
+  #vault .gear .foot button {
+    padding-inline: 0.22em;
+  }
+}
+#vault .showcase .identity {
+  margin: 0;
+}
+#vault .gear .float h3 button[data-cmd='relocate'] {
+  font-size: 0.94em;
+  padding: 0.15em;
+}
+#vault .gear .paper .geq button.glit,
+#vault .gear .paper .geq button.landing {
+  box-shadow: inset 0 0 0 2px #91fff8;
+}
+#vault .gear .pack .grid button[data-tile] > .art {
+  transform: none;
+}
+#vault .gear .pack .grid button[data-slot-kind='0'] > .art {
+  transform: translateY(-3%);
+}
+#vault .gear .pack .grid :is([data-slot-kind='3'], [data-slot-kind='5']) .chain {
+  left: 60%;
+  right: auto;
+  translate: none;
+}
+#vault .gear .pack .grid :is([data-slot-kind='3'], [data-slot-kind='5']) > .art {
+  left: 39%;
+}
+#vault .showcase .info {
+  scrollbar-width: thin;
+  scrollbar-color: #9d855c #081323;
+}
+#vault .gems .grow {
+  grid-template-columns: minmax(0, 1fr);
+}
+#vault .gems .grow .socketHead {
+  container-type: inline-size;
+  min-width: 0;
+}
+#vault .gems .grow .socketHead .chain:has(button:nth-of-type(5)) {
+  --d: min(3em, 16cqw);
+  --line: 3cqw;
+}
+#vault .gems .grow .socketHead .chain:has(button:nth-of-type(6)) {
+  --d: min(3em, 14cqw);
+  --line: 2.5cqw;
+}
+#vault .gems .grow nav button:only-of-type {
+  max-width: 48%;
+}

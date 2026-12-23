@@ -1,9 +1,9 @@
 import { forgeReason, seals, socketLimit, previewJoin } from './forge'
 import type { dressed } from './wardrobe'
 import { attackInfo } from './weapons'
-import { isActive, activeIndex, supportIndex, activeIds } from './codex'
+import { isActive, activeIndex, supportIndex, activeIds, gemIds, stoneArt } from './codex'
 import { img, effect, packed } from './art'
-import { cost, skills, supports, compatible, directDamage, type Build } from './combat'
+import { cooldown, cost, skills, supports, compatible, directDamage, type Build } from './combat'
 import { realm } from './realms'
 import {
   imbue,
@@ -25,6 +25,9 @@ import {
 import { Inventory, columns, capacity, canDrop, fits } from './inventory'
 import './gear.css'
 import './vault.css'
+import './folio.css'
+import type { actor } from './actors'
+import { examples, play, showcase } from './folio'
 export type { Item } from './items'
 const fold = (name: string, content: string) =>
   content ? '<details><summary>' + name + '</summary>' + content + '</details>' : ''
@@ -143,9 +146,10 @@ function compare(it: Item, equipped: (Item | null)[], keys: string[], level: num
 export class Gear extends Inventory {
   opened = false
   private panel = document.createElement('div')
+  private movingItem = false
   private purse = false
   private sheetPage = 0
-  context?: () => { floor: string[]; noRecovery: boolean; apply: (b: Build) => Build }
+  context?: () => { floor: string[]; contract: number; noRecovery: boolean; apply: (b: Build) => Build }
   private die = 0
   private tab = 'gear'
   private query = ''
@@ -165,7 +169,13 @@ export class Gear extends Inventory {
     this.panel.querySelector<HTMLElement>('.emptyList')!.hidden = !!count
     this.panel.querySelector<HTMLElement>('.glist')!.dispatchEvent(new Event('scroll'))
   }
+  private study?: number
+  private mode = 1
+  private physical?: Build
+  private stop?: () => void
   private resetSearch() {
+    this.study = undefined
+    this.mode = 1
     this.query = ''
     this.category = 'socket'
   }
@@ -178,7 +188,11 @@ export class Gear extends Inventory {
   private message = ''
   private dragging?: { id: number; item: Item; x: number; y: number; dx: number; dy: number; ghost?: HTMLElement }
   private ignoreClick = false
-  constructor(private readonly portrait: typeof dressed) {
+  private hold?: number
+  constructor(
+    private readonly portrait: typeof dressed,
+    private readonly renderActor: typeof actor,
+  ) {
     super()
     const p = this.panel
     p.style.setProperty('--chapel', `url("${new URL('./chapel.png', document.baseURI).href}")`)
@@ -209,7 +223,11 @@ export class Gear extends Inventory {
       },
       { passive: false },
     )
+    p.oncontextmenu = (e) => {
+      if ((e.target as Element).closest('[data-tile],[data-slot]')) e.preventDefault()
+    }
     p.onpointerdown = (e) => {
+      clearTimeout(this.hold)
       e.stopPropagation()
       if (!e.isPrimary) return
       this.ignoreClick = false
@@ -219,6 +237,15 @@ export class Gear extends Inventory {
           ? { id: e.pointerId, button, x: e.clientX, y: e.clientY }
           : undefined
       const tile = (e.target as HTMLElement).closest<HTMLElement>('[data-tile]')
+      if (this.tab === 'gear' && button?.matches('[data-tile],[data-slot]:enabled')) {
+        this.hold = window.setTimeout(() => {
+          if (!button.isConnected || this.dragging?.ghost) return
+          this.cancel()
+          this.ignoreClick = true
+          touch = undefined
+          this.act(button.dataset.cmd!)
+        }, 470)
+      }
       if (!tile || this.dragging) return
       const box = tile.getBoundingClientRect()
       this.dragging = {
@@ -232,8 +259,10 @@ export class Gear extends Inventory {
       tile.setPointerCapture(e.pointerId)
     }
     p.onpointermove = (e) => {
+      if (touch && Math.hypot(touch.x - e.clientX, touch.y - e.clientY) > 6) clearTimeout(this.hold)
       const d = this.dragging
       if (!d || e.pointerId !== d.id || (!d.ghost && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6)) return
+      clearTimeout(this.hold)
       if (!d.ghost) {
         const tile = p.querySelector<HTMLElement>('[data-tile="' + this.bag.indexOf(d.item) + '"]')!
         const box = tile.getBoundingClientRect()
@@ -262,6 +291,7 @@ export class Gear extends Inventory {
       }
     }
     p.onpointerup = (e) => {
+      clearTimeout(this.hold)
       e.stopPropagation()
       const d = this.dragging
       if (touch?.id === e.pointerId && !d?.ghost) {
@@ -282,6 +312,7 @@ export class Gear extends Inventory {
         this.ignoreClick = true
         const pos = this.target(e)
         const slot = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-slot]')
+        this.movingItem = false
         this.selected = d.item
         const ok = slot ? +slot.dataset.slot! === d.item.slot && this.equip(d.item) : this.move(d.item, pos)
         this.message = ok ? '' : '位置無效，已復原'
@@ -304,7 +335,7 @@ export class Gear extends Inventory {
     const d = this.dragging!,
       cell = b.width / columns
     const x = Math.round((e.clientX - d.dx - b.x) / cell),
-      y = Math.round((e.clientY - d.dy - b.y) / cell)
+      y = Math.round((e.clientY - d.dy - b.y) / (b.height / (capacity / columns)))
     return x < 0 ||
       x >= columns ||
       y < 0 ||
@@ -316,6 +347,7 @@ export class Gear extends Inventory {
       : y * columns + x
   }
   private cancel() {
+    clearTimeout(this.hold)
     this.panel.classList.remove('moving')
     this.panel.querySelectorAll('.landing').forEach((el) => el.classList.remove('landing'))
     this.dragging?.ghost?.remove()
@@ -323,6 +355,7 @@ export class Gear extends Inventory {
   }
   open(tab: 'gear' | 'gems' | 'character') {
     this.resetSearch()
+    this.movingItem = false
     this.opened = true
     this.panel.hidden = false
     this.tab = tab
@@ -340,6 +373,8 @@ export class Gear extends Inventory {
     this.render()
   }
   close() {
+    this.stop?.()
+    this.stop = this.physical = undefined
     this.cancel()
     this.opened = false
     this.panel.hidden = true
@@ -364,7 +399,23 @@ export class Gear extends Inventory {
       confirm = this.warning === cmd
     this.warning = this.message = ''
     if (action !== 'wallet') this.purse = false
+    if (action !== 'mode') {
+      this.mode = 1
+      this.study = undefined
+    }
+    this.movingItem = action === 'relocate'
     switch (action) {
+      case 'relocate':
+        this.message = '點選空格移動物品'
+        break
+      case 'study':
+        this.study = n
+        this.panel.querySelector('.glist .glit')?.classList.remove('glit')
+        this.panel.querySelector('[data-cmd="study:' + n + '"]')?.classList.add('glit')
+        return this.displayTrial()
+      case 'mode':
+        this.mode = n
+        return this.displayTrial(true)
       case 'compare': {
         const info = this.panel.querySelector<HTMLElement>('.float .info')
         const comparison = info?.querySelector<HTMLDetailsElement>('details:last-of-type')
@@ -668,11 +719,13 @@ export class Gear extends Inventory {
   private skillText(b: Build) {
     const z = this.context?.().apply(b) ?? b
     const added = z.supports.slice(b.supports.length).map((i) => supports[i].name)
-    const low = (this.vitals?.().hp ?? this.stats.hp) < this.stats.hp * 0.5
-    const cd =
-      (skills[z.skill].cd / this.stats.haste) *
-      (z.supports.includes(22) ? 0.6 : 1) *
-      (z.supports.includes(9) ? 0.74 : 1)
+    const set =
+      this.selected && !this.equipped.includes(this.selected)
+        ? this.equipped.map((item, i) => (i === this.selected!.slot ? this.selected! : item))
+        : this.equipped
+    const st = calculate(this.level, set, this.gift),
+      low = (this.vitals?.().hp ?? st.hp) < st.hp * 0.5,
+      cd = cooldown(z, st)
     return (
       linkNames(b) +
       (b.source ? ' · 來自' + b.source : '') +
@@ -687,11 +740,11 @@ export class Gear extends Inventory {
   }
   private inventory() {
     const it = this.selected
-    const overlay = this.purse ? this.walletView() : it ? this.detail() : ''
+    const overlay = this.movingItem ? '' : this.purse ? this.walletView() : it ? this.detail() : ''
     return this.paper() + this.grid() + overlay
   }
   private preview() {
-    const canvas = this.panel.querySelector('canvas')
+    const canvas = this.panel.querySelector<HTMLCanvasElement>('.portrait canvas')
     if (!canvas) return
     const c = canvas.getContext('2d')!
     let prev = -1
@@ -798,7 +851,7 @@ export class Gear extends Inventory {
       (!stone && !it.legacy ? btn('forge', '打造') : '') +
       btn('lock', it.locked ? '解鎖' : '保護') +
       (!worn ? btn('drop', this.warning === 'drop' ? '確認丟棄' : '丟棄', false, !canDrop(it)) : '')
-    return `<section class="detail float ${worn ? 'worn' : ''}"><h3>${btn('dismiss', '×')}${stone ? esc(it.base) : slots[it.slot] + (worn ? ' · 已穿戴' : btn('compare', '換裝比較'))}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · Lv.' + it.level} · ${shape(it).join('×')}</small></div></div>${attrs}</div><nav>${actions}</nav></section>`
+    return `<section class="detail float ${worn ? 'worn' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${stone ? esc(it.base) : slots[it.slot] + (worn ? ' · 已穿戴' : btn('compare', '換裝比較'))}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · Lv.' + it.level} · ${shape(it).join('×')}</small></div></div>${attrs}</div><nav>${actions}</nav></section>`
   }
   private smith(it: Item) {
     const n = this.die
@@ -810,6 +863,69 @@ export class Gear extends Inventory {
     </div><div class="terms"><p>${seals[n][2]} ${n === 6 ? previewJoin(it) : ''}</p><div class="loss">${reason || (this.warning === 'strike' ? '消耗 1 枚' + seals[n][0] + '，無法還原。' : '每次消耗 1 枚' + seals[n][0])}</div></div>
     <nav>${btn('back', this.warning ? '取消' : '返回背包')}${btn('strike', this.warning ? '確定消耗 ×1' : seals[n][1] + ' ×1', true, !!reason)}</nav></section>`
   }
+  private displayTrial(keepScroll = false) {
+    this.stop?.()
+    const target = this.panel.querySelector<HTMLElement>('.showcase')!
+    const top = keepScroll ? target.querySelector('.info')?.scrollTop : 0
+    const it = this.selected,
+      s = it?.sockets[this.socket],
+      current = this.physical,
+      book = this.category === 'book'
+
+    const id = this.study ?? this.stone?.gem ?? s?.gem?.gem ?? (current ? activeIds[current.skill] : 0)
+    const sid = supportIndex(id)
+    const worn = !it || this.equipped.includes(it)
+    const set = worn ? this.equipped : this.equipped.map((v, i) => (i === it.slot ? it : v))
+    const stats = calculate(this.level, set, this.gift)
+    const active = activeIndex(id)
+    const ctx = this.context?.()
+    const linkedHere =
+      active >= 0 && it && s && current?.skill !== active
+        ? {
+            skill: active,
+            supports: [
+              ...new Set(
+                it.sockets
+                  .filter((o) => o.group === s.group)
+                  .map((o) => supportIndex(o.gem?.gem))
+                  .filter((i) => compatible(active, i)),
+              ),
+            ],
+          }
+        : current
+    const pair = examples(
+      id,
+      linkedHere,
+      stats,
+      set[0],
+      ctx?.apply,
+      (this.vitals?.().hp ?? stats.hp) < stats.hp / 2,
+      book,
+      ctx?.contract,
+    )
+
+    const incompatible = sid >= 0 && current && !compatible(current.skill, sid)
+    const reason = incompatible
+      ? '與' + skills[current.skill].name + '不相容 · 標籤不符'
+      : sid >= 0 && !current
+        ? '同組無主動'
+        : book
+          ? sid < 0
+            ? '圖鑑 · 套用同組相容輔助'
+            : '圖鑑試演'
+          : !this.stone && !s?.gem && !current
+            ? '範例 · 尚未鑲嵌'
+            : ''
+    target.outerHTML = showcase(id, pair, this.mode, ' ' + reason + (worn ? '' : ' · 試穿'))
+
+    if (top) this.panel.querySelector('.showcase .info')!.scrollTop = top
+    this.stop = play(
+      this.panel.querySelector<HTMLCanvasElement>('.showcase canvas')!,
+      pair[this.mode],
+      this.renderActor,
+      set,
+    )
+  }
   private gems() {
     const it = this.selected,
       s = it?.sockets[this.socket]
@@ -818,6 +934,7 @@ export class Gear extends Inventory {
       ['primary', '主動'],
       ['support', '輔助'],
       ['fit', '相容'],
+      ['book', '圖鑑'],
     ]
     const list = this.bag
       .map((o, i) => ({ o, i }))
@@ -828,37 +945,55 @@ export class Gear extends Inventory {
         return !s || s.type === '通' || (s.type === '主') === isActive(o.gem)
       })
       .sort((a, b) => a.o.gem! - b.o.gem!)
-    const shelf = list
-      .map(({ o, i }, j) => {
-        const id = o.gem!,
-          active = isActive(id)
-        const cmd = j && list[j - 1].o.gem === id ? 'pick:' + i : 'gem:' + id
-        const reason = it && s ? this.reason(it, this.socket, o) : '請選擇孔洞'
-        const text = active ? skills[activeIndex(id)].tags : '輔助'
-        const info = active ? skills[activeIndex(id)] : supports[supportIndex(id)]
-        return btn(
-          cmd,
-          img(artId(o)) + '<span>' + esc(o.name) + '<small>' + esc(reason || text) + '</small></span>',
-          this.stone === o,
-          !!reason,
-          'data-search="' + esc(info.name + ' ' + text + ' ' + info.desc) + '"',
-        )
-      })
-      .join('')
-    const catalog = `<section class="catalog"><div class="finder"><input type="search" autocomplete="off" placeholder="搜尋名稱、標籤或效果" aria-label="搜尋寶石"><nav>${tabs.map(([id, name]) => btn('category:' + id, name, this.category === id)).join('')}</nav></div><div class="glist">${shelf}<p class="emptyList">沒有符合的行囊寶石。可更換分類、取下已鑲寶石或到工坊製作。</p></div></section>`
+    const book = this.category === 'book'
+    const shelf = book
+      ? gemIds
+          .map((id) => {
+            const data = isActive(id) ? skills[activeIndex(id)] : supports[supportIndex(id)]
+            const kind = isActive(id) ? '主動 · ' + skills[activeIndex(id)].tags : '輔助'
+            return btn(
+              'study:' + id,
+              img(stoneArt(id)) + '<span>' + data.name + '<small>' + kind + '</small></span>',
+              this.study === id,
+              false,
+              'data-search="' + esc(data.name + ' ' + kind + ' ' + data.desc) + '"',
+            )
+          })
+          .join('')
+      : list
+          .map(({ o, i }, j) => {
+            const id = o.gem!,
+              active = isActive(id)
+            const cmd = j && list[j - 1].o.gem === id ? 'pick:' + i : 'gem:' + id
+            const reason = it && s ? this.reason(it, this.socket, o) : '請選擇孔洞'
+            const text = active ? skills[activeIndex(id)].tags : '輔助'
+            const info = active ? skills[activeIndex(id)] : supports[supportIndex(id)]
+            return btn(
+              cmd,
+              img(artId(o)) + '<span>' + esc(o.name) + '<small>' + esc(reason || text) + '</small></span>',
+              this.stone === o,
+              !!reason,
+              'data-search="' + esc(info.name + ' ' + text + ' ' + info.desc) + '"',
+            )
+          })
+          .join('')
+    const catalog = `<section class="catalog"><div class="finder"><input type="search" autocomplete="off" placeholder="搜尋名稱、標籤或效果" aria-label="搜尋寶石"><nav>${tabs.map(([id, name]) => btn('category:' + id, name, this.category === id)).join('')}</nav></div><div class="glist">${shelf}<p class="emptyList">沒有符合的寶石，請更換搜尋或分類。</p></div></section>`
+    const stage = '<section class="showcase"></section>'
     if (!it || !s)
       return (
         catalog +
         '<div class="side">' +
         this.equippedList() +
-        '<section>請選有孔的裝備，或從背包選取裝備後按「鑲嵌」。</section></div>'
+        '<section>請選有孔的裝備，或從背包選取裝備後按「鑲嵌」。</section></div>' +
+        stage
       )
-    const preview = this.stone ?? s.gem
+
     const sample = this.stone
       ? { ...it, sockets: it.sockets.map((o, i) => (i === this.socket ? { ...o, gem: this.stone } : o)) }
       : it
     const primary = sample.sockets.findIndex((o) => o.group === s.group && isActive(o.gem?.gem))
-    const b = primary < 0 ? undefined : imbue(linked(sample, primary), it.slot === 0 ? it : this.equipped[0])
+    this.physical = primary < 0 ? undefined : linked(sample, primary)
+    const b = this.physical ? imbue(this.physical, it.slot === 0 ? it : this.equipped[0]) : undefined
     const row = this.keys.indexOf(primary < 0 ? '-' : (it.sockets[primary]?.gem?.id ?? '-'))
     const worn = this.equipped.includes(it)
     const group = sample.sockets.filter((o) => o.group === s.group)
@@ -866,11 +1001,18 @@ export class Gear extends Inventory {
       (o) => o.gem && !isActive(o.gem.gem) && (!b || !compatible(b.skill, supportIndex(o.gem.gem))),
     )
     const bind = worn && row >= 0 ? '<kbd>' + hot[row] + '</kbd>' : ''
-    const actions =
-      (this.stone ? btn('cancelStone', '取消') : '') +
-      (s.gem && !this.stone ? btn('clear', '取下') : '') +
-      (this.stone ? btn('link', s.gem ? '交換' : '鑲入', true) : '')
-    const effectRow = preview ? desc(preview) : '點選左側寶石預覽連線效果'
+    const actions = book
+      ? btn('category:socket', '返回鑲嵌')
+      : (this.stone ? btn('cancelStone', '取消') : '') +
+        (s.gem && !this.stone ? btn('clear', '取下') : '') +
+        (this.stone ? btn('link', s.gem ? '交換' : '鑲入', true) : '')
+    const effectRow = book
+      ? '<p>此處為實際孔組。右側圖鑑只供試演，不消耗寶石。</p>'
+      : this.stone
+        ? '<p>待鑲 · ' + esc(this.stone.name) + '</p>'
+        : s.gem
+          ? '<p>孔內 · ' + esc(s.gem.name) + '</p>'
+          : '點選左側寶石預覽連線效果'
     return (
       catalog +
       `<div class="side">${this.equippedList()}<section class="detail grow">
@@ -879,10 +1021,13 @@ export class Gear extends Inventory {
     <div class="info"><div class="links">${this.stone ? '預覽 · ' : ''}${b ? this.skillText(b) : '未連結主動寶石'}</div>
     ${inactive.map((o) => '<div class="loss">' + esc(o.gem!.name) + (b ? ' · 未生效，與主動不相容' : ' · 未生效，同組無主動') + '</div>').join('')}
     ${this.stone && s.gem ? '<small>交換後 ' + esc(s.gem.name) + ' 會回行囊</small>' : ''}${effectRow}</div>
-    <nav><small>金線同組 · ${s.type}孔</small>${actions}</nav></section></div>`
+    <nav><small>金線同組 · ${s.type}孔</small>${actions}</nav></section></div>` +
+      stage
     )
   }
   private render() {
+    this.stop?.()
+    this.stop = this.physical = undefined
     const p = this.panel
     const old = p.querySelector('.glist')?.scrollTop ?? 0
     const content =
@@ -901,12 +1046,30 @@ export class Gear extends Inventory {
       hint()
     }
     this.preview()
+    if (this.tab === 'gems') this.displayTrial()
+    const card = p.querySelector<HTMLElement>('.gear .float')
+    const source = p.querySelector('.gear [data-tile].glit,.gear [data-slot].glit')
+    if (card && source) {
+      const position = () => {
+        const b = card.parentElement!.getBoundingClientRect(),
+          o = source.getBoundingClientRect()
+        const l = o.left - b.left,
+          r = b.right - o.right
+        card.style.left = l > r ? '0' : 'auto'
+        card.style.right = l > r ? 'auto' : '0'
+        card.style.width = Math.min(b.width * 0.44, Math.max(l, r) - 3) + 'px'
+      }
+      position()
+      const resize = new ResizeObserver(position)
+      resize.observe(source)
+      this.stop = () => resize.disconnect()
+    }
     const input = p.querySelector<HTMLInputElement>('.finder input')
     if (input) {
       input.value = this.query
       input.oninput = () => this.search()
       this.search()
-      p.querySelector('.glist')!.scrollTop = this.stone ? old : 0
+      p.querySelector('.glist')!.scrollTop = this.stone || this.study !== undefined ? old : 0
     }
     if (this.message) {
       const note = document.createElement('aside')
