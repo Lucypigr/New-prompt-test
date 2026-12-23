@@ -1,3 +1,4 @@
+import type { Weapon } from './weapons'
 import { isActive, activeIndex, supportIndex, gemIds, stoneArt } from './codex'
 import { compatible, element, skills, supports, type Build, type Stats } from './combat'
 import { realm } from './realms'
@@ -95,11 +96,11 @@ export const gem = (n: number): Item => {
     pos: -1,
   }
 }
-type Base = { name: string; mod: Mod; cap: number }
+type Base = { name: string; mod: Mod; cap: number; attack?: Weapon }
 export const bases: Base[][] = [
   [
-    { name: '暮鋼長劍', mod: ['damage', 0.13], cap: 6 },
-    { name: '迴聲法杖', mod: ['haste', 0.11], cap: 5 },
+    { name: '暮鋼長劍', attack: 'sword', mod: ['damage', 0.13], cap: 6 },
+    { name: '迴聲法杖', attack: 'staff', mod: ['haste', 0.11], cap: 5 },
   ],
   [
     { name: '沉鐘盔', mod: ['armor', 0.05], cap: 3 },
@@ -312,6 +313,7 @@ export function resolve(equipped: (Item | null)[], keys: string[]): Build[] {
 export function calculate(level: number, equipped: (Item | null)[], gift = 0): Stats {
   const l = level - 1
   const st: Stats = {
+    weapon: equipped[0] ? (bases[0][baseIndex(equipped[0])]?.attack ?? 'sword') : 'fist',
     hp: 100 + l * 8,
     mp: 100 + l * 2,
     damage: 1 + l * 0.074,

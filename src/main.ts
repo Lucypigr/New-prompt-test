@@ -1,3 +1,5 @@
+import { dressed } from './wardrobe'
+import { attackInfo } from './weapons'
 import { stations, drawGuild, guildReady, counter, omens } from './hall'
 import { activeIds, gemIds } from './codex'
 import { artId, gem } from './items'
@@ -32,7 +34,7 @@ const $ = (id: string) => document.getElementById(id)!
 const canvas = $('view') as HTMLCanvasElement,
   c = canvas.getContext('2d', { alpha: false })!
 const map = ($('map') as HTMLCanvasElement).getContext('2d')!
-const gear = new Gear()
+const gear = new Gear(dressed)
 let depth = gear.depth,
   rooms: Room[] = [],
   room: Room,
@@ -128,6 +130,7 @@ const combat = new Combat(
   sound,
 )
 const hero = () => combat.hero
+gear.vitals = hero
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
 const atlas = new Image()
 atlas.src = sheet
@@ -536,11 +539,18 @@ function menu(title: string, info: string, choices: [string, () => void][]) {
 function pause() {
   if (config.active) config.finish()
   if (paused || gear.opened || dead) return
+  const info = attackInfo(gear.stats)
   menu(
     '深淵靜止',
     (camp ? '' : titles[room.id] + ' · ' + (gear.gift ? realm(depth).gift : '金菱祈福，紅菱試煉') + '\n') +
-      '淨化六座廳室，再沿金色箭頭前往王座。\n長按連發，揮劍回能。連中兩劍後金光亮起，第三劍重斬。\n' +
-      (touch ? '左側移動，右側拖曳瞄準。點按自動選敵。' : '左鍵揮劍　Q E R 技能　F 拾取　I 裝備　G 寶石') +
+      '淨化六座廳室，再沿金色箭頭前往王座。\n' +
+      info.name +
+      ' · ' +
+      info.style +
+      '，命中回能 ' +
+      info.gain +
+      '。\n' +
+      (touch ? '左側移動，右側拖曳瞄準。點按自動選敵。' : '左鍵普攻　Q E R 技能　F 拾取　I 背包　C 角色　G 寶石') +
       '\n角色、裝備與解鎖層數自動儲存。回廳會重置本層。',
     [
       ['繼續', () => {}],
@@ -555,7 +565,7 @@ function pause() {
     ],
   )
 }
-function open(t: 'gear' | 'gems') {
+function open(t: 'gear' | 'gems' | 'character') {
   if (dead || paused) return
   clear()
   sound('click')
@@ -629,7 +639,8 @@ function contextual() {
     use = fn
   }
   if (camp) {
-    const j = stations.findIndex((s, i) => (!training || i === 2) && nearest(s.x, s.y) < 41)
+    if (training) return
+    const j = stations.findIndex((s) => nearest(s.x, s.y) < 41)
     if (j >= 0) action(stations[j].name, () => station(j))
     return
   }
@@ -687,6 +698,7 @@ function interact() {
     contextual()
     if (use) use()
     else if (!training) start()
+    else station(2)
   } else {
     contextual()
     use?.()
@@ -790,7 +802,7 @@ function hold(id: string, action: number) {
   }
   if (action >= 0 && gear.builds[action]?.supports.includes(13) && hero().hp <= 6) say('血契需要超過 6 生命')
   else if (action >= 0 && hero().mp < cost(bonusBuilds()[action], hero().hp < gear.stats.hp * 0.5))
-    say('能量不足　·　揮劍命中回能')
+    say('能量不足　·　普攻命中回能')
   held.set(id, action)
   queued = action
   queuedAim = pointers.get(id)?.aim ?? NaN
@@ -811,6 +823,10 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (gear.opened) {
+    if (e.target instanceof HTMLInputElement) {
+      if (k === 'Escape') e.target.blur()
+      return
+    }
     if (['Escape', 'KeyI', 'KeyG'].includes(k)) gear.close()
     return
   }
@@ -827,6 +843,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'Space') dash = true
   if (camp && k === 'Enter') training ? station(2) : start()
   else if (k === 'KeyF' || k === 'Enter') interact()
+  if (k === 'KeyC') open('character')
   if (k === 'KeyI' || k === 'KeyG') open(k === 'KeyI' ? 'gear' : 'gems')
   if (k === 'Escape') pause()
 })
@@ -937,7 +954,10 @@ stick.onlostpointercapture = () => {
       dash = true
       return
     }
-    const directional = i > 0 && ![-1, 1, 3, 6, 14, 17, 21, 23, 28].includes(gear.builds[i - 1].skill)
+    const directional =
+      i === 0
+        ? gear.stats.weapon === 'staff'
+        : ![-1, 1, 3, 6, 14, 17, 21, 23, 28].includes(gear.builds[i - 1].skill)
     const delay = e.pointerType === 'touch' && directional ? 105 : 0
     pointers.set(code, { action: i - 1, id: e.pointerId, ready: performance.now() + delay, aim: NaN })
     if (!delay) hold(code, i - 1)
@@ -1128,7 +1148,17 @@ function hud() {
                   : '第 ' + Math.max(1, wave) + ' / ' + waveCount() + ' 波　·　餘敵 ' + combat.enemies.length,
     )
   }
-  $('sword').classList.toggle('charged', combat.combo === 2)
+  const basic = $('sword')
+  const key = [st.weapon, st.haste, st.gift, st.area, st.damage].join('/')
+  if (basic.dataset.weapon !== key) {
+    basic.dataset.weapon = key
+    basic.dataset.label = st.weapon === 'staff' ? '彈' : st.weapon === 'fist' ? '拳' : '斬'
+    const w = attackInfo(st)
+    basic.querySelector('.art')!.outerHTML = artwork(w.icon)
+    basic.title = w.name + ' · ' + w.style + ' · 命中回能 ' + w.gain
+    basic.setAttribute('aria-label', basic.title)
+  }
+  basic.classList.toggle('charged', st.weapon === 'sword' && combat.combo === 2)
   contextual()
   show('use', !!use)
   const current = bonusBuilds()
@@ -1314,7 +1344,8 @@ function draw(blend: number) {
     c.setLineDash([4, 4])
     c.beginPath()
     c.moveTo(h.x, h.y - 10)
-    c.lineTo(h.x + Math.cos(dragAim) * 110, h.y - 10 + Math.sin(dragAim) * 110)
+    const range = Array.from(held.values()).at(-1) === -1 ? attackInfo(gear.stats).reach : 110
+    c.lineTo(h.x + Math.cos(dragAim) * range, h.y - 10 + Math.sin(dragAim) * range)
     c.stroke()
   }
   if (!camp && combat.enemies.length <= 2)

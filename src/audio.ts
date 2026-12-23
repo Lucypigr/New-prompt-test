@@ -177,6 +177,17 @@ export function sound(id: string) {
     return
   }
   switch (id) {
+    case 'charge':
+      voice('sine', 260, 850, 0.16, 0.14)
+      break
+    case 'lance':
+      voice('triangle', 1180, 280, 0.27, 0.18)
+      bell(1510 * r, 0.055, 0.01, 0.37)
+      break
+    case 'punch':
+      voice('air', 1050, 120, 0.13, 0.22)
+      voice('sine', 125, 44, 0.11, 0.24, 0.055)
+      break
     case 'cleave':
       voice('air', 3100, 92, 0.37, 0.38, 0, 0.09)
       voice('triangle', 164, 42, 0.27, 0.32, 0.12)

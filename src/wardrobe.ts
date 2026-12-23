@@ -1,11 +1,11 @@
 import { baseIndex, type Item } from './items'
 
 const atlas = new Image()
-atlas.src = './wardrobe.png'
+atlas.src = './wardrobe.png?v=2'
 let tracks: Record<string, number[]>
 export const wardrobeReady = Promise.all([
   atlas.decode(),
-  fetch('./wardrobe.json')
+  fetch('./wardrobe.json?v=2')
     .then((r) => r.json())
     .then((data) => {
       tracks = data

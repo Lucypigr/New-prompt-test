@@ -25,7 +25,7 @@ export function drawGuild(c: CanvasRenderingContext2D, t: number, x: number, y: 
       glow(c, a, b, 24, '#69f5ff', 0.24)
     }
     prop(c, 10, 214, 239, 43)
-    label(c, '離開試煉', 214, 196, '#ffdc94')
+    label(c, '離開試煉', 214, 167, '#ffdc94')
     return
   }
   c.drawImage(art, 0, 0)

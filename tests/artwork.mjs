@@ -6,7 +6,7 @@ export async function verifyArtwork(page, selector) {
     .waitFor()
   await page.evaluate(async (selector) => {
     for (const [target, file] of [
-      ['#vault ' + selector, 'relics-v5.png'],
+      ['#vault ' + selector, 'relics-v6.png'],
       ['#vault article', 'chapel.png'],
     ]) {
       const el = document.querySelector(target)
@@ -17,7 +17,7 @@ export async function verifyArtwork(page, selector) {
       image.src = url
       await image.decode()
       if (
-        file.endsWith('v5.png') &&
+        file.endsWith('v6.png') &&
         (image.naturalWidth !== 512 ||
           image.naturalHeight !== 512 ||
           getComputedStyle(el).imageRendering !== 'pixelated')

@@ -143,6 +143,32 @@ export class Effects {
         c.strokeStyle = '#150f23'
         c.strokeText(f.label, x, y - v * 17)
         c.fillText(f.label, x, y - v * 17)
+      } else if (k === 'blade') {
+        // Contact is frame two of the baked strike. The edge starts at the
+        // extended blade, with its fading trail on the wind-up side.
+        c.save()
+        c.translate(x, y)
+        c.rotate(a)
+        if (C < -0.38) c.scale(1, -1)
+        const end = v * 1.17,
+          span = 1.24 * q + 0.12
+        for (let layer = 0; layer < 3; layer++) {
+          const R = r - layer * 2
+          c.globalAlpha = q * (layer === 0 ? 0.98 : layer === 1 ? 0.67 : 0.35)
+          c.fillStyle = layer === 0 ? '#fffbe0' : ink
+          c.beginPath()
+          for (let j = 0; j <= 24; j++) {
+            const angle = end - (span * j) / 24
+            c.lineTo(Math.round(R * Math.cos(angle)), Math.round(R * Math.sin(angle)))
+          }
+          for (let j = 24; j >= 0; j--) {
+            const angle = end - (span * j) / 24,
+              ri = R - (1 - j / 24) * 3
+            c.lineTo(Math.round(ri * Math.cos(angle)), Math.round(ri * Math.sin(angle)))
+          }
+          c.fill()
+        }
+        c.restore()
       } else if (k === 'arc' || k === 'spin') {
         const arc = k === 'arc',
           len = arc ? 2.55 : tau

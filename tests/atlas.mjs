@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 const manifest = JSON.parse(readFileSync('scripts/pixel/manifest.json'))
 const checksum = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
-assert.equal(checksum('public/relics-v5.png'), manifest.sha256)
+assert.equal(checksum('public/relics-v6.png'), manifest.sha256)
 for (const [key, value] of Object.entries(manifest.sources)) assert.equal(checksum(key), value)
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
@@ -28,7 +28,7 @@ try {
     const unique = new Set()
     const { activeIds, supportIds, gemIds, stoneArt, effectArt } = await import('/src/codex.ts')
     for (const n of [
-      ...Array.from({ length: 58 }, (_, i) => i),
+      ...Array.from({ length: 60 }, (_, i) => i),
       ...gemIds.filter((i) => i >= 100).flatMap((n) => [stoneArt(n), effectArt(n)]),
     ]) {
       ctx.clearRect(0, 0, 32, 32)
@@ -54,7 +54,7 @@ try {
       ['裝備底材　14', 20, 14, 7],
       ['主動　30 組　／　左・晶石　右・施法', 0, 30, 5],
       ['輔助　40 組　／　左・晶石　右・效果', 8, 40, 5],
-      ['行囊直向武器　／　基礎動作', 54, 4, 4],
+      ['行囊直向武器　／　基礎動作', 54, 6, 6],
     ]) {
       board.innerHTML +=
         '<h2>' +
@@ -69,7 +69,9 @@ try {
             img(start < 20 ? stoneArt(id) : id) +
             (start < 20 ? img(effectArt(id)) : '') +
             '<br>' +
-            (start < 20 ? nameOf(id) : (names[id] ?? [names[20], names[21], '普攻', '閃避'][i])) +
+            (start < 20
+              ? nameOf(id)
+              : (names[id] ?? [names[20], names[21], '長劍', '閃避', '潮光彈', '直拳'][i])) +
             '</div>'
           )
         }).join('') +
@@ -81,16 +83,16 @@ try {
       atlas.height,
       unique.size,
       errors,
-      performance.getEntriesByType('resource').filter((e) => e.name.includes('relics-v5.png')).length,
+      performance.getEntriesByType('resource').filter((e) => e.name.includes('relics-v6.png')).length,
       getComputedStyle(board.querySelector('.art')).imageRendering,
       board.offsetHeight,
     ]
   })
   const height = result.pop()
   console.log(result)
-  assert.deepEqual(result, [512, 512, 158, [], 1, 'pixelated'])
+  assert.deepEqual(result, [512, 512, 160, [], 1, 'pixelated'])
   await p.setViewportSize({ width: 1220, height })
-  await p.screenshot({ path: 'docs/guild/overview.png' })
+  await p.screenshot({ path: 'docs/weapons/overview.png' })
 } finally {
   await browser.close()
 }

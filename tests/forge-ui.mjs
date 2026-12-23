@@ -32,7 +32,8 @@ try {
     const cmd = (c) => '[data-cmd="' + c + '"]'
     const tap = (s) => (width < 1000 ? p.tap(s) : p.click(s))
     const press = (c) => tap(cmd(c))
-    const shot = (k) => p.screenshot({ path: 'docs/pixel/new-' + width + '-' + k + '.png' })
+    const shot = (k) =>
+      p.screenshot({ path: (process.env.SHOTS || 'docs/weapons/forge-') + width + '-' + k + '.png' })
     await p.evaluate(async () => {
       const { generate } = await import('/src/items.ts')
       const g = game.gear
@@ -105,14 +106,12 @@ try {
     await shot('gems')
     const art = async (selector) => Number(await p.locator(selector).first().getAttribute('data-art'))
     assert.equal(await art('.grow .chain .art'), 0)
-    assert.equal(await art('.bindings .art'), 34)
+    assert.equal(await p.locator('.socketHead kbd').textContent(), 'Q')
     assert.equal(await p.locator('#vault [data-cmd^="bind:"]').count(), 0)
-    await tap('.info summary')
-    assert.ok(await p.locator('.info details[open]').count())
+    assert.ok(await p.locator('.effect .art').isVisible())
     assert.equal(await art('.effect .art'), 34)
     if (width === 844) await shot('effect')
     await press('socket:1')
-    await tap('.info summary')
     assert.equal(await art('.effect .art'), 42)
     await shot('supports')
     await press('socket:0')

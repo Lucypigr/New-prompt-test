@@ -1,0 +1,22 @@
+{
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "frames": 360,
+  "ms": 6017,
+  "fps": 59.7,
+  "p95": 16.7,
+  "casts": 13,
+  "mana": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+  ],
+  "peak": 1,
+  "damage": 319.7,
+  "combo": 0
+}

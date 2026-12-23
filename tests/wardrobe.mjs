@@ -116,7 +116,7 @@ try {
   assert.equal(report.variants, 243)
   assert.equal(report.frames, 1152)
   assert.ok(Math.min(...report.reach) > 22)
-  writeFileSync('docs/outfit/check.json', JSON.stringify(report, null, 2) + '\n')
+  writeFileSync('docs/weapons/check.json', JSON.stringify(report, null, 2) + '\n')
 } finally {
   await b.close()
 }

@@ -1,3 +1,4 @@
+import { facing } from './weapons'
 import { dressed, wardrobeReady } from './wardrobe'
 import type { Item } from './items'
 // The atlas uses front and rear stance rows per actor. Mirror at the feet.
@@ -48,8 +49,7 @@ export function actor(
                 : 5
   }
   const sx = kind === -1 ? 0 : (pose * 6 + frame) * 96
-  const sector =
-    kind === -1 ? Math.round((Math.atan2(Math.sin(angle), Math.abs(Math.cos(angle))) * 4) / Math.PI) : 0
+  const sector = kind === -1 ? facing(angle) : 0
   const source = kind === -1 ? dressed(sector, pose, frame, gear) : art
   const sy = (kind === -1 ? 0 : kind * 2 + Number(Math.sin(angle) < -0.32)) * 96
   c.save()

@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 const variant = Number(process.env.SPELL || 0)
-const out = 'docs/guild/' + (variant || 'classic') + '-'
+const out = (process.env.SHOTS || 'docs/guild/') + (variant || 'classic') + '-'
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
   args: ['--no-sandbox'],

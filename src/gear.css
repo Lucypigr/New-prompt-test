@@ -820,3 +820,307 @@
   background: #281d1c;
   box-shadow: inset 0 0 3px #fbcd68;
 }
+/* Two work areas share a compact, seven-slot equipment rail. */
+#vault .gcols,
+#vault .gcols.gems {
+  grid-template-columns: 46% 54%;
+  grid-template-rows: minmax(0, 1fr);
+  background: linear-gradient(110deg, #091727e0, #071221c2);
+}
+#vault header button {
+  padding-inline: 1.2em;
+}
+#vault .side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  padding: 0.5em;
+  border-left: 1px solid #9c805842;
+  background: #07101c70;
+}
+#vault .geq {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.22em;
+}
+#vault .geq button,
+#vault .geq button:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  align-items: center;
+  justify-content: center;
+  grid-column: auto;
+  padding: 0.3em 0;
+  min-height: 3.9em;
+  border: 0;
+  border-bottom: 1px solid var(--tone);
+  background: linear-gradient(0deg, #27425875, transparent);
+}
+#vault .geq button > .art,
+#vault .geq button:disabled > .art {
+  width: 2.55em;
+  height: 2.55em;
+  position: static;
+  transform: none;
+}
+#vault .geq button:disabled > .art {
+  opacity: 0.46;
+}
+#vault .geq button b {
+  font-size: 0.8em;
+}
+#vault .geq button.glit {
+  outline: 0;
+  background: linear-gradient(#28455a45, #25656c);
+  border-color: #84fff0;
+}
+#vault .pack {
+  padding: 0.5em 1.1em;
+}
+#vault .pack nav {
+  width: 100%;
+  max-width: 28em;
+  margin: auto;
+  flex-wrap: nowrap;
+}
+#vault .side .detail {
+  padding: 0.65em 0.35em 0.1em;
+  overflow: hidden;
+}
+#vault .side .detail h3 {
+  font-size: 0.95em;
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.24em;
+}
+#vault .side .detail .info {
+  min-height: 0;
+}
+#vault .gear .detail .info .identity .art {
+  width: 4.3em;
+  height: 4.3em;
+}
+#vault .character {
+  grid-template-columns: 43% 57%;
+}
+#vault .portrait {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  background:
+    linear-gradient(#06102163, #06101edd),
+    var(--chapel) center center/cover;
+}
+#vault .stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  container-type: size;
+  background: radial-gradient(ellipse at 50% 64%, #36a6a655, transparent 63%);
+}
+#vault .stage:before,
+#vault .stage:after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  border: 1px solid #ecc57482;
+  box-shadow:
+    0 0 0 4px #07152677,
+    0 0 0 5px #ad8d5669,
+    inset 0 0 2em #28dbe420;
+  width: 68%;
+  height: 20%;
+  top: 73%;
+  background: radial-gradient(ellipse, #020919cf 10%, transparent 70%);
+}
+#vault .stage:after {
+  width: 56%;
+  height: 14%;
+  top: 76%;
+  border-style: dashed;
+  box-shadow: none;
+}
+#vault .stage canvas {
+  height: min(100cqh, 84cqw);
+  width: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0.2em 0.15em #020814bb);
+}
+#vault .sheet {
+  padding: 1em;
+}
+#vault .profile {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  color: #d7c198;
+  font-size: 0.94em;
+  line-height: 1.7;
+  padding: 0.45em 0.65em;
+  background: linear-gradient(110deg, #244259aa, transparent);
+  border-left: 2px solid #dfb578;
+}
+#vault .profile .art {
+  width: 3.4em;
+  height: 3.4em;
+}
+#vault .numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.4em;
+}
+#vault .numbers h4 {
+  margin: 0.85em 0 0.25em;
+  border-bottom: 1px solid #d6b2754d;
+  padding-bottom: 0.2em;
+  color: #e5c488;
+}
+#vault .stat {
+  padding: 0.23em 0.1em;
+  font-size: 1em;
+  font-variant-numeric: tabular-nums;
+}
+#vault .stat:nth-child(even) {
+  background: none;
+}
+#vault .catalog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0.72em;
+  overflow: hidden;
+}
+#vault .finder input {
+  width: 100%;
+  font: 16px sans-serif;
+  border: 0;
+  outline-color: #7ecbc9;
+  color: #f0e0b8;
+  background: #030b16a8;
+  padding: 0.42em 0.8em;
+  border-bottom: 1px solid #846d4c;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#vault .finder nav {
+  margin: 0.35em 0 0.6em;
+  flex-wrap: nowrap;
+}
+#vault .finder button {
+  border: 0;
+  background: none;
+}
+#vault .finder .glit {
+  color: #ffde9b;
+  box-shadow: inset 0 -2px #d4a769;
+  background: #ae87461a;
+}
+#vault .glist {
+  overflow: auto;
+  align-content: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3em;
+}
+#vault .glist button {
+  padding: 0.32em;
+  background: linear-gradient(115deg, #223c52aa, transparent);
+  border: 0;
+  min-height: 3.6em;
+}
+#vault .glist button[hidden] {
+  display: none;
+}
+#vault .glist small {
+  margin-top: 0.2em;
+  color: #8db3be;
+}
+#vault .glist button:disabled small {
+  color: #ffa680;
+}
+#vault .emptyList {
+  grid-column: 1/-1;
+}
+#vault .socketHead {
+  text-align: center;
+  font-size: 0.95em;
+}
+#vault .grow .socketHead .chain {
+  --d: min(3.15em, 10dvh);
+  margin: 0.75em auto;
+}
+#vault .grow .socketHead .chain:has(button:nth-of-type(5)) {
+  --d: min(3em, 5.7vw);
+}
+#vault .links {
+  color: #fcda9b;
+  padding: 0.16em 0;
+}
+#vault .grow nav small {
+  margin-right: auto;
+}
+#vault .grow nav button {
+  max-width: 36%;
+}
+#vault .effect {
+  margin: 0.24em 0;
+}
+@media (max-height: 420px) {
+  #vault .sheet {
+    padding: 0.5em 0.85em;
+  }
+  #vault .stat {
+    padding: 0.08em 0;
+  }
+  #vault .numbers h4 {
+    margin: 0.45em 0 0.12em;
+  }
+  #vault .side {
+    padding: 0.28em;
+  }
+  #vault .geq button > .art,
+  #vault .geq button:disabled > .art {
+    width: 2.25em;
+    height: 2.25em;
+  }
+  #vault .pack {
+    padding: 0.3em 0.65em;
+  }
+  #vault .catalog {
+    padding: 0.5em;
+  }
+  #vault .glist .art {
+    width: 2.45em;
+    height: 2.45em;
+  }
+  #vault .gcols.gems .detail {
+    font-size: 1em;
+  }
+}
+#vault .moreBelow {
+  mask-image: linear-gradient(#000 calc(100% - 1.1em), #0004);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 1.1em), #0004);
+}
+#vault .glist button:disabled {
+  opacity: 0.72;
+}
+#vault .side .grow nav {
+  margin-top: 0.08em;
+}
+#vault .sheet .gold {
+  border-top: 1px solid #95754366;
+  padding-top: 0.45em;
+}
+#vault .grow .effect {
+  margin: 0;
+}
+#vault .grow .effect .art {
+  width: 2.65em;
+  height: 2.65em;
+}
+#vault .gcols.character .numbers .stat b {
+  font-weight: 500;
+}
+#vault .gcols .side .detail .info {
+  overscroll-behavior: contain;
+}

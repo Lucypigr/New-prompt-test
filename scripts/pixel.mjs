@@ -5,8 +5,8 @@ import './pixel/actions.mjs'
 import { save, tiles } from './pixel/paint.mjs'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
-if (tiles.filter(Boolean).length !== 158) throw Error('Incomplete atlas')
-const file = 'public/relics-v5.png'
+if (tiles.filter(Boolean).length !== 160) throw Error('Incomplete atlas')
+const file = 'public/relics-v6.png'
 save(file)
 const checksum = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
 const sources = Object.fromEntries(

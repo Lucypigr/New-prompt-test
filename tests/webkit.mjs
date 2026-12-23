@@ -19,7 +19,7 @@ try {
     let i = 0;
     i < 5 &&
     !(await page.evaluate(() =>
-      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/relics-v5.png')),
+      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/relics-v6.png')),
     ));
     i++
   ) {
@@ -74,10 +74,14 @@ try {
   await armed(true)
   const slot = (k) => page.tap('[data-cmd="' + k + '"]')
   await page.tap('#bag')
+  await slot('character')
+  await page.locator('.portrait canvas').waitFor()
+  assert.match(await page.locator('.profile').innerText(), /長劍/)
   await slot('slot:0')
   await slot('remove')
   await slot('close')
   await armed(false)
+  await page.locator('#sword [data-art="59"]').waitFor()
   await page.tap('#bag')
   await slot('item:0')
   await slot('equip')
@@ -112,6 +116,9 @@ try {
   await page.locator('#vault .geq').waitFor()
   await page.locator('#vault .grid [data-tile]').first().waitFor()
   await verifyArtwork(page, '.grid [data-tile] .art')
+  const weapons = await page.request.get(new URL('weapons.mp4', page.url()).href)
+  assert.ok(weapons.ok())
+  assert.equal((await weapons.body()).toString('ascii', 4, 8), 'ftyp')
   const reel = await page.request.get(new URL('guild.mp4', page.url()).href)
   assert.ok(reel.ok())
   assert.equal((await reel.body()).toString('ascii', 4, 8), 'ftyp')

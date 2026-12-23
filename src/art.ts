@@ -1,5 +1,5 @@
 // Row-major indices are shared by DOM and Canvas. No per-item texture loads.
-export const sheet = './relics-v5.png'
+export const sheet = './relics-v6.png'
 export const cells = 16
 export { effectArt as effect } from './codex'
 export const packed = (n: number) => (n === 20 || n === 21 ? n + 34 : n)
