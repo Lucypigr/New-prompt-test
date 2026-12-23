@@ -3,7 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <title>ABYSSFALL · 永墜深淵</title>
-    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
     <meta name="theme-color" content="#060912" />
     <link rel="icon" href="./runes/7.png" />
   </head>
@@ -20,19 +23,27 @@
       </div>
       <div id="title">A B Y S S F A L L<small>永 墜 深 淵</small></div>
       <div id="tools">
-        <button id="gems"><img src="./runes/15.png" />寶石</button
-        ><button id="bag"><img src="./runes/22.png" />裝備</button><button id="pause" aria-label="暫停">Ⅱ</button>
+        <button id="gems"><img alt="" />寶石</button><button id="bag"><img alt="" />裝備</button
+        ><button id="pause" aria-label="暫停">Ⅱ</button>
       </div>
       <canvas id="map" width="130" height="94"></canvas>
       <div id="bossHp" hidden></div>
       <div id="toast"></div>
       <div id="stick"><i></i></div>
       <div id="commands">
-        <button id="sword"><img src="./runes/20.png" /><kbd>左鍵</kbd></button
+        <button id="sword"><img alt="" /><kbd>左鍵</kbd></button
         ><button id="dash"><img src="./runes/17.png" /><kbd>空白</kbd></button
-        ><button class="skill"><img /><kbd>Q</kbd></button><button class="skill"><img /><kbd>E</kbd></button
-        ><button class="skill"><img /><kbd>R</kbd></button>
+        ><button class="skill"><ins class="art"></ins><kbd>Q</kbd></button
+        ><button class="skill"><ins class="art"></ins><kbd>E</kbd></button
+        ><button class="skill"><ins class="art"></ins><kbd>R</kbd></button>
+        <button id="configure" aria-label="配置技能" title="配置技能" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 6h4m6 0h10M2 18h10m6 0h4" />
+            <path d="M5 6l4-4 4 4-4 4zM11 18l4-4 4 4-4 4z" />
+          </svg>
+        </button>
       </div>
+      <div id="loadout" hidden><section id="choices" role="dialog" aria-label="配置技能"></section></div>
       <div id="camp">
         <div><button id="prev">‹</button><button id="enter"></button><button id="more">›</button></div>
         <small id="hint"></small>

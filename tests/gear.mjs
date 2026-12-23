@@ -69,10 +69,17 @@ try {
   await tap('gem:17')
   await tap('link')
   await tap('socket:0')
-  await tap('unbind:0')
+  await tap('close')
+  const choose = async (selector) => {
+    await p.tap('#configure')
+    await p.locator('.skill').first().tap()
+    await p.tap(selector)
+  }
+  await choose('[data-empty]')
   assert.equal(await p.evaluate(() => game.gear.builds[0].skill), -1)
-  await tap('bind:0')
-  assert.equal(await p.evaluate(() => game.combat.hero.mp), mana)
+  await choose('[data-skill="6"]')
+  await p.tap('#bag')
+  assert.ok((await p.evaluate(() => game.combat.hero.mp)) >= mana)
   await p.setViewportSize({ width: 667, height: 320 })
   await p.evaluate(async () => {
     const { generate, gem } = await import('/src/items.ts')

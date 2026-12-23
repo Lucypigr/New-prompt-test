@@ -1,5 +1,9 @@
 # 永墜深淵 · 交接
 
+## 最新更新 · 裝備與技能配置
+
+以 0cad4ba 為基準，存檔沿用 v2。src/loadout.ts 和 src/loadout.css 負責戰鬥技能列配置，src/art.ts 提供 HUD、掉落物及整備共用的圖集映射。見[來源、重建方法、同存檔對照、四種尺寸與驗收限制](armory.md)。執行 node tests/atlas.mjs 可重新驗證透明邊和校驗碼。
+
 ## 視覺基準與授權
 
 [五案](concepts.png) 包含沉水聖堂、骸骨藏書庫、綠蝕水道、熔火工坊、星象觀測臺。首選聖堂的藍灰石面、青色側光、燭火、白兜帽與藍綠披風。為了八方向手感，實際遊戲用水平與垂直橋道取代概念圖的斜向透視。對照 [房間圖](decor-preview.png)、[戰鬥](evidence/desktop.png) 與 [交叉審查](review.md)。修訂包括地毯、殘頁、地面積水、王座專屬背景、減弱近身爆破、控制面板遇敵淡出、缺能提示、門口導航。
@@ -27,7 +31,7 @@
 | node tests/motion.mjs | [八方向出劍與步態](motion.md)。 |
 | node tests/combat.mjs | 8 顆主動與 12 顆輔助之間的相容配對抽測、各怪攻擊、群體戰和首領。並未窮舉所有排列。 |
 | node tests/touch.mjs | 844×390 雙指搖桿、施法、閃避、暫停、寶石。[實際畫面](evidence/cast.png) |
-| node tests/session.mjs | 更換射線、重載、實際施法、死亡後重試。[6 秒取樣](evidence/frames.json) 平均 59.8 FPS，幀間隔第 95 百分位約 16.8 ms。僅代表這次雲端 Chromium 短測。 |
+| node tests/session.mjs | 更換射線、重載、實際施法、死亡後重試。[6 秒取樣](evidence/frames.json) 平均 59.7 FPS，幀間隔第 95 百分位約 16.8 ms。僅代表這次雲端 Chromium 短測。 |
 | node tests/desktop.mjs | 實際鍵鼠、暫停，另在場景放入三件測試用掉落物，以檢查拾取、換裝、重載。[裝備](evidence/inventory.png) |
 | node tests/inventory.mjs、node tests/forge-ui.mjs | 詞綴抽樣、存檔、連線實傷及四種尺寸，詳見[裝備驗收](gear.md)。 |
 | node tests/gear.mjs http://localhost:5185 | 開發站以測試物品確認滿背包、窄幅捲動、換裝、寶石互斥與保存。 |

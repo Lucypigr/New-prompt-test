@@ -25,7 +25,7 @@ try {
   )
   await page.routeWebSocket('**/*', () => {})
   await page.exposeFunction('capture', (name) =>
-    page.screenshot({ path: 'docs/forge/' + name + '.png' }).then(() => true),
+    page.screenshot({ path: 'docs/armory/' + name + '.png' }).then(() => true),
   )
   await page.exposeFunction('equipLoot', () => page.locator('[data-cmd="equip"]').click())
   await page.exposeFunction('dragLoot', async (x, y) => {
@@ -185,6 +185,7 @@ try {
               const cell = document.querySelector('[data-cmd="cell:32"]').getBoundingClientRect()
               await dragLoot(cell.x, cell.y)
               if (o.pos !== 32) throw Error('loot drag')
+              document.querySelectorAll('.info details').forEach((e) => (e.open = true))
               document.querySelector('.info').scrollTop = 999
               await capture('comparison')
             }
@@ -194,13 +195,18 @@ try {
               cmds('edit')
               cmds('gem:7')
               cmds('link')
-              cmds('bind:0')
               cmds('socket:1')
               cmds('gem:13')
               cmds('link')
-              if (G.builds[0].skill !== 7 || !G.builds[0].supports.includes(5)) throw Error('link')
               await capture('linked')
               cmds('close')
+              const choose = (n) => {
+                document.querySelector('#configure').click()
+                document.querySelector('.skill').click()
+                document.querySelector('[data-skill="' + n + '"]').click()
+              }
+              choose(7)
+              if (G.builds[0].skill !== 7 || !G.builds[0].supports.includes(5)) throw Error('link')
               const advance = () => window.testFrames.shift()((t += 1000 / 60))
               for (let i = 0; i < 180 && (C.cds[0] > 0 || h.mp < 12 || C.lock > 0); i++) advance()
               const mp = h.mp
@@ -216,7 +222,8 @@ try {
               cmds('socket:0')
               cmds('clear')
               cmds('slot:0')
-              cmds('bind:0')
+              cmds('close')
+              choose(0)
               if (G.builds[0].skill !== 0) throw Error('rebind')
               cycle = true
               log('equipment loop passed', o.name, mp, h.mp)

@@ -1,7 +1,7 @@
 {
   "engine": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
-  "frames": 361,
-  "elapsedMs": 6016,
-  "meanFPS": 59.8,
+  "frames": 360,
+  "elapsedMs": 6017,
+  "meanFPS": 59.7,
   "p95Ms": 16.8
 }

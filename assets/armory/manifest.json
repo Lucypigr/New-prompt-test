@@ -1,0 +1,184 @@
+{
+  "version": 3,
+  "tile": 192,
+  "columns": 6,
+  "sources": {
+    "pilot": "16d4fe12064252914cdc0c570b07572acc959d93473871c8541f1b9f617c59c4",
+    "armor": "971872d4eda941f1c178823bb40446c38705068e11bd461de5bfb46cc303dc0c",
+    "powers": "3f3803460cd0514701e043e19d7cec2008a4f8a7ad696f744b11e3a8073bcdd7",
+    "aids": "a87357f912c46358ac235d45ad08a5c850c161e2e9e9c37b1e14f80b57637263"
+  },
+  "sprites": [
+    {
+      "id": 0,
+      "name": "pilot",
+      "crop": "627x629+0+625"
+    },
+    {
+      "id": 1,
+      "name": "powers",
+      "crop": "418x397+0+0"
+    },
+    {
+      "id": 2,
+      "name": "powers",
+      "crop": "418x397+418+0"
+    },
+    {
+      "id": 3,
+      "name": "powers",
+      "crop": "418x397+836+0"
+    },
+    {
+      "id": 4,
+      "name": "powers",
+      "crop": "418x393+0+397"
+    },
+    {
+      "id": 5,
+      "name": "powers",
+      "crop": "418x393+418+397"
+    },
+    {
+      "id": 6,
+      "name": "powers",
+      "crop": "418x393+836+397"
+    },
+    {
+      "id": 7,
+      "name": "powers",
+      "crop": "418x464+0+790"
+    },
+    {
+      "id": 8,
+      "name": "powers",
+      "crop": "418x464+418+790"
+    },
+    {
+      "id": 9,
+      "name": "powers",
+      "crop": "418x464+836+790"
+    },
+    {
+      "id": 10,
+      "name": "aids",
+      "crop": "418x397+0+0"
+    },
+    {
+      "id": 11,
+      "name": "aids",
+      "crop": "418x397+418+0"
+    },
+    {
+      "id": 12,
+      "name": "aids",
+      "crop": "418x397+836+0"
+    },
+    {
+      "id": 13,
+      "name": "pilot",
+      "crop": "627x629+627+625"
+    },
+    {
+      "id": 14,
+      "name": "aids",
+      "crop": "418x387+0+397"
+    },
+    {
+      "id": 15,
+      "name": "aids",
+      "crop": "418x387+418+397"
+    },
+    {
+      "id": 16,
+      "name": "aids",
+      "crop": "418x387+836+397"
+    },
+    {
+      "id": 17,
+      "name": "aids",
+      "crop": "418x470+0+784"
+    },
+    {
+      "id": 18,
+      "name": "aids",
+      "crop": "418x470+418+784"
+    },
+    {
+      "id": 19,
+      "name": "aids",
+      "crop": "418x470+836+784"
+    },
+    {
+      "id": 20,
+      "name": "pilot",
+      "crop": "627x625+0+0"
+    },
+    {
+      "id": 21,
+      "name": "armor",
+      "crop": "362x360+0+0"
+    },
+    {
+      "id": 22,
+      "name": "armor",
+      "crop": "362x360+362+0"
+    },
+    {
+      "id": 23,
+      "name": "armor",
+      "crop": "362x360+724+0"
+    },
+    {
+      "id": 24,
+      "name": "pilot",
+      "crop": "627x625+627+0"
+    },
+    {
+      "id": 25,
+      "name": "armor",
+      "crop": "362x360+1086+0"
+    },
+    {
+      "id": 26,
+      "name": "armor",
+      "crop": "362x359+0+360"
+    },
+    {
+      "id": 27,
+      "name": "armor",
+      "crop": "362x359+362+360"
+    },
+    {
+      "id": 28,
+      "name": "armor",
+      "crop": "362x359+724+360"
+    },
+    {
+      "id": 29,
+      "name": "armor",
+      "crop": "362x359+1086+360"
+    },
+    {
+      "id": 30,
+      "name": "armor",
+      "crop": "362x367+0+719"
+    },
+    {
+      "id": 31,
+      "name": "armor",
+      "crop": "362x367+362+719"
+    },
+    {
+      "id": 32,
+      "name": "armor",
+      "crop": "362x367+724+719"
+    },
+    {
+      "id": 33,
+      "name": "armor",
+      "crop": "362x367+1086+719"
+    }
+  ],
+  "sha256": "a97bc56f79260b6a50e8dcac8b445df297d5b6d70b3d9512526324b7cb2cd401"
+}

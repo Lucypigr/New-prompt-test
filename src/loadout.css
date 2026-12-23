@@ -1,0 +1,160 @@
+.art {
+  display: inline-block;
+  background-image: var(--atlas);
+  background-size: 600% 600%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  vertical-align: middle;
+  flex: none;
+}
+#commands .art {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 2px #010411);
+}
+#ui #commands .skill {
+  padding: 0.33rem;
+  background: radial-gradient(#2f5265, #04101b 70%);
+  box-shadow:
+    0 0 0 2px #07111d,
+    inset 0 0 0 2px #141e26,
+    inset 0 0 0 3px #846440;
+}
+#ui #commands #configure {
+  bottom: 0.45rem;
+  right: 11rem;
+  width: max(32px, 2.5rem);
+  height: max(32px, 2.5rem);
+  padding: 0.46rem;
+  color: #efcf89;
+  box-shadow:
+    0 0 0 2px #0e1224,
+    inset 0 0 9px #4b839842;
+}
+#configure svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#ui #loadout {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: linear-gradient(90deg, #03091466, #020711bd);
+  pointer-events: auto;
+}
+#ui.configuring #commands {
+  z-index: 9;
+  opacity: 1 !important;
+}
+#ui.configuring #commands :is(#dash, #sword) {
+  opacity: 0.25;
+  pointer-events: none;
+}
+#ui.configuring #commands .skill {
+  border-color: #75ebed;
+  box-shadow: 0 0 1rem #43dbc277;
+}
+#ui.configuring #commands .skill.editing {
+  border-color: #ffdd86;
+  box-shadow:
+    0 0 0 2px #fffacd,
+    0 0 1.2rem #ffa445;
+}
+#ui.configuring #commands kbd {
+  display: block;
+}
+#ui.configuring #commands button:after {
+  display: none;
+}
+#choices {
+  position: absolute;
+  right: calc(15rem + env(safe-area-inset-right));
+  width: min(42vw, 18em);
+  max-height: calc(100dvh - 26px);
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(13px, 1.05rem, 18px);
+  background: linear-gradient(135deg, #203645, #07121dfc 60%);
+  border: 1px solid #c7a36d;
+  box-shadow:
+    0 6px 32px #020716cc,
+    inset 0 0 0 3px #0b1521;
+  padding: 0 0.72em;
+}
+#choices > div {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#choices header,
+#ui #choices button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55em;
+  min-height: 2.8em;
+}
+#choices header {
+  color: #ffe0a0;
+  letter-spacing: 0.1em;
+}
+#ui #choices button {
+  border: 0;
+  border-top: 1px solid #99cfe32b;
+  background: none;
+  box-shadow: none;
+  font-weight: 400;
+  padding: 0.34em 0.12em;
+  text-align: left;
+  touch-action: pan-y;
+}
+#ui #choices [data-source] {
+  width: 100%;
+  color: #fff6dc;
+}
+#ui #choices [data-source]:is(:active, :hover) {
+  background: #61dad522;
+}
+#choices .art {
+  width: 2.85em;
+  height: 2.85em;
+}
+#choices small {
+  display: block;
+  color: #9ab8c5;
+  font-size: 0.84em;
+}
+#choices b {
+  margin-left: auto;
+  font-size: 0.85em;
+  color: #8be0cf;
+}
+#ui #choices [data-empty] {
+  color: #dbbba4;
+  justify-content: center;
+}
+#ui #choices [data-exit] {
+  font-size: 1.3em;
+  min-height: 2em;
+  width: 2em;
+  justify-content: center;
+  border: none;
+}
+@media (pointer: fine) {
+  #choices {
+    right: calc(13rem + env(safe-area-inset-right));
+  }
+}
+#tools .art {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+@media (pointer: coarse) {
+  #tools .art {
+    display: none;
+  }
+}
+#ui #commands #sword {
+  padding: 0.7rem;
+}

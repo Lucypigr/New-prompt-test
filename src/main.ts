@@ -5,7 +5,10 @@ import './main.css'
 import { actor, actorReady } from './actors'
 import { sound, unlock, mute } from './audio'
 import { Combat, skills, cost } from './combat'
-import { Gear, icon } from './gear'
+import { Gear } from './gear'
+import { sheet, cells, position, img as artwork } from './art'
+import { loadout } from './loadout'
+import './loadout.css'
 import {
   cx,
   cy,
@@ -112,11 +115,13 @@ const held = new Map<string, number>(),
 const combat = new Combat((x, y, r) => walk(room, x, y, r, !room.cleared), killed, sound)
 const hero = () => combat.hero
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
-const arts = Array.from({ length: 34 }, (_, i) => {
-  let a = new Image()
-  a.src = icon(i)
-  return a
-})
+const atlas = new Image()
+atlas.src = sheet
+document.documentElement.style.setProperty('--atlas', 'url("' + sheet + '")')
+$('sword').querySelector('img')!.outerHTML = artwork(20)
+$('gems').querySelector('img')!.outerHTML = artwork(7)
+$('bag').querySelector('img')!.outerHTML = artwork(24)
+const config = loadout(gear, skillButtons, clear)
 function show(id: string, b: boolean) {
   const el = $(id)
   if (el.hidden === b) el.hidden = !b
@@ -316,6 +321,7 @@ function menu(title: string, info: string, choices: [string, () => void][]) {
   )
 }
 function pause() {
+  if (config.active) config.finish()
   if (paused || gear.opened || dead) return
   menu(
     '深淵靜止',
@@ -572,6 +578,12 @@ window.addEventListener('keydown', (e) => {
   const k = e.code
   if (['Space', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k) && !gear.opened)
     e.preventDefault()
+  if (config.active) {
+    e.preventDefault()
+    if (k === 'Escape') config.finish()
+    else if (k in keyActions) config.select(keyActions[k])
+    return
+  }
   if (gear.opened) {
     if (['Escape', 'KeyI', 'KeyG'].includes(k)) gear.close()
     return
@@ -674,6 +686,7 @@ stick.onlostpointercapture = () => {
   let sx = 0,
     sy = 0
   b.onpointerdown = (e) => {
+    if (config.active) return
     mouse = false
     b.setPointerCapture(e.pointerId)
     sx = e.clientX
@@ -868,13 +881,13 @@ function hud() {
     const cd = i === 3 ? combat.dashCd : combat.cds[i]
     if (i < 3) {
       const build = gear.builds[i],
-        img = b.querySelector('img')!
+        img = b.querySelector<HTMLElement>('.art')!
       if (build.skill < 0) {
         if (img.hidden) return
         img.hidden = true
         b.title = '尚未指派'
         b.classList.add('empty')
-        img.removeAttribute('src')
+        delete img.dataset.art
         delete b.dataset.cd
         return
       }
@@ -882,9 +895,9 @@ function hud() {
         img.hidden = false
         b.classList.remove('empty')
       }
-      const url = icon(build.skill)
-      if (img.getAttribute('src') !== url) {
-        img.src = url
+      if (img.dataset.art !== String(build.skill)) {
+        img.dataset.art = String(build.skill)
+        img.style.backgroundPosition = position(build.skill)
         b.title = skills[build.skill].name
       }
       img.style.opacity = h.mp < cost(build) ? '.34' : '1'
@@ -971,8 +984,20 @@ function draw(blend: number) {
     glow(c, x, y - 4, 24, color, 0.4)
     c.fillStyle = color
     c.fillRect(x, y - 20 - item.rarity * 6, 1, 20 + item.rarity * 6)
-    const art = arts[artId(item)]
-    if (art.naturalWidth) c.drawImage(art, x - 8, y - 14 + Math.sin(clock * 3), 16, 16)
+    const art = artId(item),
+      size = atlas.naturalWidth / cells
+    if (size)
+      c.drawImage(
+        atlas,
+        (art % cells) * size,
+        Math.floor(art / cells) * size,
+        size,
+        size,
+        x - 10,
+        y - 17 + Math.sin(clock * 3),
+        20,
+        20,
+      )
     if (room.cleared) {
       const lx = Math.min(cameraX + w - 48, Math.max(cameraX + 48, x))
       let ly = Math.max(y - 27, cameraY + 47)
@@ -1059,7 +1084,7 @@ let last = 0,
 function loop(now: number) {
   const ms = now - last
   last = now
-  const blocked = paused || gear.opened || innerWidth < innerHeight
+  const blocked = paused || config.active || gear.opened || innerWidth < innerHeight
   const resized = display.frame(ms, !blocked)
   if (blocked) {
     acc = 0
@@ -1113,7 +1138,7 @@ if (import.meta.env.DEV)
       path,
     },
   })
-Promise.all([actorReady, ready])
+Promise.all([actorReady, ready, atlas.decode()])
   .then(() => {
     show('loading', false)
     hud()

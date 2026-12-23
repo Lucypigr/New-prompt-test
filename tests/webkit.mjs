@@ -14,11 +14,7 @@ try {
   await page.goto(process.env.GAME_URL || 'http://localhost:5185/')
   await page.waitForSelector('#loading', { state: 'hidden' })
   // Wait for this release, including when the Pages edge still has the old index.
-  for (
-    let i = 0;
-    i < 5 && !(await page.locator('meta[name=viewport]').getAttribute('content')).includes('maximum-scale');
-    i++
-  ) {
+  for (let i = 0; i < 5 && !(await page.locator('#configure').count()); i++) {
     await page.waitForTimeout(3000)
     await page.reload()
     await page.waitForSelector('#loading', { state: 'hidden' })
@@ -40,6 +36,14 @@ try {
   assert.deepEqual(await readSize(), original)
   await page.setViewportSize({ width: 844, height: 390 })
   await page.waitForTimeout(200)
+  await page.tap('#configure')
+  await page.locator('.skill').nth(2).tap()
+  await page.tap('[data-empty]')
+  await page.waitForSelector('.skill.empty')
+  await page.tap('#configure')
+  await page.locator('.skill').nth(2).tap()
+  await page.tap('[data-skill="2"]')
+  await page.waitForSelector('.skill[title="雷擊"]')
   await page.tap('#gems')
   const cmd = (id) => page.tap('[data-cmd="' + id + '"]')
   await cmd('socket:0')
