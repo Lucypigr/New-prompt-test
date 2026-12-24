@@ -182,8 +182,10 @@ export function configure(rooms: Room[], index: number, seed: number, ranks: num
           row = Math.floor(i / 2)
         if ((row === 2 && layout !== 3) || (row < 2 && layout === 2 && i === 1) || random() < 0.13) continue
         const x =
-          312 + side * (row === 2 ? 106 : layout === 0 ? 130 : layout === 1 ? 78 + row * 64 : 98 + random() * 54)
-        const y = 194 + (row === 2 ? -33 : (row === 0 ? -1 : 1) * (layout === 0 ? 48 : 62)) + random() * 12 - 6
+          312 +
+          side * (row === 2 ? 106 : layout === 0 ? 130 : layout === 1 ? 78 + row * 64 : 98 + random() * 54)
+        const y =
+          194 + (row === 2 ? -33 : (row === 0 ? -1 : 1) * (layout === 0 ? 48 : 62)) + random() * 12 - 6
         if (props.every((p) => Math.hypot(x - p.x, y - p.y) > 50))
           props.push({ x: Math.round(x), y: Math.round(y), k: Math.floor(random() * 3), r: 11, size: 39 })
       }
@@ -192,7 +194,13 @@ export function configure(rooms: Room[], index: number, seed: number, ranks: num
     return risk
   })
 }
-export function bonusLoot(index: number, ranks: number[], boss: boolean, elite: boolean, random: () => number) {
+export function bonusLoot(
+  index: number,
+  ranks: number[],
+  boss: boolean,
+  elite: boolean,
+  random: () => number,
+) {
   const r = rates(ranks),
     pool = regions[index].gems
   return {
@@ -268,24 +276,47 @@ export const common: Boon[] = [
   { name: '舍身', desc: '生命上限 −12，技能傷害 +25%', mod: { hp: -12, spell: 0.25 } },
   { name: '沉錨', desc: '減傷 +7%，每秒回復 1.2 生命', mod: { armor: 0.07, regen: 1.2 } },
   { name: '分雷', desc: '相容技能連鎖兩次，閃電增傷 12%', mod: { shock: 0.12 }, support: 2 },
-  { name: '燐蝶', desc: '普攻附帶灼燒，異常傷害 +20%', mod: { rot: 0.2 }, rule: 'kindle' },
-  { name: '靈潮', desc: '幽魂上限 +1，召喚與圖騰增傷 25%', mod: { spirit: 0.25 }, rule: 'host', tag: /召喚/ },
+  { name: '燐蝶', desc: '普攻附帶雙倍灼燒，異常傷害 +20%', mod: { rot: 0.2 }, rule: 'kindle' },
+  {
+    name: '靈潮',
+    desc: '幽魂上限 +1，召喚傷害 ×1.45，召喚與圖騰增傷 25%',
+    mod: { spirit: 0.25 },
+    rule: 'host',
+    tag: /召喚/,
+  },
   { name: '裂弓', desc: '投射技能分裂，遠程普攻增傷 15%', mod: { far: 0.15 }, support: 3, tag: /投射/ },
   { name: '回聲刃', desc: '相容技能重複施放，近戰增傷 10%', mod: { close: 0.1 }, support: 5, tag: /近戰/ },
-  { name: '鐵露', desc: '暴擊縮短閃避冷卻 0.12 秒，玩家暴擊率 +6%', mod: { crit: 0.06 }, rule: 'owl' },
+  {
+    name: '鐵露',
+    desc: '本人暴擊減閃避冷卻 0.18 秒，起步間隔至少 0.42 秒，玩家暴擊率 +6%',
+    mod: { crit: 0.06 },
+    rule: 'owl',
+  },
 
-  { name: '暮鐘', origin: 0, desc: '普攻定身非首領，近身增傷 12%', mod: { guard: 0.12 }, rule: 'bell' },
+  {
+    name: '暮鐘',
+    origin: 0,
+    desc: '普攻 ×1.55 並定身非首領，近身增傷 12%',
+    mod: { guard: 0.12 },
+    rule: 'bell',
+  },
   { name: '血櫻', origin: 1, desc: '中毒增傷 20%，玩家暴擊倍率 +25%', mod: { bleed: 0.2, impact: 0.25 } },
-  { name: '鷹隼', origin: 2, desc: '遠程普攻冰緩，投射技能增傷 15%', mod: { shot: 0.15 }, rule: 'frost' },
+  {
+    name: '鷹隼',
+    origin: 2,
+    desc: '遠程普攻 ×1.5 並冰緩，投射技能增傷 15%',
+    mod: { shot: 0.15 },
+    rule: 'frost',
+  },
   {
     name: '星流',
     origin: 3,
-    desc: '射線與引導冰緩，回能 +3/秒',
+    desc: '射線與引導 ×1.4 並冰緩，回能 +3/秒',
     mod: { flow: 3 },
     rule: 'mirror',
     tag: /射線|引導/,
   },
-  { name: '引魂渡', origin: 4, desc: '普攻附詛咒，幽系技能增傷 16%', mod: { hex: 0.16 }, rule: 'ferry' },
+  { name: '引魂渡', origin: 4, desc: '普攻附 4 秒詛咒，幽系技能增傷 16%', mod: { hex: 0.16 }, rule: 'ferry' },
   { name: '熔心', origin: 5, desc: '燃燒增傷 18%，範圍增傷 12%', mod: { ash: 0.18, field: 0.12 } },
   { name: '獵首', desc: '精英與首領增傷 18%，移速 +6%', mod: { elite: 0.18, speed: 0.06 } },
   { name: '孤燈', desc: '靜止施放增傷 26%，每秒回能 +2', mod: { focus: 0.26, flow: 2 } },
@@ -297,10 +328,16 @@ export const common: Boon[] = [
 export const native: Boon[] = [
   { name: '鼠王之血', desc: '普攻帶毒，疊毒上限 200%，毒素增傷 18%', mod: { poison: 0.18 }, rule: 'venom' },
 
-  { name: '攝政之印', desc: '普攻定身非首領，減傷 +5%', mod: { armor: 0.05 }, rule: 'bell' },
-  { name: '冥河銅錢', desc: '普攻附詛咒，對詛咒敵人增傷 15%', mod: { curse: 0.15 }, rule: 'ferry' },
+  { name: '攝政之印', desc: '普攻 ×1.55 並定身非首領，減傷 +5%', mod: { armor: 0.05 }, rule: 'bell' },
+  { name: '冥河銅錢', desc: '普攻附 4 秒詛咒，對詛咒敵人增傷 15%', mod: { curse: 0.15 }, rule: 'ferry' },
   { name: '孢子寄生', desc: '相容技能擊殺時引爆敵人，回復 1 生命/秒', mod: { regen: 1 }, support: 10 },
-  { name: '雷晶', desc: '冰系命中感電，冰冷增傷 20%', mod: { cold: 0.2 }, rule: 'zero', tag: /冰/ },
+  {
+    name: '雷晶',
+    desc: '冰霜技能 ×1.4，冰系命中感電，冰冷增傷 20%',
+    mod: { cold: 0.2 },
+    rule: 'zero',
+    tag: /冰/,
+  },
   { name: '浪返', desc: '相容技能範圍擴展 40%，閃避冷卻縮減 10%', mod: { roll: 0.1 }, support: 4 },
   { name: '禁頁', desc: '相容技能暴擊觸發雷弧，玩家暴擊率 +5%', mod: { crit: 0.05 }, support: 7 },
   { name: '引信', desc: '相容技能首擊埋火雷，火焰增傷 18%', mod: { fire: 0.18 }, support: 34 },

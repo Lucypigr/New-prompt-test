@@ -1,3 +1,4 @@
+import { formation, pressure } from './encounters'
 import { workshop } from './workbench'
 import { Village, towns, stops as stations, nearestStop, canWalk, folkReady } from './village'
 import { autoOf, bloodCost, threshold } from './combat'
@@ -423,6 +424,7 @@ function station(i: number) {
     training = !training
     gear.atCamp = !training
     combat.reset(cx, cy + 20)
+    combat.pressure = 0
     combat.training = training
     if (training)
       for (const [x, y] of [
@@ -701,6 +703,7 @@ function enter(id: number, from: number) {
 }
 function spawnWave() {
   wave++
+  combat.pressure = pressure(depth, hard, region, ranks)
   if (room.id === 8) {
     combat.spawn(6, cx + (hero().x > cx ? -109 : 109), cy, depth)
     if (region >= 0) {
@@ -710,7 +713,7 @@ function spawnWave() {
     if (hard) {
       const boss = combat.enemies[0]
       boss.hp = boss.maxHp *= 1.45
-      combat.spawn(zone().pack[0], cx + 64, cy + 46, depth, true)
+      combat.escort(zone().pack[0], cx + 141, cy + 57, depth, true)
     }
     sound('roar')
     return
@@ -719,52 +722,38 @@ function spawnWave() {
     region < 0
       ? Math.random
       : rng(seed ^ Math.imul(room.id + 1, 1949659) ^ Math.imul(wave, 541239) ^ Number(room.trial || false))
-  const count = room.trial ? 5 + Math.min(depth, 4) : 7 + Math.min(3, depth) + Math.floor(roll() * 3)
-  for (let n = 0; n < count; n++) {
-    let x = 0,
-      y = 0,
-      valid = false
-    for (let i = 0; i < 150; i++) {
-      x = 85 + roll() * 450
-      y = 110 + roll() * 185
-      if (
-        (region >= 0 || !touch || y < cy + 20 || x < cx + 110) &&
-        walk(room, x, y, 10, true) &&
-        nearest(x, y) > 105 &&
-        combat.enemies.every((e) => Math.hypot(x - e.x, y - e.y) > 32)
-      ) {
-        valid = true
-        break
-      }
-    }
-    if (!valid && region >= 0) {
-      // Preserve the trial and hunt elites even with unusually crowded terrain.
-      for (let px = 88; px <= 532 && !valid; px += 34)
-        for (let py = 116; py <= 290; py += 34) {
-          if (
-            walk(room, px, py, 10, true) &&
-            nearest(px, py) > 100 &&
-            combat.enemies.every((e) => Math.hypot(px - e.x, py - e.y) > 32)
-          ) {
-            x = px
-            y = py
-            valid = true
-            break
-          }
-        }
-    }
-    if (!valid) continue
-    const pack = zone().pack
+  const special = risks[room.id] === 1
+  const extra =
+    region >= 0
+      ? 6 +
+        Math.min(
+          5,
+          ranks.reduce((a, b) => a + b, 0),
+        )
+      : [1, 5, 7, 8][Math.min(3, depth - 1)]
+  const count =
+    (room.trial ? 5 + Math.min(depth, 4) : 7 + Math.min(3, depth) + Math.floor(roll() * 3)) +
+    extra +
+    (hard ? 3 : 0) +
+    (special && depth > 1 ? 2 : 0)
+  const positions = formation(count, hero(), (x, y) => walk(room, x, y, 11, true), roll, touch)
+  const pack = zone().pack
+  const back = pack.filter((k) => k === 1 || k === 4)
+  const front = pack.filter((k) => k !== 1 && k !== 4)
+  for (const [n, { x, y, d }] of positions.entries()) {
+    const line = d > 185 ? back : front
     const k =
       region < 0 && risks[room.id] === 1 && n === 2
         ? Math.floor(Math.random() * 6)
-        : pack[(room.group + n + wave * 3) % pack.length]
+        : n % 2 && line.length
+          ? line[(room.group + Math.floor(n / 2) + wave) % line.length]
+          : pack[(room.group + n + wave * 3) % pack.length]
     combat.spawn(
       k,
       x,
       y,
       depth + Number(hard),
-      (hard && n === 1) || (risks[room.id] === 1 && n === 2)
+      (hard && (n === 1 || n === 14)) || (region >= 0 && n === 13 && extra >= 9) || (special && n === 2)
         ? true
         : room.trial
           ? n < 2
@@ -1246,9 +1235,17 @@ function hold(id: string, action: number) {
     )
     return
   }
-  if (action >= 0 && hero().hp <= bloodCost(gear.builds[action]))
-    say('需保留超過 ' + bloodCost(gear.builds[action]) + ' 生命')
-  else if (action >= 0 && hero().mp < cost(bonusBuilds()[action], hero().hp < gear.stats.hp * 0.5))
+  if (
+    action >= 0 &&
+    hero().hp <= bloodCost(bonusBuilds()[action], gear.stats, hero().hp < gear.stats.hp * 0.5)
+  )
+    say(
+      '需保留超過 ' + bloodCost(bonusBuilds()[action], gear.stats, hero().hp < gear.stats.hp * 0.5) + ' 生命',
+    )
+  else if (
+    action >= 0 &&
+    hero().mp < cost(bonusBuilds()[action], hero().hp < gear.stats.hp * 0.5, gear.stats)
+  )
     say('能量不足　·　普攻命中回能')
   held.set(id, action)
   queued = action
@@ -1705,7 +1702,10 @@ function hud() {
         b.title = skills[build.skill].name
       }
       b.classList.toggle('automatic', autoOf(build) !== undefined)
-      img.style.opacity = h.mp < cost(build, h.hp < st.hp * 0.5) ? '.34' : '1'
+      img.style.opacity =
+        h.mp < cost(build, h.hp < st.hp * 0.5, st) || h.hp <= bloodCost(build, st, h.hp < st.hp * 0.5)
+          ? '.34'
+          : '1'
     }
     if (cd > 0) {
       const timer = (Math.ceil(cd * 10) / 10).toFixed(1)

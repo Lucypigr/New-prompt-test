@@ -1,4 +1,4 @@
-import { autoOf, cycle, threshold, bloodCost } from './combat'
+import { contactScale, flowRate, autoOf, cycle, threshold, bloodCost } from './combat'
 import { upgradeGem } from './items'
 import { holy, xpNeed, sourceText } from './dawn'
 import { phials, chargeRule, summary as vialInfo } from './phials'
@@ -84,8 +84,8 @@ const linkNames = (b: Build) =>
           (i, j) => (b.free && j === b.supports.length - 1 ? '內建 ' : '') + supports[i].name,
         ),
       ].join('・')
-const summary = (b: Build) =>
-  b.skill < 0 ? '空格' : linkNames(b) + '  ◇' + cost(b) + (b.source ? ' · 來自' + b.source : '')
+const summary = (b: Build, st: Inventory['stats']) =>
+  b.skill < 0 ? '空格' : linkNames(b) + '  ◇' + cost(b, false, st) + (b.source ? ' · 來自' + b.source : '')
 const token = (n: number) => '<i class="coin" style="background-position:' + (n * 100) / 15 + '% center"></i>'
 const sections = ['升降稀有度', '詞綴與數值', '孔型與連線']
 function chain(it: Item, focus = -1, interactive = false) {
@@ -150,8 +150,8 @@ export function compare(
       const left = apply(b),
         right = apply(a)
       const change =
-        summary(left) !== summary(right)
-          ? '<div>' + hot[i] + ' <s>' + summary(left) + '</s> → ' + summary(right) + '</div>'
+        summary(left, before) !== summary(right, after)
+          ? '<div>' + hot[i] + ' <s>' + summary(left, before) + '</s> → ' + summary(right, after) + '</div>'
           : ''
       const hit = (build: Build, st: typeof before) => +directDamage(build, st).toFixed(2)
       if (a.skill !== b.skill) return change + (a.skill < 0 ? '' : '單擊 ' + hit(right, after))
@@ -163,7 +163,7 @@ export function compare(
         directDamage(v, st) * ailmentRate(element(v)) * ailmentScale(st)
       const stats =
         diff('單擊', hit(left, before), hit(right, after)) +
-        diff('冷卻秒', cooldown(left, before), cooldown(right, after)) +
+        diff('冷卻秒', cycle(left, before), cycle(right, after)) +
         diff('異常／秒', burn(left, before), burn(right, after)) +
         ([6, 8, 17, 25].includes(a.skill)
           ? diff(
@@ -184,7 +184,7 @@ export function compare(
   const unbound = it.sockets
     .map((s, i) =>
       s.gem && isActive(s.gem.gem) && !keys.includes(s.gem.id)
-        ? '<div>可指派 ' + summary(imbue(linked(it, i), set[0])) + '</div>'
+        ? '<div>可指派 ' + summary(imbue(linked(it, i), set[0]), after) + '</div>'
         : '',
     )
     .join('')
@@ -226,7 +226,7 @@ export function compare(
         lost.sockets
           .map((s, i) =>
             s.gem && isActive(s.gem.gem)
-              ? '<div class="loss">卸下 ' + summary(imbue(linked(lost, i), equipped[0])) + '</div>'
+              ? '<div class="loss">卸下 ' + summary(imbue(linked(lost, i), equipped[0]), before) + '</div>'
               : '',
           )
           .join('') +
@@ -844,7 +844,7 @@ export class Gear extends Inventory {
       return `<div data-cmd="help:stat:${k}" class="meter ${k}" style="--fill:${Math.max(0, (100 * current) / a[k])}%">${name} <b>${current} / ${a[k]}</b></div>`
     }
     const totals = `<div class="meters">${meter('hp', '生命')}${meter('mp', '能量')}</div><div class="profile">${img(w.icon)}<div><strong>${w.name}</strong>　${w.style}<br><span class="metrics"><span>傷害 ${w.hit}</span><span>射程 ${w.reach}</span><span>間隔 ${w.seconds} 秒</span><span>回能 ${w.gain}</span></span></div></div>
-      <div class="numbers">${group('防禦與回復', ['defense', 'armor', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['chillWard', 'edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
+      <p>自然回能 ${+flowRate(a).toFixed(2)}／秒　普攻回能 ${w.gain}</p><div class="numbers">${group('防禦與回復', ['defense', 'armor', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['chillWard', 'edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
     const base = calculate(this.level, [])
     const entries = (Object.keys(labels) as Key[])
       .filter((k) => base[k])
@@ -960,11 +960,22 @@ export class Gear extends Inventory {
       linkNames(b) +
       (b.source ? ' · 來自' + b.source : '') +
       (added.length ? ' · 本層 ' + added.join('、') : '') +
-      '<br><span class="gain">單擊 ' +
+      '<br><span class="gain">單擊基準 ' +
       +directDamage(z, st).toFixed(2) +
+      (st.rules?.some((r) => ['horizon', 'plague', 'choir', 'bank'].includes(r))
+        ? ' · 近／遠 ' +
+          [45, 120]
+            .map(
+              (d) =>
+                +(
+                  directDamage(z, st) * contactScale(st, z.skill, d, skills[z.skill].source === '召喚物')
+                ).toFixed(1),
+            )
+            .join('/')
+        : '') +
       ' · 能量 ' +
-      cost(z, low) +
-      (bloodCost(z) ? ' · 生命 ' + bloodCost(z) : '') +
+      cost(z, low, st) +
+      (bloodCost(z, st, low) ? ' · 生命 ' + bloodCost(z, st, low) : '') +
       '　冷卻 ' +
       Number(cd.toFixed(2)) +
       ' 秒</span>'

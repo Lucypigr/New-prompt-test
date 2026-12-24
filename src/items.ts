@@ -740,6 +740,14 @@ export function calculate(
       st.defense += profile(it.slot, baseIndex(it)).defense
   st.chillWard = Math.min(0.75, st.chillWard)
   st.armor = Math.min(0.55, Math.max(0, st.armor + st.defense / (st.defense + 500)))
+  if (st.rules?.includes('anvil')) st.speed *= 0.75
+  if (st.rules?.includes('retort')) {
+    st.regen = 0
+    st.mp = Math.max(1, Math.floor(st.mp * 0.7))
+  }
+  if (st.rules?.includes('riftblade')) st.hp = Math.max(1, Math.floor(st.hp * 0.72))
+  if (st.rules?.includes('choir')) st.hp = Math.max(1, Math.floor(st.hp * 0.75))
+  if (st.rules?.includes('pyre')) st.armor *= 0.45
   st.leech = Math.min(0.035, Math.max(0, st.leech))
   st.minionCrit = Math.min(0.65, Math.max(0, st.minionCrit))
   st.crit = Math.min(0.65, Math.max(0, st.crit))

@@ -1,5 +1,14 @@
 import { sockets } from './dawn'
-import { autoOf, cycle, threshold, bloodCost } from './combat'
+import {
+  contactScale,
+  flowRate,
+  summonCount,
+  summonLimit,
+  autoOf,
+  cycle,
+  threshold,
+  bloodCost,
+} from './combat'
 import { affinities } from './scaling'
 import { byId } from './regalia'
 import {
@@ -144,14 +153,23 @@ export function numbers({ build: b, stats: st, low }: Example) {
     summon = skills[k].source === '召喚物'
   const hit = directDamage(b, st)
   put('單擊基準', hit)
-  put('消耗能量', cost(b, low))
+  const near = contactScale(st, k, 45, summon),
+    far = contactScale(st, k, 120, summon)
+  if (near !== 1 || far !== 1) {
+    put('近距命中（核心）', hit * near)
+    put('遠距命中（核心）', hit * far)
+  }
+  if (summon && st.rules?.includes('choir')) put('雙兵種命中', hit * 2.4)
+  if (k === 30) put('瞬移目標上限', st.rules?.includes('riftblade') ? 5 : 3)
+  if (st.rules?.includes('fuse') && skills[k].tags.includes('陷阱')) put('首次雷爆', hit * 1.4)
+  put('消耗能量', cost(b, low, st))
   put('冷卻 秒', cd)
   if (autoOf(b) !== undefined) put('自動施放', supports[autoOf(b)!].name + ' · 禁手施')
   if (s.includes(40)) put('受傷門檻', threshold(b))
-  if (bloodCost(b)) put('支付生命', bloodCost(b))
+  if (bloodCost(b, st, low)) put('支付生命', bloodCost(b, st, low))
   if (summon) {
-    put('召喚上限', s.includes(72) ? 6 : st.rules?.includes('host') ? 4 : 3)
-    put('每次召喚', s.includes(72) ? 3 : s.includes(15) ? 2 : 1)
+    put('召喚上限', summonLimit(s, st))
+    put('每次召喚', summonCount(s, st))
     put('間隔 秒', attackInterval(k, s, st))
     put('持續 秒', (k === 47 ? 9 : k === 49 ? 6 : k === 6 ? 8 : 7) * t)
   }
@@ -170,7 +188,7 @@ export function numbers({ build: b, stats: st, low }: Example) {
   put('起手 秒', 0.065 / speed)
   put('動作鎖 秒', 0.22 / speed)
   if (st.bonus && Object.keys(st.bonus).length) {
-    put('自然回能 / 秒', st.rules?.includes('furnace') ? 0 : 11 + (st.bonus.flow ?? 0))
+    put('自然回能 / 秒', flowRate(st))
   }
   if (s.includes(5)) put('重複施放', '62% / 0.29秒')
   if (s.includes(7)) put('次級雷弧', '52%')
@@ -420,7 +438,9 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
   const bonus = full.supports.slice(full.supports.length - (full.free ?? 0)).map((i) => supports[i].name)
   const free = full.free ? '內建或樓層 · ' + bonus.join('、') + '。' : ''
   const warning =
-    cost(pair[mode].build, pair[mode].low) > pair[mode].stats.mp ? '能量上限不足，無法施放。' : ''
+    cost(pair[mode].build, pair[mode].low, pair[mode].stats) > pair[mode].stats.mp
+      ? '能量上限不足，無法施放。'
+      : ''
 
   const details = full.supports
     .filter((i) => i !== sid)

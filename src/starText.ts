@@ -1,4 +1,4 @@
-import { traits, type Bonus, type Star } from './stars'
+import { audience, sacrifices, traits, type Bonus, type Star } from './stars'
 import { labels, signed, type Key } from './items'
 
 export function describe(mod: Bonus) {
@@ -13,5 +13,6 @@ export function describe(mod: Bonus) {
     .join('　')
 }
 export function source(s: Star) {
+  if (s.rule) return audience[s.rule] + ' · ' + s.text + ' ／ ' + (sacrifices[s.rule] || describe(s.mod))
   return describe(s.mod) + (s.text ? ' · ' + s.text : '')
 }

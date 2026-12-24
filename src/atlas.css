@@ -254,3 +254,58 @@
   z-index: 2;
   padding-block: 3px;
 }
+#astral .edict {
+  line-height: 1.55;
+  color: #d9e4f3;
+  margin: 6px 0;
+}
+#astral .edict b {
+  color: #9af4d9;
+}
+#astral .edict em {
+  font-style: normal;
+  color: #ffa497;
+}
+#astral .edict section {
+  border-left: 2px solid #b9874b;
+  padding: 4px 9px;
+  background: #101e2e;
+  margin-top: 5px;
+  color: #e9cf9f;
+  font-variant-numeric: tabular-nums;
+}
+#astral #coreNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 9px;
+}
+#astral #coreNav button {
+  padding: 5px;
+  color: #ffdb93;
+  font-size: 0.94em;
+}
+#astral #detail .nodeName {
+  font-size: 1.03em;
+  display: inline-block;
+  margin: 9px 0;
+  max-width: 66%;
+  vertical-align: middle;
+}
+#astral #detail #invest {
+  float: right;
+  width: auto;
+  margin: 5px 0;
+  padding: 0.35em 0.45em;
+  min-height: 34px;
+}
+#astral #detail .edict {
+  clear: both;
+  line-height: 1.4;
+}
+#astral #detail .edict section {
+  font-size: 0.94em;
+}
+#astral .tree .query input {
+  height: 36px;
+}

@@ -1,0 +1,257 @@
+import { chromium } from 'playwright'
+import { mkdirSync, writeFileSync } from 'node:fs'
+const out = process.env.OUT || '/tmp/hordes'
+mkdirSync(out, { recursive: true })
+const viewport = process.env.TALL ? { width: 390, height: 844 } : { width: 844, height: 390 }
+const film = process.env.FILM
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
+  args: ['--no-sandbox'],
+})
+const p = await browser.newPage({
+  viewport,
+  hasTouch: true,
+  isMobile: true,
+  ...(film ? { recordVideo: { dir: out, size: viewport } } : {}),
+})
+p.on('pageerror', (e) => console.error(e.message))
+await p.routeWebSocket('**/*', () => {})
+// Test-only access to the actual Vite game loop. No shipped debug shortcuts.
+await p.route('**/src/main.ts*', async (route) => {
+  const response = await route.fetch()
+  await route.fulfill({
+    response,
+    body:
+      (await response.text()) +
+      '\nwindow.lab={startRun(d,r,b,id){depth=d;region=r;hard=b;start();if(id)enter(id,-1)},update,draw,hud,drive(i,roll){held.set(555,i);dash=roll},get count(){return kills}}',
+  })
+})
+await p.addInitScript(() => {
+  localStorage.clear()
+  const raf = window.requestAnimationFrame.bind(window)
+  window.requestAnimationFrame = (f) => (f.name === 'loop' ? 0 : raf(f))
+})
+async function load() {
+  await p.goto(process.env.GAME_URL || 'http://127.0.0.1:5185')
+  await p.waitForSelector('#loading', { state: 'hidden', timeout: 10000 })
+  await p.waitForFunction(() => window.lab && window.game)
+}
+async function run([depth, hard, region, room], visual = false) {
+  await load()
+  await p.evaluate(
+    async ([depth, hard, region, room, stress, built, legacy]) => {
+      const { gear: g, combat: c } = game
+      let h
+      let seed = 7619
+      Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+      g.level = depth === 1 ? (room === 8 ? 6 : 1) : depth * 8
+      g.depth = depth
+      g.belt.forEach((b) => (b.charges = 10))
+      if (region >= 0) g.ledger.siege = { wins: 12, ranks: [0, 3, 0, 2] }
+      if (stress) {
+        window.stressSkills = [
+          { skill: 6, supports: [15, 72] },
+          { skill: 16, supports: [70, 0, 1, 9] },
+          { skill: 2, supports: [42, 2], id: 'storm' },
+        ]
+      }
+      const m = (window.m = {
+        depth,
+        hard,
+        region,
+        room,
+        level: g.level,
+        spawn: 0,
+        elite: 0,
+        kills: 0,
+        taken: 0,
+        charge: 0,
+        drops: 0,
+        sec: 0,
+        first: 0,
+      })
+      if (g.level > 1) {
+        const { generate } = await import('/src/items.ts')
+        for (let j = 3; j < 7; j++)
+          g.equipped[j] = generate(depth, 1, j, g.builds, { level: g.level, rarity: 2 })
+        for (const it of g.equipped.slice(0, 3))
+          for (const o of it.sockets) if (o.gem) o.gem.level = Math.min(20, Math.ceil(g.level * 0.53))
+        g.refresh()
+        seed = 7619
+      }
+      m.blue = 0
+      m.xp = 0
+      const gain = g.gain.bind(g)
+      g.gain = (v) => {
+        m.xp += v
+        gain(v)
+      }
+      const spawn = c.spawn.bind(c),
+        hurt = c.hurt.bind(c),
+        charge = g.chargeKill.bind(g)
+      c.spawn = (...a) => {
+        if (!legacy && Math.hypot(h.x - a[1], h.y - a[2]) < 100) throw Error('unsafe spawn')
+        spawn(...a)
+        m.spawn++
+        if (a[4]) m.elite++
+      }
+      c.hurt = (...a) => {
+        let hp = h.hp
+        hurt(...a)
+        m.taken += Math.max(0, hp - h.hp)
+      }
+      g.chargeKill = (...a) => {
+        const r = charge(...a)
+        m.charge += r[0]
+        m.blue += r[1]
+        return r
+      }
+      lab.startRun(depth, region, hard, room)
+      if (stress) {
+        g.builds = stressSkills
+        g.circuits = [stressSkills[2]]
+        m.peakShots = 0
+        m.peakGhosts = 0
+        m.casts = 0
+      }
+      if (built) {
+        const { route, valid } = await import('/src/stars.ts')
+        if (!g.adopt(5)) throw Error('adoption failed')
+        const path = []
+        for (const id of ['brand-c-1', 'brand-5-2', 'brand-4-2', 'brand-0-5', 'brand-2-2']) {
+          const more = route(5, path, id, g.level)
+          if (more && valid(5, [...path, ...more], g.level)) path.push(...more)
+        }
+        if (!g.allocate(path)) throw Error('invalid core setup')
+        m.path = path
+      }
+      h = c.hero
+      m.seed = game.seed
+      let frame = 0
+      window.play = () => {
+        const t = frame++ / 60
+        if (h.hp <= 0 || game.room.cleared || game.paused || t >= 120) return false
+        const target = c.enemies
+          .filter((e) => e.hp > 0)
+          .sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0]
+        const ax = target ? target.x - h.x : 0,
+          ay = target ? target.y - h.y : 0
+        const far = Math.hypot(ax, ay) > 72
+        const steer = t % 4 > 3.15
+        const key = (code, on) => window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code }))
+        if (frame % 6 === 1) {
+          key('KeyD', steer ? t % 8 < 4 : far && ax > 15)
+          key('KeyA', steer ? t % 8 >= 4 : far && ax < -15)
+          key('KeyW', steer ? h.y > 194 : far && ay < -15)
+          key('KeyS', steer ? h.y <= 194 : far && ay > 15)
+        }
+        if (frame % 30 === 0) {
+          if (h.hp < g.stats.hp * 0.75) c.drink(g.belt[0], g.stats)
+          if (h.mp < 35) c.drink(g.belt[1], g.stats)
+        }
+        const skill = (stress ? [0, 1] : [2, 1, 0]).find((i) => c.cds[i] <= 0 && h.mp >= 24)
+        lab.drive(
+          target ? (skill ?? -1) : -2,
+          !!target && target.mode === 'wind' && c.dashCd <= 0 && Math.hypot(ax, ay) < 55,
+        )
+        lab.update(1 / 60)
+        if (stress) {
+          m.peakGhosts = Math.max(m.peakGhosts, c.ghosts.length)
+          m.peakShots = Math.max(m.peakShots, c.shots.length)
+          m.casts = Math.max(m.casts, c.meters.get('storm')?.casts || 0)
+        }
+        m.kills = lab.count
+        if (m.kills && !m.first) m.first = +t.toFixed(2)
+        m.sec = +t.toFixed(2)
+        m.drops = game.room.items.length
+        return true
+      }
+    },
+    [depth, hard, region, room, !!process.env.STRESS, !!process.env.BUILT, !!process.env.LEGACY],
+  )
+  let measured = {}
+  if (process.env.SHOTS) {
+    for (const n of [67, 100, 160, 235, 320]) {
+      await p.evaluate((n) => {
+        while (m.sec * 60 < n && play()) {}
+        lab.draw(0)
+        lab.hud()
+      }, n)
+      await p.screenshot({ path: out + '/wave' + n + '.png' })
+    }
+  }
+  if (visual) {
+    const perf = await p.evaluate(async (film) => {
+      const times = []
+      let last = performance.now(),
+        frame = 0
+      while (frame < (film ? 1800 : 420)) {
+        await new Promise(requestAnimationFrame)
+        const t = performance.now()
+        if (frame > 60) times.push(t - last)
+        last = t
+        let active = play()
+        if (!active) break
+        lab.draw(0)
+        if (!(frame % 3)) lab.hud()
+        frame++
+      }
+      return {
+        frames: frame,
+        fps: +((1000 * times.length) / times.reduce((a, b) => a + b, 0)).toFixed(1),
+        p95: +times.sort((a, b) => a - b)[Math.floor(times.length * 0.95)]?.toFixed(1),
+      }
+    }, !!film)
+    console.log('render', perf)
+    await p.screenshot({ path: out + '/render.png' })
+    measured = perf
+  } else
+    await p.evaluate(() => {
+      while (play()) {}
+    })
+  const row = await p.evaluate(() => ({
+    ...m,
+    taken: Math.round(m.taken),
+    kpm: Math.round((60 * m.kills) / m.sec),
+    clear: game.room.cleared,
+    alive: game.combat.hero.hp > 0,
+  }))
+  Object.assign(row, measured)
+  console.log(JSON.stringify(row))
+  return row
+}
+try {
+  const rows = []
+  if (process.env.VISUAL || film || process.env.SHOTS)
+    rows.push(await run([4, true, -1, process.env.KING ? 8 : 1], !process.env.SHOTS))
+  else if (process.env.PERF)
+    for (const [d, b, r] of [
+      [1, false, -1],
+      [2, false, -1],
+      [3, false, -1],
+      [4, false, -1],
+      [4, true, -1],
+      [3, false, 7],
+    ])
+      for (const room of [0, 8]) rows.push(await run([d, b, r, room], true))
+  else
+    for (const [d, b, r] of process.env.BUILT
+      ? [
+          [4, true, -1],
+          [3, false, 7],
+        ]
+      : [
+          [1, false, -1],
+          [2, false, -1],
+          [3, false, -1],
+          [4, false, -1],
+          [4, true, -1],
+          [3, false, 7],
+        ])
+      for (const room of process.env.ORDINARY ? [0] : process.env.BUILT ? [1, 8] : [0, 1, 8])
+        rows.push(await run([d, b, r, room]))
+  writeFileSync(out + '/stats.json', JSON.stringify(rows, null, 2) + '\n')
+} finally {
+  await p.context().close()
+  await browser.close()
+}

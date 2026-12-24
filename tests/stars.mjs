@@ -23,7 +23,9 @@ const {
   directDamage,
   skills,
   compatible,
-} = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
+} = await import(
+  'data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64')
+)
 class Store extends Map {
   getItem(k) {
     return this.get(k) ?? null
@@ -66,7 +68,7 @@ assert.ok(after[1] > 0)
 assert.deepEqual(new Inventory(db).path, path)
 assert.ok(g.allocate([]))
 assert.deepEqual(play(g.stats, -1), before)
-assert.equal(stars.size, 186)
+assert.equal(stars.size, 198)
 const keys = new Set()
 for (const [i, o] of origins.entries()) {
   const game = new Inventory(new Store(), 1, i)
@@ -75,7 +77,9 @@ for (const [i, o] of origins.entries()) {
   assert.ok(
     game.builds.every(
       (b, j) =>
-        b.skill === o.gems[j][0] && b.supports.length === 2 && b.supports.every((n) => compatible(b.skill, n)),
+        b.skill === o.gems[j][0] &&
+        b.supports.length === 2 &&
+        b.supports.every((n) => compatible(b.skill, n)),
     ),
   )
   assert.equal(game.remaining, 2)
@@ -101,7 +105,7 @@ for (const [i, o] of origins.entries()) {
     if (s.rule) assert.ok(b.rules.includes(s.rule))
     for (const k of s.links) assert.ok(stars.get(k).links.includes(s.id))
   }
-  assert.equal(count, 151)
+  assert.equal(count, 158)
   const both = [...route(i, [], o.id + '-4-2', 7), ...route(i, [], o.id + '-5-2', 7)]
   assert.ok(valid(i, both, 7) && !valid(i, both, 6))
   console.log(o.name, game.stats.weapon, 'reachable', count, 'max budget', points(70))
@@ -136,7 +140,7 @@ veil.c.starTime = 0.5
 veil.c.dashCd = 0.5
 veil.hit()
 assert.equal(veil.c.dealt, 19.5)
-assert.equal(veil.c.dashCd, 0.38)
+assert.equal(veil.c.dashCd, 0.32)
 const venom = probe(['venom', 'kindle'])
 venom.hit({ e: 9, basic: 'sword' })
 assert.equal(venom.e.tox, 3)
@@ -155,25 +159,25 @@ const cast = { k: 7, e: 7, used: new Set() },
 tide.hit(cast)
 tide.hit(cast)
 assert.equal(tide.e.slow, 1.2)
-assert.equal(tide.c.hero.mp, prev + 5)
+assert.equal(tide.c.hero.mp, prev + 8)
 const brand = probe(['ember', 'reverse'])
 brand.c.castTime = 0.5
 brand.hit()
 const once = { used: new Set() }
 brand.hit(once)
 brand.hit(once)
-assert.equal(brand.c.hero.hp, 62)
+assert.equal(brand.c.hero.hp, 65)
 once.basic = 'sword'
 brand.hit(once)
 brand.hit(once)
-assert.equal(brand.c.hero.hp, 67)
+assert.equal(brand.c.hero.hp, 73)
 const ferry = probe(['ferry', 'bond', 'host'])
 ferry.hit({ basic: 'sword' })
-assert.equal(ferry.e.curse, 2)
+assert.equal(ferry.e.curse, 4)
 for (let i = 0; i < 5; i++) ferry.c.cast(0, { k: 6, e: 6, d: 10, s: [], r: 1 })
 assert.equal(ferry.c.ghosts.length, 4)
 ferry.c.hurt(20, 0)
-assert.ok(Math.abs(ferry.c.hero.hp - 45.6) < 0.001)
+assert.ok(Math.abs(ferry.c.hero.hp - 47.2) < 0.001)
 for (const [k, init] of Object.entries({
   rush: ({ c }) => (c.starTime = 0.5),
   guard: () => {},
@@ -233,17 +237,25 @@ const compareBuild = (path) => {
   c.training = true
   c.spawn(0, 20, 0, 20)
   c.hero.mp = 0
-  for (let i = 0; i < 120; i++) c.update(1 / 60, { x: 0, y: 0, action: -1, aim: 0, dash: false }, st, g.builds)
+  for (let i = 0; i < 120; i++)
+    c.update(1 / 60, { x: 0, y: 0, action: -1, aim: 0, dash: false }, st, g.builds)
   c.training = false
   c.inv = 0
   c.starTime = 0.75
   c.hero.hp = 100
   c.hurt(20, 0)
-  return { path, basicDamage: c.dealt, energy: c.hero.mp, postDashLoss: 100 - c.hero.hp, root: c.enemies[0].root }
+  return {
+    path,
+    basicDamage: c.dealt,
+    energy: c.hero.mp,
+    postDashLoss: 100 - c.hero.hp,
+    root: c.enemies[0].root,
+  }
 }
-const comparison = [[], ...['bell-4-2', 'bell-5-2', 'veil-0-3', 'bell-0-5'].map((id) => route(0, [], id, 15))].map(
-  compareBuild,
-)
+const comparison = [
+  [],
+  ...['bell-4-2', 'bell-5-2', 'veil-0-3', 'bell-0-5'].map((id) => route(0, [], id, 15)),
+].map(compareBuild)
 console.log(JSON.stringify(comparison))
 assert.ok(comparison[1].postDashLoss < comparison[0].postDashLoss * 0.51 && comparison[2].root > 0)
 assert.ok(comparison[3].path.some((s) => s.startsWith('veil')))

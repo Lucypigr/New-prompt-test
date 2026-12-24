@@ -1,9 +1,11 @@
+import { sigil } from './sigils'
+import { corePreview } from './corePreview'
 import { combine } from './rifts'
 import { Inventory, outfit } from './inventory'
 import { origins, stars, effects, route, valid, type Star } from './stars'
 import { describe, source } from './starText'
 import { calculate, artId } from './items'
-import { skills, supports, directDamage } from './combat'
+import { flowRate, skills, supports, directDamage } from './combat'
 import { stoneArt, activeIds } from './codex'
 import { img, packed } from './art'
 import { attackInfo } from './weapons'
@@ -83,9 +85,9 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
    .join('')}${kit[0]!.name}</div>
  <small>${w.style} · 命中回能 ${w.gain}<br>${kit[1]!.name} · ${kit[2]!.name}</small>
  ${o.gems.map(([k, ...a]) => `<div class="weave">${img(stoneArt(activeIds[k]))}${skills[k].name}<small>${a.map((n) => supports[n].name).join(' · ')}</small></div>`).join('')}
- <h3>專精 · Lv.3 起</h3>${[4, 5]
-   .map((n) => {
-     const s = stars.get(o.id + '-' + n + '-2')!
+ <h3>核心方向 · 五路可兼修</h3>${[...stars.values()]
+   .filter((s) => s.owner === selected && s.rule)
+   .map((s) => {
      return '<p>' + s.name + '　' + source(s) + '</p>'
    })
    .join('')}
@@ -159,7 +161,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
     $('tree').className = 'lit'
     main.className = 'tree'
     main.innerHTML =
-      '<div class="sky"><canvas></canvas><nav><button id="homeStar">起點</button><button id="allStars">全圖</button><button id="plusStar">＋</button><button id="minusStar">－</button></nav></div><aside><div class="query"><input id="findStar" placeholder="搜尋天賦或效果"><button id="nextStar">下一個</button></div><div id="detail"></div><button id="resetStars">免費重置</button><div class="legend"><span style="color:#ffce82">◆ 已點</span>　<span style="color:#77ffff">◉ 可點</span>　◇ 關鍵<br>拖曳移動 · 雙指縮放 · 點選預覽路徑<br>起始 2 點，每升級 +1，逢五級再 +1，最多 72 點。外圈專精於 3、5、7 級解鎖，兩支可兼修。<div id="acquired"></div></div></aside>'
+      '<div class="sky"><canvas></canvas><nav><button id="homeStar">起點</button><button id="allStars">全圖</button><button id="plusStar">＋</button><button id="minusStar">－</button></nav></div><aside><div class="query"><input id="findStar" placeholder="搜尋核心或效果"><button id="nextStar">下一個</button></div><div id="detail"></div><div id="coreNav"></div><button id="resetStars">免費重置</button><div class="legend"><span style="color:#ffce82">◆ 已點</span>　<span style="color:#77ffff">◉ 可點</span>　✦ 核心<br>拖曳移動 · 雙指縮放 · 點選預覽路徑<br>起始 2 點，每升級 +1，逢五級再 +1，最多 72 點。外圈專精於 3、5、7 級解鎖，兩支可兼修。<div id="acquired"></div></div></aside>'
     const c = el.querySelector('canvas')!,
       ctx = c.getContext('2d')!,
       search = $('findStar') as HTMLInputElement
@@ -208,7 +210,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
           const b = stars.get(k)!,
             on = lit.has(k) && lit.has(s.id),
             next = trail.has(k) && trail.has(s.id)
-          ctx.strokeStyle = on ? '#ffe3a1' : next ? '#53ece5' : '#435069'
+          ctx.strokeStyle = on ? '#ffe3a1' : next ? '#53ece5' : b.rule || s.rule ? '#a67b49' : '#435069'
           ctx.lineWidth = on ? 3 : next ? 2 : 1.4
           ctx.beginPath()
           ctx.moveTo(X(s), Y(s))
@@ -218,7 +220,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
       for (const s of all) {
         const x = X(s),
           y = Y(s),
-          r = Math.max(3, Math.round((s.rule ? 22 : s.large ? 18 : 13) * Math.min(z, 1.4)))
+          r = Math.max(3, Math.round((s.rule ? 26 : s.large ? 18 : 13) * Math.min(z, 1.4)))
         if (x < -60 || x > w + 60 || y < -60 || y > h + 60) continue
         const color = origins[s.owner].color,
           on = lit.has(s.id),
@@ -232,7 +234,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
         ctx.translate(x, y)
         const ring = (radius: number, stroke: string, fill: string) => {
           ctx.beginPath()
-          const n = s.rule ? 4 : s.large ? 8 : 12
+          const n = s.rule ? 8 : s.large ? 8 : 12
           for (let i = 0; i < n; i++)
             ctx.lineTo(
               Math.round(radius * Math.sin((2 * Math.PI * i) / n)),
@@ -256,7 +258,22 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
           on ? '#824219' : near ? '#10465c' : '#101729',
         )
         ctx.shadowBlur = 0
-        if (r >= 9) {
+        if (s.rule && r >= 5) {
+          ctx.lineWidth = 1
+          ring(r - 2, on ? '#ffe29d' : '#a68051', '#111024')
+          ring(r * 0.81, color, '#091221')
+          ctx.imageSmoothingEnabled = false
+          const u = Math.round(r * 0.68)
+          ctx.drawImage(sigil(s.rule, color), -u, -u, u * 2, u * 2)
+          ctx.fillStyle = '#ffe3aa'
+          for (const [a, b] of [
+            [-r, 0],
+            [r, 0],
+            [0, -r],
+            [0, r],
+          ])
+            ctx.fillRect(a - 2, b - 2, 4, 4)
+        } else if (r >= 9) {
           const key = Object.keys(s.mod)[0]
           const motif = /hp|regen|leech/.test(key)
             ? 0
@@ -335,6 +352,22 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
                   : steps.length > g.remaining
                     ? '需要 ' + steps.length + ' 點'
                     : '投入 ' + steps.length + ' 點'
+      $('coreNav').innerHTML = all
+        .filter((n) => n.owner === g.origin && n.rule)
+        .map(
+          (n) =>
+            '<button data-star="' +
+            n.id +
+            '" class="' +
+            (pick === n ? 'lit' : '') +
+            '">' +
+            n.name +
+            '</button>',
+        )
+        .join('')
+      $('coreNav')
+        .querySelectorAll('button')
+        .forEach((b) => (b.onclick = () => center(stars.get(b.dataset.star!)!)))
       title.textContent = root.name + ' · ' + g.remaining + ' 點'
       $('acquired').innerHTML =
         '<h3>已啟用 · ' +
@@ -359,13 +392,9 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
         preview('生命', old.hp, st.hp) +
         preview('能量', old.mp, st.mp) +
         preview('命中回能', attackInfo(old).gain, attackInfo(st).gain) +
-        preview(
-          '自然回能',
-          old.rules?.includes('furnace') ? 0 : 11 + (old.bonus?.flow ?? 0),
-          st.rules?.includes('furnace') ? 0 : 11 + (st.bonus?.flow ?? 0),
-        )
+        preview('自然回能', flowRate(old), flowRate(st))
       $('detail').innerHTML =
-        `<h3>${pick.name} · ${pick.private ? '專精' : pick.rule ? '關鍵' : pick.large ? '要點' : '星點'}${owned ? ' ◆' : ''}</h3>${source(pick)}<button id="invest" ${ok ? '' : 'disabled'}>${reason}</button><small>${summary}</small><p>${steps.map((k) => stars.get(k)!.name).join(' › ') || '永久天賦 · 回村可免費洗點'}</p>`
+        `<h3 class="nodeName">${pick.name} · ${pick.rule ? (pick.private ? '專屬核心' : '跨職核心') : pick.private ? '專精' : pick.large ? '要點' : '星點'}${owned ? ' ◆' : ''}</h3>${pick.rule ? '' : source(pick)}<button id="invest" ${ok ? '' : 'disabled'}>${reason}</button>${pick.rule ? corePreview(pick, old, st, [...g.builds, ...g.circuits]) : '<small>' + summary + '</small>'}<p>${steps.map((k) => stars.get(k)!.name).join(' › ') || '永久天賦 · 回村可免費洗點'}</p>`
       $('invest').onclick = () => {
         if (ok && g.allocate(next)) refresh()
         else title.textContent = '存檔失敗'
@@ -459,7 +488,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
         const p = at(e),
           distance = (s: Star) => Math.hypot(w / 2 + (s.x - ox) * z - p.x, h / 2 + (s.y - oy) * z - p.y)
         const nearest = all.slice().sort((a, b) => distance(a) - distance(b))[0]
-        if (distance(nearest) < Math.max(21, 22 * z)) {
+        if (distance(nearest) < Math.max(21, (nearest.rule ? 28 : 22) * z)) {
           el.querySelector('aside')!.scrollTop = 0
           pick = nearest
           if (z < 0.74) center(pick)

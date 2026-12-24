@@ -161,9 +161,14 @@ export type Weapon = keyof typeof weapons
 export const facing = (angle: number) =>
   Math.round((Math.atan2(Math.sin(angle), Math.abs(Math.cos(angle))) * 4) / Math.PI)
 export const ranged = (k: Weapon) => k === 'staff' || k === 'bow' || k === 'wand' || k === 'crossbow'
+export function attackScale(st: { rules?: string[]; armor?: number }) {
+  return st.rules?.includes('anvil') ? 1 + 2.5 * (st.armor ?? 0) : 1
+}
 export function basicDamage(
   kind: Weapon,
   st: {
+    rules?: string[]
+    armor?: number
     edge?: number
     strike?: number
     damage: number
@@ -173,6 +178,10 @@ export function basicDamage(
   },
 ) {
   return (
+    attackScale(st) *
+    (st.rules?.includes('bell') ? 1.55 : 1) *
+    (st.rules?.includes('frost') && ranged(kind) ? 1.5 : 1) *
+    (st.rules?.includes('legion') ? 0.45 : 1) *
     (weapons[kind].power + (st.edge ?? 0)) *
     st.damage *
     (1 + (st.strike ?? 0)) *
@@ -203,6 +212,6 @@ export function attackInfo(st: {
     reach: Math.round(w.range * (kind === 'sword' ? st.area : 1)),
     hit: +basicDamage(kind, st).toFixed(1),
     seconds: +(w.interval / (st.haste * (1 + (st.attackSpeed ?? 0)))).toFixed(2),
-    gain: w.energy + (st.bonus?.gain ?? 0) + (st.gift === 1 ? 5 : 0),
+    gain: Math.max(0, w.energy + (st.bonus?.gain ?? 0) + (st.gift === 1 ? 5 : 0)),
   }
 }
