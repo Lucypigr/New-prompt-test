@@ -1,3 +1,4 @@
+import { quality, dressRoom, loadFloors, shadeBase, floorDetail } from './radiance'
 import { floorArt, weather } from './riftArt'
 import { regions } from './rifts'
 import { realm, type Site } from './realms'
@@ -90,7 +91,8 @@ export function dungeon(seed: number) {
       const x = (i % 2 ? 1 : -1) * (88 + random() * 67) + cx,
         y = cy + (i < 2 ? -1 : 1) * (49 + random() * 25)
       const k = [1, 2, 3, 0, 11][Math.floor(random() * 5)]
-      if (id !== 8 && random() < 0.78) room.props.push({ x, y, k, size: k === 0 ? 67 : k === 2 ? 38 : 49, r: 11 })
+      if (id !== 8 && random() < 0.78)
+        room.props.push({ x, y, k, size: k === 0 ? 67 : k === 2 ? 38 : 49, r: 11 })
       room.props.push({
         x: Math.round(97 + random() * 430),
         y: i < 2 ? 113 : 305,
@@ -141,13 +143,16 @@ const buffer = (w: number, h: number) => {
   b.height = h
   return b
 }
-export const ready = Promise.all([bossImg.decode(), roomImg.decode(), props.decode()])
+export const ready = Promise.all([loadFloors(), bossImg.decode(), roomImg.decode(), props.decode()])
 // Keep only the current room's static art, at the current render scale. Lights remain animated.
 let floor: HTMLCanvasElement | undefined
+// Reuse the filtered masonry across rooms. Props, occlusion and exit state stay room-local.
+let stone: HTMLCanvasElement | undefined
+let stoneHue = -1
 let cachedRoom: Room | undefined,
   cachedDepth = -1
 function underlay(c: CanvasRenderingContext2D, room: Room, depth: number, camp: boolean) {
-  const key = camp ? 0 : depth
+  const key = (camp ? 0 : depth) * 2 + Number(!!quality)
   const scale = c.getTransform().a
   const width = Math.min(roomImg.naturalWidth, Math.round(W * scale))
   if (!floor || cachedRoom !== room || cachedDepth !== key || floor.width !== width) {
@@ -155,18 +160,41 @@ function underlay(c: CanvasRenderingContext2D, room: Room, depth: number, camp: 
     const g = floor.getContext('2d', { alpha: false })!
     g.save()
     const hue = camp || room.id === 8 ? 0 : [0, -58, 162, 52][(depth - 1) % 4]
-    if (hue) g.filter = 'hue-rotate(' + hue + 'deg) saturate(.79)'
-    g.drawImage(room.id === 8 ? bossImg : roomImg, 0, 0, floor.width, floor.height)
+    const reuse = quality && room.region === undefined && room.id !== 8 && !camp
+    if (reuse) {
+      if (!stone || stone.width !== floor.width || stoneHue !== hue) {
+        if (!stone || stone.width !== floor.width) stone = buffer(floor.width, floor.height)
+        const base = stone.getContext('2d', { alpha: false })!
+        base.save()
+        if (hue) base.filter = 'hue-rotate(' + hue + 'deg) saturate(.79)'
+        base.drawImage(roomImg, 0, 0, stone.width, stone.height)
+        base.restore()
+        base.save()
+        base.scale(stone.width / W, stone.height / H)
+        base.imageSmoothingEnabled = false
+        floorDetail(base, room)
+        base.restore()
+        stoneHue = hue
+      }
+      g.drawImage(stone, 0, 0)
+    } else {
+      if (!quality || camp) stone = undefined
+      if (hue) g.filter = 'hue-rotate(' + hue + 'deg) saturate(.79)'
+      g.drawImage(room.id === 8 ? bossImg : roomImg, 0, 0, floor.width, floor.height)
+    }
     g.restore()
     g.save()
     g.scale(floor.width / W, floor.height / H)
     g.imageSmoothingEnabled = false
     if (room.region !== undefined) floorArt(g, room)
     else {
+      if (!reuse) floorDetail(g, room)
+      shadeBase(g, room, depth)
       decorate(g, camp ? -1 : room.id, depth)
       g.imageSmoothingEnabled = true
       for (const p of room.props) prop(g, p.k, p.x, p.y, p.size)
     }
+    dressRoom(g, room, depth)
     g.restore()
     cachedRoom = room
     cachedDepth = key
@@ -185,7 +213,14 @@ function underlay(c: CanvasRenderingContext2D, room: Room, depth: number, camp: 
   }
 }
 const glows = new Map<string, HTMLCanvasElement>()
-export function glow(c: CanvasRenderingContext2D, x: number, y: number, r: number, col: string, alpha: number) {
+export function glow(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  col: string,
+  alpha: number,
+) {
   let b = glows.get(col)
   if (!b) {
     b = buffer(128, 128)
@@ -227,7 +262,14 @@ export function prop(c: CanvasRenderingContext2D, k: number, x: number, y: numbe
     Math.round(size),
   )
 }
-export function label(c: CanvasRenderingContext2D, text: string, x: number, y: number, color: string, size = 10) {
+export function label(
+  c: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  color: string,
+  size = 10,
+) {
   c.save()
   c.font = 'bold ' + size + 'px serif'
   c.textAlign = 'center'

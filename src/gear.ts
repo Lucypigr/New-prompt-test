@@ -62,6 +62,10 @@ const esc = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const btn = (cmd: string, txt: string, on = false, disabled = false, extra = '') =>
   `<button data-cmd="${cmd}" class="${on ? 'glit' : ''}" ${disabled ? 'disabled' : ''} ${extra}>${txt}</button>`
+const radiance = (it?: Item | null) =>
+  it && ((it.gem !== undefined && it.gem >= 500 && it.gem <= 523) || it.rarity >= 2 || it.relic)
+    ? 'data-shine'
+    : ''
 const tone = (it: Item) => (it.relic ? '#72e8d4' : colors[it.rarity])
 function desc(it: Item) {
   const n = it.gem!
@@ -805,7 +809,7 @@ export class Gear extends Inventory {
                   : ''),
             !!it && this.tab !== 'character' && this.selected === it,
             !it,
-            `data-slot="${i}" title="${it ? esc(it.name) : name + ' · 空'}" style="--tone:${it ? tone(it) : '#768692'}"`,
+            `${radiance(it)} data-slot="${i}" title="${it ? esc(it.name) : name + ' · 空'}" style="--tone:${it ? tone(it) : '#768692'}"`,
           )
         })
         .join('') +
@@ -1033,7 +1037,7 @@ export class Gear extends Inventory {
           img(packed(artId(it))) + (it.locked ? '<b>◆</b>' : '') + (it.slot >= 0 ? chain(it) : ''),
           it === this.selected,
           false,
-          `data-tile="${i}" data-slot-kind="${it.slot}" data-width="${w}" aria-label="${esc(it.name).replaceAll('"', '&quot;')}" style="${style}" ${shown ? '' : 'data-dim'}`,
+          `${radiance(it)} data-tile="${i}" data-slot-kind="${it.slot}" data-width="${w}" aria-label="${esc(it.name).replaceAll('"', '&quot;')}" style="${style}" ${shown ? '' : 'data-dim'}`,
         )
       })
       .join('')

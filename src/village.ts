@@ -1,3 +1,4 @@
+import { quality, dressTown, loadLight } from './radiance'
 import forest from './town1.json'
 import kiln from './town2.json'
 import stars from './town3.json'
@@ -107,18 +108,34 @@ export class Village {
           '等星儀上的兩道金環重疊，再許願。',
         ][this.index]
   }
+  private mapImage?: HTMLImageElement
   async prepare(i: number) {
-    const img = await landscape(i)
+    const [img, illumination] = await Promise.all([landscape(i), loadLight('town' + i)])
+    this.mapImage = illumination
     if (i !== this.index) cache.delete(this.index)
     this.index = i
     this.atlas = img
     maps[i].posts.forEach(([x, y], j) => Object.assign(stops[j], { x, y }))
     stops[5].name = towns[i].goods
+    this.bake()
+  }
+  private lit = false
+  private bake() {
+    if (!this.atlas) return
+    const i = this.index,
+      img = this.atlas
+    this.lit = !!quality
     const [l, t, right, bottom] = this.bounds
     const w = (this.ground.width = right - l),
       h = (this.ground.height = bottom - t)
     const c = this.ground.getContext('2d')!
     c.drawImage(img, 0, 0, w, h, 0, 0, w, h)
+    if (this.lit && this.mapImage) {
+      for (const [x, y, a, b, w, h, u, v] of maps[i].sprites)
+        c.drawImage(img, u, v, w, h, x + a - l, y + b - t, w, h)
+      dressTown(c, maps[i], this.mapImage)
+      return
+    }
     for (const [x, y, a, b, w, h, u, v] of maps[i].sprites) {
       c.fillStyle = '#04081780'
       c.beginPath()
@@ -140,6 +157,7 @@ export class Village {
     w: number,
     h: number,
   ) {
+    if (this.lit !== !!quality) this.bake()
     const visible = (u: number, v: number) =>
       u > left - 52 && u < left + w + 52 && v > top - 52 && v < top + h + 52
     const i = this.index,

@@ -786,6 +786,18 @@ export class Combat {
   private comboTime = 0
   dashCd = 0
   shake = 0
+  get auraCount() {
+    return this.stats?.auras?.length ?? 0
+  }
+  get effects() {
+    return this.fx
+  }
+  get litFields() {
+    return this.fields
+  }
+  get frozen() {
+    return this.freeze > 0
+  }
   private fx: Effects
   private grid = new Grid()
   private leechBudget = 4

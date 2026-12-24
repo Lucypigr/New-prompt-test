@@ -26,15 +26,26 @@ await p.route('**/src/main.ts*', async (route) => {
       '\nwindow.lab={startRun(d,r,b,id){depth=d;region=r;hard=b;start();if(id)enter(id,-1)},update,draw,hud,drive(i,roll){held.set(555,i);dash=roll},get count(){return kills}}',
   })
 })
-await p.addInitScript(() => {
+await p.addInitScript((q) => {
   localStorage.clear()
+  if (q) localStorage.setItem('abyss.light.1', q)
   const raf = window.requestAnimationFrame.bind(window)
   window.requestAnimationFrame = (f) => (f.name === 'loop' ? 0 : raf(f))
-})
+}, process.env.LIGHT)
 async function load() {
   await p.goto(process.env.GAME_URL || 'http://127.0.0.1:5185')
   await p.waitForSelector('#loading', { state: 'hidden', timeout: 10000 })
   await p.waitForFunction(() => window.lab && window.game)
+  if (process.env.LIGHT)
+    await p.evaluate(async (q) => {
+      const m = await import(
+        performance.getEntriesByType('resource').find((e) => e.name.includes('/src/radiance.ts')).name
+      )
+      if (m.choice !== Number(q)) throw Error('lighting preset')
+      window.lightStats = m.lightStats
+      // Keep gesture/audio timing from consuming the deterministic gameplay RNG.
+      ;(await import('/src/audio.ts')).mute(true)
+    }, process.env.LIGHT)
 }
 async function run([depth, hard, region, room, role = Number(process.env.ROLE ?? -1)], visual = false) {
   await load()
@@ -414,7 +425,23 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
       await p.screenshot({ path: out + '/wave' + n + '.png' })
     }
   }
-  if (visual) {
+  if (process.env.MOVIE) {
+    for (let j = 0; j < 160; j++) {
+      const active = await p.evaluate(() => {
+        for (let n = 0; n < 3; n++) if (!play()) return false
+        lab.draw(0)
+        lab.hud()
+        return true
+      })
+      if (!active) break
+      await p.screenshot({
+        path: out + '/f' + String(j).padStart(4, '0') + '.jpg',
+        type: 'jpeg',
+        quality: 96,
+      })
+      if ([38, 57, 76, 98, 135].includes(j)) await p.screenshot({ path: out + '/wave' + j + '.png' })
+    }
+  } else if (visual) {
     const perf = await p.evaluate(async (film) => {
       const times = []
       let last = performance.now(),
@@ -431,6 +458,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
         frame++
       }
       return {
+        ...(window.lightStats?.() ?? {}),
         frames: frame,
         fps: +((1000 * times.length) / times.reduce((a, b) => a + b, 0)).toFixed(1),
         p95: +times.sort((a, b) => a - b)[Math.floor(times.length * 0.95)]?.toFixed(1),
@@ -470,7 +498,9 @@ try {
       ])
         rows.push(await run(args))
   else if (process.env.VISUAL || film || process.env.SHOTS)
-    rows.push(await run([4, true, -1, process.env.KING ? 8 : 1], !process.env.SHOTS))
+    rows.push(
+      await run([4, true, Number(process.env.RIFT ?? -1), process.env.KING ? 8 : 1], !process.env.SHOTS),
+    )
   else if (process.env.PERF)
     for (const [d, b, r] of [
       [1, false, -1],

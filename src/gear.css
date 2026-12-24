@@ -1304,3 +1304,8 @@
     font-size: 14px;
   }
 }
+
+html[data-radiance] #vault [data-shine] > .art,
+html[data-radiance] #vault [data-type='聖'] > .art {
+  filter: drop-shadow(0 0 2px var(--tone, #ffe9a8));
+}

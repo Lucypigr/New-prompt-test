@@ -1,3 +1,4 @@
+import { relight } from './radiance'
 import { facing } from './weapons'
 import { sparkle, collection, dressed, wardrobeReady, identity } from './wardrobe'
 import type { Item } from './items'
@@ -14,7 +15,16 @@ const brush = hit.getContext('2d')!
 export const actorReady = Promise.all([enemyReady, wardrobeReady])
 const cadence = [11, 16, 14, 12, 10, 13]
 const gait = [13, 10, 7, 14, 15, 7, 8, 8, 10]
-const poses: Record<string, number> = { idle: 0, run: 1, wind: 2, attack: 3, dash: 4, hurt: 5, dead: 6, cast: 7 }
+const poses: Record<string, number> = {
+  idle: 0,
+  run: 1,
+  wind: 2,
+  attack: 3,
+  dash: 4,
+  hurt: 5,
+  dead: 6,
+  cast: 7,
+}
 
 export function actor(
   c: CanvasRenderingContext2D,
@@ -61,6 +71,7 @@ export function actor(
   if (Math.abs(sector) !== 2 && Math.cos(angle) < 0) c.scale(-1, 1)
   if (kind === -1 && collection?.worn >= 0 && state !== 'dead') sparkle(c, collection.worn, time)
   c.drawImage(source, sx, sy, 96, 96, -48, -72, 96, 96)
+  relight(c, source, sx, sy, 96, 72, x, y, Math.abs(sector) !== 2 && Math.cos(angle) < 0, kind === -1)
   if (flash) {
     brush.clearRect(0, 0, 96, 96)
     brush.drawImage(source, sx, sy, 96, 96, 0, 0, 96, 96)

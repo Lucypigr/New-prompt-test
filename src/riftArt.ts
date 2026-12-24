@@ -1,3 +1,4 @@
+import { relight, shadeBase, floorDetail } from './radiance'
 import { regions } from './rifts'
 import type { Room, Prop } from './world'
 const sheets = ['regions', 'denizens', 'scatter'].map((n) => {
@@ -36,6 +37,8 @@ export function scatter(c: CanvasRenderingContext2D, i: number, p: Prop) {
 export function floorArt(c: CanvasRenderingContext2D, r: Room) {
   const i = r.region!
   c.drawImage(sheets[0], 0, i * 416, 624, 416, 0, 0, 624, 416)
+  floorDetail(c, r)
+  shadeBase(c, r, 1)
   if (r.id === 8) {
     c.save()
     c.translate(312, 194)
@@ -76,6 +79,7 @@ export function foe(
   if (Math.cos(a) < 0) c.scale(-1, 1)
   if (state === 'dead') c.rotate(1.45 * p)
   c.drawImage(sheets[1], f * 80, row * 80, 80, 80, -40, -66, 80, 80)
+  relight(c, sheets[1], f * 80, row * 80, 80, 66, x, y, Math.cos(a) < 0)
   if (flash) {
     c.globalCompositeOperation = 'lighter'
     c.drawImage(sheets[1], f * 80, row * 80, 80, 80, -40, -66, 80, 80)

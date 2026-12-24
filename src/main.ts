@@ -1,3 +1,13 @@
+import {
+  syncLightUI,
+  choice,
+  selectLight,
+  levels,
+  adaptLight,
+  illuminate,
+  lightEnd,
+  castShadow,
+} from './radiance'
 import { rootLink } from './zenith'
 import { formation, pressure } from './encounters'
 import { workshop } from './workbench'
@@ -962,6 +972,21 @@ function pause() {
           ]),
       ],
       [gear.origin < 0 ? '角色與天賦' : '天賦 · ' + gear.remaining, starsPage],
+      [
+        '光影 · ' + levels[choice],
+        () =>
+          menu('光影品質', '調整施法照明與角色受光。原版關閉所有新增光影，設定保存在此裝置。', [
+            ...levels.map((name, n): [string, () => void] => [
+              (n === choice ? '◆ ' : '') + name,
+              () => {
+                selectLight(n)
+                draw(0)
+                pause()
+              },
+            ]),
+            ['返回', pause],
+          ]),
+      ],
       ['回村', base],
     ],
   )
@@ -1804,6 +1829,7 @@ function draw(blend: number) {
     scenery(c, room, clock, depth, !room.cleared, camp)
     if (camp) drawTraining(c)
   }
+  illuminate(c, combat, camp && !training ? village.index : -1, room, depth, cameraX, cameraY, w, v, blend)
   if (!camp && room.cleared && !won) {
     const d = path()
     if (d >= 0) {
@@ -1909,6 +1935,7 @@ function draw(blend: number) {
   combat.draw(
     c,
     (k, x, y, a, t, state, p, f) => {
+      castShadow(c, x, y, k === 6 ? 23 : 12)
       shadow(c, x, y, k === 6 ? 23 : 12)
       if (region >= 0 && k >= 0 && k <= 6) foe(c, region, k, x, y, a, t, state, p, f)
       else actor(c, k, x, y, a, t, state, p, f, gear.equipped)
@@ -1943,6 +1970,7 @@ function draw(blend: number) {
     }
   if (camp && !training) village.front(c, h.x, h.y, display.portrait)
   else silhouette?.()
+  lightEnd()
   if (Number.isFinite(dragAim)) {
     c.strokeStyle = '#93fbff'
     c.setLineDash([4, 4])
@@ -1995,6 +2023,7 @@ function loop(now: number) {
     gear.opened ||
     layout.settling ||
     document.hidden
+  if (!blocked) adaptLight(ms)
   const resized = display.frame(ms, !blocked)
   if (blocked) {
     acc = 0
@@ -2015,6 +2044,7 @@ function loop(now: number) {
   stopped = blocked
   requestAnimationFrame(loop)
 }
+syncLightUI()
 base(true)
 if (import.meta.env.DEV)
   Object.assign(window, {

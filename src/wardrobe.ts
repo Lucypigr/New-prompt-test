@@ -178,6 +178,7 @@ export function dressed(
   if (look >= 0) paint('crest' + look, index)
   if (role >= 0) paint('origin' + role, index)
   if (!rear) wield()
+  frame.dataset.pose = key
   last = key
   return frame
 }
