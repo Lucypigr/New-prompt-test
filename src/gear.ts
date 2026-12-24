@@ -235,7 +235,10 @@ export function compare(
       : '')
   )
 }
+import { reserve, maintained, value as auraValue } from './eclipse'
+import { openReadiness } from './readiness'
 export class Gear extends Inventory {
+  private bookFilter = ''
   onSilk?: () => void
   opened = false
   private panel = document.createElement('div')
@@ -261,6 +264,9 @@ export class Gear extends Inventory {
       const text = el.dataset.search!.toLocaleLowerCase()
       el.hidden =
         (!!this.place && this.category !== 'book' && el.dataset.place !== this.place) ||
+        (this.category === 'book' &&
+          !!this.bookFilter &&
+          !el.dataset.kind?.split(' ').includes(this.bookFilter)) ||
         !terms.every((t) => text.includes(t)) ||
         (this.category === 'fit' && el.disabled)
       if (!el.hidden) count++
@@ -542,6 +548,8 @@ export class Gear extends Inventory {
     }
     this.movingItem = action === 'relocate'
     switch (action) {
+      case 'aura':
+        return openReadiness(this, () => this.render())
       case 'vialInfo':
       case 'vials':
         return phials(this, false, () => this.render())
@@ -1141,7 +1149,7 @@ export class Gear extends Inventory {
     const sid = supportIndex(id)
     const worn = !it || this.equipped.includes(it)
     const set = worn ? this.equipped : this.equipped.map((v, i) => (i === it.slot ? it : v))
-    const stats = calculate(this.level, set, this.gift, this.talents)
+    const stats = worn && !book ? this.stats : calculate(this.level, set, this.gift, this.talents)
     const active = activeIndex(id)
     const ctx = this.context?.()
     const linkedHere =
@@ -1196,6 +1204,13 @@ export class Gear extends Inventory {
     target.outerHTML = showcase(id, pair, this.mode, ' ' + reason + (worn ? '' : ' · 試穿'))
     const next = (v: number) => {
       const b = promote(v)
+      if (maintained(b.skill))
+        return (
+          '預留 ' +
+          reserve(b) +
+          '% · ' +
+          (b.skill >= 83 ? '強度 ' + auraValue(b) : '威力 ' + directDamage(b, stats).toFixed(1))
+        )
       return (
         '單擊 ' +
         directDamage(b, stats).toFixed(2) +
@@ -1295,7 +1310,11 @@ export class Gear extends Inventory {
               img(stoneArt(id)) + '<span>' + data.name + '<small>' + kind + '</small></span>',
               this.study === id,
               false,
-              'data-search="' + esc(data.name + ' ' + kind + ' ' + data.desc) + '"',
+              'data-kind="' +
+                esc(isActive(id) ? kind : holy(id) ? '聖潔' : '輔助') +
+                '" data-search="' +
+                esc(data.name + ' ' + kind + ' ' + data.desc) +
+                '"',
             )
           })
           .join('')
@@ -1335,7 +1354,7 @@ export class Gear extends Inventory {
             )
           })
           .join('')
-    const catalog = `<section class="catalog"><div class="finder"><div class="findRow">${book ? '' : '<select aria-label="寶石來源"><option value="">來源</option><option>穿戴</option><option>行囊</option>' + (this.atCamp ? '<option>倉庫</option>' : '') + '</select>'}<input type="search" autocomplete="off" placeholder="搜尋名稱、標籤或效果" aria-label="搜尋寶石"></div><nav>${tabs.map(([id, name]) => btn('category:' + id, name, this.category === id)).join('')}</nav></div><div class="glist">${shelf}<p class="emptyList">沒有符合的寶石，請更換搜尋或分類。</p></div></section>`
+    const catalog = `<section class="catalog"><div class="finder"><div class="findRow">${book ? '<select aria-label="圖鑑分類"><option value="">全部</option><option>主動</option><option>輔助</option><option>常駐</option><option>戰備</option><option>聖潔</option></select>' : '<select aria-label="寶石來源"><option value="">來源</option><option>穿戴</option><option>行囊</option>' + (this.atCamp ? '<option>倉庫</option>' : '') + '</select>'}<input type="search" autocomplete="off" placeholder="搜尋名稱、標籤或效果" aria-label="搜尋寶石"></div><nav>${tabs.map(([id, name]) => btn('category:' + id, name, this.category === id)).join('')}</nav></div><div class="glist">${shelf}<p class="emptyList">沒有符合的寶石，請更換搜尋或分類。</p></div></section>`
     const stage = '<section class="showcase"></section>'
     if (!it || !s)
       return (
@@ -1434,7 +1453,7 @@ export class Gear extends Inventory {
           : this.tab === 'gear'
             ? this.inventory()
             : this.gems()
-    p.innerHTML = `<article><header>${btn('gear', '背包', this.tab === 'gear')}${btn('character', '角色資訊', this.tab === 'character')}${btn('gems', '寶石', this.tab === 'gems')}${btn('vials', '藥囊')}${this.atCamp ? btn('silk', '時裝', false, false, 'id="silkGate"') : ''}<b>${this.failed ? '存檔異常 · 暫停寫入' : 'Lv. ' + this.level + '　' + this.xp + ' / ' + this.next}</b>${btn('close', '返回 ×')}</header><div class="gcols ${this.tab}">${content}</div></article>`
+    p.innerHTML = `<article><header>${btn('gear', '背包', this.tab === 'gear')}${btn('character', '角色資訊', this.tab === 'character')}${btn('gems', '寶石', this.tab === 'gems')}${btn('vials', '藥囊')}${this.atCamp ? btn('silk', '時裝', false, false, 'id="silkGate"') : ''}${this.tab === 'gems' ? btn('aura', '常駐／戰備 ' + this.allot().percent + '%') : '<b>' + (this.failed ? '存檔異常 · 暫停寫入' : 'Lv. ' + this.level + '　' + this.xp + ' / ' + this.next) + '</b>'}${btn('close', '返回 ×')}</header><div class="gcols ${this.tab}">${content}</div></article>`
     for (const el of p.querySelectorAll<HTMLElement>('.info,.readout,.glist')) {
       const hint = () =>
         el.classList.toggle('moreBelow', el.scrollTop + el.clientHeight < el.scrollHeight - 5)
@@ -1481,9 +1500,10 @@ export class Gear extends Inventory {
     if (input) {
       const select = p.querySelector<HTMLSelectElement>('.finder select')
       if (select) {
-        select.value = this.place
+        select.value = this.category === 'book' ? this.bookFilter : this.place
         select.onchange = () => {
-          this.place = select.value
+          if (this.category === 'book') this.bookFilter = select.value
+          else this.place = select.value
           this.search()
         }
       }

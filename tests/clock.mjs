@@ -8,6 +8,7 @@ export const browser = await chromium.launch({
 })
 export const p = await browser.newPage({
   viewport: process.env.TALL ? { width: 390, height: 844 } : { width: 844, height: 390 },
+  ...(process.env.REELS ? { recordVideo: { dir: out, size: { width: 844, height: 390 } } } : {}),
   hasTouch: true,
   isMobile: true,
 })

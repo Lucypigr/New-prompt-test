@@ -21,7 +21,7 @@ export const traits = {
   breaker: '地裂',
   icebound: '冰緩增傷',
   charged: '感電增傷',
-  bleed: '中毒增傷',
+  bleed: '中毒或流血增傷',
   ash: '燃燒增傷',
   elite: '精英與首領',
   rush: '閃避後一秒增傷',

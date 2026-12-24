@@ -1,3 +1,5 @@
+import { readiness } from './readiness'
+import { maintained } from './eclipse'
 import { autoOf } from './combat'
 import { activeIds } from './codex'
 import { img, effect } from './art'
@@ -37,7 +39,7 @@ export function loadout(gear: Gear, buttons: HTMLButtonElement[], reset: () => v
       it.sockets.forEach((s, i) => {
         const base = imbue(linked(it, i), gear.equipped[0])
         const b = gear.context?.().apply(base) ?? base
-        if (b.skill < 0 || !s.gem) return
+        if (b.skill < 0 || maintained(b.skill) || !s.gem) return
         const old = gear.keys.indexOf(s.gem.id)
         const badge =
           old < 0
@@ -62,12 +64,17 @@ export function loadout(gear: Gear, buttons: HTMLButtonElement[], reset: () => v
       Math.max(8, Math.min(innerHeight - popup.offsetHeight - 8, innerHeight - bounds.bottom - 20)) + 'px'
   }
   window.addEventListener('resize', position)
+  function menu() {
+    popup.innerHTML =
+      '<header>選擇技能格 · 常駐／戰備<button data-exit aria-label="關閉">×</button></header>' +
+      readiness(gear)
+  }
   toggle.onclick = () => {
     if (!modal.hidden) return finish()
     reset()
     isolate(true)
     popup.style.bottom = '14vh'
-    popup.innerHTML = '<header>選擇要配置的技能格<button data-exit aria-label="關閉">×</button></header>'
+    menu()
   }
   buttons.forEach(
     (b, i) =>
@@ -79,6 +86,11 @@ export function loadout(gear: Gear, buttons: HTMLButtonElement[], reset: () => v
     if (e.target === modal) return finish()
     const button = (e.target as Element).closest('button')
     if (!button) return
+    if (button.dataset.aura !== undefined) {
+      gear.toggleAura(gear.ready[+button.dataset.aura].id!)
+      menu()
+      return
+    }
     if (button.hasAttribute('data-empty')) gear.unbind(row)
     if (button.dataset.source) {
       const [slot, i] = button.dataset.source.split(':').map(Number)

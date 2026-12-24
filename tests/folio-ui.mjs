@@ -60,7 +60,8 @@ try {
         ),
         String(width),
       )
-      if (width === 320 || width === 568) await p.screenshot({ path: 'docs/stars/hud-' + width + '.png' })
+      if (width === 320 || width === 568)
+        await p.screenshot({ path: (process.env.OUT || 'docs/stars') + '/hud-' + width + '.png' })
     }
   }
   await campaign(p)
@@ -120,7 +121,7 @@ try {
     }
     return times.sort((a, b) => a - b)
   })
-  assert.equal(results.length, 142)
+  assert.equal(results.length, 200)
   await p.fill('.finder input', '雙生')
   await tap('study:203')
   assert.match(await p.locator('.caption').textContent(), /不相容/)
@@ -131,7 +132,7 @@ try {
   if (process.env.STARS) {
     await p.tap('[data-cmd="mode:1"]')
     assert.match(await p.locator('.showcase .info').textContent(), /潮星使/)
-    await p.screenshot({ path: 'docs/stars/spell.png' })
+    await p.screenshot({ path: (process.env.OUT || 'docs/stars') + '/spell.png' })
   }
   const perf = await p.evaluate(async () => {
     measure.length = 0
@@ -162,7 +163,7 @@ try {
   await p.waitForTimeout(300)
   assert.equal(await p.evaluate(() => measure.length), n)
   assert.deepEqual(errors, [])
-  console.log('Hold, 142 animations, toggles, isolation, tab and close passed')
+  console.log('Hold, 200 animations, toggles, isolation, tab and close passed')
 } finally {
   await browser.close()
 }

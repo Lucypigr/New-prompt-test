@@ -615,12 +615,14 @@ export function imbue(b: Build, weapon: Item | null | undefined): Build {
   if (b.supports.includes(effect.innate)) return { ...b, source: effect.name + '（同名已連線，不疊加）' }
   return { ...b, supports: [...b.supports, effect.innate], free: (b.free ?? 0) + 1, source: effect.name }
 }
+import { maintained } from './eclipse'
 export function resolve(equipped: (Item | null)[], keys: string[]): Build[] {
   return keys.map((id) => {
     for (const it of equipped)
       if (it) {
         const i = it.sockets.findIndex((s) => s.gem?.id === id)
-        if (i !== -1) return imbue(linked(it, i), equipped[0])
+        if (i !== -1 && !maintained(activeIndex(it.sockets[i].gem?.gem)))
+          return imbue(linked(it, i), equipped[0])
       }
     return { skill: -1, supports: [] }
   })

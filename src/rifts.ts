@@ -300,7 +300,7 @@ export const common: Boon[] = [
     mod: { guard: 0.12 },
     rule: 'bell',
   },
-  { name: '血櫻', origin: 1, desc: '中毒增傷 20%，玩家暴擊倍率 +25%', mod: { bleed: 0.2, impact: 0.25 } },
+  { name: '血櫻', origin: 1, desc: '中毒或流血增傷 20%，玩家暴擊倍率 +25%', mod: { bleed: 0.2, impact: 0.25 } },
   {
     name: '鷹隼',
     origin: 2,

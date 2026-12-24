@@ -89,7 +89,7 @@ try {
     await shot('gems')
     if (!process.env.BEFORE) {
       await tap('category:book')
-      assert.equal(await p.locator('[data-cmd^="study:"]').count(), 142)
+      assert.equal(await p.locator('[data-cmd^="study:"]').count(), 200)
       await p.fill('.finder input', '雙生')
       await tap('study:203')
       await tap('mode:0')

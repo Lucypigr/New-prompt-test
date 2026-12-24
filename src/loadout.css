@@ -165,3 +165,115 @@
 #ui #commands #sword {
   padding: 0.31rem;
 }
+#auraTray {
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  touch-action: pan-y;
+  background: linear-gradient(140deg, #193142, #08101b);
+  color: #e7eef5;
+  border: 1px solid #b9975f;
+  padding: 0.8rem;
+  font-size: clamp(14px, 1rem, 18px);
+}
+#auraTray::backdrop {
+  background: #020813bb;
+}
+#auraTray header,
+.readiness button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+#auraTray button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid #c8a66566;
+  padding: 0.55rem;
+  font: inherit;
+  text-align: left;
+}
+.readiness button,
+#ui #choices [data-aura] {
+  width: 100%;
+  color: #ecdcbd;
+  touch-action: pan-y;
+}
+.readiness b {
+  white-space: nowrap;
+  color: #d6af80;
+}
+.readiness [aria-pressed='true'] b {
+  color: #7aefdc;
+}
+.readiness .art {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.readiness small {
+  display: block;
+  color: #a8c0d1;
+  line-height: 1.4;
+  margin: 0.3em 0;
+}
+.readiness p {
+  color: #9de7ef;
+  margin: 0.45em 0;
+}
+.readiness span {
+  flex: 1;
+}
+#orders {
+  position: absolute;
+  display: flex;
+  bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 0.4rem;
+}
+#ui #orders button {
+  position: static;
+  width: auto;
+  height: auto;
+  min-height: 36px;
+  padding: 0.45em 0.6em;
+  border: 1px solid #d09952;
+  color: #ffd894;
+  background: #1e1827ed;
+  border-radius: 4px;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+#ui #orders button:disabled {
+  opacity: 0.55;
+}
+#ui.configuring #orders {
+  visibility: hidden;
+}
+#orders {
+  bottom: 3.3rem;
+}
+#ui:has(#use:not([hidden])) #orders {
+  bottom: 7.2rem;
+}
+:root[data-tall] #ui #orders {
+  left: 2%;
+  bottom: calc(10.4rem + env(safe-area-inset-bottom));
+  transform: none;
+}
+:root[data-tall] #ui:has(#use:not([hidden])) #orders {
+  bottom: calc(14rem + var(--gap));
+}
+:root[data-tall] #vault header:has([data-cmd='aura']) button {
+  min-width: 0;
+  white-space: nowrap;
+  padding: 0 0.2em;
+  font-size: clamp(11px, 3.25vw, 15px);
+}
+@media (max-width: 359px) {
+  :root[data-tall] #vault header:has([data-cmd='aura']) button {
+    padding: 0 0.1em;
+    letter-spacing: 0;
+  }
+}

@@ -3,7 +3,7 @@ import { build } from 'esbuild'
 const compiled = await build({
   stdin: {
     contents:
-      "export * from './src/folio';export * from './src/codex';export * from './src/combat';export * from './src/inventory';export * from './src/items'",
+      "export * from './src/eclipse';export * from './src/folio';export * from './src/codex';export * from './src/combat';export * from './src/inventory';export * from './src/items'",
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -14,6 +14,8 @@ const {
   Inventory,
   generate,
   compatible,
+  maintained,
+  reserve,
   scene,
   examples,
   supportIds,
@@ -148,7 +150,7 @@ let allowed = 0
 for (const [skill, n] of activeIds.entries())
   for (const [s, id] of supportIds.entries()) {
     const b = linked(
-      { sockets: [n, id].map((x) => ({ group: 0, type: x >= 500 ? '聖' : '通', gem: gem(x) })) },
+      { sockets: [n, id].map((x) => ({ group: 0, type: x >= 500 && x < 512 ? '聖' : '通', gem: gem(x) })) },
       0,
     )
     const ok = compatible(skill, s)
@@ -158,7 +160,8 @@ for (const [skill, n] of activeIds.entries())
     const ex = examples(id, b, hero)[1]
     assert.deepEqual(ex.build, b)
     const rows = numbers(ex)
-    assert.equal(+rows['消耗能量'], cost(b, ex.low))
+    if (maintained(skill)) assert.equal(rows['預留魔力'], reserve(b) + '%')
+    else assert.equal(+rows['消耗能量'], cost(b, ex.low))
     if ([6, 8, 17, 25].includes(skill))
       assert.ok(Math.abs(+rows['間隔 秒'] - attackInterval(skill, b.supports, hero)) < 0.001)
     const trial = scene(ex)
@@ -167,7 +170,7 @@ for (const [skill, n] of activeIds.entries())
       Number.isFinite(trial.arena.dealt) && trial.arena.ghosts.length <= 3 && trial.arena.shots.length <= 112,
     )
   }
-console.log('4920 combinations, permitted simulations', allowed)
+console.log('9900 combinations, permitted simulations', allowed)
 // The same ghost can trigger the conditional bolt only on a post-dash cast.
 for (const dodged of [false, true]) {
   const trial = scene(examples(214, { skill: 6, supports: [] }, hero)[1])

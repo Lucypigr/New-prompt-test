@@ -107,7 +107,44 @@ export function outfit(origin: number) {
     return b ? { ...frame(i), name: b.name, base: b.name, mods: [b.mod] } : null
   })
 }
+import { maintained, reserve, imbueAuras } from './eclipse'
 export class Inventory {
+  wishes: string[] = []
+  souls: number[] = [0]
+  ready: Build[] = []
+  auraNote = ''
+  get capacity() {
+    return calculate(this.level, this.equipped, this.gift, this.talents).mp
+  }
+  allot() {
+    const active: Build[] = []
+    let percent = 0
+    const inactive: string[] = []
+    for (const id of this.wishes ?? []) {
+      const b = this.ready.find((t) => t.id === id)
+      if (!b) {
+        inactive.push('未穿戴或已卸下')
+        continue
+      }
+      if (active.some((t) => t.skill === b.skill)) {
+        inactive.push('同名不疊加')
+        continue
+      }
+      if (percent + reserve(b) >= 100) {
+        inactive.push('預留不足')
+        continue
+      }
+      active.push(b)
+      percent += reserve(b)
+    }
+    return { active, percent, reason: [...new Set(inactive)].join('、') }
+  }
+  toggleAura(id: string) {
+    if (this.wishes.includes(id)) this.wishes = this.wishes.filter((x) => x !== id)
+    else if (this.ready.some((b) => b.id === id)) this.wishes.push(id)
+    this.auraNote = ''
+    this.save()
+  }
   ledger: Ledger = {}
   boons: Boon[] = []
   private ticket?: { index: number }
@@ -573,6 +610,15 @@ export class Inventory {
         }
         if (typeof data.silkNotice === 'string') this.migration = data.silkNotice.slice(0, 80)
         this.keys = data.keys
+        if (Array.isArray(data.wishes))
+          this.wishes = [...new Set<string>(data.wishes.filter((x: unknown) => typeof x === 'string'))]
+        if (Array.isArray(data.souls))
+          this.souls = [
+            ...new Set<number>([
+              0,
+              ...data.souls.filter((x: number) => Number.isInteger(x) && x >= 0 && x < 6),
+            ]),
+          ]
         this.bag = data.bag
         this.reserve = data.reserve
         this.equipped = data.equipped
@@ -822,12 +868,25 @@ export class Inventory {
     return 12 + this.level * 6
   }
   get stats(): Stats {
-    return calculate(this.level, this.equipped, this.gift, this.talents)
+    const st = calculate(this.level, this.equipped, this.gift, this.talents)
+    const { active, percent } = this.allot()
+    st.souls = this.souls
+    return imbueAuras(st, active, percent)
   }
   get used() {
     return this.bag.reduce((sum, it) => sum + area(it), 0)
   }
   refresh() {
+    this.ready = this.equipped.flatMap((it) =>
+      it
+        ? it.sockets.flatMap((s, i) => {
+            const b = linked(it, i)
+            if (!maintained(b.skill)) return []
+            if (this.keys.includes(s.gem!.id)) this.keys = this.keys.map((id) => (id === s.gem!.id ? '' : id))
+            return [{ ...imbue(b, this.equipped[0]), id: s.gem!.id }]
+          })
+        : [],
+    )
     this.builds = resolve(this.equipped, this.keys)
     this.circuits = this.equipped.flatMap((it) =>
       it
@@ -847,6 +906,8 @@ export class Inventory {
       if (this.storage!.getItem(target) !== this.previous) throw Error('存檔已更新')
       const raw = JSON.stringify({
         version: 2,
+        wishes: this.wishes,
+        souls: this.souls,
         road: { village: this.village, rubbings: this.rubbings },
         inscriptions: 1,
         dawn: {
@@ -989,7 +1050,11 @@ export class Inventory {
   assign(id: string, row: number) {
     if (
       ![0, 1, 2].includes(row) ||
-      !this.equipped.some((o) => o?.sockets.some((s) => s.gem?.id === id && isActive(s.gem.gem)))
+      !this.equipped.some((o) =>
+        o?.sockets.some(
+          (s) => s.gem?.id === id && isActive(s.gem.gem) && !maintained(activeIndex(s.gem.gem)),
+        ),
+      )
     )
       return false
     const i = this.keys.indexOf(id)
@@ -1075,7 +1140,8 @@ export class Inventory {
           !keys.includes(stone.id))) &&
       keys.includes(old.id)
     )
-      keys[keys.indexOf(old.id)] = isActive(stone.gem) && !keys.includes(stone.id) ? stone.id : ''
+      keys[keys.indexOf(old.id)] =
+        isActive(stone.gem) && !maintained(activeIndex(stone.gem)) && !keys.includes(stone.id) ? stone.id : ''
     const loose = place === '倉庫' ? this.reserve : this.bag
     const returnTo = swap ? label : origin ? '倉庫' : place
     const worn = this.equipped.map((o) => (o === it ? target : o === parent ? origin! : o))
@@ -1158,6 +1224,7 @@ export class Inventory {
   discard(it: Item) {
     const i = this.bag.indexOf(it)
     if (i < 0 || !canDrop(it)) return false
+    this.wishes = this.wishes.filter((id) => id !== it.id)
     this.keys = this.keys.map((k) => (k === it.id ? '' : k))
     this.bag.splice(i, 1)
     return this.commit()

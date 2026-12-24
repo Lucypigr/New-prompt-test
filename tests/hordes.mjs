@@ -36,10 +36,10 @@ async function load() {
   await p.waitForSelector('#loading', { state: 'hidden', timeout: 10000 })
   await p.waitForFunction(() => window.lab && window.game)
 }
-async function run([depth, hard, region, room], visual = false) {
+async function run([depth, hard, region, room, role = Number(process.env.ROLE ?? -1)], visual = false) {
   await load()
   await p.evaluate(
-    async ([depth, hard, region, room, stress, built, legacy]) => {
+    async ([depth, hard, region, room, stress, built, legacy, role]) => {
       const { gear: g, combat: c } = game
       let h
       let seed = 7619
@@ -106,6 +106,84 @@ async function run([depth, hard, region, room], visual = false) {
         m.blue += r[1]
         return r
       }
+      if (role >= 0) {
+        const { gem, generate } = await import('/src/items.ts')
+        const { route, origins } = await import('/src/stars.ts')
+        const { compatible, skills } = await import('/src/combat.ts')
+        const { activeIndex, supportIndex } = await import('/src/codex.ts')
+        if (!g.adopt(role)) throw Error('origin')
+        const sets = [
+          [
+            [612, 700, 505],
+            [614, 705],
+            [617, 12],
+            [624, 716],
+            [629, 719],
+          ],
+          [
+            [608, 727, 503],
+            [609, 722],
+            [607, 726],
+            [626, 716],
+            [628, 716],
+          ],
+          [
+            [610, 725, 505],
+            [307, 717],
+            [611, 718],
+            [622, 716],
+            [626, 716],
+          ],
+          [
+            [615, 724, 505],
+            [602, 721, 500],
+            [301, 10],
+            [621, 716],
+            [626, 716],
+          ],
+          [
+            [604, 712, 502],
+            [601, 717, 500],
+            [606, 711],
+            [605, 710],
+            [627, 716],
+          ],
+          [
+            [600, 12, 716],
+            [607, 726, 505],
+            [603, 705],
+            [620, 716],
+            [626, 716],
+          ],
+        ][role]
+        g.keys = ['', '', '']
+        g.wishes = []
+        let row = 0
+        for (const [slot, list] of sets.entries()) {
+          const it = (g.equipped[slot] = generate(depth, 1, slot, g.builds, { level: g.level, rarity: 2 }))
+          const k = activeIndex(list[0])
+          it.sockets = list.map((id, i) => {
+            const o = gem(id)
+            o.level = 14
+            if (i && !compatible(k, supportIndex(id))) throw Error('bad link ' + list + ' ' + id)
+            return { group: 0, type: i ? (id >= 500 && id < 512 ? '聖' : '輔') : '主', gem: o }
+          })
+          if (/常駐|戰備/.test(skills[k].tags)) g.wishes.push(it.sockets[0].gem.id)
+          else g.keys[row++] = it.sockets[0].gem.id
+        }
+        g.refresh()
+        g.verify()
+        const path = route(role, [], origins[role].id + '-c-' + [0, 1, 1, 0, 0, 1][role], g.level)
+        if (!g.allocate(path)) throw Error('path')
+        m.role = role
+        m.path = path
+        m.links = sets
+        m.max = g.capacity
+        m.free = g.stats.mp
+        m.percent = g.allot().percent
+        m.peakGhosts = m.peakShots = m.peakEnemies = m.peakFx = 0
+        if (!g.stats.auras?.length || g.failed) throw Error('aura or save')
+      }
       lab.startRun(depth, region, hard, room)
       if (stress) {
         g.builds = stressSkills
@@ -149,7 +227,19 @@ async function run([depth, hard, region, room], visual = false) {
           if (h.hp < g.stats.hp * 0.75) c.drink(g.belt[0], g.stats)
           if (h.mp < 35) c.drink(g.belt[1], g.stats)
         }
-        const skill = (stress ? [0, 1] : [2, 1, 0]).find((i) => c.cds[i] <= 0 && h.mp >= 24)
+        if (c.mines >= 2 || (c.mines && frame % 120 === 0)) c.detonate()
+        if (c.standard >= 5) c.plant()
+        const skill = (
+          role === 2
+            ? c.marks.some((p) => p.z.k === 70)
+              ? [1, 2]
+              : [0, 2]
+            : role >= 0
+              ? [0, 1, 2].filter((i) => g.builds[i].skill >= 0)
+              : stress
+                ? [0, 1]
+                : [2, 1, 0]
+        ).find((i) => c.cds[i] <= 0 && h.mp >= 24)
         lab.drive(
           target ? (skill ?? -1) : -2,
           !!target && target.mode === 'wind' && c.dashCd <= 0 && Math.hypot(ax, ay) < 55,
@@ -160,6 +250,14 @@ async function run([depth, hard, region, room], visual = false) {
           m.peakShots = Math.max(m.peakShots, c.shots.length)
           m.casts = Math.max(m.casts, c.meters.get('storm')?.casts || 0)
         }
+        if (role >= 0) {
+          m.peakGhosts = Math.max(m.peakGhosts, c.ghosts.length)
+          m.peakShots = Math.max(m.peakShots, c.shots.length)
+          m.peakEnemies = Math.max(m.peakEnemies, c.enemies.length)
+          m.peakFx = Math.max(m.peakFx, c.fx.slots.filter((x) => x.t < x.max).length)
+          if (h.hp < 0 || h.mp < 0 || h.mp > g.stats.mp + 0.01 || c.ghosts.length > 6)
+            throw Error('bounds ' + h.hp + ' ' + h.mp + ' ' + g.stats.mp)
+        }
         m.kills = lab.count
         if (m.kills && !m.first) m.first = +t.toFixed(2)
         m.sec = +t.toFixed(2)
@@ -167,7 +265,7 @@ async function run([depth, hard, region, room], visual = false) {
         return true
       }
     },
-    [depth, hard, region, room, !!process.env.STRESS, !!process.env.BUILT, !!process.env.LEGACY],
+    [depth, hard, region, room, !!process.env.STRESS, !!process.env.BUILT, !!process.env.LEGACY, role],
   )
   let measured = {}
   if (process.env.SHOTS) {
@@ -222,7 +320,14 @@ async function run([depth, hard, region, room], visual = false) {
 }
 try {
   const rows = []
-  if (process.env.VISUAL || film || process.env.SHOTS)
+  if (process.env.ROLES)
+    for (let i = 0; i < 6; i++)
+      for (const args of [
+        [4, true, -1, 1, i],
+        [3, false, 7, 1, i],
+      ])
+        rows.push(await run(args))
+  else if (process.env.VISUAL || film || process.env.SHOTS)
     rows.push(await run([4, true, -1, process.env.KING ? 8 : 1], !process.env.SHOTS))
   else if (process.env.PERF)
     for (const [d, b, r] of [

@@ -59,9 +59,20 @@ for (const [i, k] of skills.entries()) {
   for (let j = 0; j < ids.length; j++) {
     const { C, step } = run([{ skill: i, supports: [ids[j], ids[(j + 1) % ids.length]] }])
     C.spawn(6, 37, 0, 1)
+    if (/常駐|戰備/.test(k.tags)) {
+      const st = { ...stats, auras: [{ skill: i, supports: [ids[j], ids[(j + 1) % ids.length]] }] }
+      step(sample(0), st)
+      assert.equal(C.hero.mp, 100)
+      assert(!C.accepted)
+      continue
+    }
     step(sample(0))
     assert.ok(C.hero.mp < 100)
-    for (let t = 0; t < 65; t++) step()
+    for (let t = 0; t < (i >= 60 ? 150 : 65); t++) {
+      if (t === 22 && i === 71) C.detonate()
+      if (t === 18 && [70, 75].includes(i)) C.activateMarks({ k: i === 70 ? 2 : 1, e: i === 70 ? 2 : 1 })
+      step({ ...sample(), x: i === 62 && t > 9 && t < 20 ? 1 : 0 })
+    }
     assert.ok(C.hero.hp > 0)
     damage.push(Math.round(C.enemies[0].maxHp - C.enemies[0].hp))
     assert.ok(damage.at(-1) > 0, k.name + ' ' + ids[j])

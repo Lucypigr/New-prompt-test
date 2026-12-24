@@ -168,6 +168,8 @@ gear.vitals = hero
 gear.meter = (id) => combat.meters.get(id)
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
 const dawnPage = new Image()
+const eclipsePage = new Image()
+eclipsePage.src = './eclipse.png'
 dawnPage.src = './dawn.png'
 const atlas = new Image()
 atlas.src = sheet
@@ -180,6 +182,14 @@ $('dash').querySelector('img')!.outerHTML = artwork(57)
 $('gems').querySelector('img')!.outerHTML = artwork(7)
 $('bag').querySelector('img')!.outerHTML = artwork(24)
 const config = loadout(gear, skillButtons, clear)
+const orders = document.createElement('div')
+orders.id = 'orders'
+orders.innerHTML = '<button hidden>引爆</button><button hidden>插旗</button>'
+$('ui').append(orders)
+const [fireMine, placeFlag] = orders.querySelectorAll('button')
+fireMine.onclick = () => combat.detonate()
+placeFlag.onclick = () => combat.plant()
+
 function show(id: string, b: boolean) {
   const el = $(id)
   if (el.hidden === b) el.hidden = !b
@@ -219,6 +229,11 @@ function heal(hp: number, mp: number) {
 function killed(x: number, y: number, kind: number, elite: boolean) {
   const boss = kind === 6,
     l = gear.level
+  if (!camp && kind >= 0 && kind < 6 && !gear.souls.includes(kind)) {
+    gear.souls.push(kind)
+    gear.save()
+    say('已收集靈體 · ' + ['刀魂', '炎弓', '引雷', '疾爪', '冷箭', '震槌'][kind])
+  }
   kills++
   if (!camp && !boss && Math.random() < (elite ? 0.34 : 0.024)) coin(elite)
   if (region >= 0 && (elite || boss)) {
@@ -1138,6 +1153,8 @@ function update(dt: number) {
   combat.contract = bargain
   combat.circuits = gear.circuits.map(applyFloor)
   const safe = camp && !training
+  combat.sanctuary = safe
+  if (stats.auras) stats.auras = stats.auras.map(applyFloor)
   combat.update(
     dt,
     {
@@ -1151,6 +1168,15 @@ function update(dt: number) {
     stats,
     bonusBuilds(),
   )
+  if (combat.extinguished) {
+    const id = stats.auras?.find((b) => b.skill === 60)?.id
+    combat.extinguished = false
+    if (id) {
+      gear.toggleAura(id)
+      gear.auraNote = '生命過低，焚心已停用'
+      say(gear.auraNote)
+    }
+  }
   dash = false
   buffer -= dt
   if (combat.accepted) buffer = 0
@@ -1255,6 +1281,7 @@ function hold(id: string, action: number) {
 }
 window.addEventListener('pointerdown', unlock, { passive: true })
 window.addEventListener('keydown', (e) => {
+  if ($('auraTray')) return
   if (!$('loading').hidden || $('phials') || $('bench')) return
   if ($('salon')) {
     if (e.code === 'Escape') $('silkBack').click()
@@ -1550,6 +1577,14 @@ function minimap() {
 }
 let lastTitle = ''
 function hud() {
+  fireMine.hidden = (camp && !training) || !combat.mines
+  placeFlag.hidden = (camp && !training) || !gear.stats.auras?.some((b) => b.skill === 89)
+  if (!fireMine.hidden) setText(fireMine, '引爆 ' + combat.mines)
+  if (!placeFlag.hidden) {
+    placeFlag.disabled = combat.standard < 3
+    setText(placeFlag, '插旗 ' + combat.standard)
+  }
+
   show('ui', !gear.opened && !paused && !dead)
   if (gear.opened || paused || dead) return
   const h = hero(),
@@ -1698,7 +1733,12 @@ function hud() {
       if (img.dataset.art !== String(effect(activeIds[build.skill]))) {
         img.dataset.art = String(effect(activeIds[build.skill]))
         img.style.backgroundPosition = position(effect(activeIds[build.skill]) % 256)
-        img.style.backgroundImage = effect(activeIds[build.skill]) >= 512 ? 'url(./dawn.png)' : ''
+        img.style.backgroundImage =
+          effect(activeIds[build.skill]) >= 768
+            ? 'url(./eclipse.png)'
+            : effect(activeIds[build.skill]) >= 512
+              ? 'url(./dawn.png)'
+              : ''
         b.title = skills[build.skill].name
       }
       b.classList.toggle('automatic', autoOf(build) !== undefined)
@@ -1710,6 +1750,8 @@ function hud() {
     if (cd > 0) {
       const timer = (Math.ceil(cd * 10) / 10).toFixed(1)
       if (b.dataset.cd !== timer) b.dataset.cd = timer
+    } else if (current[i]?.skill === 76 && combat.rage) {
+      b.dataset.cd = '怒' + combat.rage
     } else if (b.dataset.cd !== undefined) delete b.dataset.cd
   })
 }
@@ -1823,7 +1865,7 @@ function draw(blend: number) {
     c.fillRect(x, y - 20 - item.rarity * 6, 1, 20 + item.rarity * 6)
     const id = artId(item),
       art = id % 256,
-      texture = id >= 512 ? dawnPage : id >= 256 ? cacheArt : atlas,
+      texture = id >= 768 ? eclipsePage : id >= 512 ? dawnPage : id >= 256 ? cacheArt : atlas,
       size = texture.naturalWidth / cells
     if (size)
       c.drawImage(
@@ -2013,6 +2055,7 @@ Promise.all([
   actorReady,
   ready,
   cacheArt.decode(),
+  eclipsePage.decode(),
   dawnPage.decode(),
   atlas.decode(),
 ])

@@ -9,7 +9,13 @@ export const img = (n: number) =>
   '<ins aria-hidden="true" class="art" data-art="' +
   n +
   '" style="' +
-  (n >= 512 ? 'background-image:url(./dawn.png);' : n >= 256 ? 'background-image:url(./treasury.png);' : '') +
+  (n >= 768
+    ? 'background-image:url(./eclipse.png);'
+    : n >= 512
+      ? 'background-image:url(./dawn.png);'
+      : n >= 256
+        ? 'background-image:url(./treasury.png);'
+        : '') +
   'background-position:' +
   position(n % 256) +
   '"></ins>'

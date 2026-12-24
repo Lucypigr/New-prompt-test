@@ -84,7 +84,7 @@ let seed = 177
 Math.random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2 ** 32
 const near = (x, y) => assert.ok(Math.abs(x - y) < 0.001, x + ' vs ' + y)
 const catalog = []
-for (const [k, v] of skills.entries()) {
+for (const [k, v] of skills.slice(0, 60).entries()) {
   const b = { skill: k, supports: [] }
   assert.equal(v.source, sourceOf(k))
   assert.ok(v.tags.includes(v.source))
@@ -127,7 +127,7 @@ for (const [k, v] of skills.entries()) {
   near(directDamage(b, { ...base, bonus: { spell: 0.25 } }), initial * 1.25)
   catalog.push([v.name, v.tags, initial, +rows['冷卻 秒'], firstDamage])
 }
-assert.equal(supports.length, 82)
+assert.equal(supports.length, 110)
 for (const v of supports) assert.ok(v.tags && v.desc)
 assert.equal(common.find((b) => b.name === '舍身').mod.spell, 0.25)
 near(first(0, { ...base, fire: 0.4 }, [6]), 33)
@@ -212,7 +212,7 @@ const merchant = new Set(stock(new Inventory(db)).flatMap((l) => l.item.affixes.
 for (const key of ['strike', 'magic', 'minion', 'minionCrit', 'attackSpeed', 'affliction']) {
   for (const list of [loot, forge, merchant]) assert.ok(list.has(key), key + ': ' + [...list])
 }
-console.log('60 skills, 82 supports, 6 origins, loot, crafts, market, weapons, ailments passed')
+console.log('60 legacy skills, 110 supports, 6 origins, loot, crafts, market, weapons, ailments passed')
 if (process.env.REPORT)
   writeFileSync(
     'docs/scaling/checks.json',

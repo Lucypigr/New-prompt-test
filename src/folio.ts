@@ -1,3 +1,4 @@
+import { facets, maintained, reserve, value, imbueAuras } from './eclipse'
 import { sockets } from './dawn'
 import {
   contactScale,
@@ -91,6 +92,7 @@ const demos = [
   10,
   0,
   ...sockets.map((s) => s[4]),
+  ...facets.map((s) => s[3]),
 ]
 const setups: Record<number, string> = {
   7: '必暴擊示範',
@@ -153,6 +155,27 @@ export function numbers({ build: b, stats: st, low }: Example) {
     summon = skills[k].source === '召喚物'
   const hit = directDamage(b, st)
   put('單擊基準', hit)
+  if (k === 74) put('盾刃防禦加成', (st.defense ?? 0) * 0.45)
+  if (k === 62) put('蓄星上限', s.includes(103) ? 11 : 7)
+  if (k === 63) put('五刃每擊', hit * 2.2)
+  if (k === 67) put('爆裂', hit * 2.8)
+  if (k === 68 || k === 69) put('每秒幽蝕', hit * 2 * (s.includes(86) ? 2.5 : 1) * ailmentScale(st))
+  if (k === 71) put('第六雷', hit * 2.05)
+  if (k === 72) put('延遲地裂', hit * 1.65)
+  if (s.includes(87)) put('流血／秒', hit * 0.32 * ailmentScale(st))
+  if (s.includes(88)) put('幽蝕／秒', hit * 0.38 * (s.includes(86) ? 2.5 : 1) * ailmentScale(st))
+  if (s.includes(86)) put('直擊專精修正', hit * 0.4)
+  if (s.includes(82) || s.includes(83)) put('追擊／回響', hit * (s.includes(82) ? 0.48 : 0.78))
+  if (maintained(k)) {
+    const cap = st.capacity ?? st.mp
+    put('預留魔力', reserve(b) + '%')
+    put('單獨保留', Math.ceil((Math.round(cap) * reserve(b)) / 100))
+    put('滿級預留', reserve({ ...b, ranks: { ...b.ranks, 98: 20 } }) + '%')
+    if (k >= 83)
+      put(['攻擊 %', '護甲 %', '速度 %', '每秒回復', '召喚 %', '詛咒半徑', '每層 %'][k - 83], value(b))
+    if (k === 60) put('每秒耗血', st.hp * 0.05)
+  }
+  if (k >= 60) put('滿級基準', k >= 83 ? value({ ...b, rank: 20 }) : directDamage({ ...b, rank: 20 }, st))
   const near = contactScale(st, k, 45, summon),
     far = contactScale(st, k, 120, summon)
   if (near !== 1 || far !== 1) {
@@ -167,7 +190,7 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (autoOf(b) !== undefined) put('自動施放', supports[autoOf(b)!].name + ' · 禁手施')
   if (s.includes(40)) put('受傷門檻', threshold(b))
   if (bloodCost(b, st, low)) put('支付生命', bloodCost(b, st, low))
-  if (summon) {
+  if (summon && k !== 87) {
     put('召喚上限', summonLimit(s, st))
     put('每次召喚', summonCount(s, st))
     put('間隔 秒', attackInterval(k, s, st))
@@ -180,8 +203,17 @@ export function numbers({ build: b, stats: st, low }: Example) {
     put('異常倍率', ailmentScale(st))
   }
   put('基礎傷害', baseHit(k, st))
-  put('暴擊率', fmt(critical(k, st) * 100) + '%')
-  put('暴擊倍率', 1.95 + (summon ? 0 : (st.bonus?.impact ?? 0)))
+  put(
+    '暴擊率',
+    fmt(
+      Math.max(0, Math.min(1, critical(k, st) + (s.includes(89) ? 0.24 : 0) - (s.includes(90) ? 0.04 : 0))) *
+        100,
+    ) + '%',
+  )
+  put(
+    '暴擊倍率',
+    1.95 + (s.includes(90) ? 1.4 : 0) - (s.includes(89) ? 0.25 : 0) + (summon ? 0 : (st.bonus?.impact ?? 0)),
+  )
   put('屬性', affinities[e])
   put('施速倍率', fmt(speed) + '×')
   put('施法動畫 秒', 0.25 / speed)
@@ -304,6 +336,24 @@ export function numbers({ build: b, stats: st, low }: Example) {
     put('異常 秒', [2, 1.6, 1.5, 0, 3][e] * (s.includes(8) ? 1.7 : 1))
     put('異常效果', ['燃燒取強', '緩速', '承傷+24%', '', '疊毒有上限'][e])
   }
+  if (s.includes(85) || k === 60 || k >= 83) {
+    for (const name of ['異常效果', '異常 秒', '燃燒／秒', '每層毒／秒']) delete rows[name]
+  }
+  if (s.includes(86) && ailmentRate(e))
+    put(e === 0 ? '燃燒／秒' : '每層毒／秒', hit * ailmentRate(e) * ailmentScale(st) * 2.5)
+  if (k === 65) {
+    put('每次召喚', s.includes(72) ? 3 : 1)
+    put('持續 秒', '常駐')
+  }
+  if (k >= 83) {
+    for (const key of ['單擊基準', '暴擊倍率', '暴擊率', '基礎傷害']) delete rows[key]
+  }
+  if (maintained(k)) {
+    for (const key of ['動作鎖 秒', '起手 秒', '施法動畫 秒', '冷卻 秒', '施速倍率', '消耗能量'])
+      delete rows[key]
+    put('操作', k === 89 ? '蓄能後插旗' : '開關')
+    put('單獨可用', (st.capacity ?? st.mp) - Number(rows['單獨保留']))
+  }
   return rows
 }
 export function advice(b: Build, st: Stats) {
@@ -332,8 +382,9 @@ export function advice(b: Build, st: Stats) {
     ['幽', '幽系'],
     ['地裂', '地裂'],
   ]
-  const recommend =
-    source === '召喚物'
+  const recommend = maintained(k)
+    ? [98, 102, 101]
+    : source === '召喚物'
       ? [9, 32, 37]
       : t.includes('投射')
         ? [0, 1, 3]
@@ -371,6 +422,25 @@ export function overview(ex: Example) {
     k = b.skill,
     r = numbers(ex),
     meta = skills[k]
+  if (maintained(k))
+    return (
+      '<b>' +
+      meta.name +
+      ' · ' +
+      ex.title +
+      '</b>　預留 ' +
+      reserve(b) +
+      '% · ' +
+      r['單獨保留'] +
+      ' 魔力<br>' +
+      meta.desc +
+      '<br>' +
+      (k >= 83
+        ? '強度 ' + value(b)
+        : k === 60
+          ? '灼燒 ' + fmt(directDamage(b, ex.stats) * ailmentScale(ex.stats)) + '／半秒'
+          : '威力 ' + r['單擊基準'])
+    )
   const parts = ['能量 ' + r['消耗能量'], '冷卻 ' + r['冷卻 秒'] + ' 秒']
   if (r['正向／環射']) parts.push(r['正向／環射'])
   if (r['間隔 秒']) parts.push('間隔 ' + r['間隔 秒'] + ' 秒')
@@ -470,9 +540,9 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
       )
       .join('') +
     '</nav><div class="info"><div class="scaling"><b>' +
-    name +
-    ' ' +
-    fmt(directDamage(active.build, st)) +
+    (maintained(k)
+      ? '預留 ' + reserve(active.build) + '%'
+      : name + ' ' + fmt(directDamage(active.build, st))) +
     '</b>　' +
     base +
     '<br>' +
@@ -532,7 +602,10 @@ export function scene(ex: Example) {
     () => {},
     () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296,
   )
-  const near = [1, 3, 14, 23, 24, 28, 33, 35, 50, 51, 52, 53, 57].includes(k),
+  const near = [
+      60, 63, 72, 76, 77, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 1, 3, 14, 23, 24, 28, 33, 35, 50, 51, 52,
+      53, 57,
+    ].includes(k),
     x = k === 26 || c === 17 || c === 33 ? 95 : near ? 91 : 42
   arena.reset(x, 63)
   arena.contract = ex.contract
@@ -541,7 +614,11 @@ export function scene(ex: Example) {
   const auto = autoOf(build)
   if (auto !== undefined) arena.circuits = [{ ...build, id: 'trial', driver: 'hold' }]
   arena.training =
-    auto !== 40 && auto !== 43 && ![10, 12, 18, 23, 27, 35, 39].includes(c) && ![19, 22, 24].includes(k)
+    ![80, 81, 82, 69].includes(k) &&
+    auto !== 40 &&
+    auto !== 43 &&
+    ![10, 12, 18, 23, 27, 35, 39].includes(c) &&
+    ![19, 22, 24].includes(k)
   const d = near ? 30 : k === 10 ? 33 : [9, 13, 15, 20, 22, 25].includes(k) ? 69 : 104
   const targets = [
     [x + d, 63],
@@ -559,6 +636,13 @@ export function scene(ex: Example) {
     const enemy = arena.enemies.at(-1)!
     enemy.wait = k === 24 ? 0.48 : 99
     enemy.hp = enemy.maxHp = 1000
+    if (k === 69 && tx === targets[0][0]) enemy.hp = 9
+    if ([80, 81, 82].includes(k) && tx === targets[0][0]) {
+      enemy.hp = 2
+      if (k === 80) enemy.dot = 3
+      if (k === 81) enemy.slow = 3
+      if (k === 82) enemy.shock = 3
+    }
     if (c === 45) enemy.shock = 3
     if (c === 46) enemy.dot = 3
     if (c === 47 || k === 56) enemy.slow = 3
@@ -577,10 +661,21 @@ export function scene(ex: Example) {
   let frame = 0
   const start = c === 66 || c === 36 ? 45 : 22,
     loop = [6, 8, 13, 14, 17, 19, 25].includes(k) ? 245 : 160
-  const trial = auto === 42 || c === 7 ? { ...stats, crit: 1, minionCrit: 1 } : stats
+  const demo = maintained(k)
+  const trial =
+    demo && !stats.auras?.some((x) => x.skill === build.skill)
+      ? imbueAuras({ ...stats, mp: stats.capacity ?? stats.mp }, [build], reserve(build))
+      : auto === 42 || c === 7
+        ? { ...stats, crit: 1, minionCrit: 1 }
+        : stats
   return {
     arena,
     step() {
+      if (frame === start + 48 && k === 71) arena.detonate()
+      if (frame === start + 7 && k === 89) {
+        arena.standard = 8
+        arena.plant()
+      }
       if (k === 28 && frame === start) {
         arena.spawn(0, x + 49, 75, 1)
         const corpse = arena.enemies.pop()!
@@ -592,33 +687,51 @@ export function scene(ex: Example) {
       if (frame === start && auto === 40) arena.hazard(x, 63, 6)
       const cast =
         frame === start ||
-        ((k === 31 || k === 57 || c === 73 || k === 11 || k === 29 || c === 22 || c === 9 || c === 20) &&
+        ((k === 62 ||
+          k === 63 ||
+          k === 71 ||
+          k === 31 ||
+          k === 57 ||
+          c === 73 ||
+          k === 11 ||
+          k === 29 ||
+          c === 22 ||
+          c === 9 ||
+          c === 20) &&
           frame > start &&
           frame < 100)
       arena.update(
         1 / 60,
         {
           aim: 0,
-          x: 0,
+          x: k === 62 && frame > 98 && frame < 135 ? 0.6 : 0,
           y: 0,
-          action:
-            auto === 41 && frame >= start && frame < 110
-              ? 2
-              : auto !== undefined
-                ? [42, 43, 45].includes(auto) && frame === start
-                  ? 1
-                  : -2
-                : cast
-                  ? 0
-                  : (c === 66 || c === 36) && frame === 2
+          action: demo
+            ? k !== 60 && k !== 65 && (frame === start + 12 || frame === start + 69)
+              ? 1
+              : -2
+            : [70, 75].includes(k) && frame === start + 62
+              ? 1
+              : auto === 41 && frame >= start && frame < 110
+                ? 2
+                : auto !== undefined
+                  ? [42, 43, 45].includes(auto) && frame === start
                     ? 1
-                    : -2,
+                    : -2
+                  : cast
+                    ? 0
+                    : (c === 66 || c === 36) && frame === 2
+                      ? 1
+                      : -2,
           dash: (auto === 44 && frame === start) || (c === 26 && frame === 2),
         },
         trial,
         [
           build,
-          { skill: auto !== undefined ? 7 : 6, supports: [] },
+          {
+            skill: demo ? (k === 87 ? 6 : 3) : k === 70 ? 2 : k === 75 ? 1 : auto !== undefined ? 7 : 6,
+            supports: [],
+          },
           { skill: 31, supports: [], channel: 'hold' },
         ],
       )

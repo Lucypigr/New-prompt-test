@@ -1,3 +1,4 @@
+import { maintained, facets, value } from './eclipse'
 import { Doses, type Bottle } from './brews'
 import { sockets, trigger, triggerCD } from './dawn'
 import { sourceOf, formalTags, supportTags } from './scaling'
@@ -7,6 +8,9 @@ import { spells, runes } from './codex'
 import { realm } from './realms'
 import { Effects, colors, tau, type Pt } from './combatFx'
 export type Stats = {
+  capacity?: number
+  auras?: Build[]
+  souls?: number[]
   bonus?: import('./stars').Bonus
   rules?: string[]
   cores?: string[]
@@ -96,6 +100,22 @@ export const supports = [
 export function compatible(k: number, s: number) {
   if (!skills[k] || !supports[s]) return false
   const tags = skills[k].tags
+  if (maintained(k)) {
+    if (s === 98 || (s === 101 && k === 89) || (s === 102 && k !== 89)) return true
+    if (k === 65) return [9, 37, 72, 92, 93, 94].includes(s)
+    return [60, 80, 81, 82, 88, 89].includes(k) && s === 4 && tags.includes('範圍')
+  }
+  if (s >= 82) {
+    const f = facets[s - 82]
+    if (!new RegExp(f[2]).test(tags)) return false
+    if (s === 82) return !tags.includes('位移')
+    if (s === 83) return !/引導|位移/.test(tags)
+    if (s === 84) return element({ skill: k, supports: [] }) === 3
+    if (s === 99) return k !== 27
+    if (s === 86) return /火焰|毒素/.test(tags) || k === 68 || k === 69
+    return true
+  }
+  if (k === 71 && s === 15) return false
   if (s >= 40) return (!trigger(s) || !tags.includes('引導')) && new RegExp(sockets[s - 40][3]).test(tags)
   if ([0, 1, 3, 16, 17, 33].includes(s)) return k === 17 || tags.includes('投射')
   if (s === 4 || s === 21) return k === 7 || tags.includes('範圍')
@@ -107,6 +127,7 @@ export function compatible(k: number, s: number) {
   return s !== 5 || !tags.includes('位移')
 }
 export function mismatch(s: number) {
+  if (s >= 82) return '需要 ' + facets[s - 82][2]
   if (s >= 40) return trigger(s) ? '引導技能作為驅動，不可自動施放' : '需要 ' + sockets[s - 40][3]
   if ([0, 1, 3, 16, 17, 33].includes(s)) return '需投射物'
   if (s === 4 || s === 21) return '需範圍或射線'
@@ -118,12 +139,13 @@ export function mismatch(s: number) {
 }
 export function attackInterval(k: number, s: number[], st: Stats) {
   const base = k === 17 ? 0.8 : k === 6 ? 0.64 : k === 25 ? 0.65 : k === 3 ? 0.17 : 0.5
-  if (![6, 8, 17, 25, 47, 48, 49].includes(k)) return base
+  if (![6, 8, 17, 25, 47, 48, 49, 64, 65, 66, 73].includes(k)) return base
   const heir =
     sourceOf(k) === '召喚物' && st.cores?.includes('heir') ? Math.max(1, Math.min(1.6, st.haste)) : 1
   return (base * (s.includes(9) ? 0.74 : 1) * (s.includes(37) ? 0.7 : 1)) / heir
 }
 export function element(b: Build) {
+  if (b.supports.includes(84)) return 3
   const e = spells[b.skill - 8]?.[7] ?? b.skill
   return b.supports.includes(6) ? (e === 1 ? 0 : 1) : e
 }
@@ -165,7 +187,12 @@ export const counterPower = (st: Stats) => st.hp * 0.3 + (st.defense ?? 0) * 0.4
 export const flowRate = (st: Stats) =>
   st.rules?.includes('furnace')
     ? 0
-    : Math.max(0, 11 + (st.bonus?.flow ?? 0)) * (st.rules?.includes('relay') ? 0.4 : 1)
+    : Math.max(
+        0,
+        11 +
+          (st.bonus?.flow ?? 0) +
+          (st.auras?.filter((b) => b.skill === 86).reduce((n, b) => n + value(b), 0) ?? 0),
+      ) * (st.rules?.includes('relay') ? 0.4 : 1)
 export const summonLimit = (s: number[], st: Stats) =>
   s.includes(72) ? 6 : 3 + Number(!!st.rules?.includes('host')) + 2 * Number(!!st.rules?.includes('legion'))
 export const summonCount = (s: number[], st: Stats) =>
@@ -200,23 +227,25 @@ export const radiusScale = (s: number[], st: Stats, heavy = false) =>
   (s.includes(4) ? 1.4 : 1)
 export const durationScale = (s: number[]) => (s.includes(8) ? 1.7 : 1) * (s.includes(37) ? 0.7 : 1)
 export const missiles = (k: number, s: number[], st: Stats) =>
-  ((k === 41
-    ? 6
-    : k === 40
-      ? 4
-      : k === 37
-        ? 3
-        : k === 48
-          ? 2
-          : k === 16
-            ? 5
-            : k === 21
-              ? 8
-              : k === 26
-                ? 3
-                : k === 4
-                  ? 2
-                  : 1) +
+  ((k === 61
+    ? 5
+    : k === 41
+      ? 6
+      : k === 40
+        ? 4
+        : k === 37
+          ? 3
+          : k === 48
+            ? 2
+            : k === 16
+              ? 5
+              : k === 21
+                ? 8
+                : k === 26
+                  ? 3
+                  : k === 4
+                    ? 2
+                    : 1) +
     Number(s.includes(55)) * 2 +
     Number(s.includes(0)) * 2 +
     st.projectiles) *
@@ -290,6 +319,10 @@ export function multipliers(b: Build, st: Stats) {
     element: 1 + bonus,
     links:
       growth(b).power *
+      (maintained(b.skill) ? 1 + b.supports.reduce((n, i) => n + ((b.ranks?.[i] ?? 1) - 1) * 0.003, 0) : 1) *
+      (b.supports.includes(84) ? 1.65 : 1) *
+      (b.supports.includes(85) ? 1.5 : 1) *
+      (b.supports.includes(102) ? 1.3 : 1) *
       (b.supports.includes(70) ? 0.38 : 1) *
       (b.supports.includes(72) ? 0.68 : 1) *
       (b.supports.includes(55) ? 0.74 : 1) *
@@ -301,15 +334,23 @@ export function multipliers(b: Build, st: Stats) {
 export function directDamage(b: Build, st: Stats) {
   if (!skills[b.skill]) return 0
   const m = multipliers(b, st)
-  return baseHit(b.skill, st) * m.global * m.source * m.skill * m.element * m.links
+  return (
+    (baseHit(b.skill, st) + (b.skill === 74 ? (st.defense ?? 0) * 0.45 : 0)) *
+    m.global *
+    m.source *
+    m.skill *
+    m.element *
+    m.links
+  )
 }
 export function cost(b: Build, low = false, st?: Stats) {
   return fullCost(b, low) - tithe(b, low, st)
 }
 function fullCost(b: Build, low = false) {
-  if (!skills[b.skill]) return 0
+  if (!skills[b.skill] || maintained(b.skill)) return 0
   return Math.ceil(
-    (b.supports.includes(70) ? 1.8 : 1) *
+    b.supports.reduce((x, i) => x * (facets[i - 82]?.[4] ?? 1), 1) *
+      (b.supports.includes(70) ? 1.8 : 1) *
       (b.supports.includes(69) ? 0.65 : 1) *
       (b.supports.includes(81) ? 0.5 : 1) *
       (b.tax ? 1.25 : 1) *
@@ -329,6 +370,7 @@ const range = [27, 155, 110, 28, 150, 41, 130]
 const wind = [0.46, 0.68, 0.76, 0.38, 0.91, 0.85, 1.05]
 const sound = ['fire', 'ice', 'bolt', 'spin', 'venom', 'shake', 'ghost', 'beam']
 class Unit {
+  hexes = new Map<number, { z: Cast; left: number; cd: number; gen: number; ticks: number }>()
   root = 0
   curse = 0
   hp = 100
@@ -564,9 +606,12 @@ export class Combat {
       }
       this.fx.put('ring', h.x, h.y, 0, 19, z.e, 0.26)
       const angle = dir(h, target)
-      if (s.includes(36) && this.ghosts.length)
+      if (s.includes(36) && this.ghosts.some((g) => g.src?.k !== 65))
         this.blast(
-          this.ghosts.shift()!,
+          this.ghosts.splice(
+            this.ghosts.findIndex((g) => g.src?.k !== 65),
+            1,
+          )[0],
           66,
           { k: 99, s: [], minion: z.minion, d: z.d * 1.25, r: 1, e: 6 },
           false,
@@ -580,6 +625,11 @@ export class Combat {
     this.signals.clear()
   }
   private resonate(b: Build, a: number, z: Cast) {
+    if (b.supports.includes(82) || b.supports.includes(83)) {
+      const melee = b.supports.includes(82)
+      for (const t of melee ? [0.19, 0.38] : [0.32])
+        this.after(t, () => this.cast(a, { ...z, auto: true, paid: false, d: z.d * (melee ? 0.48 : 0.78) }))
+    }
     if (!b.supports.includes(73)) return
     const id = b.id ?? String(b.skill),
       n = (this.echoes.get(id) ?? 0) + 1
@@ -675,7 +725,341 @@ export class Combat {
   ) {
     this.fx = new Effects(random)
   }
+  sanctuary = false
+  extinguished = false
+  rage = 0
+  standard = 0
+  private wrath = 0
+  private rally = 0
+  private fury = 0
+  private taunt = 0
+  private spirit = 0
+  private pulseClock = 0
+  private guardian = 0
+  private stars = 0
+  private starShot?: Cast
+  private starCd = 0
+  private blades?: { z: Cast; n: number; left: number; cd: number }
+  private marks: (Pt & { z: Cast; left: number })[] = []
+  private banner?: Pt & { left: number; power: number; range: number }
+  get mines() {
+    return this.marks.filter((m) => m.z.k === 71).length
+  }
+  detonate() {
+    if (this.hero.hp <= 0 || this.sanctuary) return
+    const line = this.marks.filter((m) => m.z.k === 71)
+    this.marks = this.marks.filter((m) => m.z.k !== 71)
+    line.forEach((p, i) =>
+      this.after(0.01 + i * (p.z.s.includes(100) ? 0.07 : 0.15), () => {
+        const z = { ...p.z, d: p.z.d * (1 + i * 0.21) }
+        this.blast(p, 53 * z.r, z)
+        if (z.s.includes(100))
+          for (const t of this.grid.near(p, 30)) this.hit(t, { ...z, d: z.d * 0.6 }, 0, false)
+      }),
+    )
+  }
+  plant() {
+    const b = this.stats?.auras?.find((b) => b.skill === 89)
+    if (!b || this.standard < 3 || this.sanctuary || this.hero.hp <= 0) return
+    this.banner = {
+      x: this.hero.x,
+      y: this.hero.y,
+      range: 80 * radiusScale(b.supports, this.stats),
+      left: b.supports.includes(101) ? 10 : 7,
+      power: (this.standard * (value(b) + (b.supports.includes(101) ? 1 : 0))) / 100,
+    }
+    this.standard = 0
+  }
+  private auraCast(b: Build): Cast {
+    return {
+      k: b.skill,
+      s: b.supports,
+      d: directDamage(b, this.stats),
+      r: radiusScale(b.supports, this.stats),
+      e: element(b),
+      auto: true,
+      used: new Set(),
+      minion: b.skill === 65,
+    }
+  }
+  private eclipseTick(dt: number, walk: boolean) {
+    const h = this.hero,
+      st = this.stats,
+      auras = st.auras ?? []
+    this.rally -= dt
+    this.fury -= dt
+    this.taunt -= dt
+    this.guardian -= dt
+    if (this.banner && ((this.banner.left -= dt) <= 0 || !auras.some((b) => b.skill === 89)))
+      this.banner = undefined
+    this.pulseClock -= dt
+    const pulse = this.pulseClock <= 0
+    if (pulse) this.pulseClock += 0.5
+    const sentinel = auras.find((b) => b.skill === 65)
+    let keep = sentinel ? (sentinel.supports.includes(72) ? 3 : 1) : 0
+    for (const g of this.ghosts) if (g.src?.k === 65 && keep-- <= 0) g.life = 0
+    for (const b of auras) {
+      if (b.skill === 60 && !this.extinguished) {
+        if (h.hp <= st.hp * (0.15 + 0.05 * dt)) this.extinguished = true
+        else {
+          h.hp -= st.hp * 0.05 * dt
+          if (pulse) {
+            const z = this.auraCast(b)
+            this.fx.put('ring', h.x, h.y, 0, 62 * z.r, 0, 0.5)
+            for (const t of this.grid.near(h, 62 * z.r)) {
+              t.dot = Math.max(t.dot, 0.7)
+              this.hit(t, z, 0, false, true)
+            }
+          }
+        }
+      }
+      if (b.skill === 88 && pulse) {
+        const r = value(b) * radiusScale(b.supports, st)
+        this.fx.put('ring', h.x, h.y, 0, r, 6, 0.5)
+        for (const t of this.grid.near(h, r)) t.curse = Math.max(t.curse, 0.65)
+      }
+      if (b.skill === 65 && this.guardian <= 0) {
+        if (!pulse && keep <= 0) continue
+        const z = this.auraCast(b)
+        if (
+          this.ghosts.filter((t) => t.src?.k === 65).length < (z.s.includes(72) ? 3 : 1) &&
+          this.ghosts.length < summonLimit(z.s, st)
+        ) {
+          const ally = new Unit(this.serial++, 7, h.x, h.y)
+          ally.src = z
+          ally.life = Infinity
+          ally.hp = ally.maxHp = st.hp * (z.s.includes(92) ? 2 : 1)
+          this.ghosts.push(ally)
+        }
+        for (const ally of this.ghosts)
+          if (ally.src?.k === 65) {
+            ally.src = z
+            ally.phase = b.rank ?? 1
+          }
+      }
+    }
+    for (let i = this.marks.length - 1; i >= 0; i--)
+      if ((this.marks[i].left -= dt) <= 0) this.marks.splice(i, 1)
+    if (this.stars && this.starShot && (this.starCd -= dt) <= 0) {
+      const z = this.starShot
+      const n = this.targetsFrom(h, 210)[0]
+      if (walk && n) {
+        this.fan(dir(h, n), z)
+        this.stars--
+        this.starCd = z.s.includes(103) ? 0.08 : 0.16
+      } else if (this.starCd < -0.8) {
+        this.stars--
+        this.starCd = 0
+      }
+    }
+    const blade = this.blades
+    if (blade) {
+      if ((blade.left -= dt) <= 0) this.blades = undefined
+      else if ((blade.cd -= dt) <= 0) {
+        blade.cd = 0.48 / (1 + 0.32 * blade.n)
+        this.fx.put('spin', h.x, h.y, 0, 49 * blade.z.r, 3, 0.25)
+        for (const t of this.grid.near(h, 49 * blade.z.r))
+          this.hit(t, { ...blade.z, d: blade.z.d * (1 + 0.24 * blade.n) }, dir(h, t))
+      }
+    }
+    for (const t of this.enemies) {
+      if (t.hp <= 0 || !t.hexes.size) continue
+      for (const [id, m] of t.hexes) {
+        m.left -= dt
+        m.cd -= dt
+        if (m.cd <= 0) {
+          m.cd += 0.5
+          const z = m.z
+          if (id === 67) {
+            this.fx.put('ring', t.x, t.y, 0, 10 + 8 * m.ticks++, 0, 0.44)
+            if (m.ticks >= (z.s.includes(108) ? 2 : 3)) {
+              t.hexes.delete(id)
+              this.blast(t, 56 * z.r, { ...z, d: z.d * 2.8 })
+            }
+          } else {
+            const d =
+              z.d * (id === 87 ? (t.move ? 0.32 : 0.16) : id === 88 ? 0.19 : 1) * (z.s.includes(86) ? 2.5 : 1)
+            this.fx.put('ring', t.x, t.y - 7, 0, 10, id === 87 ? 8 : id === 69 ? 4 : 6, 0.27)
+            if (id === 68) {
+              this.recover(st.hp * (z.s.includes(109) ? 0.02 : 0.01))
+              this.fx.put('bolt', t.x, t.y - 9, dir(t, h), dist(t, h), 6, 0.25)
+            }
+            this.hit(t, { ...z, d }, 0, false, true)
+          }
+        }
+        if (m.left <= 0) t.hexes.delete(id)
+      }
+    }
+  }
+  private onFall(t: Unit, z: Cast) {
+    if (!this.stats.auras && !t.hexes.size) return
+    const pos = { x: t.x, y: t.y }
+    for (const b of this.stats.auras ?? []) {
+      if (b.skill === 89) this.standard = Math.min(10, this.standard + 1)
+      if (
+        !((b.skill === 80 && t.dot > 0) || (b.skill === 81 && t.slow > 0) || (b.skill === 82 && t.shock > 0))
+      )
+        continue
+      if ((z.depth ?? 0) >= 3) continue
+      const q = { ...this.auraCast(b), depth: (z.depth ?? 0) + 1 }
+      this.after(0.12, () => {
+        if (!this.stats.auras?.some((a) => a.skill === b.skill)) return
+        if (b.skill === 82)
+          for (const n of this.targetsFrom(pos, 140).slice(0, 2)) {
+            this.fx.put('bolt', n.x, n.y - 77, Math.PI / 2, 70, 2, 0.3)
+            this.hit(n, q, 0, false)
+          }
+        else this.blast(pos, 51 * q.r, q, false)
+      })
+    }
+    for (const id of [69, 67]) {
+      const m = t.hexes.get(id)
+      if (!m || m.gen >= (id === 67 ? 2 : m.z.s.includes(104) ? 5 : 3)) continue
+      for (const n of this.targetsFrom(pos, id === 67 ? 145 : (m.z.s.includes(104) ? 112 : 77) * m.z.r).slice(
+        0,
+        id === 67 ? 1 : 8,
+      )) {
+        if (n === t) continue
+        if (!n.hexes.has(id)) n.hexes.set(id, { ...m, gen: m.gen + 1, left: id === 67 ? 2 : 4, cd: 0.24 })
+        const drain = t.hexes.get(68)
+        if (id === 69 && drain) n.hexes.set(68, { ...drain })
+        this.fx.put('bolt', pos.x, pos.y - 8, dir(pos, n), dist(pos, n), id === 67 ? 0 : 4, 0.3)
+      }
+    }
+  }
+  private fan(a: number, z: Cast) {
+    const count = missiles(z.k, z.s, this.stats),
+      shot = { ...z, volley: new Set<Unit>() }
+    for (let i = 0; i < count; i++)
+      this.shoot(
+        this.hero,
+        a + (i - (count - 1) / 2) * Math.min(0.16, 1.6 / count) * (z.s.includes(55) ? 0.6 : 1),
+        260 * (z.s.includes(9) ? 1.32 : 1),
+        shot,
+      )
+  }
+  private activateMarks(z: Cast) {
+    if (!this.marks.length) return
+    const lightning =
+      z.e === 2 ||
+      (sourceOf(z.k) === '攻擊' && skills[z.k]?.tags.includes('投射')) ||
+      z.basic === 'bow' ||
+      z.basic === 'crossbow'
+    const cold = z.e === 1 && sourceOf(z.k) === '法術'
+    if (!lightning && !cold) return
+    const batch = this.marks.filter(
+      (m) => (lightning && m.z.k === 70 && z.k !== 70) || (cold && m.z.k === 75 && z.k !== 75),
+    )
+    if (!batch.length) return
+    this.marks = this.marks.filter((m) => !batch.includes(m))
+    batch.forEach((p, i) =>
+      this.after(0.1 * i + 0.04, () => {
+        const q = p.z,
+          from = batch[i - 1] ?? this.hero
+        this.fx.put('bolt', from.x, from.y - 8, dir(from, p), dist(from, p), q.e, 0.31)
+        this.blast(p, 59 * q.r, q)
+        if (q.s.includes(106))
+          for (let i = 0; i < 6; i++) this.shoot(p, (i * tau) / 6, 185, { ...q, d: q.d * 0.45 })
+        if (q.s.includes(107))
+          for (const n of this.targetsFrom(p, 128).slice(0, 2)) {
+            this.fx.put('bolt', p.x, p.y - 9, dir(p, n), dist(p, n), 2, 0.3)
+            this.hit(n, { ...q, d: q.d * 0.7 }, 0, false)
+          }
+      }),
+    )
+  }
+  private ritual(a: number, z: Cast, time: number) {
+    const { k, r, d, s, e } = z,
+      h = this.hero
+    const target = this.targetsFrom(h, 193).sort(
+      (l, n) => Math.cos(dir(h, n) - a) - Math.cos(dir(h, l) - a),
+    )[0]
+    const p = offset(h, a, this.line(h, a, Math.min(target ? dist(h, target) : 94, 135)))
+    if (k === 72) {
+      const fault = offset(h, a, this.line(h, a, 37))
+      this.fx.put('arc', h.x, h.y, a, 52 * r, 5, 0.3)
+      this.blast(fault, 38 * r, { ...z, d: d * 0.65 })
+      this.fx.put('ring', fault.x, fault.y, 0, 68 * r, 5, 0.75)
+      this.after(0.75, () => {
+        this.blast(fault, 68 * r, { ...z, d: d * 1.65 })
+        this.blast(fault, 25 * r, z, false)
+      })
+    }
+    if (k === 74) {
+      const struck = new Set<Unit>()
+      const bounce = (from: Pt) => {
+        const foe = this.targetsFrom(from, from === h ? 183 : 103).find((t) => !struck.has(t))
+        if (!foe || struck.size >= 4) return
+        struck.add(foe)
+        this.fx.put('bolt', from.x, from.y - 10, dir(from, foe), dist(from, foe), 3, 0.2)
+        this.fx.put('spin', foe.x, foe.y - 9, 0, 16, 3, 0.24)
+        this.hit(foe, { ...z, d: d * Math.pow(0.9, struck.size - 1) }, dir(from, foe))
+        this.after(0.12, () => bounce(foe))
+      }
+      bounce(h)
+    }
+    if (k === 76) {
+      this.wrath = this.rage * 0.09
+      this.rage = 0
+      this.fury = 4
+      this.blast(h, 60 * r, z)
+    }
+    if (k === 77) {
+      const cnt = this.grid.near(h, 86 * r).length
+      this.recover(Math.min(5, cnt) * this.stats.hp * 0.03)
+      this.taunt = 2
+      this.rally = 5
+      this.blast(h, 86 * r, z)
+    }
+    if (k === 78) {
+      const from = { x: h.x, y: h.y }
+      this.fx.put('ring', from.x, from.y, 0, 25, 6, 0.68)
+      this.after(0.68, () => this.ray(dist(from, h) < 5 ? a : dir(from, h), z, 185, 13 * r, from))
+    }
+    if (k === 79) {
+      for (const delay of [0.02, 0.32, 0.62])
+        this.after(delay, () => {
+          this.fx.put('spin', p.x, p.y, 0, 70 * r, 7, 0.3)
+          for (const n of this.grid.near(p, 70 * r)) {
+            this.push(n, dir(n, p), 95)
+            this.hit(n, { ...z, d: d * 0.45 }, dir(p, n))
+          }
+        })
+      this.after(0.93, () => {
+        this.blast(p, 67 * r, z)
+        this.blast(p, 27 * r, z, false)
+      })
+    }
+    if (k === 61) this.fan(a, z)
+    if (k === 62) {
+      this.stars = Math.min(s.includes(103) ? 11 : 7, this.stars + 1)
+      this.starCd = 0.05
+      this.starShot = z
+    }
+    if (k === 63)
+      this.blades = { z, n: Math.min(5, (this.blades?.n ?? 0) + 1), left: 4 * time, cd: this.blades?.cd ?? 0 }
+    if ([67, 68, 69].includes(k) && target) {
+      const list = k === 69 ? this.grid.near(target, 35 * r) : [target]
+      for (const n of list) {
+        n.hexes.set(k, { z, left: (k === 68 ? 3 : k === 67 ? 2 : 4) * time, cd: 0.5, gen: 0, ticks: 0 })
+        this.fx.put('bolt', h.x, h.y - 9, dir(h, n), dist(h, n), e, 0.3)
+        this.hit(n, { ...z, d: d * (s.includes(109) ? 0.1 : 0.25) }, a)
+      }
+    }
+    if ([70, 71, 75].includes(k)) {
+      const same = this.marks.filter((t) => t.z.k === k)
+      if (same.length >= (k === 71 ? 6 : 3)) this.marks.splice(this.marks.indexOf(same[0]), 1)
+      this.marks.push({ ...p, z, left: 12 * time })
+      this.fx.put('ring', p.x, p.y, 0, 19, e, 0.23)
+    }
+  }
+
   reset(x: number, y: number) {
+    this.extinguished = false
+    this.marks = []
+    this.banner = this.blades = this.starShot = undefined
+    this.wrath = this.guardian = this.fury = this.taunt = this.rally = this.pulseClock = this.stars = 0
+    if (this.hero.hp <= 0) this.standard = this.rage = 0
     const { hp, mp } = this.hero
     this.hero = new Unit(this.serial++, -1, x, y)
     Object.assign(this.hero, { hp, mp })
@@ -760,6 +1144,8 @@ export class Combat {
     const h = this.hero
     if (this.training) return
     if (this.inv > 0 || h.hp <= 0) return
+    if (this.banner && dist(h, this.banner) < this.banner.range) d *= 0.8
+    if (this.ghosts.some((g) => g.src?.k === 65 && g.phase >= 5)) d *= 0.89
     if (this.guard) {
       const { z } = this.guard
       this.guard = undefined
@@ -812,7 +1198,8 @@ export class Combat {
   }
   // Snapshot offensive power before crit/target mitigation. Resolve target state once per tick.
   private tickAilments(e: Unit, dt: number) {
-    if (e.dot > 0) this.hit(e, { k: 0, s: [], d: e.dps * Math.min(dt, e.dot), e: 0, r: 1 }, 0, false, true)
+    if (e.dot > 0 && e.dps > 0)
+      this.hit(e, { k: 0, s: [], d: e.dps * Math.min(dt, e.dot), e: 0, r: 1 }, 0, false, true)
     if (e.tox > 0) this.hit(e, { k: 4, s: [], d: e.poison * Math.min(dt, e.tox), e: 4, r: 1 }, 0, false, true)
     if ((e.dot -= dt) <= 0) {
       e.dps = 0
@@ -838,6 +1225,8 @@ export class Combat {
         : (this.starTime > 0 && has('veil')) ||
           this.random() <
             critical(k, st) +
+              (s.includes(89) ? 0.24 : 0) -
+              (s.includes(90) ? 0.04 : 0) +
               (e.slow > 0 && st.cores?.includes('vapour') ? 0.22 : 0) +
               (relics & 8 && this.starTime > 0 ? 0.2 : 0))
     const forged = this.region < 0 && e.kind === 6 && e.level % 4 === 3 && !dot
@@ -861,7 +1250,7 @@ export class Combat {
       : (e.curse > 0 ? (m?.curse ?? 0) : 0) +
         (e.slow > 0 ? (m?.icebound ?? 0) : 0) +
         (e.shock > 0 ? (m?.charged ?? 0) : 0) +
-        (e.tox > 0 ? (m?.bleed ?? 0) : 0) +
+        (e.tox > 0 || e.hexes.has(87) ? (m?.bleed ?? 0) : 0) +
         (burning ? (m?.ash ?? 0) : 0) +
         (e.elite || e.kind === 6 ? (m?.elite ?? 0) : 0) +
         (this.starTime > 0 ? (m?.rush ?? 0) : 0) +
@@ -877,7 +1266,12 @@ export class Combat {
         (guard ? 0.55 : shell ? 0.72 : 1) *
         (tethered ? 0.6 : e.exposed > 0 ? 1.45 : forged ? (e.slow > 0 ? 0.88 : 0.58) : 1) *
         (e.kind === 6 && e.mode === 'wind' && e.cycle === 2 ? 0.58 : 1) *
-        (crit ? 1.95 + (summon ? 0 : (m?.impact ?? 0)) : 1) *
+        (s.includes(91) && (e.elite || e.kind === 6) ? 1.3 : 1) *
+        (s.includes(86) && !dot ? 0.4 : 1) *
+        (this.banner && dist(this.hero, this.banner) < this.banner.range ? 1 + this.banner.power : 1) *
+        (crit
+          ? 1.95 + (s.includes(89) ? -0.25 : 0) + (s.includes(90) ? 1.4 : 0) + (summon ? 0 : (m?.impact ?? 0))
+          : 1) *
         (dot
           ? 1
           : contactScale(
@@ -890,15 +1284,61 @@ export class Combat {
             )) *
         Math.max(0.05, 1 + situational) *
         (e.shock > 0 ? 1.24 : 1) *
-        (e.affix === 1 ? 0.74 : 1)
+        (e.affix === 1 && !s.includes(91) ? 0.74 : 1)
     const time = s.includes(8) ? 1.7 : 1
     const chilled = e.slow > 0
     const manual = !dot && !summon && !z.auto && (z.basic || (z.paid && procs))
+    if (manual && k !== 76) this.rage = Math.min(10, this.rage + 1)
     if (manual && crit) this.signals.add(42)
     if (manual && e.shock > 0) this.signals.add(45)
+    const ailments =
+      s.includes(85) || s.includes(84)
+        ? ([
+            e.slow,
+            e.shock,
+            e.dot,
+            e.dps,
+            e.tox,
+            e.poison,
+            e.poisonCap,
+            e.burnSource,
+            e.venomSource,
+          ] as const)
+        : null
     this.dealt += d
     e.hp -= d
     if (!dot) {
+      if (s.includes(105) && e.hexes.has(87) && !z.used?.has(105)) {
+        z.used?.add(105)
+        this.recover(st.hp * 0.02)
+      }
+      for (const id of [87, 88])
+        if (s.includes(id)) {
+          const old = e.hexes.get(id)
+          if (!old || z.d >= old.z.d)
+            e.hexes.set(id, { z, left: (id === 87 ? 3 : 2) * time, cd: old?.cd ?? 0.5, gen: 0, ticks: 0 })
+        }
+      if (!s.includes(84))
+        for (let i = 0; i < 3; i++)
+          if (s.includes(95 + i)) {
+            const rate = [0.22, 0.18, 0.15][i]
+            this.fx.burst(e.x, e.y - 4, i, 4)
+            this.after(0.01, () =>
+              this.hit(
+                e,
+                {
+                  k: 99,
+                  e: i,
+                  d: z.d * rate * (1 + elementalBonus(i, st)),
+                  s: s.includes(85) ? [85] : [],
+                  r: 1,
+                  auto: true,
+                },
+                a,
+                false,
+              ),
+            )
+          }
       if (has('fuse') && skills[k]?.tags.includes('陷阱') && z.used && !z.used.has(-155)) {
         z.used.add(-155)
         const p = { x: e.x, y: e.y }
@@ -906,7 +1346,7 @@ export class Combat {
           this.blast(p, 76, { d: z.d * 1.4, k: 99, r: 1, e: 2, s: [], auto: true }, false),
         )
       }
-      if (s.some((n) => n >= 46)) this.imprint(e, z, a, chilled, burning)
+      if (s.some((n) => n >= 46 && n < 82)) this.imprint(e, z, a, chilled, burning)
       if (pacts & 1 && e.hp <= 0) this.hero.mp = Math.min(st.mp, this.hero.mp + 4)
       if (pacts & 2 && z.heavy) e.slow = Math.max(e.slow, 1)
       if (e.mode === 'idle' && e.hp > 0 && e.kind !== 6) e.set('hurt', 0.105)
@@ -927,7 +1367,7 @@ export class Combat {
       }
       if (z.e === 1 && has('zero')) e.shock = Math.max(e.shock, 1.5)
       if (z.e === 0 || (z.e === 2 && st.cores?.includes('conduct')) || (z.basic && has('kindle'))) {
-        const flame = z.d * ailmentRate(0) * (z.basic && has('kindle') ? 2 : 1)
+        const flame = z.d * (s.includes(86) ? 2.5 : 1) * ailmentRate(0) * (z.basic && has('kindle') ? 2 : 1)
         if (flame >= e.dps) e.burnSource = z
         e.dot = Math.max(e.dot, 2 * time)
         e.dps = Math.max(flame, e.dps)
@@ -940,7 +1380,7 @@ export class Combat {
         e.tox = Math.max(e.tox, 3 * time)
         if (st.cores?.includes('sepsis')) e.tox = Math.min(6, e.tox + 1)
         e.poisonCap = Math.max(e.poisonCap, z.d * (z.basic && has('venom') ? 2 : 1.4))
-        e.poison = Math.min(e.poison + z.d * ailmentRate(4), e.poisonCap)
+        e.poison = Math.min(e.poison + z.d * (s.includes(86) ? 2.5 : 1) * ailmentRate(4), e.poisonCap)
       }
       if ((procs || z.basic) && z.used && st.cores) {
         const core = (id: string) => st.cores!.includes(id)
@@ -1002,7 +1442,7 @@ export class Combat {
           if (e.kind === 6 || e.elite) e.shock = 1.2
           else e.root = Math.max(e.root, 0.8)
         }
-        if (core('wildfire') && z.e === 0 && e.dot > 0 && once(-52))
+        if (!ailments && core('wildfire') && z.e === 0 && e.dot > 0 && once(-52))
           for (const t of this.grid
             .near(e, 74)
             .filter((t) => t !== e && t.hp > 0 && this.line(e, dir(e, t), dist(e, t)) >= dist(e, t) - 4)
@@ -1151,16 +1591,20 @@ export class Combat {
         }
       }
     }
+    if (ailments) {
+      ;[e.slow, e.shock, e.dot, e.dps, e.tox, e.poison, e.poisonCap, e.burnSource, e.venomSource] = ailments
+    }
     if (this.training) {
       e.hp = e.maxHp
       return
     }
     if (e.hp <= 0 && e.mode !== 'dead') {
       e.set('dead', 0.49)
+      this.onFall(e, z)
       this.fx.burst(e.x, e.y - 10, z.e, 12)
       const mark = { x: e.x, y: e.y }
-      const killing = dot ? (z.e === 4 ? e.venomSource : e.burnSource) : z
-      if (dot && z.e === 4 && has('plague') && e.venomSource) {
+      const killing = dot && k === 4 ? e.venomSource : dot && k === 0 ? e.burnSource : z
+      if (dot && k === 4 && z.e === 4 && has('plague') && e.venomSource) {
         for (const other of this.targetsFrom(mark, 68)) {
           if (other.poison >= e.poison * 0.5) continue
           other.tox = Math.max(2, other.tox)
@@ -1521,6 +1965,8 @@ export class Combat {
           )
       })
     }
+    this.activateMarks(z)
+    if (k >= 60 && k < 90 && ![64, 66, 73].includes(k)) return this.ritual(a, z, time)
     if (k === 30) {
       this.flashStep(z)
       return
@@ -1531,7 +1977,7 @@ export class Combat {
     }
     if (k !== 17 && k !== 48 && s.includes(17))
       this.shoot(h, a + Math.PI, 195, { ...z, d: d * 0.7 }, false, true)
-    if ([6, 17, 47, 48, 49].includes(k)) {
+    if ([6, 17, 47, 48, 49, 64, 66, 73].includes(k)) {
       // Each volley has its own hit list. Twins and echoes share the original cast's trigger budget.
       const count = summonCount(s, this.stats)
       for (let j = 0; j < count; j++) {
@@ -1541,6 +1987,18 @@ export class Combat {
         const g = new Unit(this.serial++, 7, start.x, start.y)
         g.life = (k === 47 ? 9 : k === 49 ? 6 : k === 48 || k === 17 ? 7 : 8) * time
         g.src = z
+        const souls = this.stats.souls?.length ? this.stats.souls : [0]
+        if (k === 66) g.phase = souls[this.spirit++ % souls.length]
+        if (k === 64 || k === 73) g.phase = this.spirit++ % 3
+        if (k === 73) {
+          const q = offset(h, a + side * 0.34, this.line(h, a + side * 0.34, 53))
+          g.x = q.x
+          g.y = q.y
+          const old = this.ghosts.filter((x) => x.src?.k === 73)
+          if (old.length >= 3) this.ghosts.splice(this.ghosts.indexOf(old[0]), 1)
+        }
+        g.hp = g.maxHp = this.stats.hp * (s.includes(92) ? 1.4 : 0.7)
+        if (s.includes(92)) g.life *= 1.5
         const cap = summonLimit(s, this.stats)
         if (k === 17 || k === 48) {
           g.wait = 0.12
@@ -1965,6 +2423,18 @@ export class Combat {
     }
     const z = b.src
     b.life -= dt
+    if (
+      z.s.includes(99) &&
+      !b.turned &&
+      (b.life < 0.54 || !this.walk(b.x + Math.cos(b.a) * b.speed * dt, b.y + Math.sin(b.a) * b.speed * dt, 2))
+    ) {
+      b.turned = true
+      b.a = dir(b, this.hero)
+      b.hit.clear()
+      b.life = 0.83
+      b.src = { ...z, volley: new Set(), d: z.d * 0.64 }
+      return
+    }
     if (z.k === 27 && !b.turned && b.life < (z.s.includes(54) ? 0.8 : 0.5)) {
       b.turned = true
       b.a = dir(b, this.hero)
@@ -2023,6 +2493,10 @@ export class Combat {
         }
       }
       if (b.pierce-- <= 0) {
+        if (!b.turned && z.s.includes(99)) {
+          b.life = 0.01
+          break
+        }
         b.life = 0
         break
       }
@@ -2098,6 +2572,30 @@ export class Combat {
     this.move(e, e.vx * dt, e.vy * dt)
     e.vx *= 0.82
     e.vy *= 0.82
+    if (k !== 6 && e.root <= 0 && e.mode === 'idle' && this.taunt <= 0) {
+      const lure = this.ghosts.find(
+        (g) =>
+          g.life > 0 && (g.src?.s.includes(93) || (g.src?.k === 65 && dist(g, e) < 24)) && dist(g, e) < 85,
+      )
+      if (lure) {
+        e.a = dir(e, lure)
+        if (dist(e, lure) > 24) this.move(e, dt * 60 * Math.cos(e.a), dt * 60 * Math.sin(e.a))
+        else if (e.wait <= 0) {
+          e.wait = 0.85
+          this.fx.put('arc', e.x, e.y - 7, e.a, 24, 8, 0.25)
+          lure.hp -= 8 + e.level * 3
+          if (lure.hp <= 0) {
+            lure.life = 0
+            if (lure.src?.k === 65) this.guardian = 4
+          }
+        }
+        return
+      }
+    }
+    if (this.taunt > 0 && d < 100 && k !== 6 && e.mode === 'idle' && d > 29) {
+      this.move(e, dt * 90 * Math.cos(a), dt * 90 * Math.sin(a))
+      return
+    }
     const power =
       (1 + this.pressure * (k === 6 ? 0.62 : 1)) * (1 + (e.level - 1) * 0.29) * (e.elite && k !== 6 ? 1.3 : 1)
     const damage = [10, 10, 15, 8, 13, 21, 21][k] * power
@@ -2244,6 +2742,7 @@ export class Combat {
     for (const e of this.ghosts) e.snapshot()
     this.accepted = false
     if (input.dash) this.dashBuffer = 0.13
+    this.hero.mp = Math.min(stats.mp, this.hero.mp)
     stats = this.doses.tick(dt, this.hero, stats, this.contract)
     this.stats = stats
     this.shake = Math.max(0, this.shake - dt * 26)
@@ -2272,6 +2771,7 @@ export class Combat {
     this.leechBudget = Math.min(5, this.leechBudget + dt * 3)
     h.maxHp = stats.hp
     this.grid.build(this.enemies)
+    if (!this.sanctuary) this.eclipseTick(dt, !!(input.x || input.y))
     const echo = this.reprise
     if (echo) {
       if (echo.boss.hp <= 0) this.reprise = undefined
@@ -2350,6 +2850,7 @@ export class Combat {
         if (
           basic ||
           (skill &&
+            !maintained(b.skill) &&
             autoOf(b) === undefined &&
             (b.skill !== 30 || this.blinkTarget()) &&
             this.cds[input.action] === 0 &&
@@ -2385,8 +2886,11 @@ export class Combat {
             h.hp -= bloodCost(b, stats, h.hp < stats.hp * 0.5)
             this.driving = b.channel ?? ''
           }
-          if (s.includes(36) && this.ghosts.length) {
-            const ally = this.ghosts.shift()!
+          if (s.includes(36) && this.ghosts.some((g) => g.src?.k !== 65)) {
+            const ally = this.ghosts.splice(
+              this.ghosts.findIndex((g) => g.src?.k !== 65),
+              1,
+            )[0]
             this.blast(
               ally,
               66,
@@ -2412,6 +2916,10 @@ export class Combat {
             heavy,
             used: new Set(),
             r: radiusScale(s, stats, heavy),
+          }
+          if (sourceOf(k) === '攻擊' && k !== 77 && k !== 76) {
+            z.d *= (this.fury > 0 ? 1 + this.wrath : 1) * (this.rally > 0 ? 1.9 : 1)
+            this.rally = 0
           }
           this.basicCast = basic
           this.casting = !basic || ranged(kind)
@@ -2491,7 +2999,13 @@ export class Combat {
       }
       const t = n ?? h
       g.a = dir(g, t)
-      g.move = dist(g, t) > ((z.k === 17 || z.k === 48) && n ? 135 : 25)
+      const shooter =
+        z.k === 17 ||
+        z.k === 48 ||
+        z.k === 73 ||
+        (z.k === 64 && g.phase === 1) ||
+        (z.k === 66 && [1, 2, 4].includes(g.phase))
+      g.move = z.k !== 73 && dist(g, t) > (shooter && n ? 155 : 25)
       if (g.move) {
         const step = dt * (z.s.includes(9) ? 171 : 117)
         g.x += step * Math.cos(g.a)
@@ -2499,8 +3013,20 @@ export class Combat {
       } else if (n && g.wait <= 0) {
         g.set('attack', 0.24)
         g.wait = attackInterval(z.k, z.s, stats)
-        if (z.k === 17 || z.k === 48) {
-          const volley = { ...z, volley: new Set<Unit>() },
+        if (z.s.includes(94)) g.wait /= 1 + Math.min(0.6, ++g.cycle * 0.12)
+        if (z.k === 64 && g.phase === 0) g.wait *= 0.7
+        if (z.k === 66 && g.phase === 3) g.wait *= 0.55
+        if (z.k === 66 && g.phase === 2) {
+          this.fx.put('bolt', g.x, g.y - 8, g.a, dist(g, n), 2, 0.2)
+          this.hit(n, { ...z, e: 2 }, g.a)
+          continue
+        }
+        if (shooter) {
+          const volley = {
+              ...z,
+              e: z.k === 73 ? g.phase : z.k === 66 ? (g.phase === 4 ? 1 : 0) : z.e,
+              volley: new Set<Unit>(),
+            },
             speed = 248 * (z.s.includes(9) ? 1.32 : 1)
           for (let j = 0; j < missiles(z.k, z.s, stats); j++)
             this.shoot(
@@ -2514,7 +3040,13 @@ export class Combat {
           continue
         }
         this.fx.put('arc', g.x, g.y - 8, g.a, 26, z.e, 0.23)
-        if (z.k === 49) this.blast(n, 42 * z.r, z)
+        if (
+          z.k === 49 ||
+          (z.k === 65 && g.phase >= 12) ||
+          (z.k === 64 && g.phase === 2) ||
+          (z.k === 66 && g.phase === 5)
+        )
+          this.blast(n, 42 * z.r, z)
         else this.hit(n, z, g.a)
       }
       if (g.timer <= 0) g.mode = 'idle'
@@ -2542,6 +3074,136 @@ export class Combat {
       }
     }
   }
+  private drawRites(c: CanvasRenderingContext2D) {
+    const t = this.time,
+      h = this.hero
+    c.save()
+    const band = (p: Pt, r: number, color: string, n: number, angle: number) => {
+      c.strokeStyle = color + '80'
+      c.beginPath()
+      c.ellipse(p.x, p.y, r, r * 0.65, 0, 0, tau)
+      c.stroke()
+      for (let j = 0; j < n; j++) {
+        const a = angle + (j * tau) / n
+        const x = Math.round(p.x + r * Math.cos(a)),
+          y = Math.round(p.y + r * 0.65 * Math.sin(a))
+        c.fillStyle = color
+        c.fillRect(x - 2, y - 1, 5, 2)
+        c.fillRect(x, y - 3, 1, 6)
+      }
+    }
+    for (const b of this.stats?.auras ?? []) {
+      if (b.skill === 89 || b.skill === 65) continue
+      const flame = b.skill === 60,
+        r = flame ? 62 * radiusScale(b.supports, this.stats) : 17 + (b.skill % 4) * 3
+      const tint = colors[element(b)]
+      band(h, r, tint, flame ? 14 : 3, t * (flame ? 1 : 2) + b.skill)
+      if (flame)
+        for (let j = 0; j < 32; j++) {
+          const p = offset(h, j * 2.4 + t * 0.5, r * (0.6 + 0.37 * Math.sin(j * 12 + t)))
+          c.fillStyle = j % 2 ? '#ff5323' : '#ffd166'
+          c.fillRect(
+            Math.round(p.x),
+            Math.round(p.y) - Math.round((j + t * 26) % 14),
+            2,
+            2 + Math.round(3 * Math.abs(Math.sin(t * 7 + j))),
+          )
+        }
+    }
+    if (this.banner) {
+      band(this.banner, this.banner.range, '#ffbc65', 12, t)
+      c.fillStyle = '#f2d496'
+      c.fillRect(this.banner.x, this.banner.y - 38, 2, 38)
+      for (let i = 0; i < 21; i++) {
+        c.fillStyle = i % 16 === 8 ? '#ffdb91' : '#ce3d46'
+        c.fillRect(
+          this.banner.x + i + 2,
+          this.banner.y - 38 + Math.round(2 * Math.sin(i / 4 - t * 6)),
+          1,
+          14 - (i % 5),
+        )
+      }
+    }
+    for (const [i, p] of this.marks.entries()) {
+      const col = colors[p.z.e],
+        mine = p.z.k === 71
+      c.save()
+      c.translate(Math.round(p.x), Math.round(p.y))
+      band({ x: 0, y: 0 }, 10, col, 4, t + i)
+      c.fillStyle = '#101423'
+      c.fillRect(-5, -10, 11, 10)
+      c.fillStyle = col
+      if (mine) {
+        c.fillRect(-4, -8, 9, 6)
+        c.fillRect(-3, -11, 7, 2)
+      } else if (p.z.k === 75)
+        for (let j = -5; j <= 5; j++) c.fillRect(j, -18 + 2 * Math.abs(j), 1, 18 - 3 * Math.abs(j))
+      else {
+        c.fillRect(-1, -21, 3, 21)
+        c.fillRect(-5, -17, 11, 2)
+        c.fillRect(-3, -20, 7, 5)
+      }
+      c.fillStyle = '#fffacc'
+      c.fillRect(-1, mine ? -8 : -15, 2, 3)
+      c.restore()
+    }
+    for (let i = 0; i < this.stars; i++) {
+      const x = h.x - 2 * this.stars + 4 * i,
+        y = h.y - 39 + Math.round(Math.sin(t * 5 + i) * 2)
+      c.fillStyle = '#8cf3ff'
+      c.fillRect(x, y, 3, 5)
+      c.fillStyle = 'white'
+      c.fillRect(x + 1, y - 1, 1, 4)
+    }
+    if (this.blades)
+      for (let i = 0; i < this.blades.n; i++) {
+        const a = (i * tau) / this.blades.n + t * 6,
+          p = offset(h, a, 42 * this.blades.z.r)
+        c.save()
+        c.translate(p.x, p.y - 9)
+        c.rotate(a)
+        c.fillStyle = '#8bfded'
+        c.fillRect(-2, -11, 4, 18)
+        c.fillStyle = '#fff'
+        c.fillRect(-2, -14, 1, 21)
+        c.fillStyle = '#db984c'
+        c.fillRect(-4, 7, 9, 2)
+        c.restore()
+      }
+    c.restore()
+  }
+  private drawSpirit(c: CanvasRenderingContext2D, g: Unit) {
+    c.save()
+    c.translate(Math.round(g.x), Math.round(g.y - 13 + 2 * Math.sin(this.time * 4 + g.id)))
+    if (g.src?.k === 73) {
+      c.fillStyle = '#0b1929'
+      c.fillRect(-7, -15, 14, 29)
+      c.fillStyle = colors[g.phase]
+      c.fillRect(-4, -14, 8, 10)
+      for (const y of [-16, -2, 8]) c.fillRect(-8, y, 16, 2)
+      c.fillStyle = '#fff'
+      c.fillRect(-1, -12, 2, 5)
+    } else {
+      c.rotate(g.a)
+      c.fillStyle = '#c59969'
+      c.fillRect(-11, -1, 16, 3)
+      c.fillStyle = '#9af7ff'
+      if (g.phase === 0) {
+        c.fillRect(-2, -6, 2, 13)
+        c.fillRect(0, -2, 17, 5)
+        c.fillStyle = 'white'
+        c.fillRect(1, -2, 20, 2)
+      }
+      if (g.phase === 1) for (let j = -12; j <= 12; j++) c.fillRect(6 - Math.round((j * j) / 14), j, 3, 1)
+      if (g.phase === 2) {
+        c.fillRect(5, -8, 8, 17)
+        c.fillStyle = '#fff2b1'
+        c.fillRect(6, -8, 2, 17)
+      }
+    }
+    c.restore()
+  }
+
   draw(
     c: CanvasRenderingContext2D,
     drawActor: (
@@ -2557,6 +3219,7 @@ export class Combat {
     blend = 0,
   ) {
     c.save()
+    this.drawRites(c)
     for (const f of this.fields) {
       c.save()
       c.translate(Math.round(f.x), Math.round(f.y))
@@ -2749,17 +3412,25 @@ export class Combat {
       const p = Math.min(1, 1 - e.timer / e.duration)
       c.globalAlpha =
         mode === 'dead' ? 1 - p * p : e.kind === 7 ? 0.75 : e.kind === -1 && this.inv > 0 ? 0.72 : 1
-      drawActor(
-        e.kind,
-        e.x + dx,
-        e.y + dy,
-        e.a,
-        this.time + (e.kind >= 0 && (mode === 'idle' || mode === 'run') ? e.id * 0.137 : 0),
-        e === this.hero && mode === 'attack' && this.casting ? 'cast' : mode,
-        p,
-        mode !== 'dead' && e.flash > 0.043,
-      )
+      if (e.kind === 7 && (e.src?.k === 64 || e.src?.k === 73)) this.drawSpirit(c, e)
+      else
+        drawActor(
+          e.kind === 7 && e.src?.k === 66 ? e.phase : e.kind === 7 && e.src?.k === 65 ? 5 : e.kind,
+          e.x + dx,
+          e.y + dy,
+          e.a,
+          this.time + (e.kind >= 0 && (mode === 'idle' || mode === 'run') ? e.id * 0.137 : 0),
+          e === this.hero && mode === 'attack' && this.casting ? 'cast' : mode,
+          p,
+          mode !== 'dead' && e.flash > 0.043,
+        )
       c.globalAlpha = 1
+      if (e.hexes.size)
+        for (const [id, m] of e.hexes) {
+          c.fillStyle = colors[id === 87 ? 8 : id === 69 ? 4 : m.z.e]
+          const x = e.x + (id % 4) * 5 - 9
+          c.fillRect(x, e.y - 35, 3, 5 + m.ticks * 2)
+        }
       if (e.curse > 0) {
         c.fillStyle = '#dca5ff'
         c.fillRect(e.x - 4, e.y - 32, 9, 2)

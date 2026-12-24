@@ -18,7 +18,7 @@ try {
   Math.random = () => {
     throw Error('global RNG')
   }
-  assert.equal(gemIds.length, 142)
+  assert.equal(gemIds.length, 200)
   for (const id of gemIds) {
     const pair = examples(id, undefined, calculate(1, []))
     const sid = supportIndex(id)
@@ -39,7 +39,7 @@ try {
     )
       assert.notEqual(hits[0], hits[1], 'missing effect ' + id)
   }
-  console.log('142 paired simulations passed, isolated random')
+  console.log('200 paired simulations passed, isolated random')
 } finally {
   Math.random = random
 }

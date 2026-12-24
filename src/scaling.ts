@@ -1,8 +1,11 @@
+import { facets, specialTags } from './eclipse'
 import { sockets } from './dawn'
 // Permanent combat indices, independent of gem IDs and delivery tags.
 export function sourceOf(k: number) {
-  if (k === 6 || k === 17 || [47, 48, 49].includes(k)) return '召喚物'
-  return [-1, 3, 5, 10, 22, 23, 24, 26, 27, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 54].includes(k)
+  if (k === 6 || k === 17 || [47, 48, 49, 64, 65, 66, 73].includes(k)) return '召喚物'
+  return [
+    -1, 3, 5, 10, 22, 23, 24, 26, 27, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 54, 70, 72, 74, 76, 77,
+  ].includes(k)
     ? '攻擊'
     : '法術'
 }
@@ -26,7 +29,7 @@ export function formalTags(k: number, tags: string) {
   if (k === 17) words.push('投射物')
   if (k === 5) words.push('近戰')
   if (k === 7) words.push('範圍')
-  return Array.from(new Set([sourceOf(k), ...words])).join(' ')
+  return Array.from(new Set([sourceOf(k), ...words, ...(specialTags[k] ? [specialTags[k]] : [])])).join(' ')
 }
 export const supportTags = [
   '投射物 數量',
@@ -70,4 +73,5 @@ export const supportTags = [
   '位移 觸發 範圍',
   '低血 能耗 擊退',
   ...sockets.map((r, i) => (i >= 30 ? '聖潔 ' : '') + r[2]),
+  ...facets.map((f) => f[2].replaceAll('|', ' ')),
 ]
