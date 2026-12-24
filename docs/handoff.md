@@ -1,5 +1,9 @@
 # 永墜深淵 · 交接
 
+## 200 種寶石與常駐戰備
+
+基準 a60cd4c2，遊戲 ec0b396。[配置、六職測試、效能、圖示與重跑方式](eclipse.md)。保留舊 142 種順序，新增 600–629、700–727。聖潔僅 500–511，新增輔助的戰鬥索引從 82 開始。擴充時一併檢查 codex、eclipse、scaling、實際結算與圖鑑。v2 的 wishes 記錄個體 ID，souls 記錄六種怪物，從有效穿戴連線重算保留。以下章節依版本保留。
+
 ## 六職核心與怪群
 
 基準 690f3713，遊戲 a8c03fb。[戰鬥前後數據、圖紋、錄影及重測方式](cores.md)。調整天賦時同步檢查 stars、corePreview、combat、weapons 和 folio，並重跑 keystones 與 core-ui。怪群位置與難度曲線在 encounters，波次及組成在 main。

@@ -1,0 +1,62 @@
+[
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 1,
+    "level": 32,
+    "spawn": 65,
+    "elite": 8,
+    "kills": 65,
+    "taken": 131,
+    "charge": 20,
+    "drops": 15,
+    "sec": 15.82,
+    "first": 1.55,
+    "blue": 71,
+    "xp": 97,
+    "role": 4,
+    "path": [
+      "wake-4-0",
+      "wake-c-0"
+    ],
+    "links": [
+      [
+        604,
+        712,
+        502
+      ],
+      [
+        601,
+        717,
+        500
+      ],
+      [
+        606,
+        711
+      ],
+      [
+        605,
+        710
+      ],
+      [
+        627,
+        716
+      ]
+    ],
+    "max": 205,
+    "free": 104,
+    "percent": 49,
+    "peakFx": 37,
+    "peakEnemies": 23,
+    "peakShots": 101,
+    "peakGhosts": 6,
+    "seed": 3603196232,
+    "kpm": 247,
+    "clear": true,
+    "alive": true,
+    "frames": 950,
+    "fps": 47.3,
+    "p95": 40.2
+  }
+]

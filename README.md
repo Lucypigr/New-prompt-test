@@ -1,5 +1,9 @@
 # ABYSSFALL《永墜深淵》
 
+[200 種寶石與常駐戰備](docs/eclipse.md) · [58 顆圖示總覽](docs/eclipse/icons.png) · [配置與試演](https://lucypigr.github.io/New-prompt-test/rites.mp4) · [六召喚、飛刃及火焰連爆](https://lucypigr.github.io/New-prompt-test/eclipse.mp4)
+
+把常駐寶石鑲入穿戴裝備，在寶石頁或技能配置開啟「常駐／戰備」。開啟後預留部分魔力，三個快捷格仍可自由指派。
+
 [198 點星盤與 30 顆核心](docs/cores.md) · [燭誓者實戰](https://lucypigr.github.io/New-prompt-test/hordes.mp4) · [六魂與十倍投射物實錄](https://lucypigr.github.io/New-prompt-test/barrage.mp4)
 
 每個職業區域有五顆核心。選取核心可看沿途投入後的收益、代價與相容技能。舊角色沿用原路徑，回村可以免費洗點。

@@ -1,0 +1,694 @@
+[
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 1,
+    "level": 32,
+    "spawn": 67,
+    "elite": 8,
+    "kills": 67,
+    "taken": 164,
+    "charge": 20,
+    "drops": 15,
+    "sec": 25.48,
+    "first": 1.1,
+    "blue": 83,
+    "xp": 99,
+    "role": 0,
+    "path": [
+      "bell-4-0",
+      "bell-c-0"
+    ],
+    "links": [
+      [
+        612,
+        700,
+        505
+      ],
+      [
+        614,
+        705
+      ],
+      [
+        617,
+        12
+      ],
+      [
+        624,
+        716
+      ],
+      [
+        629,
+        719
+      ]
+    ],
+    "max": 199,
+    "free": 127,
+    "percent": 36,
+    "peakFx": 34,
+    "peakEnemies": 23,
+    "peakShots": 9,
+    "peakGhosts": 0,
+    "seed": 3603196232,
+    "kpm": 158,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 3,
+    "hard": false,
+    "region": 7,
+    "room": 1,
+    "level": 24,
+    "spawn": 23,
+    "elite": 1,
+    "kills": 23,
+    "taken": 21,
+    "charge": 20,
+    "drops": 3,
+    "sec": 4.87,
+    "first": 1.1,
+    "blue": 25,
+    "xp": 27,
+    "role": 0,
+    "path": [
+      "bell-4-0",
+      "bell-c-0"
+    ],
+    "links": [
+      [
+        612,
+        700,
+        505
+      ],
+      [
+        614,
+        705
+      ],
+      [
+        617,
+        12
+      ],
+      [
+        624,
+        716
+      ],
+      [
+        629,
+        719
+      ]
+    ],
+    "max": 183,
+    "free": 117,
+    "percent": 36,
+    "peakFx": 34,
+    "peakEnemies": 23,
+    "peakShots": 11,
+    "peakGhosts": 0,
+    "seed": 3603196232,
+    "kpm": 283,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 1,
+    "level": 32,
+    "spawn": 67,
+    "elite": 8,
+    "kills": 67,
+    "taken": 47,
+    "charge": 20,
+    "drops": 17,
+    "sec": 11.5,
+    "first": 1.48,
+    "blue": 60,
+    "xp": 99,
+    "role": 1,
+    "path": [
+      "veil-3-0",
+      "veil-3-1",
+      "veil-3-2",
+      "veil-c-1"
+    ],
+    "links": [
+      [
+        608,
+        727,
+        503
+      ],
+      [
+        609,
+        722
+      ],
+      [
+        607,
+        726
+      ],
+      [
+        626,
+        716
+      ],
+      [
+        628,
+        716
+      ]
+    ],
+    "max": 199,
+    "free": 117,
+    "percent": 41,
+    "peakFx": 86,
+    "peakEnemies": 23,
+    "peakShots": 14,
+    "peakGhosts": 0,
+    "seed": 3603196232,
+    "kpm": 350,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 3,
+    "hard": false,
+    "region": 7,
+    "room": 1,
+    "level": 24,
+    "spawn": 23,
+    "elite": 1,
+    "kills": 23,
+    "taken": 0,
+    "charge": 20,
+    "drops": 5,
+    "sec": 2.48,
+    "first": 1.42,
+    "blue": 22,
+    "xp": 27,
+    "role": 1,
+    "path": [
+      "veil-3-0",
+      "veil-3-1",
+      "veil-3-2",
+      "veil-c-1"
+    ],
+    "links": [
+      [
+        608,
+        727,
+        503
+      ],
+      [
+        609,
+        722
+      ],
+      [
+        607,
+        726
+      ],
+      [
+        626,
+        716
+      ],
+      [
+        628,
+        716
+      ]
+    ],
+    "max": 183,
+    "free": 107,
+    "percent": 41,
+    "peakFx": 68,
+    "peakEnemies": 23,
+    "peakShots": 3,
+    "peakGhosts": 0,
+    "seed": 3603196232,
+    "kpm": 556,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 1,
+    "level": 32,
+    "spawn": 21,
+    "elite": 2,
+    "kills": 16,
+    "taken": 551,
+    "charge": 20,
+    "drops": 4,
+    "sec": 30.37,
+    "first": 1.1,
+    "blue": 20,
+    "xp": 24,
+    "role": 2,
+    "path": [
+      "pine-3-0",
+      "pine-3-1",
+      "pine-3-2",
+      "pine-c-1"
+    ],
+    "links": [
+      [
+        610,
+        725,
+        505
+      ],
+      [
+        307,
+        717,
+        500
+      ],
+      [
+        611,
+        718
+      ],
+      [
+        622,
+        716
+      ],
+      [
+        625,
+        716
+      ]
+    ],
+    "max": 199,
+    "free": 127,
+    "percent": 36,
+    "peakFx": 36,
+    "peakEnemies": 21,
+    "peakShots": 60,
+    "peakGhosts": 0,
+    "seed": 3603196232,
+    "kpm": 32,
+    "clear": false,
+    "alive": false
+  },
+  {
+    "depth": 3,
+    "hard": false,
+    "region": 7,
+    "room": 1,
+    "level": 24,
+    "spawn": 23,
+    "elite": 1,
+    "kills": 23,
+    "taken": 180,
+    "charge": 22,
+    "drops": 2,
+    "sec": 21.33,
+    "first": 1.1,
+    "blue": 25,
+    "xp": 27,
+    "role": 2,
+    "path": [
+      "pine-3-0",
+      "pine-3-1",
+      "pine-3-2",
+      "pine-c-1"
+    ],
+    "links": [
+      [
+        610,
+        725,
+        505
+      ],
+      [
+        307,
+        717,
+        500
+      ],
+      [
+        611,
+        718
+      ],
+      [
+        622,
+        716
+      ],
+      [
+        625,
+        716
+      ]
+    ],
+    "max": 183,
+    "free": 117,
+    "percent": 36,
+    "peakFx": 43,
+    "peakEnemies": 23,
+    "peakShots": 67,
+    "peakGhosts": 0,
+    "seed": 3603196232,
+    "kpm": 65,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 1,
+    "level": 32,
+    "spawn": 65,
+    "elite": 8,
+    "kills": 65,
+    "taken": 94,
+    "charge": 20,
+    "drops": 13,
+    "sec": 12.07,
+    "first": 1.13,
+    "blue": 50,
+    "xp": 97,
+    "role": 3,
+    "path": [
+      "tide-4-0",
+      "tide-c-0"
+    ],
+    "links": [
+      [
+        615,
+        724,
+        505
+      ],
+      [
+        602,
+        721,
+        500
+      ],
+      [
+        301,
+        10
+      ],
+      [
+        621,
+        716
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 199,
+    "free": 131,
+    "percent": 34,
+    "peakFx": 32,
+    "peakEnemies": 23,
+    "peakShots": 49,
+    "peakGhosts": 0,
+    "seed": 3603196232,
+    "kpm": 323,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 3,
+    "hard": false,
+    "region": 7,
+    "room": 1,
+    "level": 24,
+    "spawn": 23,
+    "elite": 1,
+    "kills": 23,
+    "taken": 0,
+    "charge": 20,
+    "drops": 2,
+    "sec": 2.77,
+    "first": 1.13,
+    "blue": 25,
+    "xp": 27,
+    "role": 3,
+    "path": [
+      "tide-4-0",
+      "tide-c-0"
+    ],
+    "links": [
+      [
+        615,
+        724,
+        505
+      ],
+      [
+        602,
+        721,
+        500
+      ],
+      [
+        301,
+        10
+      ],
+      [
+        621,
+        716
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 183,
+    "free": 120,
+    "percent": 34,
+    "peakFx": 32,
+    "peakEnemies": 23,
+    "peakShots": 48,
+    "peakGhosts": 0,
+    "seed": 3603196232,
+    "kpm": 498,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 1,
+    "level": 32,
+    "spawn": 65,
+    "elite": 8,
+    "kills": 65,
+    "taken": 107,
+    "charge": 20,
+    "drops": 17,
+    "sec": 15.62,
+    "first": 1.3,
+    "blue": 65,
+    "xp": 97,
+    "role": 4,
+    "path": [
+      "wake-4-0",
+      "wake-c-0"
+    ],
+    "links": [
+      [
+        604,
+        712,
+        502
+      ],
+      [
+        601,
+        717,
+        500
+      ],
+      [
+        606,
+        711
+      ],
+      [
+        605,
+        710
+      ],
+      [
+        627,
+        716
+      ]
+    ],
+    "max": 205,
+    "free": 104,
+    "percent": 49,
+    "peakFx": 56,
+    "peakEnemies": 22,
+    "peakShots": 93,
+    "peakGhosts": 6,
+    "seed": 3603196232,
+    "kpm": 250,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 3,
+    "hard": false,
+    "region": 7,
+    "room": 1,
+    "level": 24,
+    "spawn": 23,
+    "elite": 1,
+    "kills": 23,
+    "taken": 37,
+    "charge": 20,
+    "drops": 4,
+    "sec": 5.52,
+    "first": 1.3,
+    "blue": 25,
+    "xp": 27,
+    "role": 4,
+    "path": [
+      "wake-4-0",
+      "wake-c-0"
+    ],
+    "links": [
+      [
+        604,
+        712,
+        502
+      ],
+      [
+        601,
+        717,
+        500
+      ],
+      [
+        606,
+        711
+      ],
+      [
+        605,
+        710
+      ],
+      [
+        627,
+        716
+      ]
+    ],
+    "max": 189,
+    "free": 96,
+    "percent": 49,
+    "peakFx": 39,
+    "peakEnemies": 23,
+    "peakShots": 60,
+    "peakGhosts": 6,
+    "seed": 3603196232,
+    "kpm": 250,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 1,
+    "level": 32,
+    "spawn": 67,
+    "elite": 8,
+    "kills": 67,
+    "taken": 70,
+    "charge": 40,
+    "drops": 12,
+    "sec": 10.98,
+    "first": 1.5,
+    "blue": 43,
+    "xp": 99,
+    "role": 5,
+    "path": [
+      "brand-3-0",
+      "brand-3-1",
+      "brand-3-2",
+      "brand-c-1"
+    ],
+    "links": [
+      [
+        600,
+        12,
+        716
+      ],
+      [
+        607,
+        726,
+        505
+      ],
+      [
+        603,
+        705
+      ],
+      [
+        620,
+        716
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 199,
+    "free": 103,
+    "percent": 48,
+    "peakFx": 34,
+    "peakEnemies": 23,
+    "peakShots": 8,
+    "peakGhosts": 0,
+    "seed": 3603196232,
+    "kpm": 366,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 3,
+    "hard": false,
+    "region": 7,
+    "room": 1,
+    "level": 24,
+    "spawn": 23,
+    "elite": 1,
+    "kills": 23,
+    "taken": 0,
+    "charge": 20,
+    "drops": 2,
+    "sec": 2.67,
+    "first": 0.9,
+    "blue": 20,
+    "xp": 27,
+    "role": 5,
+    "path": [
+      "brand-3-0",
+      "brand-3-1",
+      "brand-3-2",
+      "brand-c-1"
+    ],
+    "links": [
+      [
+        600,
+        12,
+        716
+      ],
+      [
+        607,
+        726,
+        505
+      ],
+      [
+        603,
+        705
+      ],
+      [
+        620,
+        716
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 183,
+    "free": 95,
+    "percent": 48,
+    "peakFx": 42,
+    "peakEnemies": 23,
+    "peakShots": 3,
+    "peakGhosts": 0,
+    "seed": 3603196232,
+    "kpm": 517,
+    "clear": true,
+    "alive": true
+  }
+]
