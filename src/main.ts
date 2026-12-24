@@ -155,7 +155,7 @@ const combat = new Combat(
   sound,
 )
 const hero = () => combat.hero
-const { sip, updatePotions } = potionHUD(
+const { sip, updatePotions, showCharge } = potionHUD(
   gear,
   combat,
   () => camp,
@@ -234,7 +234,7 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
   }
   if (!camp && !training) {
     const up = gear.cultivate(boss ? 18 : elite ? 5 : 1)
-    gear.refill(boss ? 10 : elite ? 3 : 1)
+    showCharge(gear.chargeKill(boss, elite))
     if (up) say('寶石升階 ×' + up)
     if (elite && !boss) {
       const loot = gear.harvest(depth, region, hard, ranks, false)
@@ -345,9 +345,26 @@ function guide() {
       (title, i): [string, () => void] => [title, () => station(i)],
     ),
     ['行旅圖', travel],
+    [
+      '補滿藥囊',
+      () => {
+        say(gear.restock() ? '紅藍藥水與藥囊已補滿' : '無法儲存補給')
+      },
+    ],
     ['返回', () => {}],
   ])
   $('options').firstElementChild!.id = 'guideStone'
+  stations.forEach(({ x, y }, j) => {
+    const dx = x - hero().x,
+      dy = y - hero().y
+    const b = $('options').children[j] as HTMLButtonElement
+    b.textContent =
+      (Math.hypot(dx, dy) < 41
+        ? '◆'
+        : '→↘↓↙←↖↑↗'[(Math.round((Math.atan2(dy, dx) * 4) / Math.PI) + 8) % 8]) +
+      ' ' +
+      b.textContent
+  })
 }
 function travel() {
   menu('行旅圖', '擊敗前章首領開通航路 · 倉庫與工藝跨村共享', [
@@ -563,7 +580,6 @@ function base(initial = false) {
   gear.atCamp = true
   combat.doses.clear()
   if (!initial) {
-    gear.refill()
     if (!gear.failed) gear.save()
   }
   gear.gift = 0
@@ -626,10 +642,7 @@ function openRifts() {
 function start() {
   gear.atCamp = false
   if (region < 0) gear.village = (depth - 1) % 4
-  if (camp) {
-    gear.refill()
-    if (!gear.failed) gear.save()
-  }
+  if (camp && !gear.failed) gear.save()
   combat.doses.clear()
   record(won ? '通關' : '陣亡')
   training = false
@@ -773,7 +786,6 @@ function finish() {
   if (!camp && !training && !room.cleared) {
     const up = gear.cultivate(3)
     if (up) say('寶石升階 ×' + up)
-    gear.refill(2)
     gear.save()
   }
   room.cleared = true
@@ -1720,11 +1732,12 @@ function draw(blend: number) {
     ? bound(camp ? 192 - v / 2 : hy - v * 0.54, 416 - v)
     : bound(camp ? Math.max(28, 164 - v / 2) : hy - v * 0.55, 416 - v)
   if (camp && !training) {
-    cameraX = Math.round(Math.max(-88, Math.min(712 - w, hx - w / 2)))
+    const [l, t, right, bottom] = village.bounds
+    cameraX = Math.round(Math.max(l, Math.min(right - w, hx - w / 2)))
     cameraY = Math.round(
       Math.max(
-        -64,
-        Math.min(480 - v, hy - 214 + (display.portrait ? 192 - v / 2 : Math.max(28, 164 - v / 2))),
+        t,
+        Math.min(bottom - v, hy - 214 + (display.portrait ? 192 - v / 2 : Math.max(28, 164 - v / 2))),
       ),
     )
   }
@@ -1737,7 +1750,7 @@ function draw(blend: number) {
     -cameraX + Math.round((Math.random() - 0.5) * combat.shake),
     -cameraY + Math.round((Math.random() - 0.5) * combat.shake),
   )
-  if (camp && !training) village.draw(c, clock, h.x, h.y)
+  if (camp && !training) village.draw(c, clock, h.x, h.y, cameraX, cameraY, w, v)
   else {
     scenery(c, room, clock, depth, !room.cleared, camp)
     if (camp) drawTraining(c)

@@ -53,7 +53,8 @@ const walk = async (key, ms) => {
     })
   await move('touchStart')
   await move('touchMove', key === 'a' ? -0.4 : key === 'd' ? 0.4 : 0, key === 's' ? 0.4 : 0)
-  await p.waitForTimeout(ms)
+  if (typeof ms === 'function') await p.waitForFunction(ms, undefined, { timeout: 8500 })
+  else await p.waitForTimeout(ms)
   await move('touchEnd')
 }
 const tap = async (x, y) => {
@@ -82,9 +83,9 @@ async function perf() {
     return { fps: +(150000 / (last - t0)).toFixed(2), p95: +times.sort((a, b) => a - b)[142].toFixed(2) }
   })
 }
+const profile = process.env.PROFILE
 try {
   if (!process.env.IOS) await p.routeWebSocket('**/*', () => {})
-  const profile = process.env.PROFILE
   if (profile)
     await p.addInitScript(
       (data) => {
@@ -101,6 +102,85 @@ try {
     await p.evaluate(() => [game.camera, game.combat.hero.x, game.combat.hero.y]),
   )
   await shot('start')
+  if (process.env.LEGACY) {
+    const old = JSON.parse(JSON.parse(readFileSync(profile))['abyssfall.gear.v2'])
+    assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('abyssfall.gear.v2'))), old)
+    assert.deepEqual(
+      await p.evaluate(() => [
+        game.gear.failed,
+        game.gear.village,
+        game.gear.rubbings,
+        ...game.gear.belt.map((b) => b.charges),
+      ]),
+      [false, old.road.village, old.road.rubbings, ...old.dawn.belt.map((b) => b.charges)],
+    )
+    console.log(
+      'v2 preserved',
+      old.road,
+      old.dawn.belt.map((b) => b.charges),
+    )
+
+    await p.reload()
+    await ready()
+    await shot('reload')
+    assert.equal(
+      await p.evaluate(() => localStorage.getItem('abyssfall.gear.v2')),
+      JSON.parse(readFileSync(profile))['abyssfall.gear.v2'],
+    )
+  } else if (process.env.ROAM) {
+    assert(cdp)
+    await p.waitForTimeout(600)
+    await p.evaluate(() => {
+      game.gear.depth = 4
+      game.gear.save()
+    })
+    for (let i = 0; i < 4; i++) {
+      if (i) {
+        await p.tap('#fate')
+        await p.tap('#options button:nth-child(8)')
+        await p.waitForTimeout(520)
+        await p.tap('#port' + i)
+        await ready()
+      }
+      await shot('square' + i)
+      await walk(
+        'd',
+        i === 1
+          ? () => game.combat.hero.x >= 745
+          : i === 0
+            ? () => game.combat.hero.x >= 714
+            : () => game.combat.hero.x >= 711,
+      )
+      await shot('east' + i)
+      if (!i) {
+        await tap(724, 147)
+        await p.waitForSelector('#bench')
+        await p.waitForTimeout(650)
+        await p.tap('#shutBench')
+      }
+      await walk(
+        's',
+        i === 1 || i === 2
+          ? () => game.combat.hero.y >= 415
+          : i === 0
+            ? () => game.combat.hero.y >= 371
+            : () => game.combat.hero.y >= 526,
+      )
+      await shot('outer' + i)
+      await p.waitForTimeout(540)
+    }
+  } else await exercise()
+  assert.deepEqual(errors, [])
+} catch (e) {
+  console.error(e)
+  await shot('failure').catch(() => {})
+  throw e
+} finally {
+  await ctx.close()
+  await browser.close()
+}
+
+async function exercise() {
   if (process.env.FILM) await p.waitForTimeout(600)
   if (!process.env.QUICK) console.log(await perf())
   await walk('a', 510)
@@ -124,7 +204,8 @@ try {
         g.embers = 40
         g.save()
       })
-      await tap(378, 160)
+      await p.tap('#fate')
+      await p.tap('#options button:nth-child(7)')
       await p.locator('#bench aside button').filter({ hasText: '迴聲法杖' }).first().tap()
       await p.tap('[data-mode=ready]')
       await p.locator('[data-recipe^=g]').first().tap()
@@ -330,18 +411,10 @@ try {
       assert(await p.evaluate(() => game.combat.hero.x < 25))
     }
   }
-  assert.deepEqual(errors, [])
   async function kamp() {
     await campaign(p)
     await p.waitForFunction(() => game.combat.enemies.length > 0)
     await p.keyboard.press('q')
     await shot('cast')
   }
-} catch (e) {
-  console.error(e)
-  await shot('failure').catch(() => {})
-  throw e
-} finally {
-  await ctx.close()
-  await browser.close()
 }

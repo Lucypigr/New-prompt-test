@@ -1,7 +1,7 @@
 import { autoOf, cycle, threshold, bloodCost } from './combat'
 import { upgradeGem } from './items'
 import { holy, xpNeed, sourceText } from './dawn'
-import { phials, summary as vialInfo } from './phials'
+import { phials, chargeRule, summary as vialInfo } from './phials'
 import { inspect, vacancies } from './lexicon'
 import { edgeOf, pairText, needLevel, profile } from './items'
 import { description } from './regalia'
@@ -495,7 +495,6 @@ export class Gear extends Inventory {
     this.stop?.()
     this.stop = this.physical = undefined
     this.cancel()
-    this.atCamp = false
     this.opened = false
     this.panel.hidden = true
     this.save()
@@ -928,6 +927,9 @@ export class Gear extends Inventory {
       this.pearls +
       '</h4>' +
       this.belt.map((b) => '<p>' + vialInfo(b) + '</p>').join('') +
+      '<p>' +
+      chargeRule +
+      '</p>' +
       btn('vialInfo', '藥水圖鑑與改造') +
       '<h4>本層效果</h4>' +
       (ctx?.floor.map((t) => '<p>' + t + '</p>').join('') || '目前無暫時效果')

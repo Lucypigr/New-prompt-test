@@ -226,9 +226,13 @@ console.log(
   assert.equal(back.xp, 23)
 }
 for (let i = 0; i < 4; i++) {
-  const { blocks, anchors } = JSON.parse(readFileSync('src/town' + i + '.json'))
+  const {
+    blocks,
+    posts,
+    bounds: [l, t, right, bottom],
+  } = JSON.parse(readFileSync('src/town' + i + '.json'))
   const queue = [[312, 214]],
-    visited = new Set()
+    visited = new Set(['312,214'])
   for (const [x, y] of queue) {
     for (const [u, v] of [
       [x - 4, y],
@@ -236,20 +240,19 @@ for (let i = 0; i < 4; i++) {
       [x, y - 4],
       [x, y + 4],
     ]) {
-      if (u < -54 || u > 678 || v < -26 || v > 445 || visited.has(u + ',' + v)) continue
+      if (u < l + 61 || u > right - 61 || v < t + 71 || v > bottom - 58 || visited.has(u + ',' + v)) continue
       visited.add(u + ',' + v)
       if (!blocks.some(([a, b, w, h]) => u + 6 > a && u - 6 < a + w && v + 6 > b && v - 6 < b + h))
         queue.push([u, v])
     }
   }
   for (const [x, y] of [
-    [184, 164],
-    [440, 164],
-    anchors.slice(0, 2),
-    anchors.slice(2),
-    [312, 136],
-    [251, 173],
-    [378, 170],
+    ...posts,
+    [-180, 207],
+    [858, 207],
+    [-150, 550],
+    [829, 550],
+    [322, -54],
     [8, 201],
     [656, 201],
     [8, 369],
@@ -259,5 +262,40 @@ for (let i = 0; i < 4; i++) {
       queue.some(([u, v]) => Math.hypot(x - u, y - v) < 30),
       i + ' unreachable ' + x + ',' + y,
     )
-  console.log('Village', i + 1, 'reachable samples', queue.length)
+  const baseline = [14549, 14992, 15273, 15322][i]
+  console.log('Village', i + 1, 'reachable samples', queue.length, 'ratio', queue.length / baseline)
+  assert(queue.length >= 2 * baseline)
+}
+{
+  const { g, db } = setup()
+  g.belt[0].charges = 29
+  g.belt[1].charges = 4
+  const reserve = bottle(0)
+  reserve.charges = 6
+  g.satchel.push(reserve)
+  assert.deepEqual(g.chargeKill(true, true), [0, 0])
+  g.atCamp = false
+  assert(!g.restock())
+  assert.deepEqual(g.chargeKill(true, true), [1, 10])
+  assert.deepEqual(g.chargeKill(false, true), [0, 3])
+  assert.deepEqual(
+    g.belt.map((v) => v.charges),
+    [30, 17],
+  )
+  assert.equal(reserve.charges, 6)
+  g.gain(1)
+  assert.deepEqual(
+    new Inventory(db).belt.map((v) => v.charges),
+    [30, 17],
+  )
+  g.atCamp = true
+  db.setItem = () => {
+    throw new Error('quota')
+  }
+  assert(!g.restock())
+  assert.deepEqual(
+    g.belt.map((v) => v.charges),
+    [30, 17],
+  )
+  assert.equal(reserve.charges, 6)
 }

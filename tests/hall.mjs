@@ -31,7 +31,8 @@ try {
       await p.waitForTimeout(340)
     }
     await ready()
-    const shot = (name) => p.screenshot({ path: (process.env.OUT || 'docs/guild/') + width + '-' + name + '.png' })
+    const shot = (name) =>
+      p.screenshot({ path: (process.env.OUT || 'docs/guild/') + width + '-' + name + '.png' })
     const station = async (x, y) => {
       const [a, b] = await p.evaluate(
         ([x, y]) => {
@@ -52,13 +53,15 @@ try {
     await opt(0)
     assert.equal(await p.evaluate(() => game.gear.bag[0].gem), 100)
     await opt(2)
-    await station(440, 156)
+    await p.tap('#fate')
+    await opt(1)
     await opt(0)
     await opt(2)
     await p.reload()
     await ready()
     assert.equal(await p.evaluate(() => game.gear.reserve[0].gem), 100)
-    await station(440, 156)
+    await p.tap('#fate')
+    await opt(1)
     await p.locator('#counter nav button').last().tap()
     await shot('stash')
     await opt(0)

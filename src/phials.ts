@@ -20,10 +20,17 @@ import { sockets } from './dawn'
 import { rares, colors } from './items'
 import './phials.css'
 
+export const chargeRule =
+  '每次擊殺為兩瓶已裝藥水各充能，普通 +1、精英 +3、首領 +10，含技能與召喚物擊殺。備瓶不獲充能。木樁、等待、清房、重試不充能。可在村誌補滿藥囊。'
 export const sprite = (b: Bottle) => 656 + (b.legend === undefined ? 4 * b.kind + b.base : 8 + b.legend)
+function fullBottle(kind: number, level: number) {
+  const b = bottle(kind, level)
+  b.charges = formula(b).max
+  return b
+}
 export function summary(b: Bottle) {
   const f = formula(b)
-  return `<b style="color:${colors[b.rarity]}">${vialName(b)}</b> · ${rares[b.rarity]} · 物等 ${b.level} · 需 Lv.${required(b)}<br>${f.seconds.toFixed(2)} 秒回復 ${f.amount} ${b.kind ? '能量' : '生命'} · 即時 ${Math.round(f.instant * 100)}%<br>充能 ${b.charges} / ${f.max} · 每次 −${f.cost}${b.legend === undefined ? '' : '<p>' + wonders[b.legend][1] + '</p>'}${b.mods
+  return `<b style="color:${colors[b.rarity]}">${vialName(b)}</b> · ${rares[b.rarity]} · 物等 ${b.level} · 需 Lv.${required(b)}<br>${f.seconds.toFixed(2)} 秒回復 ${f.amount} ${b.kind ? '能量' : '生命'} · 即時 ${Math.round(f.instant * 100)}%<br>充能 ${b.charges} / ${f.max} · 每次 −${f.cost} · 可飲 ${Math.floor(b.charges / f.cost)} 次${b.legend === undefined ? '' : '<p>' + wonders[b.legend][1] + '</p>'}${b.mods
     .map((m) => {
       const row = infusions.find((r) => r.key === m.key)!
       return (
@@ -54,7 +61,7 @@ export function phials(g: Inventory, shop = false, close = () => {}, kind = 0) {
   }
   let selected = g.belt[kind],
     confirm = ''
-  const offer = [0, 1].map((i) => bottle(i, marketLevels[g.stage]))
+  const offer = [0, 1].map((i) => fullBottle(i, marketLevels[g.stage]))
   function render(note = '') {
     const b = selected,
       owned = [...g.belt, ...g.satchel],
@@ -68,6 +75,7 @@ export function phials(g: Inventory, shop = false, close = () => {}, kind = 0) {
     el.innerHTML = `<header>煉金藥囊　◇${g.embers}　珠砂 ${g.pearls} ${btn('close', '返回 ×')}</header>
  <main><nav>${(shop ? offer : []).concat(owned).map(row).join('')}</nav>
  <article><output>${note}</output>${summary(b)}
+ <p>${chargeRule}</p>
  <section>${buy ? btn('buy', '購入 ◇4') : (equipped ? '已裝備' : btn('wear', '換裝')) + btn('lock', b.locked ? '解除保護' : '保護') + (!equipped && !b.locked ? btn('discard', '丟棄') : '')}</section>
  ${equipped ? '' : '<hr>目前裝備<br>' + summary(g.belt[b.kind])}
  ${
@@ -83,15 +91,15 @@ export function phials(g: Inventory, shop = false, close = () => {}, kind = 0) {
      : ''
  }
  <details><summary>藥水圖鑑 · 基底、傳說與詞綴</summary>
- <p>精英 14% · 首領 55% 掉落。物等 13 起掉落藥水有 4%／首領 12% 為傳說。潮市出售當階基底。藥水無孔。</p>
- ${vessels.map((list, i) => list.map((_, j) => summary(bottle(i, minima[j]))).join('<hr>')).join('<hr>')}
+ <p>精英 14% · 首領 55% 掉落。物等 13 起掉落藥水有 4%／首領 12% 為傳說。商人出售當階滿瓶。以下基底以滿瓶計，藥水無孔。</p>
+ ${vessels.map((list, i) => list.map((_, j) => summary(fullBottle(i, minima[j]))).join('<hr>')).join('<hr>')}
  ${wonders.map(([name, desc], i) => '<p>' + img(664 + i) + (i < 4 ? '生命' : '能量') + ' · ' + name + ' ' + desc + '</p>').join('')}
  ${infusions.map((r) => '<p>' + r.side + ' · ' + r.name + ' ' + vialLabels[r.key] + ' · ' + r.slots.map((i) => (i ? '藍' : '紅')).join('/') + '<br>' + r.tiers.map((t) => '物等' + t.min + ' T' + t.tier + ' ' + t.lo + '–' + t.hi).join(' / ') + '</p>').join('')}</details>
  <details><summary>聖潔寶石 · 珠砂兌換</summary><p>戰役四層或異境難度三起，每場首領通關獲 1 珠砂，另有 6% 聖潔寶石。二孔以上的高階首領裝有 10% 含聖孔。寶石頁可用 4 珠砂將物等 13 以上同組空孔祝聖，限一孔。12 珠砂任選一顆。</p>${sockets
    .slice(30)
    .map(([name, desc], i) => '<p>' + btn('gem' + i, img(stoneArt(500 + i)) + name) + desc + '</p>')
    .join('')}</details>
- <p>按 Z／X 或點藥瓶飲用，長按檢視。回村補滿，擊殺 +1、精英 +3、首領 +10、清房 +2。相同藥效結束前不可再飲。</p></article></main>`
+ <p>按 Z／X 或點藥瓶飲用，長按檢視。相同藥效結束前不可再飲。</p></article></main>`
     el.querySelector('.pick')?.scrollIntoView({ block: 'nearest' })
   }
   el.onclick = (e) => {
@@ -126,8 +134,7 @@ export function phials(g: Inventory, shop = false, close = () => {}, kind = 0) {
     confirm = ''
     if (k === 'buy' && shop && offer.includes(b) && g.embers >= 4) {
       g.embers -= 4
-      selected = bottle(b.kind, b.level)
-      selected.charges = formula(selected).max
+      selected = fullBottle(b.kind, b.level)
       g.satchel.push(selected)
       g.save()
       if (g.failed) {
@@ -202,36 +209,55 @@ export function potionHUD(
     b.oncontextmenu = (e) => e.preventDefault()
     return b
   })
+  function showCharge(gains: number[]) {
+    buttons.forEach((el, i) => {
+      if (!gains[i]) return
+      const tag = document.createElement('b')
+      tag.className = 'refuel'
+      tag.textContent = '+' + gains[i]
+      el.querySelector('.refuel')?.remove()
+      el.append(tag)
+      window.setTimeout(() => tag.remove(), 800)
+    })
+  }
   function updatePotions(st = g.stats) {
     buttons.forEach((el, i) => {
       const b = g.belt[i],
-        d = c.doses.list.get(i),
-        why = camp() ? '村落' : c.doses.reason(b, c.hero, st, c.contract)
-      const label =
-        vialName(b) +
-        ' ' +
-        (i ? 'X' : 'Z') +
-        ' ' +
-        b.charges +
-        '/' +
-        formula(b).max +
-        ' ' +
-        why +
-        (d ? Math.ceil(d.buff) : '')
-      if (el.title === label) return
-      el.dataset.state = d ? '藥效中' : why
+        f = formula(b),
+        d = c.doses.list.get(i)
+      const low = b.charges < f.cost
+      const why = camp() ? '村落' : c.doses.reason(b, c.hero, st, c.contract)
+      const state = d ? '藥效中' : low ? '充能不足' : why
+      const count = b.charges + '/' + f.max
+      const hint = d ? Math.ceil(d.buff) + 's' : low ? '不足' : ''
+      const label = [
+        vialName(b),
+        i ? 'X' : 'Z',
+        count,
+        '消耗 ' + f.cost,
+        '可飲 ' + Math.floor(b.charges / f.cost) + ' 次',
+        state,
+        hint,
+      ].join(' ')
+      if (el.title === label && el.dataset.sprite === String(sprite(b))) return
+      el.dataset.sprite = String(sprite(b))
       el.title = label
+      el.dataset.state = state
       el.setAttribute('aria-label', label)
+      el.style.setProperty('--fill', (b.charges / f.max) * 360 + 'deg')
+      el.classList.toggle('dry', low)
+      el.classList.toggle('activeDose', !!d)
+      const tag = el.querySelector('.refuel')
       el.innerHTML =
         img(sprite(b)) +
         '<small>' +
-        b.charges +
-        (d ? ' · ' + Math.ceil(d.buff) + 's' : '') +
+        count +
         '</small><kbd>' +
         (i ? 'X' : 'Z') +
-        '</kbd>'
-      el.classList.toggle('dry', !!why && !d)
+        '</kbd>' +
+        (hint ? '<em>' + hint + '</em>' : '')
+      if (tag) el.append(tag)
     })
   }
-  return { sip, updatePotions }
+  return { sip, updatePotions, showCharge }
 }

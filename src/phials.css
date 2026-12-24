@@ -185,3 +185,57 @@
   color: white;
   border-radius: 42%;
 }
+#ui #commands .vial {
+  --liquid: #5fceff;
+  isolation: isolate;
+  overflow: visible;
+}
+#ui #commands #lifeVial {
+  --liquid: #ff7461;
+}
+#ui #commands .vial:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(var(--liquid) var(--fill), #263044 0);
+  border-radius: 50%;
+  mask: radial-gradient(closest-side, transparent 81%, black 85%);
+  pointer-events: none;
+}
+#ui #commands .vial small {
+  font-size: max(9px, 0.72rem);
+  bottom: -0.17rem;
+  font-variant-numeric: tabular-nums;
+  border-radius: 4px;
+  padding: 1px 2px;
+}
+#ui #commands .vial em,
+#ui #commands .vial .refuel {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -0.52rem;
+  background: #09121e;
+  color: #ffc07b;
+  font: 700 max(9px, 0.77rem) sans-serif;
+  white-space: nowrap;
+  border-radius: 0.3rem;
+  padding: 0 0.2rem;
+}
+#ui #commands .vial.activeDose {
+  box-shadow: 0 0 0.7rem var(--liquid);
+}
+#ui #commands .activeDose em,
+#ui #commands .vial .refuel {
+  color: #b8ffdf;
+}
+#ui #commands .vial .refuel {
+  top: -0.85rem;
+  animation: gainCharge 0.8s ease-out forwards;
+}
+@keyframes gainCharge {
+  to {
+    translate: 0 -1rem;
+    opacity: 0;
+  }
+}

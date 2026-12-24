@@ -380,9 +380,26 @@ export class Inventory {
   belt = [bottle(0), bottle(1)]
   satchel: Bottle[] = []
   circuits: Build[] = []
-  refill(count = Infinity) {
-    for (const b of [...this.belt, ...(count === Infinity ? this.satchel : [])])
-      b.charges = Math.min(formula(b).max, b.charges + count)
+  private refill() {
+    for (const b of [...this.belt, ...this.satchel]) b.charges = formula(b).max
+  }
+  restock() {
+    if (!this.atCamp || this.failed || this.readOnly) return false
+    const bottles = [...this.belt, ...this.satchel],
+      before = bottles.map((b) => b.charges)
+    this.refill()
+    this.save()
+    if (this.failed) bottles.forEach((b, i) => (b.charges = before[i]))
+    return !this.failed
+  }
+  // Combat.hit invokes killed once per living → dead transition. gain() persists the kill.
+  chargeKill(boss: boolean, elite: boolean) {
+    return this.belt.map((b) => {
+      if (this.atCamp || this.failed || this.readOnly) return 0
+      const gain = Math.min(formula(b).max - b.charges, boss ? 10 : elite ? 3 : 1)
+      b.charges += gain
+      return gain
+    })
   }
   cultivate(amount: number) {
     let gained = 0

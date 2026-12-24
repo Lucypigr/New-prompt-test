@@ -34,16 +34,11 @@ export const towns = [
     goods: '夜市',
   },
 ]
-export const posts = [
-  [184, 164, '晶石'],
-  [440, 164, '倉庫'],
-  [203, 252, '試煉'],
-  [424, 251, '紀錄'],
-  [312, 136, '遠征'],
-  [251, 173, '潮市'],
-  [378, 170, '工藝台'],
-] as const
-export const stops: { x: number; y: number; name: string }[] = posts.map(([x, y, name]) => ({ x, y, name }))
+export const stops = wharf.posts.map(([x, y], j) => ({
+  x,
+  y,
+  name: ['晶石', '倉庫', '試煉', '紀錄', '遠征', '潮市', '工藝台'][j],
+}))
 const maps = [wharf, forest, kiln, stars]
 const resident = new Image()
 resident.src = './residents.png'
@@ -67,7 +62,8 @@ export function landscape(i: number) {
   return cache.get(i)!
 }
 export function canWalk(i: number, x: number, y: number, r: number) {
-  if (x < -60 + r || x > 684 - r || y < -32 + r || y > 451 - r) return false
+  const [l, t, right, b] = maps[i].bounds
+  if (x < l + 55 + r || x > right - 55 - r || y < t + 65 + r || y > b - 52 - r) return false
   return !maps[i].blocks.some(([u, v, w, h]) => x + r > u && x - r < u + w && y + r > v && y - r < v + h)
 }
 export function nearestStop(x: number, y: number) {
@@ -85,7 +81,12 @@ export function nearestStop(x: number, y: number) {
 function walkers(t: number) {
   return [
     [141 + Math.sin(t * 0.54) * 68, 207, 1],
-    [332 + Math.sin(t * 0.36) * 45, 275, 3],
+    [323 + Math.sin(t * 0.36) * 35, 275, 3],
+    [-114 + Math.sin(t * 0.43) * 92, 209, 3],
+    [743 + Math.sin(t * 0.48) * 110, 207, 2],
+    [185 + Math.sin(t * 0.32) * 166, 549, 0],
+    [710 + Math.sin(t * 0.38) * 146, 550, 1],
+    [330 + Math.sin(t * 0.22) * 193, -54, 2],
   ]
 }
 export class Village {
@@ -111,30 +112,43 @@ export class Village {
     if (i !== this.index) cache.delete(this.index)
     this.index = i
     this.atlas = img
-    const [tx, ty, rx, ry] = maps[i].anchors
-    stops[2] = { x: tx, y: ty, name: '試煉' }
-    stops[3] = { x: rx, y: ry, name: '紀錄' }
+    maps[i].posts.forEach(([x, y], j) => Object.assign(stops[j], { x, y }))
     stops[5].name = towns[i].goods
-    this.ground.width = 800
-    this.ground.height = 544
+    const [l, t, right, bottom] = this.bounds
+    const w = (this.ground.width = right - l),
+      h = (this.ground.height = bottom - t)
     const c = this.ground.getContext('2d')!
-    c.drawImage(img, 0, 0, 800, 544, 0, 0, 800, 544)
+    c.drawImage(img, 0, 0, w, h, 0, 0, w, h)
     for (const [x, y, a, b, w, h, u, v] of maps[i].sprites) {
       c.fillStyle = '#04081780'
       c.beginPath()
-      c.ellipse(x + 90, y + 63, w * 0.48, Math.min(12, w * 0.17), 0, 0, Math.PI * 2)
+      c.ellipse(x - l + 2, y - t - 1, w * 0.48, Math.min(12, w * 0.17), 0, 0, Math.PI * 2)
       c.fill()
-      c.drawImage(img, u, v, w, h, x + a + 88, y + b + 64, w, h)
+      c.drawImage(img, u, v, w, h, x + a - l, y + b - t, w, h)
     }
   }
-  draw(c: CanvasRenderingContext2D, t: number, x: number, y: number) {
+  get bounds() {
+    return maps[this.index].bounds
+  }
+  draw(
+    c: CanvasRenderingContext2D,
+    t: number,
+    x: number,
+    y: number,
+    left: number,
+    top: number,
+    w: number,
+    h: number,
+  ) {
+    const visible = (u: number, v: number) =>
+      u > left - 52 && u < left + w + 52 && v > top - 52 && v < top + h + 52
     const i = this.index,
       z = maps[i]
-    c.drawImage(this.ground, -88, -64)
+    c.drawImage(this.ground, left - this.bounds[0], top - this.bounds[1], w, h, left, top, w, h)
     this.near = nearestStop(x, y)
     c.save()
     for (const [u, v] of z.flow) {
-      if (Math.min(Math.abs(v - 207), Math.abs(v - 369)) < 21) continue
+      if (!visible(u, v) || z.crossings.some((a) => Math.abs(v - a) < 21)) continue
       c.fillStyle = i === 2 ? '#ffda6d99' : '#7dd4dd77'
       c.fillRect(
         u + Math.round(Math.sin(v * 54) * 17),
@@ -144,6 +158,7 @@ export class Village {
       )
     }
     for (const [u, v] of z.smoke) {
+      if (!visible(u, v)) continue
       for (let j = 0; j < 5; j++) {
         const f = (j * 0.2 + t * 0.48) % 1
         c.fillStyle = 'rgba(169,161,167,' + 0.24 * (1 - f) + ')'
@@ -152,6 +167,7 @@ export class Village {
       }
     }
     for (const [u, v] of z.fires) {
+      if (!visible(u, v)) continue
       glow(c, u, v, 30, '#ff6614', 0.56 + Math.sin(t * 11) * 0.16)
       for (let j = -4; j <= 4; j += 2) {
         const h = 4 + Math.floor(3 * Math.sin(j + Math.floor(t * 12)))
@@ -161,40 +177,53 @@ export class Village {
         c.fillRect(u + j, v - h / 2, 1, h / 2)
       }
     }
-    for (const [u, v] of z.lights) glow(c, u, v, 23, '#ff9236', 0.48 + 0.09 * Math.sin(t * 5 + u))
-    glow(c, 312, 101, 47, '#42e9ff', 0.54 + 0.1 * Math.sin(t * 3))
-    for (let j = 0; j < 42; j++) {
-      const a = t * 2 + j * 0.46,
-        d = j / 3
-      c.fillStyle = j % 3 ? '#a4fff3' : '#effffe'
-      c.fillRect(Math.round(312 + d * Math.cos(a)), Math.round(101 + d * 1.4 * Math.sin(a)), 2, 2)
-    }
-    for (const x of [276, 348]) {
-      c.fillStyle = '#8a5939'
-      c.fillRect(x, 79, 2, 55)
-      c.fillStyle = '#fed592'
-      c.fillRect(x - 1, 78, 4, 4)
-      for (let k = 0; k < 15; k++) {
-        const h = 84 + Math.round(Math.sin(k * 0.3 - t * 4) * k * 0.18)
-        const u = x + (x < 312 ? -1 - k : 2 + k)
-        c.fillStyle = ['#964135', '#507945', '#cc4b1e', '#8457a5'][i]
-        c.fillRect(u, h, 1, 14 - Math.max(0, k - 8))
-        c.fillStyle = '#eabc65'
-        c.fillRect(u, h, 1, 1)
-        c.fillRect(u, h + 4 + (Math.abs(k - 6) % 6), 1, 2)
+    for (const [u, v] of z.lights)
+      if (visible(u, v)) glow(c, u, v, 23, '#ff9236', 0.48 + 0.09 * Math.sin(t * 5 + u))
+    const portal = stops[4]
+    if (visible(portal.x, portal.y - 35)) {
+      c.save()
+      c.translate(portal.x - 312, portal.y - 136)
+      glow(c, 312, 101, 47, '#42e9ff', 0.54 + 0.1 * Math.sin(t * 3))
+      for (let j = 0; j < 42; j++) {
+        const a = t * 2 + j * 0.46,
+          d = j / 3
+        c.fillStyle = j % 3 ? '#a4fff3' : '#effffe'
+        c.fillRect(Math.round(312 + d * Math.cos(a)), Math.round(101 + d * 1.4 * Math.sin(a)), 2, 2)
       }
+      for (const x of [276, 348]) {
+        c.fillStyle = '#8a5939'
+        c.fillRect(x, 79, 2, 55)
+        c.fillStyle = '#fed592'
+        c.fillRect(x - 1, 78, 4, 4)
+        for (let k = 0; k < 15; k++) {
+          const h = 84 + Math.round(Math.sin(k * 0.3 - t * 4) * k * 0.18)
+          const u = x + (x < 312 ? -1 - k : 2 + k)
+          c.fillStyle = ['#964135', '#507945', '#cc4b1e', '#8457a5'][i]
+          c.fillRect(u, h, 1, 14 - Math.max(0, k - 8))
+          c.fillStyle = '#eabc65'
+          c.fillRect(u, h, 1, 1)
+          c.fillRect(u, h + 4 + (Math.abs(k - 6) % 6), 1, 2)
+        }
+      }
+      c.restore()
     }
     if (i)
-      for (let j = 0; j < 45; j++) {
-        const a = ((j * 137 + t * (i === 1 ? 8 : 3)) % 760) - 70,
-          b = ((j * 181 + t * (i === 2 ? -17 : 6) + 54000) % 500) - 45
+      for (let j = 0; j < 100; j++) {
+        const a = ((j * 137 + t * (i === 1 ? 8 : 3)) % 1280) - 296,
+          b = ((j * 181 + t * (i === 2 ? -17 : 6) + 54000) % 896) - 192
         c.fillStyle = ['', '#a4bf6599', '#ff983a99', '#a8deff99'][i]
         c.fillRect(Math.round(a + Math.sin(t + j) * 5), Math.round(b), i === 1 ? 3 : 1, 2)
       }
-    const folk = [[163, 168, 0], [251, 177, 1], [389, 173, 2], [461, 169, 3], ...walkers(t)]
-    for (const [u, v, k] of folk) {
-      const walk = v >= 200
-      const frame = walk ? Math.floor(t * 7) % 4 : Math.floor(t * 1.6 + u) % 2
+    const folk = [
+      [0, -21, 3, 0],
+      [5, 0, 4, 1],
+      [6, 11, 3, 2],
+      [1, 18, 2, 3],
+    ].map(([j, dx, dy, k]) => [stops[j].x + dx, stops[j].y + dy, k])
+    for (const [j, [u, v, k]] of [...folk, ...walkers(t)].entries()) {
+      if (!visible(u, v)) continue
+      const walk = j >= folk.length
+      const frame = walk ? Math.floor(t * 7) % 4 : Math.floor(t * 1.6 + u) & 1
       c.fillStyle = '#0606169a'
       c.beginPath()
       c.ellipse(u, v, 10, 4, 0, 0, Math.PI * 2)

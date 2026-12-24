@@ -403,8 +403,300 @@ def put(x, y, w, d, fn, *args):
         blocks.append([x - w, y - d, 2 * w, d + 2])
 
 
+# Global game coordinates. Spawn and sprite scale remain unchanged.
+west, north, east, south = -296, -192, 984, 704
+crossings = [-54, 207, 369, 550]
+# Crystal, storage, training, records, portal, dealer, forge
+services = [
+    [(184, 169), (-118, 158), (218, 252), (428, 252), (312, 136), (251, 173), (724, 158)],
+    [(459, 171), (198, 485), (676, 258), (243, 140), (302, 132), (-118, 156), (374, 167)],
+    [(188, 169), (652, 163), (-149, 257), (384, 276), (325, 133), (260, 172), (749, 491)],
+    [(728, 159), (447, 167), (221, 489), (-134, 155), (303, 134), (232, 170), (369, 167)],
+]
+
+
+def districtRoad(x, y):
+    # Connect both embankments and the new southern quarter.
+    return min(
+        abs(x + 110 + 20 * sin(y / 60)) - 19,
+        abs(x - 751 - 30 * sin((y + n * 30) / 61)) - 21,
+        abs(y + 54) - 17,
+        abs(y - 550 - 5 * sin(x / 44)) - 20,
+        abs(y - 206) - 21,
+    )
+
+
+def watermill():
+    house(94, brick)
+    for i in range(4):
+        beam(-57 + i * 12, -29, 6, 28)
+    for j in range(10):
+        a = pi * j / 5
+        u, v = round(32 * cos(a)), round(32 * sin(a))
+        line(wood[2], (-43, -31), (-43 + u, -31 + v), w=5)
+        line(wood[5], (-43, -32), (-43 + u, -32 + v))
+        beam(-48 + u, -35 + v, 11, 7)
+    for radius, c in [(30, ink), (29, wood[5]), (28, wood[3]), (26, ink), (23, wood[4])]:
+        ring(-43, -31, radius, radius, c)
+    oval(-43, -31, 7, 7, wood[1])
+    oval(-43, -32, 5, 5, gold[4])
+    oval(-43, -32, 3, 3, steel)
+    lantern(30, -28)
+
+
+def elder():
+    # A split-trunk altar under a double crown.
+    for side in [-1, 1]:
+        for j in range(16):
+            x = side * (j * 2 + 2)
+            pts = [(x * 2, -1), (x, -25), (x // 2, -68), (x * 2, -112)]
+            line(wood[pick([1, 2, 3, 4])], *pts, w=4)
+            line(wood[5 if side < 0 else 3], *pts)
+        for z in range(6):
+            u = side * (33 + z * 7)
+            vine(u, -110 + r(0, 20), r(25, 73))
+    for k in range(58):
+        u = r(-77, 77)
+        bush(u, -124 + u * u // 184 + r(-20, 10), r(11, 19), pick([moss, spruce]))
+    for h in range(5):
+        beam(-31 + h * 4, -4 - h * 5, 62 - 8 * h, 5)
+    gem(0, -23, 17, ice)
+    for u in [-44, 44]:
+        bush(u, -4, 14, moss)
+        lantern(u, -26)
+
+
+def mine():
+    for j in range(70):
+        u = r(-69, 69)
+        rock(u, r(-66, -22) + abs(u) // 3, r(10, 26), slate)
+    arch(0, -6, 40, 25, slate)
+    for x in [-34, 28]:
+        beam(x, -51, 9, 51)
+        for j in [-48, -14, -9]:
+            block(x - 2, j, 13, 6, slate)
+        lantern(x + 4, -31)
+    beam(-48, -51, 96, 9)
+    for j in range(5):
+        beam(-20 - j * 3, -16 + j * 6, 40 + j * 6, 5)
+    for a in [-1, 1]:
+        line(steel, (a * 12, -18), (a * 24, 10), w=4)
+        line(silver, (a * 12, -18), (a * 24, 10))
+        crate(a * 51, -1)
+        for j in range(6):
+            gem(a * 51 + r(-7, 7), r(-20, -12), 4, brick)
+
+
+def temple():
+    for j in range(6):
+        block(-80 + 4 * j, -4 - 4 * j, 161 - j * 8, 6, blue, 4)
+    for u in [-60, -39, 39, 60]:
+        block(u - 6, -87, 13, 65, slate, 4)
+        for v in [-90, -83, -35, -28]:
+            block(u - 9, v, 19, 7, gold)
+        box(u - 3, -74, 2, 39, silver)
+        gem(u, -47, 5, purple)
+    for j in range(4):
+        block(-75 + j * 2, -90 - j * 5, 151 - j * 4, 6, slate if j % 2 else gold)
+    dome(0, -112, 47, 32, blue)
+    for i in [23, 24, 28]:
+        ring(0, -55, i, i, gilt)
+    oval(0, -55, 18, 18, ice[5])
+    oval(7, -59, 16, 16, blue[1])
+    for i in range(9):
+        a = i * pi * 2 / 9
+        gem(round(cos(a) * 27), round(sin(a) * 27) - 53, 3, ice)
+
+
+def poolscape(x, y, a, b):
+    # Hand-shaped shoreline with runnels and a collision strip for each bank.
+    for dy in range(-b + 1, b, 3):
+        w = int(a * (1 - (dy / b) ** 2) ** 0.5)
+        u = x - w + round(6 * sin(dy / 7))
+        v = y + dy
+        box(u - 4, v, 2 * w + 8, 3, slate[2])
+        box(u, v, 2 * w, 3, stream[1])
+        blocks.append([u, v, 2 * w, 3])
+        for j in range(w // 3):
+            box(u + r(0, 2 * w - 6), v + r(0, 2), r(2, 6), 1, stream[r(1, 4)])
+        for side in [u, u + 2 * w]:
+            if n == 1:
+                bush(side, v, 6, moss)
+            else:
+                rock(side, v, 5, slate)
+        if w > 22 and dy % 2 == 0:
+            flow.append([x + r(20 - w, w - 20), v])
+    if n == 0:
+        for i in range(-27, 28, 6):
+            beam(x + i, y + 6, 6, b)
+        for side in [-23, 23]:
+            lantern(x + side, y + 12)
+        for j in range(3):
+            u = x - 68 + j * 11
+            v = y - 16 + j * 14
+            oval(u, v, 27, 7, wood[1])
+            oval(u, v - 2, 25, 6, wood[5])
+            oval(u, v - 2, 22, 5, wood[2])
+            for i in [-13, 0, 13]:
+                beam(u + i, v - 6, 4, 10)
+    if n == 3:
+        for j in [15, 27, 36]:
+            ring(x, y, j, j // 2, ice[4])
+        gem(x, y, 14, purple)
+
+
+def lamp():
+    beam(-2, -36, 5, 36)
+    block(-5, -7, 11, 8)
+    beam(-9, -35, 19, 4)
+    lantern(6, -24)
+
+
+def district():
+    # Outer residences, workshops and gathering grounds follow separate street plans.
+    homes = [
+        [
+            (-209, 149),
+            (-196, 345),
+            (-29, 487),
+            (211, 492),
+            (477, 512),
+            (855, 131),
+            (870, 303),
+            (866, 490),
+            (-214, 636),
+            (338, 655),
+            (632, 641),
+            (207, -95),
+            (485, -99),
+        ],
+        [
+            (-202, 122),
+            (-38, 308),
+            (-166, 465),
+            (89, 492),
+            (370, 489),
+            (864, 151),
+            (655, 484),
+            (881, 329),
+            (32, 642),
+            (439, 656),
+            (831, 647),
+            (227, -94),
+            (688, -99),
+        ],
+        [
+            (-205, 123),
+            (-35, 308),
+            (-190, 462),
+            (205, 475),
+            (422, 491),
+            (567, 496),
+            (834, 127),
+            (629, 634),
+            (138, 637),
+            (884, 492),
+            (245, -98),
+            (538, -98),
+        ],
+        [
+            (-212, 121),
+            (-202, 308),
+            (-49, 468),
+            (406, 475),
+            (637, 485),
+            (891, 125),
+            (887, 322),
+            (914, 474),
+            (-52, 643),
+            (471, 649),
+            (775, 641),
+            (47, -93),
+            (421, -97),
+        ],
+    ][n]
+    for j, (x, y) in enumerate(homes):
+        if n == 0:
+            put(x, y, 42, 40, house, 88, pick([brick, slate, blue]))
+        if n == 1:
+            put(x, y, 39, 39, lodge, [moss, spruce][j % 2])
+        if n == 2:
+            put(x, y, 45, 43, foundry, j % 2)
+        if n == 3:
+            put(x, y, 41, 39, observatory, [purple, blue][j % 2])
+        if j % 2:
+            put(x - 31, y + 10, 7, 8, barrel, 0, 0)
+    for x, y in [
+        [(791, 337), (163, 608)],
+        [(805, 491), (-184, 330)],
+        [(746, 140), (-156, 340)],
+        [(796, 492), (-110, 331)],
+    ][n]:
+        put(x, y, 63, 47, [watermill, elder, mine, temple][n])
+    if n == 0:
+        for x, y in [(-192, 465), (-77, 465), (-43, 166), (691, 333), (689, 492)]:
+            put(x, y, 18, 9, wharf)
+        for x in range(596, 875, 39):
+            put(x, 590, 8, 10, crate, 0, 0)
+    elif n == 1:
+        for x in [-209, -160, -54, 2, 53]:
+            for y in [411, 452]:
+                put(x, y, 20, 9, garden)
+        for x in [588, 641, 827, 887]:
+            put(x, 90, 8, 11, tree, 0, 0, 41, moss)
+    elif n == 2:
+        for x, y in [(804, 313), (-76, 487), (559, 627), (755, 334), (690, 252)]:
+            put(x, y, 10, 10, crane)
+        for x, y in [(844, 322), (830, 333), (777, 325), (-60, 479), (-212, 341), (576, 623)]:
+            put(x, y, 9, 11, crate, 0, 0)
+    else:
+        for u in [-208, -22, 660, 857]:
+            for v in [67, 264, 461]:
+                put(u, v, 8, 8, pillar)
+    for x in [-169, -70, 164, 435, 682, 801]:
+        for y in [-26, 236, 578]:
+            if abs(water(y) - x) > 43:
+                put(x, y, 4, 5, lamp)
+    for j in range(520):
+        x = r(west + 8, east - 8)
+        y = r(north + 8, south - 5)
+        if -65 < x < 660 and -30 < y < 460:
+            continue
+        if road(x, y) < 12 or abs(water(y) - x) < 42:
+            continue
+        if any(abs(x - u) < w + 5 and v - 5 < y < v + h + 6 for u, v, w, h in blocks if w > 55):
+            continue
+        if any(hypot(x - u, y - v) < 54 for u, v in services[n]):
+            continue
+        if n == 2:
+            put(x, y, 6, 8, rock, 0, 0, r(9, 19), pick([brick, slate]))
+        elif j % 3 or n == 1:
+            put(x, y, 6, 9, tree, 0, 0, r(15, 32), plants)
+        else:
+            put(x, y, 4, 5, bush, 0, 0, 12, plants)
+
+
+def facilities():
+    (gx, gy), (sx, sy), (tx, ty), (rx, ry), (px, py), (mx, my), (fx, fy) = services[n]
+    put(px, py, 28, 24, gate)
+    if not n:
+        put(mx, my, 24, 17, stall, brick)
+    else:
+        put(mx, my, 24, 17, [None, apothecary, armoury, orrery][n])
+    put(fx, fy, 24, 20, smith)
+    put(tx, ty, 12, 16, target)
+    put(rx, ry, 17, 15, lectern)
+    put(gx, gy, 10, 7, gem, 0, 0, 9, purple)
+    put(sx, sy, 14, 9, chest, 0, 0)
+    for u in [-32, 35]:
+        put(sx + u, sy, 8, 10, crate, 0, 0)
+    for j in [-1, 1]:
+        put(fx + j * 39, fy, 7, 9, barrel, 0, 0)
+
+
 def road(x, y):
     return min(
+        districtRoad(x, y),
         abs(y - 202 - 8 * sin(x / 46)) - 21,
         abs(x - 313 - 12 * sin(y / 50)) - 34,
         hypot((x - 313) * 0.58, y - 198) - 66,
@@ -429,20 +721,20 @@ def gardenGround(x, y):
 def terrain():
     global ox, oy
     ox = oy = 0
-    canvas(800, 544, ground[1], 88, 64)
-    for j in range(8200):
-        x = r(-88, 712)
-        y = r(-64, 480)
+    canvas(east - west, south - north, ground[1], -west, -north)
+    for j in range(21800):
+        x = r(west, east)
+        y = r(north, south)
         oval(x, y, r(2, 15), r(1, 6), pick(ground[:3]))
-    for j in range(23000):
-        x = r(-88, 712)
-        y = r(-64, 480)
+    for j in range(61200):
+        x = r(west, east)
+        y = r(north, south)
         box(x, y, r(1, 4), 1, pick(ground[1:5]))
         if j % 11 == 0:
             line(ground[4], (x, y), (x - 2, y - 4))
-    for y in range(-64, 480, 7):
-        x = -88
-        while x < 710:
+    for y in range(north, south, 7):
+        x = west
+        while x < east:
             w = r(10, 19)
             h = r(5, 7)
             i = road(x + w // 2, y)
@@ -454,9 +746,9 @@ def terrain():
                 if r(0, 6) == 0:
                     line(paving[1], (x + 6, v), (x + 8, v + 3), (x + 7, v + 5))
             x += w
-    for j in range(92):
-        x = r(-82, 700)
-        y = r(-60, 470)
+    for j in range(248):
+        x = r(west, east)
+        y = r(north, south)
         if road(x, y) > 10:
             bush(x, y, 6, plants)
     if n == 2:
@@ -475,7 +767,7 @@ def terrain():
                 (312 + round(68 * cos(a + pi * 5 / 6)), 211 + round(42 * sin(a + pi * 5 / 6))),
             )
     if n == 1:
-        for x in range(-86, 711, 9):
+        for x in range(west, east, 9):
             beam(x, 185, 9, 31)
     if n == 0:
         for x, y in [
@@ -497,7 +789,7 @@ def terrain():
         u = round(312 + 49 * cos(a))
         v = round(211 + 31 * sin(a))
         block(u - 2, v - 2, 5, 5, gold, 3)
-    for y in range(-64, 480):
+    for y in range(north, south):
         u = water(y)
         box(u - 34, y, 68, 1, ink)
         for s in [-1, 1]:
@@ -520,7 +812,7 @@ def terrain():
         if y % 9 == 0:
             for side in [-1, 1]:
                 bush(u + side * 34, y, 4, plants)
-    for y in [207, 369]:
+    for y in crossings:
         u = water(y)
         for x in range(u - 52, u + 53, 7):
             beam(x, y - 17, 7, 36)
@@ -532,9 +824,29 @@ def terrain():
                 if x in [u - 50, u + 54]:
                     lantern(x + 2, v - 15)
         blocks.extend([[u - 43, y - 20, 88, 3], [u - 43, y + 17, 88, 3]])
-    for y0, y1 in [(-64, 188), (226, 350), (388, 480)]:
+    for y0, y1 in zip([north] + [v + 19 for v in crossings], [v - 19 for v in crossings] + [south]):
         for y in range(y0, y1, 6):
             blocks.append([water(y) - 25, y, 50, 6])
+    poolscape(*[(-128, 43, 103, 52), (800, 33, 98, 44), (872, 411, 73, 38), (-122, 37, 91, 47)][n])
+    if n == 2:
+        for x in [746, -156]:
+            for y in range(142 if x > 0 else 342, 551, 11):
+                beam(x - 18, y, 37, 5)
+            for u in [-12, 12]:
+                y = 142 if x > 0 else 342
+                box(x + u, y, 4, 551 - y, slate[1])
+                box(x + u, y, 1, 551 - y, silver)
+    if n == 3:
+        for x, y in [(771, 214), (-98, 535), (301, 542)]:
+            for a in [50, 52, 67]:
+                ring(x, y, a, a // 2, blue[5])
+            for j in range(12):
+                a = pi * j / 6
+                line(
+                    gold[3],
+                    (x + round(50 * cos(a)), y + round(25 * sin(a))),
+                    (x + round(65 * cos(a)), y + round(32 * sin(a))),
+                )
     return im
 
 
@@ -559,13 +871,6 @@ def layout():
     put(231, 339, 18, 8, garden)
     put(167, 154, 49, 45, house, 100, blue)
     put(464, 153, 48, 47, house, 100, brick)
-    put(312, 136, 28, 24, gate)
-    put(251, 173, 24, 17, stall, brick)
-    put(378, 170, 24, 20, smith)
-    put(203, 252, 12, 16, target)
-    put(424, 251, 17, 15, lectern)
-    put(184, 169, 10, 7, gem, 0, 0, 9, purple)
-    put(440, 168, 14, 9, chest, 0, 0)
     for x, y in [(135, 161), (487, 165), (515, 164), (280, 94), (249, 86), (483, 245), (275, 344)]:
         put(x, y, 7, 9, barrel, 0, 0)
         put(x + 15, y, 8, 10, crate, 0, 0)
@@ -575,7 +880,7 @@ def layout():
         (148, 263),
         (62, 70),
         (15, 199),
-        (518, 223),
+        (518, 252),
         (125, 319),
         (459, 321),
         (262, 42),
@@ -790,8 +1095,8 @@ def quarter():
     sites = [
         [],
         [(20, 136), (625, 153), (34, 333), (230, 435), (457, 432), (643, 338), (397, 38)],
-        [(23, 128), (607, 122), (593, 311), (104, 436), (312, 445), (505, 422), (217, 35)],
-        [(0, 152), (622, 178), (40, 340), (222, 421), (419, 437), (641, 341), (305, 40)],
+        [(23, 128), (607, 122), (593, 311), (139, 436), (312, 445), (505, 422), (217, 35)],
+        [(0, 152), (622, 157), (40, 340), (222, 421), (419, 437), (641, 341), (305, 40)],
     ][n]
     for j, (x, y) in enumerate([(left, 150), (right, 151)] + sites):
         if n == 1:
@@ -800,19 +1105,6 @@ def quarter():
             put(x, y, 45, 43, foundry, j % 2)
         else:
             put(x, y, 41, 39, observatory, [blue, purple][j % 2])
-    put(312, 136, 28, 24, gate)
-    if n == 1:
-        put(251, 173, 24, 17, apothecary)
-    if n == 2:
-        put(251, 173, 24, 17, armoury)
-    if n == 3:
-        put(251, 173, 24, 17, orrery)
-    put(378, 170, 24, 20, smith)
-    tx, ty, rx, ry = anchors[n]
-    put(tx, ty, 12, 16, target)
-    put(rx, ry, 17, 15, lectern)
-    put(184, 169, 10, 7, gem, 0, 0, 9, purple)
-    put(440, 168, 14, 9, chest, 0, 0)
     if n == 2:
         for x, y in [(134, 169), (530, 170), (250, 333), (491, 368), (5, 283)]:
             put(x, y, 9, 9, crane)
@@ -868,30 +1160,31 @@ def quarter():
                 put(x, y, 6, 9, tree, 0, 0, r(18, 31), plants)
 
 
-anchors = [(203, 252, 424, 251), (171, 247, 406, 250), (225, 257, 400, 251), (190, 260, 430, 245)]
-
-
 def pack():
     # Integer pivots and foot boxes share the same source of truth as the world art.
-    atlas = Image.new("RGBA", (1024, 1024))
+    atlas = Image.new("RGBA", (1664, 2304))
     atlas.paste(land, (0, 0))
     sx = 0
-    sy = 544
+    sy = south - north
     bottom = sy
     records = []
     for x, y, a, b, w, h, pic in sorted(sprites, key=lambda s: -s[5]):
-        if sx + w >= 1024:
+        if sx + w >= 1664:
             sx = 0
             sy = bottom
-        if sy + h > 1024:
+        if sy + h > 2304:
             raise ValueError("atlas overflow")
         atlas.paste(pic, (sx, sy))
         records.append([x, y, a, b, w, h, sx, sy])
         sx += w + 1
         bottom = max(bottom, sy + h + 1)
+    atlas = atlas.crop((0, 0, 1664, bottom))
+    print(n, atlas.size, len(records))
     atlas.save("public/town%d.webp" % n, lossless=True, method=6)
     meta = dict(
-        anchors=anchors[n],
+        bounds=[west, north, east, south],
+        posts=services[n],
+        crossings=crossings,
         sprites=sorted(records, key=lambda q: q[1]),
         blocks=blocks,
         lights=lights,
@@ -926,6 +1219,8 @@ for n in range(4):
         quarter()
     else:
         layout()
+    district()
+    facilities()
     pack()
 # Four-frame residents, cloth and foot motion, hats, aprons and hand props.
 canvas(128, 32 * 16)
