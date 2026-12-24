@@ -1,5 +1,9 @@
 # ABYSSFALL《永墜深淵》
 
+[遊戲](https://lucypigr.github.io/New-prompt-test/) · [光影對照](https://lucypigr.github.io/New-prompt-test/lighting.html) · [戰鬥錄影](https://lucypigr.github.io/New-prompt-test/radiance.mp4) · [效能與開發紀錄](docs/lighting.md)
+
+從「暫停 → 光影」可選擇原版、低、中、高或自動。預設自動，不改動角色存檔。
+
 [272 種寶石與晶石工坊](docs/zenith.md) · [品質與超限查表](docs/zenith/stones.md) · [72 組圖示](docs/zenith/icons.png) · [工坊操作](https://lucypigr.github.io/New-prompt-test/lapidary.mp4) · [六職實測與四段錄影](docs/zenith.md#六職實戰與掉落)
 
 進入村誌的晶石工坊，點「養成」研磨、變異、覺醒或超限。變異和覺醒會另做一顆新石，原石完整保留。

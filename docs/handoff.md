@@ -1,5 +1,9 @@
 # 永墜深淵 · 交接
 
+## 混合光影
+
+基準 165935e2。[畫面、測試和重建](lighting.md)。光影由 src/radiance.ts 管理。world.ts 快取一份同章共用地表和目前房間，village.ts 在合成建築前投射陰影。修改村落圖集、建築座標、chapel、throne 或 regions 時，於 Vite 開啟後執行 node scripts/bake-light.mjs 重建七張 light-*.webp。角色法線依 wardrobe.ts 的完整合成鍵生成，換裝資料更新時必須保留鍵值完整性。測試切換原版要同步驗證村落、地城與裝備介面。光影偏好獨立於 v2。
+
 ## 272 種寶石與晶石工坊
 
 基準 69e7738b，遊戲 8f1896c。[養成、工藝、戰鬥、測試與錄影](zenith.md) · [272 種品質及滿階效果](zenith/stones.md)。變異 ID 800–839、覺醒 900–919、聖潔新增 512–523。資料與協同在 src/zenith.ts，工坊在 src/lapidary.ts。持久化使用個體 quality，舊 v2 缺值視為零。技能索引 99 已分給變異，內部普攻改用 999。擴充需同步驗證同源排除、圖鑑試演、常駐與戰鬥結算。下方依時間保留歷史版本。

@@ -1,0 +1,73 @@
+[
+  {
+    "depth": 4,
+    "hard": true,
+    "region": 7,
+    "room": 1,
+    "level": 32,
+    "spawn": 26,
+    "elite": 3,
+    "kills": 26,
+    "taken": 0,
+    "charge": 20,
+    "drops": 3,
+    "sec": 2.25,
+    "first": 1.03,
+    "blue": 20,
+    "xp": 38,
+    "role": 5,
+    "path": [
+      "brand-3-0",
+      "brand-3-1",
+      "brand-3-2",
+      "brand-c-1"
+    ],
+    "links": [
+      [
+        814,
+        906,
+        514
+      ],
+      [
+        0,
+        903
+      ],
+      [
+        824,
+        726,
+        517
+      ],
+      [
+        804,
+        909
+      ],
+      [
+        620,
+        716
+      ]
+    ],
+    "max": 199,
+    "free": 155,
+    "percent": 22,
+    "peakFx": 106,
+    "peakEnemies": 26,
+    "peakShots": 2,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "seed": 3603196232,
+    "damage": 12874,
+    "combos": 1,
+    "produced": 2,
+    "energy": 37,
+    "triggers": 0,
+    "pearls": 0,
+    "endGems": 23,
+    "minMp": 0.003599999999778447,
+    "qualityDrops": [],
+    "loot": [],
+    "kpm": 693,
+    "clear": true,
+    "alive": true
+  }
+]
