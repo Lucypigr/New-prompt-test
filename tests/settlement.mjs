@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 const out = process.env.OUT || '/tmp/villages'
 mkdirSync(out, { recursive: true })
 const browser = process.env.IOS
-  ? await webkit.launch()
+  ? await webkit.launch({ env: { ...process.env, WEBKIT_DISABLE_DMABUF_RENDERER: '1' } })
   : await chromium.launch({
       executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
       args: ['--no-sandbox'],
@@ -31,6 +31,7 @@ p.on('pageerror', (e) => {
   errors.push(e.message)
 })
 const shot = async (name) => {
+  console.log('scene', name)
   await p.waitForTimeout(300)
   await p.screenshot({ path: out + '/' + name + '.png' })
 }
@@ -82,7 +83,7 @@ async function perf() {
   })
 }
 try {
-  await p.routeWebSocket('**/*', () => {})
+  if (!process.env.IOS) await p.routeWebSocket('**/*', () => {})
   const profile = process.env.PROFILE
   if (profile)
     await p.addInitScript(
@@ -337,7 +338,8 @@ try {
     await shot('cast')
   }
 } catch (e) {
-  await shot('failure')
+  console.error(e)
+  await shot('failure').catch(() => {})
   throw e
 } finally {
   await ctx.close()

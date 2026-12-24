@@ -54,7 +54,9 @@ jobs:
           path: dist
   vault:
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --shm-size=1g
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v5
