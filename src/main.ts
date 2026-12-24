@@ -1,3 +1,4 @@
+import { rootLink } from './zenith'
 import { formation, pressure } from './encounters'
 import { workshop } from './workbench'
 import { Village, towns, stops as stations, nearestStop, canWalk, folkReady } from './village'
@@ -168,6 +169,8 @@ gear.vitals = hero
 gear.meter = (id) => combat.meters.get(id)
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
 const dawnPage = new Image()
+const zenithPage = new Image()
+zenithPage.src = './zenith.png'
 const eclipsePage = new Image()
 eclipsePage.src = './eclipse.png'
 dawnPage.src = './dawn.png'
@@ -286,6 +289,7 @@ function drop(x: number, y: number, q: number, chest = false) {
   if (chest || q === 2 || (q === 1 && Math.random() < 0.18)) {
     const pool = gemIds.filter((n) => !holy(n) && gate(n) <= depth - (region < 0 ? 1 : 0))
     const stone = gem(pool[Math.floor(Math.random() * pool.length)])
+    if (depth >= 3 && Math.random() < 0.24) stone.quality = 1 + Math.floor(Math.random() * 8)
     room.items.push({ x: x + (x > cx ? -19 : 19), y, item: stone })
   }
   if (item.rarity > 1) sound('loot')
@@ -519,14 +523,15 @@ function bonusBuilds() {
 function applyFloor(b: (typeof gear.builds)[number]) {
   const supports = b.supports.slice()
   for (const { support: n } of gear.boons)
-    if (n !== undefined && !supports.includes(n) && compatible(b.skill, n)) supports.push(n)
+    if (n !== undefined && !supports.some((i) => rootLink(i) === rootLink(n)) && compatible(b.skill, n))
+      supports.push(n)
   for (const i of traits) {
     const n = omens[i][2]
-    if (!supports.includes(n) && compatible(b.skill, n)) supports.push(n)
+    if (!supports.some((i) => rootLink(i) === rootLink(n)) && compatible(b.skill, n)) supports.push(n)
   }
   if (bargain >= 0) {
     const n = contracts[bargain][2]
-    if (!supports.includes(n) && compatible(b.skill, n)) supports.push(n)
+    if (!supports.some((i) => rootLink(i) === rootLink(n)) && compatible(b.skill, n)) supports.push(n)
   }
   return { ...b, supports, tax: bargain === 0, free: (b.free ?? 0) + supports.length - b.supports.length }
 }
@@ -1169,11 +1174,11 @@ function update(dt: number) {
     bonusBuilds(),
   )
   if (combat.extinguished) {
-    const id = stats.auras?.find((b) => b.skill === 60)?.id
+    const id = stats.auras?.find((b) => b.skill === combat.quenched)?.id
     combat.extinguished = false
     if (id) {
       gear.toggleAura(id)
-      gear.auraNote = '生命過低，焚心已停用'
+      gear.auraNote = '生命過低，' + skills[combat.quenched].name + ' 已停用'
       say(gear.auraNote)
     }
   }
@@ -1734,11 +1739,13 @@ function hud() {
         img.dataset.art = String(effect(activeIds[build.skill]))
         img.style.backgroundPosition = position(effect(activeIds[build.skill]) % 256)
         img.style.backgroundImage =
-          effect(activeIds[build.skill]) >= 768
-            ? 'url(./eclipse.png)'
-            : effect(activeIds[build.skill]) >= 512
-              ? 'url(./dawn.png)'
-              : ''
+          effect(activeIds[build.skill]) >= 1024
+            ? 'url(./zenith.png)'
+            : effect(activeIds[build.skill]) >= 768
+              ? 'url(./eclipse.png)'
+              : effect(activeIds[build.skill]) >= 512
+                ? 'url(./dawn.png)'
+                : ''
         b.title = skills[build.skill].name
       }
       b.classList.toggle('automatic', autoOf(build) !== undefined)
@@ -1865,7 +1872,16 @@ function draw(blend: number) {
     c.fillRect(x, y - 20 - item.rarity * 6, 1, 20 + item.rarity * 6)
     const id = artId(item),
       art = id % 256,
-      texture = id >= 768 ? eclipsePage : id >= 512 ? dawnPage : id >= 256 ? cacheArt : atlas,
+      texture =
+        id >= 1024
+          ? zenithPage
+          : id >= 768
+            ? eclipsePage
+            : id >= 512
+              ? dawnPage
+              : id >= 256
+                ? cacheArt
+                : atlas,
       size = texture.naturalWidth / cells
     if (size)
       c.drawImage(
@@ -2055,6 +2071,7 @@ Promise.all([
   actorReady,
   ready,
   cacheArt.decode(),
+  zenithPage.decode(),
   eclipsePage.decode(),
   dawnPage.decode(),
   atlas.decode(),

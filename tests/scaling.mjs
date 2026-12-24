@@ -127,7 +127,7 @@ for (const [k, v] of skills.slice(0, 60).entries()) {
   near(directDamage(b, { ...base, bonus: { spell: 0.25 } }), initial * 1.25)
   catalog.push([v.name, v.tags, initial, +rows['冷卻 秒'], firstDamage])
 }
-assert.equal(supports.length, 110)
+assert.equal(supports.length, 142)
 for (const v of supports) assert.ok(v.tags && v.desc)
 assert.equal(common.find((b) => b.name === '舍身').mod.spell, 0.25)
 near(first(0, { ...base, fire: 0.4 }, [6]), 33)

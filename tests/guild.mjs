@@ -29,8 +29,8 @@ assert.deepEqual(
   supportIds.slice(0, 12),
   Array.from({ length: 12 }, (_, i) => i + 8),
 )
-assert.equal(new Set(gemIds.map(nameOf)).size, 200)
-assert.equal(new Set(gemIds.flatMap((n) => [stoneArt(n), effectArt(n)])).size, 400)
+assert.equal(new Set(gemIds.map(nameOf)).size, 272)
+assert.equal(new Set(gemIds.flatMap((n) => [stoneArt(n), effectArt(n)])).size, 544)
 for (const n of gemIds) {
   const db = new Store(),
     g = new Inventory(db),
@@ -44,7 +44,7 @@ for (const n of gemIds) {
   assert.ok(g.take(main) && g.insert(w, 0, main))
   if (s >= 0) {
     const stone = gem(n)
-    if (n >= 500 && n <= 511) w.sockets[1].type = '聖'
+    if (n >= 500 && n <= 523) w.sockets[1].type = '聖'
     assert.ok(g.take(stone) && g.insert(w, 1, stone))
   }
   g.embers = 9
@@ -60,4 +60,4 @@ for (const n of gemIds) {
   assert.deepEqual((aura ? load.allot().active[0] : load.builds[2]).supports, s < 0 ? [] : [s])
   assert.deepEqual([...load.verify()].sort(), [...g.verify()].sort())
 }
-console.log('200 gem identities, links, bindings, and v2 round trips passed')
+console.log('272 gem identities, links, bindings, and v2 round trips passed')

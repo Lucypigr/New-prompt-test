@@ -1,3 +1,4 @@
+import { lapidary } from './lapidary'
 import { gate } from './dawn'
 import { makeGem } from './market'
 import { activeIds, supportIds, isActive, activeIndex, supportIndex, stoneArt, effectArt } from './codex'
@@ -90,6 +91,13 @@ export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => voi
         idx = 0
         browse()
       }
+      tabs.append(b)
+    }
+    if (shop) {
+      const b = document.createElement('button')
+      b.id = 'cutStone'
+      b.textContent = '養成'
+      b.onclick = () => lapidary(g)
       tabs.append(b)
     }
     block.append(tabs, grid, desc)

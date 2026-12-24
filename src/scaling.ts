@@ -1,7 +1,9 @@
+import { rootSkill, ascended } from './zenith'
 import { facets, specialTags } from './eclipse'
 import { sockets } from './dawn'
 // Permanent combat indices, independent of gem IDs and delivery tags.
 export function sourceOf(k: number) {
+  k = rootSkill(k)
   if (k === 6 || k === 17 || [47, 48, 49, 64, 65, 66, 73].includes(k)) return '召喚物'
   return [
     -1, 3, 5, 10, 22, 23, 24, 26, 27, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 54, 70, 72, 74, 76, 77,
@@ -74,4 +76,5 @@ export const supportTags = [
   '低血 能耗 擊退',
   ...sockets.map((r, i) => (i >= 30 ? '聖潔 ' : '') + r[2]),
   ...facets.map((f) => f[2].replaceAll('|', ' ')),
+  ...ascended.map((f) => f[2].replaceAll('|', ' ')),
 ]

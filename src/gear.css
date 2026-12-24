@@ -1168,3 +1168,139 @@
 #vault .smith .terms p {
   margin: 0 0 0.3em;
 }
+#lapis {
+  background: linear-gradient(125deg, #132636, #070e19 65%);
+  color: #ece0c9;
+  border: 1px solid #b29360;
+  margin: auto;
+  width: min(94vw, 830px);
+  height: min(91dvh, 530px);
+  padding: 8px;
+  font: 14px/1.45 sans-serif;
+  overflow: hidden;
+}
+#lapis::backdrop {
+  background: #03060de3;
+}
+#lapis header,
+#lapis nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+}
+#lapis header {
+  justify-content: space-between;
+  color: #efc67f;
+}
+#lapis > div {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  height: calc(100% - 38px);
+  gap: 7px;
+}
+#lapis aside {
+  min-height: 0;
+  min-width: 0;
+}
+#lapis section,
+#lapis main {
+  overflow: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+#lapis section {
+  height: calc(100% - 38px);
+}
+#lapis main {
+  padding: 4px 6px;
+}
+#lapis button,
+#lapis input {
+  font: inherit;
+  color: inherit;
+  background: #132638;
+  border: 0;
+  border-bottom: 1px solid #365165;
+  padding: 6px;
+  min-height: 32px;
+  border-radius: 2px;
+}
+#lapis nav > * {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 3px;
+}
+#lapis main button,
+#lapis section button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  margin-bottom: 3px;
+  min-height: 49px;
+}
+#lapis .art {
+  float: left;
+  width: 36px;
+  height: 36px;
+  margin-right: 5px;
+}
+#lapis small {
+  display: block;
+  color: #aac2d3;
+  font-size: 12px;
+}
+#lapis strong {
+  float: right;
+  color: #e7c689;
+  font-weight: 400;
+}
+#lapis b,
+#lapis h3 {
+  color: #f3d39d;
+}
+#lapis h3,
+#lapis p {
+  margin: 4px 0 8px;
+}
+#lapis h3 {
+  line-height: 36px;
+}
+#lapis p {
+  font-size: 13px;
+  color: #c1d2d9;
+}
+#lapis em {
+  color: #80e3ce;
+  font-style: normal;
+}
+#lapis [aria-pressed='true'],
+#lapis button:active {
+  background: #174043;
+  box-shadow: inset 3px 0 #76e1d3;
+}
+#lapis button:disabled {
+  background: #0b1824;
+  color: #919ca7;
+}
+@media (orientation: portrait) {
+  #lapis {
+    height: 90dvh;
+    max-height: 880px;
+  }
+  #lapis > div {
+    grid-template-columns: 1fr;
+    grid-template-rows: 31% 1fr;
+  }
+  #lapis section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 2px;
+  }
+  #lapis nav > * {
+    font-size: 14px;
+  }
+}

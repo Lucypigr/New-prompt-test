@@ -1,3 +1,4 @@
+import { relics } from './zenith'
 import { img } from './art'
 import {
   bottle,
@@ -95,8 +96,10 @@ export function phials(g: Inventory, shop = false, close = () => {}, kind = 0) {
  ${vessels.map((list, i) => list.map((_, j) => summary(fullBottle(i, minima[j]))).join('<hr>')).join('<hr>')}
  ${wonders.map(([name, desc], i) => '<p>' + img(664 + i) + (i < 4 ? '生命' : '能量') + ' · ' + name + ' ' + desc + '</p>').join('')}
  ${infusions.map((r) => '<p>' + r.side + ' · ' + r.name + ' ' + vialLabels[r.key] + ' · ' + r.slots.map((i) => (i ? '藍' : '紅')).join('/') + '<br>' + r.tiers.map((t) => '物等' + t.min + ' T' + t.tier + ' ' + t.lo + '–' + t.hi).join(' / ') + '</p>').join('')}</details>
- <details><summary>聖潔寶石 · 珠砂兌換</summary><p>戰役四層或異境難度三起，每場首領通關獲 1 珠砂，另有 6% 聖潔寶石。二孔以上的高階首領裝有 10% 含聖孔。寶石頁可用 4 珠砂將物等 13 以上同組空孔祝聖，限一孔。12 珠砂任選一顆。</p>${sockets
-   .slice(30)
+ <details><summary>聖潔寶石 · 珠砂兌換</summary><p>戰役四層或異境難度三起，每場首領通關獲 1 珠砂，另有 6% 聖潔寶石。二孔以上的高階首領裝有 10% 含聖孔。寶石頁可用 4 珠砂將物等 13 以上同組空孔祝聖，限一孔。12 珠砂任選一顆。</p>${[
+   ...sockets.slice(30),
+   ...relics,
+ ]
    .map(([name, desc], i) => '<p>' + btn('gem' + i, img(stoneArt(500 + i)) + name) + desc + '</p>')
    .join('')}</details>
  <p>按 Z／X 或點藥瓶飲用，長按檢視。相同藥效結束前不可再飲。</p></article></main>`

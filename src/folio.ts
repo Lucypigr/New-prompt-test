@@ -1,3 +1,6 @@
+import { activeIds as allActive, supportIds as allSupport } from './codex'
+import { ascended, rootSkill, rootLink, polish } from './zenith'
+import { castRadius, starLimit, ailmentTime, spawnCount } from './combat'
 import { facets, maintained, reserve, value, imbueAuras } from './eclipse'
 import { sockets } from './dawn'
 import {
@@ -93,6 +96,7 @@ const demos = [
   0,
   ...sockets.map((s) => s[4]),
   ...facets.map((s) => s[3]),
+  ...ascended.map((s) => s[3]),
 ]
 const setups: Record<number, string> = {
   7: '必暴擊示範',
@@ -124,8 +128,11 @@ export function examples(
   const sid = supportIndex(id)
   const match = current && compatible(current.skill, sid) && !book
   const k = sid < 0 ? activeIndex(id) : match ? current!.skill : demos[sid]
-  const links = current?.skill === k && (sid < 0 || match) ? current.supports.filter((i) => i !== sid) : []
-  const condition = sid
+  const links =
+    current?.skill === k && (sid < 0 || match)
+      ? current.supports.filter((i) => rootLink(i) !== rootLink(sid))
+      : []
+  const condition = rootLink(sid)
   const make = (title: string, list: number[], base = false): Example => {
     const b = { ...(!base && !book && current?.skill === k ? current : {}), skill: k, supports: list }
     return {
@@ -137,6 +144,12 @@ export function examples(
       low: !base && (low || sid === 39),
     }
   }
+  if (book && k >= 90 && sid < 0) {
+    const orig = make(skills[rootSkill(k)].name, [])
+    orig.build = { skill: rootSkill(k), supports: [] }
+    return [orig, make('變異', [])]
+  }
+  if (book && sid >= 110 && sid < 130) return [make('原版', [rootLink(sid)]), make('覺醒', [sid])]
   return sid < 0
     ? [make('原始', [], true), make('構築', links)]
     : [make('加入前', links), make('加入後', [...links, sid])]
@@ -145,7 +158,7 @@ const fmt = (v: number) => String(+v.toFixed(3))
 export function numbers({ build: b, stats: st, low }: Example) {
   const k = b.skill,
     s = b.supports,
-    r = radiusScale(s, st),
+    r = castRadius(b, st),
     t = durationScale(s),
     cd = cycle(b, st),
     e = element(b)
@@ -156,13 +169,13 @@ export function numbers({ build: b, stats: st, low }: Example) {
   const hit = directDamage(b, st)
   put('單擊基準', hit)
   if (k === 74) put('盾刃防禦加成', (st.defense ?? 0) * 0.45)
-  if (k === 62) put('蓄星上限', s.includes(103) ? 11 : 7)
+  if (rootSkill(k) === 62) put('蓄星上限', starLimit(k, s, polish(b)))
   if (k === 63) put('五刃每擊', hit * 2.2)
   if (k === 67) put('爆裂', hit * 2.8)
   if (k === 68 || k === 69) put('每秒幽蝕', hit * 2 * (s.includes(86) ? 2.5 : 1) * ailmentScale(st))
   if (k === 71) put('第六雷', hit * 2.05)
   if (k === 72) put('延遲地裂', hit * 1.65)
-  if (s.includes(87)) put('流血／秒', hit * 0.32 * ailmentScale(st))
+  if (s.includes(87) || s.includes(124)) put('流血／秒', hit * 0.32 * ailmentScale(st))
   if (s.includes(88)) put('幽蝕／秒', hit * 0.38 * (s.includes(86) ? 2.5 : 1) * ailmentScale(st))
   if (s.includes(86)) put('直擊專精修正', hit * 0.4)
   if (s.includes(82) || s.includes(83)) put('追擊／回響', hit * (s.includes(82) ? 0.48 : 0.78))
@@ -170,12 +183,22 @@ export function numbers({ build: b, stats: st, low }: Example) {
     const cap = st.capacity ?? st.mp
     put('預留魔力', reserve(b) + '%')
     put('單獨保留', Math.ceil((Math.round(cap) * reserve(b)) / 100))
-    put('滿級預留', reserve({ ...b, ranks: { ...b.ranks, 98: 20 } }) + '%')
-    if (k >= 83)
+    put('滿級預留', reserve({ ...b, ranks: { ...b.ranks, 98: 25 } }) + '%')
+    if (k >= 83 && k <= 89)
       put(['攻擊 %', '護甲 %', '速度 %', '每秒回復', '召喚 %', '詛咒半徑', '每層 %'][k - 83], value(b))
-    if (k === 60) put('每秒耗血', st.hp * 0.05)
+    if (rootSkill(k) === 60) put('每秒耗血', st.hp * (k === 94 ? 0.04 : k === 95 ? 0.08 : 0.05))
   }
-  if (k >= 60) put('滿級基準', k >= 83 ? value({ ...b, rank: 20 }) : directDamage({ ...b, rank: 20 }, st))
+  if (k >= 60)
+    put('滿級基準', k >= 83 && k <= 89 ? value({ ...b, rank: 25 }) : directDamage({ ...b, rank: 25 }, st))
+  if (k === 118) put('盾衝防禦加成', (st.defense ?? 0) * 0.6)
+  if (rootSkill(k) === 71) {
+    put('上限', s.includes(136) ? 12 : k === 100 ? 9 : k === 101 ? 2 : 6)
+    put('每次部署', (k === 100 || s.includes(136) ? 3 : 1) + Number(s.includes(120)))
+    put('引爆延遲 秒', k === 101 ? 1 : 0.01)
+  }
+  if (s.includes(130) || s.includes(123)) put('折返', s.includes(130) ? '2 次 · 60% / 36%' : '1 次 · 84%')
+  if (s.includes(112) || s.includes(118) || s.includes(114))
+    put('追擊／回響', hit * (s.includes(114) ? 0.44 : s.includes(112) ? 0.46 : 0.58))
   const near = contactScale(st, k, 45, summon),
     far = contactScale(st, k, 120, summon)
   if (near !== 1 || far !== 1) {
@@ -187,19 +210,39 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (st.rules?.includes('fuse') && skills[k].tags.includes('陷阱')) put('首次雷爆', hit * 1.4)
   put('消耗能量', cost(b, low, st))
   put('冷卻 秒', cd)
-  if (autoOf(b) !== undefined) put('自動施放', supports[autoOf(b)!].name + ' · 禁手施')
+  if (autoOf(b) !== undefined)
+    put('自動施放', supports[s.includes(117) ? 117 : autoOf(b)!].name + ' · 禁手施')
   if (s.includes(40)) put('受傷門檻', threshold(b))
   if (bloodCost(b, st, low)) put('支付生命', bloodCost(b, st, low))
   if (summon && k !== 87) {
     put('召喚上限', summonLimit(s, st))
-    put('每次召喚', summonCount(s, st))
-    put('間隔 秒', attackInterval(k, s, st))
-    put('持續 秒', (k === 47 ? 9 : k === 49 ? 6 : k === 6 ? 8 : 7) * t)
+    put('每次召喚', spawnCount(k, s, st))
+    put(
+      '間隔 秒',
+      attackInterval(rootSkill(k), s, st) *
+        (summon ? (1 - polish(b) * 0.008) * (s.includes(115) ? 0.82 : 1) : 1),
+    )
+    put(
+      '持續 秒',
+      (k === 110
+        ? 2
+        : k === 113 || k === 99
+          ? 4
+          : k === 47
+            ? 9
+            : k === 49
+              ? 6
+              : [17, 48].includes(k)
+                ? 7
+                : 8) *
+        t *
+        (s.includes(92) ? 1.5 : 1),
+    )
   }
   if (skills[k].tags.includes('投射')) put('正向／環射', missiles(k, s, st) + ' 枚')
   if (ailmentRate(e)) {
     put(e === 0 ? '燃燒／秒' : '每層毒／秒', hit * ailmentRate(e) * ailmentScale(st))
-    put('異常 秒', (e === 0 ? 2 : 3) * (s.includes(8) ? 1.7 : 1))
+    put('異常 秒', (e === 0 ? 2 : 3) * ailmentTime(s, polish(b)))
     put('異常倍率', ailmentScale(st))
   }
   put('基礎傷害', baseHit(k, st))
@@ -263,7 +306,12 @@ export function numbers({ build: b, stats: st, low }: Example) {
     25: 4,
   }
   if (duration[k]) put('持續 秒', duration[k] * t)
-  if ([3, 6, 8, 13, 14, 17, 19, 25].includes(k)) put('間隔 秒', attackInterval(k, s, st))
+  if ([3, 6, 8, 13, 14, 17, 19, 25].includes(k))
+    put(
+      '間隔 秒',
+      attackInterval(rootSkill(k), s, st) *
+        (summon ? (1 - polish(b) * 0.008) * (s.includes(115) ? 0.82 : 1) : 1),
+    )
   if (k === 17 || skills[k].tags.includes('投射')) {
     put('正向／環射', missiles(k, s, st) + ' 枚')
     if (s.includes(74)) put('反向鏡像', missiles(k, s, st) + ' 枚 · 65%')
@@ -333,19 +381,19 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (s.includes(25)) put('靜止／移動', '145/75%')
   if (s.includes(30)) put('遠／近', '145/80%')
   if ([0, 1, 2, 4].includes(e)) {
-    put('異常 秒', [2, 1.6, 1.5, 0, 3][e] * (s.includes(8) ? 1.7 : 1))
+    put('異常 秒', [2, 1.6, 1.5, 0, 3][e] * ailmentTime(s, polish(b)))
     put('異常效果', ['燃燒取強', '緩速', '承傷+24%', '', '疊毒有上限'][e])
   }
-  if (s.includes(85) || k === 60 || k >= 83) {
+  if (s.includes(85) || rootSkill(k) === 60 || (k >= 83 && k <= 89)) {
     for (const name of ['異常效果', '異常 秒', '燃燒／秒', '每層毒／秒']) delete rows[name]
   }
   if (s.includes(86) && ailmentRate(e))
     put(e === 0 ? '燃燒／秒' : '每層毒／秒', hit * ailmentRate(e) * ailmentScale(st) * 2.5)
   if (k === 65) {
-    put('每次召喚', s.includes(72) ? 3 : 1)
+    put('每次召喚', spawnCount(k, s, st))
     put('持續 秒', '常駐')
   }
-  if (k >= 83) {
+  if (k >= 83 && k <= 89) {
     for (const key of ['單擊基準', '暴擊倍率', '暴擊率', '基礎傷害']) delete rows[key]
   }
   if (maintained(k)) {
@@ -435,7 +483,7 @@ export function overview(ex: Example) {
       ' 魔力<br>' +
       meta.desc +
       '<br>' +
-      (k >= 83
+      (k >= 83 && k <= 89
         ? '強度 ' + value(b)
         : k === 60
           ? '灼燒 ' + fmt(directDamage(b, ex.stats) * ailmentScale(ex.stats)) + '／半秒'
@@ -459,9 +507,9 @@ export function overview(ex: Example) {
 }
 export function showcase(id: number, pair: Example[], mode: number, note: string) {
   const sid = supportIndex(id),
-    k = pair[0].build.skill,
+    k = pair[mode].build.skill,
     skill = skills[k],
-    info = sid < 0 ? skill : supports[sid]
+    info = sid < 0 ? skill : supports[mode === 0 && sid >= 110 && sid < 130 ? rootLink(sid) : sid]
   const [a, b] = pair.map(numbers)
   const rows = [...new Set([...Object.keys(a), ...Object.keys(b)])]
     .map(
@@ -500,7 +548,7 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
         fmt(weaponRatio(k) * 100) +
         '%'
       : '基礎 ' + coefficient(k)
-  const label = sid < 0 ? skill.tags : supports[sid].tags
+  const label = info.tags
   const allowed = sid < 0 ? '' : skills.filter((_, i) => compatible(i, sid)).map((v) => v.name)
   const fit = allowed
     ? '<p>可連線 · ' + (allowed.length === skills.length ? '全部主動技能' : allowed.join('、')) + '</p>'
@@ -518,7 +566,9 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
     .join('')
   return (
     '<section class="showcase"><div class="identity effect">' +
-    img(effect(id)) +
+    img(
+      effect(mode === 0 && sid >= 110 && sid < 130 ? allSupport[rootLink(sid)] : sid < 0 ? allActive[k] : id),
+    ) +
     '<div><strong>' +
     info.name +
     '</strong><small>' +
@@ -565,7 +615,7 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
     '<p>' +
     guide.formula +
     '</p>' +
-    (sid < 0 && !mode ? '原始值不含穿戴及天賦。' : '含目前穿戴、天賦、本層與適用連線。') +
+    (sid < 0 && !mode && id < 800 ? '原始值不含穿戴及天賦。' : '含目前穿戴、天賦、本層與適用連線。') +
     '未計暴擊、目標狀態、站位與條件觸發。' +
     (sid < 0 && src === '攻擊' ? '原始欄以長劍為準。節奏取長劍與武器間隔平均，連弩按每矢換算。' : '') +
     (sid >= 0 ? '次級觸發依原技能基準與觸發倍率計算，另判定目標狀態。' : '') +
@@ -602,10 +652,11 @@ export function scene(ex: Example) {
     () => {},
     () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296,
   )
-  const near = [
-      60, 63, 72, 76, 77, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 1, 3, 14, 23, 24, 28, 33, 35, 50, 51, 52,
-      53, 57,
-    ].includes(k),
+  const near =
+      [
+        60, 63, 72, 76, 77, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 1, 3, 14, 23, 24, 28, 33, 35, 50, 51, 52,
+        53, 57,
+      ].includes(rootSkill(k)) || [118, 119, 124, 125, 106].includes(k),
     x = k === 26 || c === 17 || c === 33 ? 95 : near ? 91 : 42
   arena.reset(x, 63)
   arena.contract = ex.contract
@@ -671,7 +722,7 @@ export function scene(ex: Example) {
   return {
     arena,
     step() {
-      if (frame === start + 48 && k === 71) arena.detonate()
+      if (frame === start + 37 && rootSkill(k) === 71) arena.detonate()
       if (frame === start + 7 && k === 89) {
         arena.standard = 8
         arena.plant()
@@ -687,7 +738,7 @@ export function scene(ex: Example) {
       if (frame === start && auto === 40) arena.hazard(x, 63, 6)
       const cast =
         frame === start ||
-        ((k === 62 ||
+        ((rootSkill(k) === 62 ||
           k === 63 ||
           k === 71 ||
           k === 31 ||
@@ -704,10 +755,10 @@ export function scene(ex: Example) {
         1 / 60,
         {
           aim: 0,
-          x: k === 62 && frame > 98 && frame < 135 ? 0.6 : 0,
+          x: rootSkill(k) === 62 && frame > 98 && frame < 135 ? 0.6 : 0,
           y: 0,
           action: demo
-            ? k !== 60 && k !== 65 && (frame === start + 12 || frame === start + 69)
+            ? rootSkill(k) !== 60 && k !== 65 && (frame === start + 12 || frame === start + 69)
               ? 1
               : -2
             : [70, 75].includes(k) && frame === start + 62

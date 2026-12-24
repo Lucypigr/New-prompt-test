@@ -76,14 +76,19 @@ export const sockets = [
   ['暮光之盾', '施放獲得一秒格擋，抵擋時反震，內冷卻三秒。', '防禦', '.', 1],
   ['血月分流', '支付 8 生命換取半耗能，首次命中追加 70% 幽爆。', '生命 幽系', '.', 0],
 ] as const
-export const holy = (id?: number) => id !== undefined && id >= 500 && id <= 511
-export const trigger = (s: number) => s >= 40 && s <= 45
-export const gate = (id: number) => (holy(id) ? 4 : id < 300 ? 0 : 1 + Math.floor((id % 100) / 10))
+export const holy = (id?: number) => id !== undefined && id >= 500 && id <= 523
+export const trigger = (s: number) => (s >= 40 && s <= 45) || s === 117
+export const gate = (id: number) =>
+  id >= 800 ? 99 : holy(id) ? 4 : id < 300 ? 0 : 1 + Math.floor((id % 100) / 10)
 export const sourceText = (id: number) =>
-  holy(id)
-    ? '聖潔限定 · 戰役四層或異境難度三起，首領 6% 或累積 12 枚珠砂兌換'
-    : gate(id)
-      ? '戰役 ' + (gate(id) + 1) + ' 層或異境難度 ' + gate(id) + ' 起 · 潮市第 ' + (gate(id) + 1) + ' 階'
-      : '村落工坊、商人及各層掉落'
+  id >= 900
+    ? '晶石工坊 · 原輔助＋24 餘燼與 5 珠砂，保留原石；高階首領稀有掉落'
+    : id >= 800
+      ? '晶石工坊 · 原主動＋15 餘燼與 1 珠砂，保留原石；高階首領掉落'
+      : holy(id)
+        ? '聖潔限定 · 戰役四層或異境難度三起，首領 6% 或累積 12 枚珠砂兌換'
+        : gate(id)
+          ? '戰役 ' + (gate(id) + 1) + ' 層或異境難度 ' + gate(id) + ' 起 · 潮市第 ' + (gate(id) + 1) + ' 階'
+          : '村落工坊、商人及各層掉落'
 export const xpNeed = (lv: number) => (lv >= 20 ? 0 : 8 + lv * 4 + lv * lv)
 export const triggerCD = [1.05, 0.66, 0.65, 0.55, 0.88, 0.85]

@@ -2,7 +2,7 @@
 import { build } from 'esbuild'
 import assert from 'node:assert/strict'
 const compiled = await build({ entryPoints: ['src/combat.ts'], bundle: true, write: false, format: 'esm' })
-const { Combat, compatible, skills, supports } = await import(
+const { Combat, cost, compatible, skills, supports } = await import(
   'data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64')
 )
 let seed = 69
@@ -53,7 +53,7 @@ function run(builds = defaults) {
   }
 }
 for (const [i, k] of skills.entries()) {
-  const ids = supports.map((s, j) => j).filter((j) => compatible(i, j) && (j < 40 || j > 45))
+  const ids = supports.map((s, j) => j).filter((j) => compatible(i, j) && (j < 40 || j > 45) && j !== 117)
   assert.ok(ids.length >= 2)
   const damage = []
   for (let j = 0; j < ids.length; j++) {
@@ -66,12 +66,14 @@ for (const [i, k] of skills.entries()) {
       assert(!C.accepted)
       continue
     }
-    step(sample(0))
-    assert.ok(C.hero.mp < 100)
+    const mp = Math.max(100, cost({ skill: i, supports: [ids[j], ids[(j + 1) % ids.length]] }))
+    C.hero.mp = mp
+    step(sample(0), { ...stats, mp })
+    assert.ok(C.hero.mp < mp, k.name + ' payment ' + ids[j])
     for (let t = 0; t < (i >= 60 ? 150 : 65); t++) {
-      if (t === 22 && i === 71) C.detonate()
+      if (t === 22 && [71, 100, 101].includes(i)) C.detonate()
       if (t === 18 && [70, 75].includes(i)) C.activateMarks({ k: i === 70 ? 2 : 1, e: i === 70 ? 2 : 1 })
-      step({ ...sample(), x: i === 62 && t > 9 && t < 20 ? 1 : 0 })
+      step({ ...sample(), x: [62, 102, 103].includes(i) && t > 9 && t < 20 ? 1 : 0 })
     }
     assert.ok(C.hero.hp > 0)
     damage.push(Math.round(C.enemies[0].maxHp - C.enemies[0].hp))

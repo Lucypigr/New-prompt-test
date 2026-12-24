@@ -1,5 +1,6 @@
 import { uid, weighted } from './roll'
 export { uid, weighted } from './roll'
+import { rootLink, family } from './zenith'
 import { holy, trigger, xpNeed } from './dawn'
 import { rules, type Rule } from './inscriptions'
 export { rules } from './inscriptions'
@@ -91,6 +92,7 @@ export type Item = {
   affixes: Affix[]
   sockets: Socket[]
   xp?: number
+  quality?: number
   gem?: number
   relic?: number
   legend?: number
@@ -126,11 +128,12 @@ export const gem = (n: number): Item => {
     id: uid(),
     slot: -1,
     gem: n,
+    quality: 0,
     xp: 0,
     name: nameOf(n),
     rarity: 1,
     level: 1,
-    base: holy(n) ? '聖潔寶石' : isActive(n) ? '主動寶石' : '輔助寶石',
+    base: family(n) ? family(n) + '寶石' : holy(n) ? '聖潔寶石' : isActive(n) ? '主動寶石' : '輔助寶石',
     mods: [],
     affixes: [],
     sockets: [],
@@ -564,9 +567,11 @@ export function linked(it: Item, index: number): Build {
     if (s.type !== '主' && compatible(skill, n)) list.add(n)
   }
   const b: Build = { skill, supports: [...list] }
+  if (socket.gem!.quality) b.quality = socket.gem!.quality
   if (socket.gem!.level > 1) b.rank = socket.gem!.level
   for (const o of socketsOf(it, socket.group)) {
     const n = supportIndex(o.gem?.gem)
+    if (list.has(n) && o.gem!.quality) (b.grades ??= {})[n] = o.gem!.quality
     if (list.has(n) && o.gem!.level > 1) (b.ranks ??= {})[n] = o.gem!.level
     if (n === 41 && skills[skill].tags.includes('引導')) b.channel = it.id + '#' + socket.group
   }
@@ -598,7 +603,11 @@ export function validateSockets(it: Item) {
 
     if (trigger(supportIndex(n)) && group.filter((o) => trigger(supportIndex(o.gem?.gem))).length > 1)
       return '同組限一種自動觸發'
-    if (!isActive(n) && group.some((o) => o !== s && o.gem?.gem === n)) return '同組輔助不可重複'
+    if (
+      !isActive(n) &&
+      group.some((o) => o !== s && o.gem && rootLink(supportIndex(o.gem.gem)) === rootLink(supportIndex(n)))
+    )
+      return '同組輔助不可重複'
   }
   return ''
 }
@@ -612,7 +621,8 @@ export function imbue(b: Build, weapon: Item | null | undefined): Build {
     !new RegExp(effect.tags!).test(skills[b.skill].tags)
   )
     return b
-  if (b.supports.includes(effect.innate)) return { ...b, source: effect.name + '（同名已連線，不疊加）' }
+  if (b.supports.some((i) => rootLink(i) === effect.innate))
+    return { ...b, source: effect.name + '（同名已連線，不疊加）' }
   return { ...b, supports: [...b.supports, effect.innate], free: (b.free ?? 0) + 1, source: effect.name }
 }
 import { maintained } from './eclipse'

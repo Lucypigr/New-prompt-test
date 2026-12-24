@@ -160,11 +160,11 @@ for (const [skill, trigger] of [
 console.log(
   'reserve / reload / extraction / immolation / herald / conductor / remote / crystal / contagion / souls OK',
 )
-assert.equal(activeIds.length, 90)
-assert.equal(supportIds.filter((id) => !holy(id)).length, 98)
-assert.equal(supportIds.filter(holy).length, 12)
-assert.equal(new Set(gemIds).size, 200)
-for (const id of gemIds.slice(142)) {
+assert.equal(activeIds.length, 130)
+assert.equal(supportIds.filter((id) => !holy(id)).length, 118)
+assert.equal(supportIds.filter(holy).length, 24)
+assert.equal(new Set(gemIds).size, 272)
+for (const id of gemIds.slice(142, 200)) {
   const store = new Store(),
     g = new Inventory(store)
   const item = gem(id)

@@ -39,7 +39,7 @@ async function load() {
 async function run([depth, hard, region, room, role = Number(process.env.ROLE ?? -1)], visual = false) {
   await load()
   await p.evaluate(
-    async ([depth, hard, region, room, stress, built, legacy, role]) => {
+    async ([depth, hard, region, room, stress, built, legacy, role, zen, legion]) => {
       const { gear: g, combat: c } = game
       let h
       let seed = 7619
@@ -112,50 +112,149 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
         const { compatible, skills } = await import('/src/combat.ts')
         const { activeIndex, supportIndex } = await import('/src/codex.ts')
         if (!g.adopt(role)) throw Error('origin')
-        const sets = [
-          [
-            [612, 700, 505],
-            [614, 705],
-            [617, 12],
-            [624, 716],
-            [629, 719],
-          ],
-          [
-            [608, 727, 503],
-            [609, 722],
-            [607, 726],
-            [626, 716],
-            [628, 716],
-          ],
-          [
-            [610, 725, 505],
-            [307, 717],
-            [611, 718],
-            [622, 716],
-            [626, 716],
-          ],
-          [
-            [615, 724, 505],
-            [602, 721, 500],
-            [301, 10],
-            [621, 716],
-            [626, 716],
-          ],
-          [
-            [604, 712, 502],
-            [601, 717, 500],
-            [606, 711],
-            [605, 710],
-            [627, 716],
-          ],
-          [
-            [600, 12, 716],
-            [607, 726, 505],
-            [603, 705],
-            [620, 716],
-            [626, 716],
-          ],
-        ][role]
+        const sets =
+          legion && role === 4
+            ? [
+                [606, 905, 513],
+                [827, 913, 500],
+                [820, 712],
+                [605, 710],
+                [626, 909],
+              ]
+            : zen && room === 8
+              ? [
+                  [
+                    [829, 911, 519],
+                    [828, 914],
+                    [612, 904],
+                    [624, 909],
+                    [626, 716],
+                  ],
+                  [
+                    [807, 706, 506],
+                    [839, 727],
+                    [825, 726, 517],
+                    [626, 909],
+                    [624, 716],
+                  ],
+                  [
+                    [811, 910, 518],
+                    [822, 912],
+                    [826, 913],
+                    [623, 716],
+                    [626, 909],
+                  ],
+                  [
+                    [818, 908, 506],
+                    [817, 903],
+                    [831, 907],
+                    [621, 909],
+                    [626, 716],
+                  ],
+                  [
+                    [808, 710, 523],
+                    [821, 905],
+                    [826, 913, 500],
+                    [605, 710],
+                    [627, 909],
+                  ],
+                  [
+                    [801, 908, 515],
+                    [825, 726, 517],
+                    [603, 705],
+                    [804, 909],
+                    [626, 716],
+                  ],
+                ][role]
+              : zen
+                ? [
+                    [
+                      [828, 914, 519],
+                      [829, 911],
+                      [803, 904],
+                      [624, 909],
+                      [629, 719],
+                    ],
+                    [
+                      [806, 722, 514],
+                      [838, 727],
+                      [824, 726, 517],
+                      [626, 909],
+                      [628, 716],
+                    ],
+                    [
+                      [810, 910, 518],
+                      [823, 912],
+                      [826, 913],
+                      [622, 716],
+                      [626, 909],
+                    ],
+                    [
+                      [813, 919, 500],
+                      [817, 903],
+                      [818, 907],
+                      [621, 909],
+                      [625, 716],
+                    ],
+                    [
+                      [809, 905, 513],
+                      [827, 913, 500],
+                      [820, 712],
+                      [605, 710],
+                      [627, 909],
+                    ],
+                    [
+                      [814, 906, 514],
+                      [0, 903],
+                      [824, 726, 517],
+                      [804, 909],
+                      [620, 716],
+                    ],
+                  ][role]
+                : [
+                    [
+                      [612, 700, 505],
+                      [614, 705],
+                      [617, 12],
+                      [624, 716],
+                      [629, 719],
+                    ],
+                    [
+                      [608, 727, 503],
+                      [609, 722],
+                      [607, 726],
+                      [626, 716],
+                      [628, 716],
+                    ],
+                    [
+                      [610, 725, 505],
+                      [307, 717],
+                      [611, 718],
+                      [622, 716],
+                      [626, 716],
+                    ],
+                    [
+                      [615, 724, 505],
+                      [602, 721, 500],
+                      [301, 10],
+                      [621, 716],
+                      [626, 716],
+                    ],
+                    [
+                      [604, 712, 502],
+                      [601, 717, 500],
+                      [606, 711],
+                      [605, 710],
+                      [627, 716],
+                    ],
+                    [
+                      [600, 12, 716],
+                      [607, 726, 505],
+                      [603, 705],
+                      [620, 716],
+                      [626, 716],
+                    ],
+                  ][role]
         g.keys = ['', '', '']
         g.wishes = []
         let row = 0
@@ -164,9 +263,10 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
           const k = activeIndex(list[0])
           it.sockets = list.map((id, i) => {
             const o = gem(id)
-            o.level = 14
+            o.level = zen ? 25 : 14
+            o.quality = zen ? 20 : 0
             if (i && !compatible(k, supportIndex(id))) throw Error('bad link ' + list + ' ' + id)
-            return { group: 0, type: i ? (id >= 500 && id < 512 ? '聖' : '輔') : '主', gem: o }
+            return { group: 0, type: i ? (id >= 500 && id < 524 ? '聖' : '輔') : '主', gem: o }
           })
           if (/常駐|戰備/.test(skills[k].tags)) g.wishes.push(it.sockets[0].gem.id)
           else g.keys[row++] = it.sockets[0].gem.id
@@ -184,6 +284,9 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
         m.peakGhosts = m.peakShots = m.peakEnemies = m.peakFx = 0
         if (!g.stats.auras?.length || g.failed) throw Error('aura or save')
       }
+      const priorGems = new Set(g.jewels.map((o) => o.id))
+      m.pearlsBefore = g.pearls
+      m.owned = g.jewels.length
       lab.startRun(depth, region, hard, room)
       if (stress) {
         g.builds = stressSkills
@@ -230,15 +333,21 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
         if (c.mines >= 2 || (c.mines && frame % 120 === 0)) c.detonate()
         if (c.standard >= 5) c.plant()
         const skill = (
-          role === 2
-            ? c.marks.some((p) => p.z.k === 70)
+          legion && role === 4
+            ? c.ghosts.length >= 9
+              ? [1]
+              : [0]
+            : zen && role === 4 && !legion && room !== 8 && c.ghosts.length >= 6
               ? [1, 2]
-              : [0, 2]
-            : role >= 0
-              ? [0, 1, 2].filter((i) => g.builds[i].skill >= 0)
-              : stress
-                ? [0, 1]
-                : [2, 1, 0]
+              : role === 2 && !zen
+                ? c.marks.some((p) => p.z.k === 70)
+                  ? [1, 2]
+                  : [0, 2]
+                : role >= 0
+                  ? [0, 1, 2].filter((i) => g.builds[i].skill >= 0)
+                  : stress
+                    ? [0, 1]
+                    : [2, 1, 0]
         ).find((i) => c.cds[i] <= 0 && h.mp >= 24)
         lab.drive(
           target ? (skill ?? -1) : -2,
@@ -255,8 +364,24 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
           m.peakShots = Math.max(m.peakShots, c.shots.length)
           m.peakEnemies = Math.max(m.peakEnemies, c.enemies.length)
           m.peakFx = Math.max(m.peakFx, c.fx.slots.filter((x) => x.t < x.max).length)
-          if (h.hp < 0 || h.mp < 0 || h.mp > g.stats.mp + 0.01 || c.ghosts.length > 6)
+          if (h.hp < 0 || h.mp < 0 || h.mp > g.stats.mp + 0.01 || c.ghosts.length > 9)
             throw Error('bounds ' + h.hp + ' ' + h.mp + ' ' + g.stats.mp)
+        }
+        if (zen) {
+          m.damage = Math.round(c.dealt)
+          m.combos = c.combos
+          m.produced = c.produced
+          m.energy = Math.round(h.mp)
+          m.triggers = Math.max(m.triggers || 0, ...Array.from(c.meters.values(), (v) => v.casts))
+          m.pearls = g.pearls
+          m.endGems = g.jewels.length
+          if (game.room.cleared) {
+            m.qualityDrops = game.room.items
+              .filter((x) => x.item?.quality)
+              .map((x) => [x.item.gem, x.item.quality])
+            m.loot = g.jewels.filter((t) => !priorGems.has(t.id)).map((t) => [t.gem, t.quality])
+          }
+          m.minMp = Math.min(m.minMp ?? 999, h.mp)
         }
         m.kills = lab.count
         if (m.kills && !m.first) m.first = +t.toFixed(2)
@@ -265,7 +390,18 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
         return true
       }
     },
-    [depth, hard, region, room, !!process.env.STRESS, !!process.env.BUILT, !!process.env.LEGACY, role],
+    [
+      depth,
+      hard,
+      region,
+      room,
+      !!process.env.STRESS,
+      !!process.env.BUILT,
+      !!process.env.LEGACY,
+      role,
+      !!process.env.ZEN,
+      !!process.env.LEGION,
+    ],
   )
   let measured = {}
   if (process.env.SHOTS) {
@@ -325,6 +461,12 @@ try {
       for (const args of [
         [4, true, -1, 1, i],
         [3, false, 7, 1, i],
+        ...(process.env.ZEN
+          ? [
+              [4, true, -1, 8, i],
+              [3, false, 7, 8, i],
+            ]
+          : []),
       ])
         rows.push(await run(args))
   else if (process.env.VISUAL || film || process.env.SHOTS)
@@ -356,6 +498,12 @@ try {
       for (const room of process.env.ORDINARY ? [0] : process.env.BUILT ? [1, 8] : [0, 1, 8])
         rows.push(await run([d, b, r, room]))
   writeFileSync(out + '/stats.json', JSON.stringify(rows, null, 2) + '\n')
+  if (
+    process.env.ZEN &&
+    process.env.ROLES &&
+    rows.some((r) => !r.alive || !r.clear || !r.damage || (r.room === 8 && r.pearls <= r.pearlsBefore))
+  )
+    throw Error('incomplete clear or reward')
 } finally {
   await p.context().close()
   await browser.close()

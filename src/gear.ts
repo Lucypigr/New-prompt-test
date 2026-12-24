@@ -1,4 +1,6 @@
 import { contactScale, flowRate, autoOf, cycle, threshold, bloodCost } from './combat'
+import { guideGem, originName } from './lapidary'
+import { family } from './zenith'
 import { upgradeGem } from './items'
 import { holy, xpNeed, sourceText } from './dawn'
 import { phials, chargeRule, summary as vialInfo } from './phials'
@@ -1179,6 +1181,16 @@ export class Gear extends Inventory {
 
     const stone = book ? undefined : (this.stone ?? s?.gem)
     const level = stone?.level ?? 1
+    if (stone && stone.gem === id) {
+      const b = pair[1].build
+      if (sid < 0) {
+        b.rank = level
+        b.quality = stone.quality
+      } else {
+        b.ranks = { ...b.ranks, [sid]: level }
+        b.grades = { ...b.grades, [sid]: stone.quality ?? 0 }
+      }
+    }
     const promote = (v: number) => {
       const b = pair[1].build
       return sid < 0 ? { ...b, rank: v } : { ...b, ranks: { ...b.ranks, [sid]: v } }
@@ -1209,7 +1221,9 @@ export class Gear extends Inventory {
           '預留 ' +
           reserve(b) +
           '% · ' +
-          (b.skill >= 83 ? '強度 ' + auraValue(b) : '威力 ' + directDamage(b, stats).toFixed(1))
+          (b.skill >= 83 && b.skill <= 89
+            ? '強度 ' + auraValue(b)
+            : '威力 ' + directDamage(b, stats).toFixed(1))
         )
       return (
         '單擊 ' +
@@ -1222,13 +1236,22 @@ export class Gear extends Inventory {
       )
     }
     const training = stone
-      ? `<div class="cultivate">Lv.${level} ${level >= 20 ? '滿級' : '<progress value="' + stone.xp + '" max="' + xpNeed(level) + '"></progress> ' + stone.xp + '/' + xpNeed(level)} ${btn('autolv', this.autoLevel ? '自動開' : '自動關')}${level < 20 && (stone.xp ?? 0) >= xpNeed(level) ? btn('levelGem', '升級') : ''}<br>${next(level)}${level < 20 ? '<br>下級 ' + next(level + 1) : ''}</div>`
+      ? `<div class="cultivate">Lv.${level} ${level >= 20 ? (level === 25 ? '滿級' : '可突破') : '<progress value="' + stone.xp + '" max="' + xpNeed(level) + '"></progress> ' + stone.xp + '/' + xpNeed(level)} ${btn('autolv', this.autoLevel ? '自動開' : '自動關')}${level < 20 && (stone.xp ?? 0) >= xpNeed(level) ? btn('levelGem', '升級') : ''}<br>${next(level)}${level < 20 ? '<br>下級 ' + next(level + 1) : ''}</div>`
       : ''
     this.panel
       .querySelector('.showcase .info')!
       .insertAdjacentHTML(
         'afterbegin',
-        training + '<p>' + (holy(id) ? '白金聖孔限定 · 同組相容技能生效<br>' : '') + sourceText(id) + '</p>',
+        training +
+          '<details class="formula"><summary>品質 ' +
+          (stone?.quality ?? 0) +
+          '% · 突破與協同</summary>' +
+          guideGem(id, stone?.quality, level) +
+          '</details>' +
+          '<p>' +
+          (holy(id) ? '白金聖孔限定 · 同組相容技能生效<br>' : '') +
+          sourceText(id) +
+          '</p>',
       )
     if (ctx?.floor.length)
       this.panel
@@ -1311,9 +1334,21 @@ export class Gear extends Inventory {
               this.study === id,
               false,
               'data-kind="' +
-                esc(isActive(id) ? kind : holy(id) ? '聖潔' : '輔助') +
+                esc(family(id) + ' ' + (isActive(id) ? kind : holy(id) ? '聖潔' : '輔助')) +
                 '" data-search="' +
-                esc(data.name + ' ' + kind + ' ' + data.desc) +
+                esc(
+                  originName(id) +
+                    ' ' +
+                    family(id) +
+                    ' ' +
+                    data.name +
+                    ' ' +
+                    kind +
+                    ' ' +
+                    data.desc +
+                    ' ' +
+                    sourceText(id),
+                ) +
                 '"',
             )
           })
@@ -1354,7 +1389,7 @@ export class Gear extends Inventory {
             )
           })
           .join('')
-    const catalog = `<section class="catalog"><div class="finder"><div class="findRow">${book ? '<select aria-label="圖鑑分類"><option value="">全部</option><option>主動</option><option>輔助</option><option>常駐</option><option>戰備</option><option>聖潔</option></select>' : '<select aria-label="寶石來源"><option value="">來源</option><option>穿戴</option><option>行囊</option>' + (this.atCamp ? '<option>倉庫</option>' : '') + '</select>'}<input type="search" autocomplete="off" placeholder="搜尋名稱、標籤或效果" aria-label="搜尋寶石"></div><nav>${tabs.map(([id, name]) => btn('category:' + id, name, this.category === id)).join('')}</nav></div><div class="glist">${shelf}<p class="emptyList">沒有符合的寶石，請更換搜尋或分類。</p></div></section>`
+    const catalog = `<section class="catalog"><div class="finder"><div class="findRow">${book ? '<select aria-label="圖鑑分類"><option value="">全部</option><option>主動</option><option>輔助</option><option>常駐</option><option>戰備</option><option>聖潔</option><option>變異</option><option>覺醒</option></select>' : '<select aria-label="寶石來源"><option value="">來源</option><option>穿戴</option><option>行囊</option>' + (this.atCamp ? '<option>倉庫</option>' : '') + '</select>'}<input type="search" autocomplete="off" placeholder="搜尋名稱、標籤或效果" aria-label="搜尋寶石"></div><nav>${tabs.map(([id, name]) => btn('category:' + id, name, this.category === id)).join('')}</nav></div><div class="glist">${shelf}<p class="emptyList">沒有符合的寶石，請更換搜尋或分類。</p></div></section>`
     const stage = '<section class="showcase"></section>'
     if (!it || !s)
       return (

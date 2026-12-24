@@ -1,3 +1,4 @@
+import { mutations, higher, relics } from './zenith'
 import { dawn, sockets } from './dawn'
 // IDs are permanent. Combat indices are append-only and never used to infer a socket type.
 import { additions, facets } from './eclipse'
@@ -26,6 +27,7 @@ export const spells = [
   [121, '雷鳴織網', '長按逐步增加牽引的電弧數量，最多四敵。', '引導 雷', 0.24, 6, 19, 2],
   ...dawn,
   ...additions,
+  ...mutations,
 ] as const
 export const runes = [
   [200, '牽引', '命中把非首領拉向你，取代擊退。'],
@@ -58,6 +60,8 @@ export const runes = [
   [227, '逆境', '低於半血時耗能減半，命中時額外擊退普通敵人。'],
   ...sockets.map(([name, desc], i) => [i < 30 ? 400 + i : 500 + i - 30, name, desc] as const),
   ...facets.map(([n, d], i) => [700 + i, n, d] as const),
+  ...higher.map(([n, d], i) => [900 + i, n, d] as const),
+  ...relics.map(([n, d], i) => [512 + i, n, d] as const),
 ] as const
 export const activeIds = [0, 1, 2, 3, 4, 5, 6, 7, ...spells.map((s) => s[0])]
 export const supportIds = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, ...runes.map((s) => s[0])]
@@ -66,22 +70,34 @@ export const gemIds = [
   ...supportIds.slice(0, 40),
   ...activeIds.slice(30, 60),
   ...supportIds.slice(40, 82),
-  ...activeIds.slice(60),
-  ...supportIds.slice(82),
+  ...activeIds.slice(60, 90),
+  ...supportIds.slice(82, 110),
+  ...activeIds.slice(90),
+  ...supportIds.slice(110),
 ]
 const dawnArt = (n: number) => 512 + (n < 400 ? n - 300 : n < 500 ? 30 + n - 400 : 60 + n - 500)
 export const activeIndex = (n?: number) => activeIds.indexOf(n ?? -1)
 export const supportIndex = (n?: number) => supportIds.indexOf(n ?? -1)
 export const isActive = (n?: number) => activeIndex(n) >= 0
 export const stoneArt = (n: number) =>
-  n >= 600
-    ? 768 + gemIds.indexOf(n) - 142
-    : n >= 300
-      ? dawnArt(n)
-      : n < 20
-        ? n
-        : n < 200
-          ? 64 + n - 100
-          : 96 + n - 200
+  gemIds.indexOf(n) >= 200
+    ? 1024 + gemIds.indexOf(n) - 200
+    : n >= 600
+      ? 768 + gemIds.indexOf(n) - 142
+      : n >= 300
+        ? dawnArt(n)
+        : n < 20
+          ? n
+          : n < 200
+            ? 64 + n - 100
+            : 96 + n - 200
 export const effectArt = (n: number) =>
-  n >= 600 ? stoneArt(n) + 64 : n >= 300 ? dawnArt(n) + 72 : n < 20 ? 34 + n : stoneArt(n) + 64
+  gemIds.indexOf(n) >= 200
+    ? stoneArt(n) + 72
+    : n >= 600
+      ? stoneArt(n) + 64
+      : n >= 300
+        ? dawnArt(n) + 72
+        : n < 20
+          ? 34 + n
+          : stoneArt(n) + 64

@@ -121,7 +121,7 @@ try {
     }
     return times.sort((a, b) => a - b)
   })
-  assert.equal(results.length, 200)
+  assert.equal(results.length, 272)
   await p.fill('.finder input', '雙生')
   await tap('study:203')
   assert.match(await p.locator('.caption').textContent(), /不相容/)
@@ -163,7 +163,7 @@ try {
   await p.waitForTimeout(300)
   assert.equal(await p.evaluate(() => measure.length), n)
   assert.deepEqual(errors, [])
-  console.log('Hold, 200 animations, toggles, isolation, tab and close passed')
+  console.log('Hold, 272 animations, toggles, isolation, tab and close passed')
 } finally {
   await browser.close()
 }

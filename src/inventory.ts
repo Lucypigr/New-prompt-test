@@ -1,4 +1,5 @@
 import { vialName, bottle, formula, validVial, vialCraft, required, type Bottle } from './brews'
+import { recipe, higher, parents, mutations } from './zenith'
 import { holy, xpNeed, trigger } from './dawn'
 import { upgradeGem, linked, imbue } from './items'
 import { thresholds, lootFloor } from './mines'
@@ -382,10 +383,18 @@ export class Inventory {
       this.pearls++
       notes.push('珠砂 +1')
       if (rng() < 0.06) {
-        const o = gem(500 + Math.floor(rng() * 12))
+        const o = gem(500 + Math.floor(rng() * 24))
+        o.quality = 1 + Math.floor(rng() * 12)
         this.store(o)
         notes.push('✧ 聖潔 · ' + o.name)
       }
+    }
+    if (boss && high && rng() < 0.2) {
+      const list = rng() < 0.23 ? higher : mutations
+      const o = gem((list === higher ? 900 : 800) + Math.floor(rng() * list.length))
+      o.quality = 3 + Math.floor(rng() * 13)
+      this.store(o)
+      notes.push(o.name + ' · 品質 ' + o.quality + '%')
     }
     if (rng() < (boss ? 0.55 : 0.14)) {
       const level = lootFloor(depth, boss ? 2 : 1, cruel, zone, ranks),
@@ -629,6 +638,7 @@ export class Inventory {
           this.start(old === null ? null : JSON.parse(old))
         }
       }
+      for (const o of this.jewels) o.quality ??= 0
       if (awaken || raw === null) {
         this.refill()
         for (const it of this.all())
@@ -745,6 +755,86 @@ export class Inventory {
     // The original catalogue was available at camp. Grant the remaining designs once.
     for (let n = 0; n < 20; n++) if (!owned.has(n)) this.store(gem(n))
   }
+  get jewels() {
+    return this.all().flatMap((o) =>
+      o.gem !== undefined ? [o] : o.sockets.flatMap((s) => (s.gem ? [s.gem] : [])),
+    )
+  }
+  designs(o: Item) {
+    const k = activeIndex(o.gem),
+      s = supportIndex(o.gem)
+    return [
+      ...mutations.filter((_, i) => parents[i >> 1] === k).map((t) => Number(t[0])),
+      ...higher.flatMap((t, i) => (t[5] === s ? [900 + i] : [])),
+    ]
+  }
+  // 0 polish, 1 ascend; all others are permanent copy recipes. Preview never mutates.
+  quote(o: Item, action: number) {
+    const q = o.quality ?? 0,
+      l = o.level,
+      copy = action >= 800
+    const { price, dust } = copy
+      ? recipe(action)
+      : action === 0
+        ? { price: 2 + Math.floor(q / 5), dust: 0 }
+        : { price: 8, dust: Math.max(1, l - 19) }
+    const reason =
+      this.readOnly || this.failed
+        ? '存檔不可寫'
+        : o.gem === undefined || !this.jewels.includes(o)
+          ? '寶石已移動'
+          : copy
+            ? !this.designs(o).includes(action)
+              ? '原石不符'
+              : this.depth < (action >= 900 ? 4 : 2)
+                ? '需戰役第' + (action >= 900 ? 4 : 2) + '層'
+                : ''
+            : action === 0
+              ? q >= 20
+                ? '品質已滿'
+                : ''
+              : action !== 1
+                ? '未知工藝'
+                : l < 20
+                  ? '先升至 Lv.20'
+                  : l >= 25
+                    ? '已達上限'
+                    : this.depth < 4
+                      ? '需戰役第四層'
+                      : this.level < l
+                        ? '角色需要 Lv.' + l
+                        : ''
+    return {
+      price,
+      dust,
+      reason: reason || (this.embers < price ? '餘燼不足' : this.pearls < dust ? '珠砂不足' : ''),
+    }
+  }
+  refine(o: Item, action: number) {
+    const { price, dust, reason } = this.quote(o, action)
+    if (reason) return reason
+    const original = o.quality,
+      l = o.level
+    const result = action >= 800 ? gem(action) : undefined
+    if (result) this.store(result)
+    else if (action === 0) o.quality = (original ?? 0) + 1
+    else o.level++
+    this.embers -= price
+    this.pearls -= dust
+    this.refresh()
+    this.save()
+    if (this.failed) {
+      this.embers += price
+      this.pearls += dust
+      o.level = l
+      o.quality = original
+      if (result)
+        for (const a of [this.bag, this.reserve]) if (a.includes(result)) a.splice(a.indexOf(result), 1)
+      this.refresh()
+      return '儲存失敗，已退回材料'
+    }
+    return ''
+  }
   private store(it: Item) {
     it.pos = first(this.bag, it)
     if (it.pos < 0) this.reserve.push(it)
@@ -803,7 +893,10 @@ export class Inventory {
       )
       if (it.slot === -1)
         check(
-          it.level <= 20 &&
+          it.level <= 25 &&
+            Number.isInteger(it.quality ?? 0) &&
+            (it.quality ?? 0) >= 0 &&
+            (it.quality ?? 0) <= 20 &&
             Number.isSafeInteger(it.xp) &&
             it.xp! >= 0 &&
             it.xp! <= 5000 &&

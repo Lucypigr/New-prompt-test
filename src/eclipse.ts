@@ -98,7 +98,10 @@ export const facets = [
   ['餘燼印', '烙印提早一刻爆炸', '烙印', 67, 1.14],
   ['強取', '奪息治療加倍，期間直擊降低', '奪息', 68, 1.12],
 ] as const
-export const maintained = (k: number) => additions[k - 60]?.[3].match(/常駐|戰備/) != null
+import { isRite, mutations, polish, supportPolish } from './zenith'
+export const maintained = isRite
+const allSpells = [...additions, ...mutations]
+const definition = (k: number) => allSpells[k - 60]
 export const specialTags: Record<number, string> = {
   62: '蓄星',
   67: '烙印',
@@ -108,21 +111,38 @@ export const specialTags: Record<number, string> = {
   71: '遙控地雷',
   75: '寒晶',
 }
-type Link = { skill: number; rank?: number; ranks?: Record<number, number>; supports: number[] }
+type Link = {
+  quality?: number
+  grades?: Record<number, number>
+  skill: number
+  rank?: number
+  ranks?: Record<number, number>
+  supports: number[]
+}
 export function reserve(b: Link) {
   const s = b.supports
   return Math.ceil(
-    additions[b.skill - 60][5] *
+    definition(b.skill)[5] *
+      Math.max(
+        0.54,
+        1 -
+          0.007 * polish(b) -
+          0.002 * supportPolish(b) -
+          b.supports.filter((i) => b.ranks?.[i] === 25).length * 0.04,
+      ) *
+      (s.includes(119) ? 0.65 : 1) *
+      (s.includes(134) ? 1.45 : 1) *
       (s.includes(98) ? 0.78 - ((b.ranks?.[98] ?? 1) - 1) / 190 : 1) *
       (s.includes(102) ? 1.25 : 1) *
-      Math.pow(1.08, s.filter((i) => ![98, 101, 102].includes(i)).length),
+      Math.pow(1.08, s.filter((i) => ![98, 101, 102, 119, 134].includes(i)).length),
   )
 }
 export const strength = (b: Link) =>
   (1 + ((b.rank ?? 1) - 1) * 0.029) *
   (b.supports.includes(102) ? 1.3 : 1) *
+  (b.supports.includes(134) ? 1.65 : b.supports.includes(119) ? 1.1 : 1) *
   (1 + b.supports.reduce((t, i) => t + ((b.ranks?.[i] ?? 1) - 1) * 0.003, 0))
-export const value = (b: Link) => +(strength(b) * additions[b.skill - 60][6]).toFixed(2)
+export const value = (b: Link) => +(strength(b) * definition(b.skill)[6]).toFixed(2)
 
 import type { Build, Stats } from './combat'
 export function imbueAuras(st: Stats, active: Build[], percent: number) {

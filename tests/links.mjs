@@ -123,7 +123,7 @@ function fight(build) {
     peak = Math.max(peak, a.shots.length)
     allies = Math.max(allies, a.ghosts.length)
     shocked ||= a.enemies.some((e) => e.shock > 0)
-    for (const b of a.shots) if (b.src.k === 99 && b.src.e === 2) stars.add(b)
+    for (const b of a.shots) if (b.src.k === 999 && b.src.e === 2) stars.add(b)
   }
   return { hits, peak, allies, shocked, stars: stars.size, dealt: a.dealt }
 }
@@ -150,7 +150,7 @@ let allowed = 0
 for (const [skill, n] of activeIds.entries())
   for (const [s, id] of supportIds.entries()) {
     const b = linked(
-      { sockets: [n, id].map((x) => ({ group: 0, type: x >= 500 && x < 512 ? '聖' : '通', gem: gem(x) })) },
+      { sockets: [n, id].map((x) => ({ group: 0, type: x >= 500 && x < 524 ? '聖' : '通', gem: gem(x) })) },
       0,
     )
     const ok = compatible(skill, s)
@@ -163,14 +163,16 @@ for (const [skill, n] of activeIds.entries())
     if (maintained(skill)) assert.equal(rows['預留魔力'], reserve(b) + '%')
     else assert.equal(+rows['消耗能量'], cost(b, ex.low))
     if ([6, 8, 17, 25].includes(skill))
-      assert.ok(Math.abs(+rows['間隔 秒'] - attackInterval(skill, b.supports, hero)) < 0.001)
+      assert.ok(Math.abs(+rows['間隔 秒'] - attackInterval(skill, b.supports, hero) * (s === 115 ? 0.82 : 1)) < 0.001)
     const trial = scene(ex)
     while (!trial.step()) {}
     assert.ok(
-      Number.isFinite(trial.arena.dealt) && trial.arena.ghosts.length <= 3 && trial.arena.shots.length <= 112,
+      Number.isFinite(trial.arena.dealt) &&
+        trial.arena.ghosts.length <= (s === 131 ? 9 : s === 72 ? 6 : s === 115 ? 4 : 3) &&
+        trial.arena.shots.length <= 112,
     )
   }
-console.log('9900 combinations, permitted simulations', allowed)
+console.log('18460 combinations, permitted simulations', allowed)
 // The same ghost can trigger the conditional bolt only on a post-dash cast.
 for (const dodged of [false, true]) {
   const trial = scene(examples(214, { skill: 6, supports: [] }, hero)[1])

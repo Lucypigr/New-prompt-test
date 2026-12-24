@@ -39,6 +39,7 @@ jobs:
       - run: node tests/stars.mjs
       - run: node tests/keystones.mjs
       - run: node tests/eclipse.mjs
+      - run: node tests/zenith.mjs
       - run: node tests/rifts.mjs
       - run: node tests/silk.mjs
       - run: node tests/treasury.mjs
@@ -56,6 +57,8 @@ jobs:
           node tests/charges.mjs
           node tests/paths.mjs
           node tests/core-ui.mjs
+          OUT=/tmp/polish node tests/zenith-ui.mjs
+          TALL=1 OUT=/tmp/polishTall node tests/zenith-ui.mjs
           OUT=/tmp/rites node tests/rites-ui.mjs
           TALL=1 OUT=/tmp/ritesTall node tests/rites-ui.mjs
       - name: Smoke test compiled build
@@ -150,7 +153,7 @@ jobs:
           cmp public/turn.mp4 /tmp/turn.mp4
           curl -fsSL --retry 3 "${GAME_URL%/}/stars.mp4" -o /tmp/stars.mp4
           cmp public/stars.mp4 /tmp/stars.mp4
-          for asset in town0.webp town1.webp town2.webp town3.webp expansion.mp4 residents.png villages.mp4 regions.png denizens.png scatter.png boons.png rifts.mp4 silk.png silk.json mint.png silk.mp4 dealer.png treasury.png inlay.png inlay.json treasury.mp4 links.mp4 inscriptions.mp4 drops.mp4 hordes.mp4 barrage.mp4 eclipse.png eclipse.mp4 rites.mp4; do
+          for asset in town0.webp town1.webp town2.webp town3.webp expansion.mp4 residents.png villages.mp4 regions.png denizens.png scatter.png boons.png rifts.mp4 silk.png silk.json mint.png silk.mp4 dealer.png treasury.png inlay.png inlay.json treasury.mp4 links.mp4 inscriptions.mp4 drops.mp4 hordes.mp4 barrage.mp4 eclipse.png eclipse.mp4 rites.mp4 zenith.png zenith.mp4 lapidary.mp4; do
             curl -fsSL --retry 3 "${GAME_URL%/}/$asset" -o "/tmp/$asset"
             cmp "public/$asset" "/tmp/$asset"
           done
