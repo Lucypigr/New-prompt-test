@@ -1,6 +1,7 @@
 import type { Affix, Key } from './items'
 export type Tier = { min: number; lo: number; hi: number; weight: number; tier: number }
-export type Rule = Pick<Affix, 'name' | 'side' | 'key' | 'group'> & {
+export type Rule<K extends string = Key> = Pick<Affix, 'name' | 'side' | 'group'> & {
+  key: K
   weight: number
   slots: number[]
   min: number
@@ -9,17 +10,17 @@ export type Rule = Pick<Affix, 'name' | 'side' | 'key' | 'group'> & {
   pair?: Key
 }
 // Rows run from lowest to highest. Numerical bounds are stored in combat units.
-function row(
+export function row<K extends string>(
   side: Affix['side'],
   name: string,
-  key: Key,
+  key: K,
   group: string,
   weight: number,
   slots: number[],
   data: [number, number, number, number][],
   tag?: string,
   pair?: Key,
-): Rule {
+): Rule<K> {
   return {
     side,
     name,

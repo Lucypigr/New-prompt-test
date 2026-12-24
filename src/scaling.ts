@@ -1,25 +1,26 @@
+import { sockets } from './dawn'
 // Permanent combat indices, independent of gem IDs and delivery tags.
 export function sourceOf(k: number) {
-  if (k === 6 || k === 17) return '召喚物'
-  return [-1, 3, 5, 10, 22, 23, 24, 26, 27].includes(k) ? '攻擊' : '法術'
+  if (k === 6 || k === 17 || [47, 48, 49].includes(k)) return '召喚物'
+  return [-1, 3, 5, 10, 22, 23, 24, 26, 27, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 54].includes(k)
+    ? '攻擊'
+    : '法術'
 }
 export const affinities = ['火焰', '冰霜', '閃電', '物理', '毒素', '地裂', '幽系', '奧術']
 export function formalTags(k: number, tags: string) {
-  const words = tags
-    .split(' ')
-    .map(
-      (t) =>
-        ({
-          火: '火焰',
-          冰: '冰霜',
-          雷: '閃電',
-          毒: '毒素',
-          幽: '幽系',
-          奧: '奧術',
-          投射: '投射物',
-          召喚: '召喚物',
-        })[t] ?? t,
-    )
+  const words = tags.split(' ').map(
+    (t) =>
+      ({
+        火: '火焰',
+        冰: '冰霜',
+        雷: '閃電',
+        毒: '毒素',
+        幽: '幽系',
+        奧: '奧術',
+        投射: '投射物',
+        召喚: '召喚物',
+      })[t] ?? t,
+  )
   if (k === 0) return '法術 火焰 投射物 範圍'
   if (k === 3) return '攻擊 近戰 範圍'
   if (k === 17) words.push('投射物')
@@ -68,4 +69,5 @@ export const supportTags = [
   '召喚物 圖騰 速度 持續',
   '位移 觸發 範圍',
   '低血 能耗 擊退',
+  ...sockets.map((r, i) => (i >= 30 ? '聖潔 ' : '') + r[2]),
 ]

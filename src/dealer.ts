@@ -1,3 +1,5 @@
+import { phials } from './phials'
+import { gate } from './dawn'
 import { inspect } from './lexicon'
 import { pairText, needLevel, profile, baseIndex } from './items'
 import { marketLevels, thresholds, stages as tiers } from './mines'
@@ -17,7 +19,7 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
   document.body.append(el)
   const wares = stock(g)
   const gems = [activeIds, supportIds].map((ids) =>
-    ids.map((n) => ({ id: 'gem' + n, item: gem(n), stage: 0, cost: 3 })),
+    ids.filter((n) => gate(n) <= g.stage).map((n) => ({ id: 'gem' + n, item: gem(n), stage: 0, cost: 3 })),
   )
   const catalogue = bases.flatMap((row, slot) =>
     row.map((b, i) => ({
@@ -98,7 +100,7 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
             : '每次通關換貨 · ' +
               (g.stage < 3 ? '下階需' + requirement + ' ≥ ' + thresholds[g.stage + 1] : '已解鎖全階')
           : '晶石工坊直購 · 全職業共用配方'
-    el.innerHTML = `<header><img src="./dealer.png" alt="">潮市 · ◇${g.embers}<nav>${buttons(['裝備', '主動', '輔助', '裝備圖鑑'], 'mode', mode)}</nav><button id="leaveShop">返回 ×</button></header>
+    el.innerHTML = `<header><img src="./dealer.png" alt="">潮市 · ◇${g.embers}<nav>${buttons(['裝備', '主動', '輔助', '裝備圖鑑'], 'mode', mode)}</nav><button id="vialShop">藥水</button><button id="leaveShop">返回 ×</button></header>
  <div class="booth"><section>
  ${mode === 3 ? '<nav>' + buttons(['首領傳奇', '全部底材'], 'library', library) + '</nav>' : ''}
  ${
@@ -116,6 +118,7 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
  <small>${hint}</small><div class="lots">${list.map((l, j) => '<button data-lot="' + j + '" class="' + (selected === j ? 'lit' : '') + '" style="color:' + colors[l.item.rarity] + '">' + img(artId(l.item)) + '<span>' + (l.item.seal ? l.item.name.split('・')[0] : l.item.name) + '<small>' + (mode === 3 ? (library ? slots[l.item.slot] : l.item.base) : g.sold.includes(l.id) ? '已售出' : '◇ ' + l.cost) + '</small></span></button>').join('') || '目前沒有相符商品'}</div></section>
  <aside>${it ? `<div class="product">${img(artId(it))}<strong style="color:${colors[it.rarity]}">${it.name}</strong></div><div class="details">${it.slot >= 0 ? '<button id="dealerGuide">詞綴圖鑑</button> 需 Lv.' + needLevel(it) + (profile(it.slot, baseIndex(it)).defense ? ' · 防禦 ' + profile(it.slot, baseIndex(it)).defense : '') : ''}${weaponText(it)}${info ? info.tags + ' · ' + info.desc + (mode === 2 ? '<p>目前相容 · ' + (compatibleNames.join('、') || '無') + '</p>' : '') : mode === 3 ? (library ? '固定 · ' + labels[it.mods[0][0]] + signed(...it.mods[0]) + '<p>孔數上限 ' + bases[it.slot].find((b) => b.name === it.base)!.cap + '</p>' : description(it) + '<p>固定代價 ' + signed(...it.mods.at(-1)!) + labels[it.mods.at(-1)![0]] + '</p>') : rares[it.rarity] + ' · 物等 ' + it.level + ' · ' + (it.sockets.length ? it.sockets.map((s, i) => (i ? (s.group === it.sockets[i - 1].group ? '─' : '　') : '') + s.type).join('') : '無孔') + '<p>' + it.mods.map(([k, n], i) => (it.affixes[i - 1] ? it.affixes[i - 1].name + ' T' + it.affixes[i - 1].tier + ' ' : '') + labels[k] + signed(k, n) + (it.affixes[i - 1] ? pairText(it.affixes[i - 1]) : '')).join(' · ') + '</p><strong>換裝比較</strong><div>' + compare(it, g.equipped, g.keys, g.level, g.gift, g.talents) + '</div>'}</div>` : ''}
  <output>${note}</output><nav>${sale ? '<button id="purchase" class="lit" ' + (locked || sold || lot.cost > g.embers ? 'disabled' : '') + '>' + price + (lot.cost > g.embers && !locked && !sold ? ' · 不足' : '') + '</button>' : ''}${confirm ? '<button id="cancelLot">取消</button>' : mode === 1 || mode === 2 ? '<button id="workshop">工坊</button>' : ''}</nav></aside></div>`
+    el.querySelector('#vialShop')!.addEventListener('click', () => phials(g, true, () => render()))
     el.querySelector('#leaveShop')!.addEventListener('click', () => close())
     el.querySelector('#workshop')?.addEventListener('click', () => close(true))
     el.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {

@@ -1,3 +1,4 @@
+import { dawn, sockets } from './dawn'
 // IDs are permanent. Combat indices are append-only and never used to infer a socket type.
 export const spells = [
   [100, '燈塔哨衛', '在前方立起哨塔，四秒內每半秒電擊最近的敵人。', '圖騰 雷 持續', 3, 21, 17, 2],
@@ -22,6 +23,7 @@ export const spells = [
   [119, '折月飛輪', '放出穿敵飛輪，半秒後轉向施法者，可再次命中。', '投射 奧', 0.94, 13, 26, 7],
   [120, '亡者禮葬', '脈衝打擊周圍敵人，附近每具新鮮屍體再引爆一次。', '範圍 幽', 1.65, 12, 38, 6],
   [121, '雷鳴織網', '長按逐步增加牽引的電弧數量，最多四敵。', '引導 雷', 0.24, 6, 19, 2],
+  ...dawn,
 ] as const
 export const runes = [
   [200, '牽引', '命中把非首領拉向你，取代擊退。'],
@@ -52,12 +54,20 @@ export const runes = [
   [225, '急召', '召喚物及圖騰攻擊間隔縮短 30%，壽命減少 30%。'],
   [226, '星移', '位移起點再產生一次 65% 威力的爆炸。'],
   [227, '逆境', '低於半血時耗能減半，命中時額外擊退普通敵人。'],
+  ...sockets.map(([name, desc], i) => [i < 30 ? 400 + i : 500 + i - 30, name, desc] as const),
 ] as const
 export const activeIds = [0, 1, 2, 3, 4, 5, 6, 7, ...spells.map((s) => s[0])]
 export const supportIds = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, ...runes.map((s) => s[0])]
-export const gemIds = [...activeIds, ...supportIds]
+export const gemIds = [
+  ...activeIds.slice(0, 30),
+  ...supportIds.slice(0, 40),
+  ...activeIds.slice(30),
+  ...supportIds.slice(40),
+]
+const dawnArt = (n: number) => 512 + (n < 400 ? n - 300 : n < 500 ? 30 + n - 400 : 60 + n - 500)
 export const activeIndex = (n?: number) => activeIds.indexOf(n ?? -1)
 export const supportIndex = (n?: number) => supportIds.indexOf(n ?? -1)
 export const isActive = (n?: number) => activeIndex(n) >= 0
-export const stoneArt = (n: number) => (n < 20 ? n : n < 200 ? 64 + n - 100 : 96 + n - 200)
-export const effectArt = (n: number) => (n < 20 ? 34 + n : stoneArt(n) + 64)
+export const stoneArt = (n: number) =>
+  n >= 300 ? dawnArt(n) : n < 20 ? n : n < 200 ? 64 + n - 100 : 96 + n - 200
+export const effectArt = (n: number) => (n >= 300 ? dawnArt(n) + 72 : n < 20 ? 34 + n : stoneArt(n) + 64)

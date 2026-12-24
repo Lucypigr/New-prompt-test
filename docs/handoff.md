@@ -1,5 +1,9 @@
 # 永墜深淵 · 交接
 
+## 珠砂、織法與煉金藥囊
+
+基準 main bdb4d8aa。[內容、實測、遷移與重建](dawn.md)。新增寶石時保留 codex.ts 的既有索引，聯動 dawn.ts、scaling.ts、combat.ts、folio.ts 與 scripts/dawn.mjs。藥水由 brews.ts 結算，遊戲與背包共用 phials.ts。充能隨單瓶存檔，藥效依紅藍通道計時。
+
 ## 最新更新 · 技能傷害與選裝
 
 基準 bcca37b。[結算、平衡與舊存檔驗證](scaling.md)。新增技能時同步維護 scaling.ts 的來源與標籤、combat.ts 的基底與倍率、folio.ts 的條件及數值。spell 保留全技能語義，法術專屬使用 magic。武器專精不寫入舊物品 mods。請執行 tests/scaling.mjs 和 tests/scaling-ui.mjs，再確認各來源的首擊與冷卻。

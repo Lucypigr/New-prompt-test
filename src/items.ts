@@ -1,3 +1,6 @@
+import { uid, weighted } from './roll'
+export { uid, weighted } from './roll'
+import { holy, trigger, xpNeed } from './dawn'
 import { rules, type Rule } from './inscriptions'
 export { rules } from './inscriptions'
 import { lootFloor } from './mines'
@@ -74,7 +77,7 @@ type OldRule = {
   min: number
   range: [number, number]
 }
-export type Socket = { type: '主' | '輔' | '通'; group: number; gem?: Item }
+export type Socket = { type: '主' | '輔' | '通' | '聖'; group: number; gem?: Item }
 export type Item = {
   id: string
   slot: number
@@ -85,6 +88,7 @@ export type Item = {
   mods: Mod[]
   affixes: Affix[]
   sockets: Socket[]
+  xp?: number
   gem?: number
   relic?: number
   legend?: number
@@ -96,9 +100,6 @@ export type Item = {
   locked?: boolean
   pos: number
 }
-export const uid = () =>
-  crypto.randomUUID?.() ??
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('')
 export const shapes = [
   [1, 3],
   [2, 2],
@@ -123,10 +124,11 @@ export const gem = (n: number): Item => {
     id: uid(),
     slot: -1,
     gem: n,
+    xp: 0,
     name: nameOf(n),
     rarity: 1,
     level: 1,
-    base: isActive(n) ? '主動寶石' : '輔助寶石',
+    base: holy(n) ? '聖潔寶石' : isActive(n) ? '主動寶石' : '輔助寶石',
     mods: [],
     affixes: [],
     sockets: [],
@@ -412,10 +414,6 @@ export function validAffix(it: Item, a: Affix) {
     ?.tiers.find((t) => t.tier === a.tier)
   return t && it.level >= t.min && t.lo === a.lo && t.hi === a.hi
 }
-export function weighted<T extends { weight: number }>(choices: T[], random = Math.random) {
-  let n = random() * choices.reduce((s, t) => s + t.weight, 0)
-  return choices.find((t) => (n -= t.weight) < 0) ?? choices[choices.length - 1]
-}
 export function rollAffix(r: Rule, l: number, random = Math.random): Affix {
   const { tier, lo, hi } = weighted(
     r.tiers.filter((t) => t.min <= l),
@@ -563,19 +561,41 @@ export function linked(it: Item, index: number): Build {
     const n = supportIndex(s.gem?.gem)
     if (s.type !== '主' && compatible(skill, n)) list.add(n)
   }
-  return { skill, supports: [...list] }
+  const b: Build = { skill, supports: [...list] }
+  if (socket.gem!.level > 1) b.rank = socket.gem!.level
+  for (const o of socketsOf(it, socket.group)) {
+    const n = supportIndex(o.gem?.gem)
+    if (list.has(n) && o.gem!.level > 1) (b.ranks ??= {})[n] = o.gem!.level
+    if (n === 41 && skills[skill].tags.includes('引導')) b.channel = it.id + '#' + socket.group
+  }
+  if (b.supports.some((n) => trigger(n) || n === 73)) {
+    b.id = socket.gem!.id
+    if (socketsOf(it, socket.group).some((o) => skills[activeIndex(o.gem?.gem)]?.tags.includes('引導')))
+      b.driver = it.id + '#' + socket.group
+  }
+  return b
+}
+export function upgradeGem(o: Item) {
+  if (o.gem === undefined || o.level >= 20 || (o.xp ?? 0) < xpNeed(o.level)) return false
+  o.xp! -= xpNeed(o.level++)
+  if (o.level === 20) o.xp = 0
+  return true
 }
 export function validateSockets(it: Item) {
   if (it.slot >= 5 && it.sockets.length) return '飾品無孔'
+  if (it.sockets.filter((s) => s.type === '聖').length > 1) return '每件限一聖孔'
   let last = -1
   for (const s of it.sockets) {
     if (s.group < 0 || s.group < last || s.group > last + 1) return '連線群組錯誤'
     last = s.group
     const n = s.gem?.gem
     if (n === undefined) continue
+    if (holy(n) !== (s.type === '聖')) return '聖潔寶石專用孔'
     if (isActive(n) ? s.type === '輔' : s.type === '主') return '孔型不符'
     const group = socketsOf(it, s.group)
 
+    if (trigger(supportIndex(n)) && group.filter((o) => trigger(supportIndex(o.gem?.gem))).length > 1)
+      return '同組限一種自動觸發'
     if (!isActive(n) && group.some((o) => o !== s && o.gem?.gem === n)) return '同組輔助不可重複'
   }
   return ''

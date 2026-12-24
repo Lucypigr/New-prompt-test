@@ -1,3 +1,4 @@
+import { gate } from './dawn'
 import { seals } from './regalia'
 import { marketLevels } from './mines'
 import { profile, bases, generate, socketCap, gem, type Item } from './items'
@@ -55,5 +56,5 @@ export function order(g: Inventory, id: string) {
   return g.purchase(lot.item, lot.cost, id)
 }
 export function makeGem(g: Inventory, id: number) {
-  return gemIds.includes(id) ? g.purchase(gem(id), 3) : '未知寶石'
+  return gemIds.includes(id) && gate(id) <= g.stage ? g.purchase(gem(id), 3) : '未知寶石'
 }

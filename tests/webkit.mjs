@@ -20,7 +20,7 @@ try {
     let i = 0;
     i < 5 &&
     !(await page.evaluate(() =>
-      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/relics-v7.png')),
+      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/dawn.png')),
     ));
     i++
   ) {
@@ -75,6 +75,10 @@ try {
   await armed(true)
   const slot = (k) => page.tap('[data-cmd="' + k + '"]')
   await page.tap('#bag')
+  await slot('vials')
+  await page.waitForSelector('#phials[open]')
+  assert.equal(await page.locator('#phials nav button').count(), 2)
+  await page.tap('#phials [data-do="close"]')
   await slot('character')
   await page.locator('.portrait canvas').waitFor()
   assert.match(await page.locator('.profile').innerText(), /長劍/)
@@ -98,6 +102,10 @@ try {
   await page.waitForSelector('.skill[title="雷擊"]')
   await page.tap('#gems')
   const cmd = (id) => page.tap('[data-cmd="' + id + '"]')
+  await cmd('category:book')
+  await cmd('study:500')
+  assert.equal(await page.locator('.showcase .art').first().getAttribute('data-art'), '644')
+  await cmd('category:socket')
   await cmd('socket:0')
   await cmd('gem:7')
   await cmd('link')
@@ -109,6 +117,8 @@ try {
   await page.waitForTimeout(1100)
   await page.tap('.skill[title="奧術射線"]')
   await page.waitForFunction(() => parseFloat(document.getElementById('mana').style.width) < 100)
+  await page.tap('#manaVial')
+  await page.waitForFunction(() => document.querySelector('#manaVial small').textContent.startsWith('20'))
   await page.screenshot({ path: 'docs/evidence/webkit.png' })
   await page.tap('#dash')
   await page.tap('#pause')

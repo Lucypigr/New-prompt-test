@@ -1,3 +1,6 @@
+import { vialName, bottle, formula, validVial, vialCraft, required, type Bottle } from './brews'
+import { holy, xpNeed, trigger } from './dawn'
+import { upgradeGem, linked, imbue } from './items'
 import { thresholds, lootFloor } from './mines'
 import { pact, prize } from './regalia'
 import { combine, legal, balance, emptyBook, regions, type Ledger, type Boon } from './rifts'
@@ -334,9 +337,139 @@ export class Inventory {
   bag: Item[] = []
   reserve: Item[] = []
   keys = ['', '', '']
+  harvest(depth: number, zone: number, cruel: boolean, ranks: number[], boss: boolean, rng = Math.random) {
+    if (this.readOnly || this.failed) return ''
+    const notes: string[] = []
+    const high = depth >= (zone < 0 ? 4 : 3)
+    if (boss && high) {
+      this.pearls++
+      notes.push('珠砂 +1')
+      if (rng() < 0.06) {
+        const o = gem(500 + Math.floor(rng() * 12))
+        this.store(o)
+        notes.push('✧ 聖潔 · ' + o.name)
+      }
+    }
+    if (rng() < (boss ? 0.55 : 0.14)) {
+      const level = lootFloor(depth, boss ? 2 : 1, cruel, zone, ranks),
+        kind = Math.floor(rng() * 2)
+      const rarity = level >= 13 && rng() < (boss ? 0.12 : 0.04) ? 3 : rng() < 0.38 ? 2 : 1
+      const b = bottle(kind, level, rarity, rarity === 3 ? kind * 4 + Math.floor(rng() * 4) : undefined, rng)
+      this.satchel.push(b)
+      notes.push('藥囊 · ' + vialName(b))
+    }
+    return notes.join(' · ')
+  }
+  exchange(id: number) {
+    if (!holy(id) || this.failed || this.readOnly || this.pearls < 12) return false
+    const o = gem(id)
+    this.store(o)
+    this.pearls -= 12
+    this.save()
+    if (this.failed) {
+      this.pearls += 12
+      for (const list of [this.bag, this.reserve]) if (list.includes(o)) list.splice(list.indexOf(o), 1)
+      return false
+    }
+    return true
+  }
+  autoLevel = true
+  pearls = 0
+  belt = [bottle(0), bottle(1)]
+  satchel: Bottle[] = []
+  circuits: Build[] = []
+  refill(count = Infinity) {
+    for (const b of [...this.belt, ...(count === Infinity ? this.satchel : [])])
+      b.charges = Math.min(formula(b).max, b.charges + count)
+  }
+  cultivate(amount: number) {
+    let gained = 0
+    for (const it of this.equipped)
+      if (it) {
+        const active = it.sockets.map((_, i) => linked(it, i))
+        for (const socket of it.sockets) {
+          const o = socket.gem
+          if (!o || o.level >= 20) continue
+          if (
+            !isActive(o.gem) &&
+            !active.some(
+              (b, i) =>
+                socket.group === it.sockets[i].group &&
+                b.supports.includes(supportIndex(o.gem)) &&
+                (supportIndex(o.gem) !== 41 || b.driver),
+            )
+          )
+            continue
+          o.xp = Math.min(5000, (o.xp ?? 0) + amount)
+          if (this.autoLevel) while (upgradeGem(o)) gained++
+        }
+      }
+    if (gained) this.refresh()
+    return gained
+  }
+  changeVial(b: Bottle, n: number) {
+    if (this.failed || this.readOnly || !this.wallet[n] || ![...this.satchel, ...this.belt].includes(b))
+      return false
+    const v = vialCraft(b, n)
+    if (!v) return false
+    const old = { ...b }
+    this.wallet[n]--
+    Object.assign(b, v)
+    this.save()
+    if (this.failed) {
+      Object.assign(b, old)
+      this.wallet[n]++
+      return false
+    }
+    return true
+  }
+  putOn(b: Bottle) {
+    const i = this.satchel.indexOf(b)
+    if (this.failed || this.readOnly || i < 0 || this.level < required(b)) return false
+    const old = this.belt[b.kind]
+    this.satchel[i] = old
+    this.belt[b.kind] = b
+    this.save()
+    if (this.failed) {
+      this.satchel[i] = b
+      this.belt[b.kind] = old
+      return false
+    }
+    return true
+  }
+  consecrate(it: Item, index: number) {
+    const socket = it.sockets[index]
+    if (
+      this.failed ||
+      this.readOnly ||
+      this.pearls < 4 ||
+      !this.all().includes(it) ||
+      it.level < 13 ||
+      it.starter ||
+      it.legacy ||
+      it.locked ||
+      !socket ||
+      socket.gem ||
+      it.sockets.some((s) => s.type === '聖') ||
+      !it.sockets.some((s) => s !== socket && s.group === socket.group && s.type !== '輔')
+    )
+      return false
+    const type = socket.type
+    socket.type = '聖'
+    this.pearls -= 4
+    this.refresh()
+    this.save()
+    if (this.failed) {
+      socket.type = type
+      this.pearls += 4
+      this.refresh()
+      return false
+    }
+    return true
+  }
   builds: Build[] = []
   failed = false
-  private readOnly = false
+  readOnly = false
   constructor(
     private storage?: Storage,
     slot?: number,
@@ -349,12 +482,29 @@ export class Inventory {
       const raw = (this.previous = this.storage.getItem(slotKey(this.slot)))
       if (create >= 0) check(raw === null)
       if (this.slot && raw === null) check(create >= 0)
-      let upgrade = false
+      let upgrade = false,
+        awaken = false
       if (raw !== null) {
         const data = JSON.parse(raw)
         check(data.inscriptions === undefined || data.inscriptions === 1)
         upgrade = data.inscriptions === undefined
         check(data.version === 2)
+        awaken = data.dawn === undefined
+        if (!awaken) {
+          const d = data.dawn
+          check(
+            d.version === 1 &&
+              typeof d.auto === 'boolean' &&
+              Number.isSafeInteger(d.pearls) &&
+              d.pearls >= 0 &&
+              d.belt.length === 2 &&
+              Array.isArray(d.satchel),
+          )
+          this.autoLevel = d.auto
+          this.pearls = d.pearls
+          this.satchel = d.satchel
+          this.belt = d.belt
+        }
         if (data.rifts !== undefined) {
           check(legal(data.rifts))
           this.ledger = data.rifts
@@ -405,6 +555,11 @@ export class Inventory {
           this.start(old === null ? null : JSON.parse(old))
         }
       }
+      if (awaken || raw === null) {
+        this.refill()
+        for (const it of this.all())
+          for (const o of [it, ...it.sockets.map((s) => s.gem)]) if (o?.gem !== undefined) o.xp ??= 0
+      }
       if (upgrade)
         for (const it of this.all())
           if (it.slot >= 0) {
@@ -438,7 +593,12 @@ export class Inventory {
         if (this.storage.getItem(backup) === null) this.storage.setItem(backup, raw)
         check(this.storage.getItem(backup) === raw)
       }
-      if (raw === null || migrate || upgrade) this.save()
+      if (awaken && raw !== null && !upgrade) {
+        const bk = slotKey(this.slot) + '.before-dawn'
+        if (this.storage.getItem(bk) === null) this.storage.setItem(bk, raw)
+        check(this.storage.getItem(bk) === raw)
+      }
+      if (raw === null || migrate || upgrade || awaken) this.save()
     } catch {
       // Never replace a save that could not be read.
       this.readOnly = this.failed = true
@@ -524,7 +684,14 @@ export class Inventory {
         Array.isArray(this.reserve) &&
         Array.isArray(this.bag),
     )
-    const ids = new Set<string>(),
+    const bottles = [...this.belt, ...this.satchel]
+    check(
+      this.belt.length === 2 &&
+        this.belt.every((b, i) => b.kind === i) &&
+        bottles.every(validVial) &&
+        new Set(bottles.map((b) => b.id)).size === bottles.length,
+    )
+    const ids = new Set<string>(bottles.map((b) => b.id)),
       actives = new Set<string>()
     function visit(it: Item) {
       check(typeof it.id === 'string' && it.id.length && !ids.has(it.id))
@@ -560,7 +727,11 @@ export class Inventory {
       )
       if (it.slot === -1)
         check(
-          it.gem !== undefined &&
+          it.level <= 20 &&
+            Number.isSafeInteger(it.xp) &&
+            it.xp! >= 0 &&
+            it.xp! <= 5000 &&
+            it.gem !== undefined &&
             Number.isInteger(it.gem) &&
             it.gem >= 0 &&
             gemIds.includes(it.gem) &&
@@ -596,7 +767,7 @@ export class Inventory {
         check(JSON.stringify(it.mods) === JSON.stringify(expected) && it.sockets.length <= socketLimit(it))
       } else if (!it.legacy) check(!it.mods.length && !it.affixes.length && it.legend === undefined)
       for (const socket of it.sockets) {
-        check(['主', '輔', '通'].includes(socket.type) && Number.isInteger(socket.group))
+        check(['主', '輔', '通', '聖'].includes(socket.type) && Number.isInteger(socket.group))
         if (socket.gem) {
           check(socket.gem.slot === -1)
           visit(socket.gem)
@@ -610,6 +781,7 @@ export class Inventory {
       this.keys.every((k) => typeof k === 'string' && (!k || actives.has(k))) &&
         new Set(this.keys.filter(Boolean)).size === this.keys.filter(Boolean).length,
     )
+    for (const b of bottles) ids.delete(b.id)
     return ids
   }
   get next() {
@@ -623,6 +795,15 @@ export class Inventory {
   }
   refresh() {
     this.builds = resolve(this.equipped, this.keys)
+    this.circuits = this.equipped.flatMap((it) =>
+      it
+        ? it.sockets.flatMap((s, i) => {
+            if (!isActive(s.gem?.gem)) return []
+            const b = linked(it, i)
+            return b.supports.some(trigger) ? [imbue(b, this.equipped[0])] : []
+          })
+        : [],
+    )
   }
   save() {
     if (this.readOnly) return
@@ -633,6 +814,13 @@ export class Inventory {
       const raw = JSON.stringify({
         version: 2,
         inscriptions: 1,
+        dawn: {
+          version: 1,
+          auto: this.autoLevel,
+          pearls: this.pearls,
+          belt: this.belt,
+          satchel: this.satchel,
+        },
         ...(this.sold.length || this.clears ? { market: { clears: this.clears, sold: this.sold } } : {}),
         ...(this.migration ? { silkNotice: this.migration } : {}),
         ...(Object.keys(this.ledger).length ? { rifts: this.ledger } : {}),

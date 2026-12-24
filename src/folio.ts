@@ -1,3 +1,5 @@
+import { sockets } from './dawn'
+import { autoOf, cycle, threshold, bloodCost } from './combat'
 import { affinities } from './scaling'
 import { byId } from './regalia'
 import {
@@ -39,8 +41,47 @@ type Example = {
   contract: number
 }
 const demos = [
-  0, 0, 2, 0, 1, 0, 0, 2, 3, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 3, 0, 0, 4, 0, 3, 2, 0, 0, 0,
-  1, 8, 10, 0,
+  0,
+  0,
+  2,
+  0,
+  1,
+  0,
+  0,
+  2,
+  3,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  8,
+  0,
+  0,
+  0,
+  1,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  3,
+  0,
+  0,
+  4,
+  0,
+  3,
+  2,
+  0,
+  0,
+  0,
+  1,
+  8,
+  10,
+  0,
+  ...sockets.map((s) => s[4]),
 ]
 const setups: Record<number, string> = {
   7: '必暴擊示範',
@@ -75,7 +116,7 @@ export function examples(
   const links = current?.skill === k && (sid < 0 || match) ? current.supports.filter((i) => i !== sid) : []
   const condition = sid
   const make = (title: string, list: number[], base = false): Example => {
-    const b = { skill: k, supports: list }
+    const b = { ...(!base && !book && current?.skill === k ? current : {}), skill: k, supports: list }
     return {
       build: base ? b : apply(imbue(b, weapon)),
       stats: base ? { ...calculate(1, []), weapon: 'sword' } : stats,
@@ -95,7 +136,7 @@ export function numbers({ build: b, stats: st, low }: Example) {
     s = b.supports,
     r = radiusScale(s, st),
     t = durationScale(s),
-    cd = cooldown(b, st),
+    cd = cycle(b, st),
     e = element(b)
   const rows: Record<string, string> = {}
   const put = (key: string, v: string | number) => (rows[key] = typeof v === 'number' ? fmt(v) : v)
@@ -105,11 +146,14 @@ export function numbers({ build: b, stats: st, low }: Example) {
   put('單擊基準', hit)
   put('消耗能量', cost(b, low))
   put('冷卻 秒', cd)
+  if (autoOf(b) !== undefined) put('自動施放', supports[autoOf(b)!].name + ' · 禁手施')
+  if (s.includes(40)) put('受傷門檻', threshold(b))
+  if (bloodCost(b)) put('支付生命', bloodCost(b))
   if (summon) {
-    put('召喚上限', st.rules?.includes('host') ? 4 : 3)
-    put('每次召喚', s.includes(15) ? 2 : 1)
+    put('召喚上限', s.includes(72) ? 6 : st.rules?.includes('host') ? 4 : 3)
+    put('每次召喚', s.includes(72) ? 3 : s.includes(15) ? 2 : 1)
     put('間隔 秒', attackInterval(k, s, st))
-    put('持續 秒', (k === 6 ? 8 : 7) * t)
+    put('持續 秒', (k === 47 ? 9 : k === 49 ? 6 : k === 6 ? 8 : 7) * t)
   }
   if (skills[k].tags.includes('投射')) put('正向／環射', missiles(k, s, st) + ' 枚')
   if (ailmentRate(e)) {
@@ -152,6 +196,9 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (range[k]) put('射程', range[k])
   if (k === 7 || k === 11) put('束半寬', k === 7 ? 12 * r : fmt(9 * r) + '–' + fmt(12 * r))
   const duration: Record<number, number> = {
+    44: 4,
+    45: 4,
+    46: 4,
     6: 8,
     8: 4,
     9: 4,
@@ -169,23 +216,36 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if ([3, 6, 8, 13, 14, 17, 19, 25].includes(k)) put('間隔 秒', attackInterval(k, s, st))
   if (k === 17 || skills[k].tags.includes('投射')) {
     put('正向／環射', missiles(k, s, st) + ' 枚')
+    if (s.includes(74)) put('反向鏡像', missiles(k, s, st) + ' 枚 · 65%')
+    put('投射壽命', s.includes(54) ? '1.3 秒' : '1 秒')
     put(
       '飛速',
-      (k === 0 ? 222 : k === 4 ? 205 : k === 27 ? 245 : k === 17 ? 248 : 200) *
+      (k === 0 ? 222 : k === 4 ? 205 : k === 27 ? 245 : k === 17 || k === 48 ? 248 : k >= 37 ? 212 : 200) *
         (s.includes(9) ? 1.32 : 1) *
-        (s.includes(16) ? 0.85 : 1),
+        (s.includes(16) || k === 39 ? 0.85 : 1) *
+        (s.includes(54) ? 1.45 : 1) *
+        (s.includes(56) ? 0.75 : 1),
     )
     put(
       '穿透',
-      (k === 27 ? 5 : k === 4 ? 1 : 0) + (s.includes(1) ? 3 : 0) + (st.cores?.includes('piercer') ? 2 : 0),
+      (s.includes(56) ? 2 : 0) +
+        (k === 38 ? 2 : k === 27 ? 5 : k === 4 ? 1 : 0) +
+        (s.includes(1) ? 3 : 0) +
+        (st.cores?.includes('piercer') ? 2 : 0),
     )
   }
-  if (k === 6 || k === 17) put('追擊速度', s.includes(9) ? 171 : 117)
+  if (summon) put('追擊速度', s.includes(9) ? 171 : 117)
   if (k === 12) {
     put('落點距離', '42/84/126')
     put('落下 秒', '0.2/0.36/0.52')
   }
 
+  if (k === 30) put('瞬移距離', 146)
+  if (k === 58) {
+    put('間隔 秒', 0.55 * (s.includes(9) ? 0.74 : 1) * (s.includes(37) ? 0.7 : 1))
+    put('輪數', Math.round((6 * t) / (s.includes(37) ? 0.7 : 1)))
+  }
+  if (k === 50 || k === 51 || k === 43) put('震波次數', Math.round((k === 50 ? 6 : k === 51 ? 4 : 5) * t))
   if (k === 27) put('折返 秒', 0.5)
   if (k === 5) put('震波間距', 31)
   if (k === 9) put('定身 秒', 1)
@@ -193,13 +253,15 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if ([13, 19, 20, 25].includes(k)) put('放置距離', 61)
   if (k === 15) put('施術距離', 66)
   if (k === 23) put('收割回復', 3)
-  const jumps = (k === 2 ? 1 : 0) + (s.includes(2) ? 2 : 0) + (e === 2 && st.cores?.includes('relay') ? 2 : 0)
+  const jumps =
+    (k === 2 ? 1 : 0) + (s.includes(2) || k === 41 ? 2 : 0) + (e === 2 && st.cores?.includes('relay') ? 2 : 0)
   if (jumps) {
     put('跳躍衰減', '×75%')
     put('跳躍次數', jumps)
   }
   if (st.cores?.includes('bloodwell') && !low) put('施法後', '生命 −4，能量 +5')
-  if (k === 17 || skills[k].tags.includes('投射')) put('齊射再中', k === 4 ? '45%' : '23%')
+  if (k === 17 || skills[k].tags.includes('投射'))
+    put('齊射再中', s.includes(70) ? '8%' : k === 4 ? '45%' : '23%')
   if (k === 15 || k === 22) {
     put('詛咒承傷', '+28%')
     put('先咒後擊', hit * 1.28 * (1 + (st.bonus?.curse ?? 0)))
@@ -216,7 +278,7 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (k === 18) put('延遲 秒', 0.5)
   if (k === 28) put('屍爆半徑', 41 * r)
 
-  if (s.includes(13)) put('消耗生命', 6)
+  if (s.includes(71)) put('冠冕', '引燃 2 秒、冰緩 1.6 秒、感電 1.5 秒')
   if (s.includes(17)) put('逆射', '1 × 70%')
   if (s.includes(25)) put('靜止／移動', '145/75%')
   if (s.includes(30)) put('遠／近', '145/80%')
@@ -450,13 +512,16 @@ export function scene(ex: Example) {
     () => {},
     () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296,
   )
-  const near = [1, 3, 14, 23, 24, 28].includes(k),
+  const near = [1, 3, 14, 23, 24, 28, 33, 35, 50, 51, 52, 53, 57].includes(k),
     x = k === 26 || c === 17 || c === 33 ? 95 : near ? 91 : 42
   arena.reset(x, 63)
   arena.contract = ex.contract
   arena.hero.hp = stats.hp * (ex.low ? 0.4 : c === 29 ? 0.7 : 1)
   arena.hero.mp = stats.mp
-  arena.training = ![10, 12, 18, 23, 27, 35, 39].includes(c) && ![19, 22, 24].includes(k)
+  const auto = autoOf(build)
+  if (auto !== undefined) arena.circuits = [{ ...build, id: 'trial', driver: 'hold' }]
+  arena.training =
+    auto !== 40 && auto !== 43 && ![10, 12, 18, 23, 27, 35, 39].includes(c) && ![19, 22, 24].includes(k)
   const d = near ? 30 : k === 10 ? 33 : [9, 13, 15, 20, 22, 25].includes(k) ? 69 : 104
   const targets = [
     [x + d, 63],
@@ -474,7 +539,12 @@ export function scene(ex: Example) {
     const enemy = arena.enemies.at(-1)!
     enemy.wait = k === 24 ? 0.48 : 99
     enemy.hp = enemy.maxHp = 1000
-    if (c === 10) enemy.hp = 1
+    if (c === 45) enemy.shock = 3
+    if (c === 46) enemy.dot = 3
+    if (c === 47 || k === 56) enemy.slow = 3
+    if (c === 49) enemy.curse = 3
+    if (c === 48 || k === 55) enemy.tox = 3
+    if (c === 10 || (auto === 43 && tx === targets[0][0])) enemy.hp = 1
     if (c === 27) enemy.hp = 120
     if (c === 14) enemy.slow = 3
     if (c === 19) enemy.dot = 3
@@ -485,9 +555,9 @@ export function scene(ex: Example) {
     }
   }
   let frame = 0
-  const start = c === 36 ? 45 : 22,
+  const start = c === 66 || c === 36 ? 45 : 22,
     loop = [6, 8, 13, 14, 17, 19, 25].includes(k) ? 245 : 160
-  const trial = c === 7 ? { ...stats, crit: 1, minionCrit: 1 } : stats
+  const trial = auto === 42 || c === 7 ? { ...stats, crit: 1, minionCrit: 1 } : stats
   return {
     arena,
     step() {
@@ -498,20 +568,39 @@ export function scene(ex: Example) {
         corpse.hp = 0
         arena.corpses.push(corpse)
       }
+      if (k === 59 && frame === start + 13) for (const t of arena.enemies) t.curse = 2
+      if (frame === start && auto === 40) arena.hazard(x, 63, 6)
       const cast =
         frame === start ||
-        ((k === 11 || k === 29 || c === 22 || c === 9 || c === 20) && frame > start && frame < 100)
+        ((k === 31 || k === 57 || c === 73 || k === 11 || k === 29 || c === 22 || c === 9 || c === 20) &&
+          frame > start &&
+          frame < 100)
       arena.update(
         1 / 60,
         {
           aim: 0,
           x: 0,
           y: 0,
-          action: cast ? 0 : c === 36 && frame === 2 ? 1 : -2,
-          dash: c === 26 && frame === 2,
+          action:
+            auto === 41 && frame >= start && frame < 110
+              ? 2
+              : auto !== undefined
+                ? [42, 43, 45].includes(auto) && frame === start
+                  ? 1
+                  : -2
+                : cast
+                  ? 0
+                  : (c === 66 || c === 36) && frame === 2
+                    ? 1
+                    : -2,
+          dash: (auto === 44 && frame === start) || (c === 26 && frame === 2),
         },
         trial,
-        [build, { skill: 6, supports: [] }],
+        [
+          build,
+          { skill: auto !== undefined ? 7 : 6, supports: [] },
+          { skill: 31, supports: [], channel: 'hold' },
+        ],
       )
       frame++
       return frame >= loop
@@ -544,7 +633,7 @@ export function play(canvas: HTMLCanvasElement, ex: Example, render: typeof acto
     for (const [i, label] of [
       'HP ' + Math.floor(hero.hp),
       'MP ' + Math.floor(hero.mp),
-      'CD ' + cds[0].toFixed(1) + 's',
+      'CD ' + (trial.arena.meters.get('trial')?.cd ?? cds[0]).toFixed(1) + 's',
     ].entries()) {
       ctx.fillStyle = ['#ffa797', '#89dfff', '#f3d194'][i]
       ctx.fillText(label, 8 + 76 * i, 8)

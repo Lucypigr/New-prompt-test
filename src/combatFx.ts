@@ -67,7 +67,14 @@ export class Effects {
     for (const f of this.sparks) if (f.t < f.max) f.t += dt
   }
   private haze = new Map<number, HTMLCanvasElement>()
-  private shine(c: CanvasRenderingContext2D, x: number, y: number, size: number, col: number, strength: number) {
+  private shine(
+    c: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    size: number,
+    col: number,
+    strength: number,
+  ) {
     let b = this.haze.get(col)
     if (!b) {
       b = document.createElement('canvas')
@@ -87,8 +94,47 @@ export class Effects {
     c.drawImage(b, x - size, y - size, 2 * size, 2 * size)
     c.restore()
   }
-  orb(c: CanvasRenderingContext2D, x: number, y: number, a: number, col: number, t: number, hostile: boolean) {
+  // Cache the animated trail and core, retaining the additive glow as a separate pass.
+  private static trails = new Map<number, HTMLCanvasElement>()
+  orb(
+    c: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    a: number,
+    col: number,
+    t: number,
+    hostile: boolean,
+  ) {
     this.shine(c, x, y, 22, col, 0.66)
+    if (!hostile) {
+      const frame = Math.floor(((((t * 28) / tau) % 1) + 1) * 12) % 12
+      let strip = Effects.trails.get(col)
+      if (!strip) {
+        strip = document.createElement('canvas')
+        strip.width = 32 * 12
+        strip.height = 24
+        const ctx = strip.getContext('2d')!
+        for (let i = 0; i < 12; i++) this.core(ctx, 32 * i + 24, 12, 0, col, (i * tau) / 12 / 28, false)
+        Effects.trails.set(col, strip)
+      }
+      c.save()
+      c.translate(x, y)
+      c.rotate(a)
+      c.drawImage(strip, frame * 32, 0, 32, 24, -24, -12, 32, 24)
+      c.restore()
+      return
+    }
+    this.core(c, x, y, a, col, t, true)
+  }
+  private core(
+    c: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    a: number,
+    col: number,
+    t: number,
+    hostile: boolean,
+  ) {
     c.save()
     c.translate(x, y)
     c.rotate(a)
@@ -207,7 +253,9 @@ export class Effects {
         for (let i = 1; i <= points; i++) {
           const d = (i * r) / points,
             h =
-              i === points || k === 'beam' ? 0 : Math.sin(f.seed + i * 13.73) * 4 + Math.sin(f.seed * i * 2.37) * 4
+              i === points || k === 'beam'
+                ? 0
+                : Math.sin(f.seed + i * 13.73) * 4 + Math.sin(f.seed * i * 2.37) * 4
           c.lineTo(Math.round(x + C * d - S * h), Math.round(y + S * d + C * h))
         }
         c.globalAlpha = 0.28 * q

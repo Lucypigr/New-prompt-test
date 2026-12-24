@@ -1,3 +1,6 @@
+import { autoOf, bloodCost, threshold } from './combat'
+import { gate, holy } from './dawn'
+import { potionHUD } from './phials'
 import { foe, scatter, riftReady } from './riftArt'
 import { rng, regions, configure, rates, traps, bonusLoot, drawBoons, common, native } from './rifts'
 import { panel } from './riftUI'
@@ -154,8 +157,19 @@ const combat = new Combat(
   sound,
 )
 const hero = () => combat.hero
+const { sip, updatePotions } = potionHUD(
+  gear,
+  combat,
+  () => camp,
+  () => !!(paused || config.active || dead || gear.opened || layout.settling),
+  clear,
+  say,
+)
 gear.vitals = hero
+gear.meter = (id) => combat.meters.get(id)
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
+const dawnPage = new Image()
+dawnPage.src = './dawn.png'
 const atlas = new Image()
 atlas.src = sheet
 const cacheArt = new Image()
@@ -220,6 +234,15 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
       say('懸賞達成 · 援軍撤退')
     } else if (--hunt === 0) say('援軍正趕往此地')
   }
+  if (!camp && !training) {
+    const up = gear.cultivate(boss ? 18 : elite ? 5 : 1)
+    gear.refill(boss ? 10 : elite ? 3 : 1)
+    if (up) say('寶石升階 ×' + up)
+    if (elite && !boss) {
+      const loot = gear.harvest(depth, region, hard, ranks, false)
+      if (loot) say(loot)
+    }
+  }
   gear.gain(boss ? 20 : elite ? 5 : 1)
   if (l !== gear.level) {
     say('靈魂升階　Lv. ' + gear.level + (gear.origin >= 0 ? ' · 天賦 ' + gear.remaining + ' 點' : ''))
@@ -231,9 +254,24 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
 function drop(x: number, y: number, q: number, chest = false) {
   const item =
     q === 2 ? gear.relic(depth, hard, region, ranks) : gear.roll(depth, q, chest, hard, region, ranks)
+  if (
+    q === 2 &&
+    depth >= (region < 0 ? 4 : 3) &&
+    item.level >= 13 &&
+    item.sockets.length >= 2 &&
+    Math.random() < 0.1
+  ) {
+    const last = item.sockets.at(-1)!,
+      prev = item.sockets.at(-2)!
+    last.group = prev.group
+    last.type = '聖'
+    if (prev.type === '輔') prev.type = '通'
+    say('✧ 聖潔孔 · ' + item.name)
+  }
   room.items.push({ x, y, item })
   if (chest || q === 2 || (q === 1 && Math.random() < 0.18)) {
-    const stone = gem(gemIds[Math.floor(Math.random() * gemIds.length)])
+    const pool = gemIds.filter((n) => !holy(n) && gate(n) <= depth - (region < 0 ? 1 : 0))
+    const stone = gem(pool[Math.floor(Math.random() * pool.length)])
     room.items.push({ x: x + (x > cx ? -19 : 19), y, item: stone })
   }
   if (item.rarity > 1) sound('loot')
@@ -460,7 +498,7 @@ function bounty() {
     if (options.length) choices.push(options)
   }
 }
-function base() {
+function base(initial = false) {
   record(won ? '通關' : dead ? '陣亡' : '撤離')
   region = combat.region = -1
   gear.expedition(-1)
@@ -470,6 +508,11 @@ function base() {
   offered = bargain = combat.contract = -1
   marks.length = 0
   camp = true
+  combat.doses.clear()
+  if (!initial) {
+    gear.refill()
+    if (!gear.failed) gear.save()
+  }
   gear.gift = 0
   won = false
   wave = dead = wait = notice = 0
@@ -511,6 +554,11 @@ function openRifts() {
   })
 }
 function start() {
+  if (camp) {
+    gear.refill()
+    if (!gear.failed) gear.save()
+  }
+  combat.doses.clear()
   record(won ? '通關' : '陣亡')
   training = false
   choices = []
@@ -642,9 +690,20 @@ function spawnWave() {
   }
 }
 const cleared = () => rooms.filter((r) => r.cleared && r.id < 8).length
+function bossSpoils() {
+  const note = gear.harvest(depth, region, hard, ranks, true)
+  if (note) gear.save()
+  return gear.failed ? '寫入失敗' : note
+}
 function finish() {
   const blessing = region >= 0 && (room.id === 0 || room.id === 7 || room.id === 3 || room.trial)
   bounty()
+  if (!camp && !training && !room.cleared) {
+    const up = gear.cultivate(3)
+    if (up) say('寶石升階 ×' + up)
+    gear.refill(2)
+    gear.save()
+  }
   room.cleared = true
   heal(20, 36)
   if (room.id === 8) {
@@ -652,7 +711,7 @@ function finish() {
     if (region >= 0) {
       paid = gear.complete(ticket)
       if (paid)
-        silkNotice = [collection?.award(region, depth), gear.reward(region, depth, hard, ranks)]
+        silkNotice = [collection?.award(region, depth), gear.reward(region, depth, hard, ranks), bossSpoils()]
           .filter(Boolean)
           .join(' · ')
       expire()
@@ -664,7 +723,7 @@ function finish() {
     gear.clears++
     gear.save()
     if (!gear.failed)
-      silkNotice = [collection?.award(region, depth), gear.reward(region, depth, hard, ranks)]
+      silkNotice = [collection?.award(region, depth), gear.reward(region, depth, hard, ranks), bossSpoils()]
         .filter(Boolean)
         .join(' · ')
     say(silkNotice + ' ' + zone().boss + '殞落　·　第 ' + (depth + 1) + ' 層已開放')
@@ -995,7 +1054,8 @@ function update(dt: number) {
   const heldAction = Array.from(held.values()).at(-1) ?? -2
   const action = buffer > 0 ? queued : heldAction
   combat.contract = bargain
-  combat.update(dt, { x: x / len, y: y / len, aim, action, dash }, stats, bonusBuilds())
+  combat.circuits = gear.circuits.map(applyFloor)
+  combat.update(dt, { x: x / len, y: y / len, aim, action, held: heldAction, dash }, stats, bonusBuilds())
   dash = false
   buffer -= dt
   if (combat.accepted) buffer = 0
@@ -1067,7 +1127,21 @@ function hold(id: string, action: number) {
     say('空格 · 點技能列旁的滑桿指派技能')
     return
   }
-  if (action >= 0 && gear.builds[action]?.supports.includes(13) && hero().hp <= 6) say('血契需要超過 6 生命')
+  if (action >= 0 && autoOf(gear.builds[action]) !== undefined) {
+    const b = gear.builds[action],
+      m = combat.meters.get(b.id ?? '')
+    say(
+      '僅自動 · ' +
+        (m?.why ?? '等待條件') +
+        (autoOf(b) === 40 ? ' ' + Math.floor(m?.hurt ?? 0) + '/' + threshold(b) : '') +
+        ' · ' +
+        (m?.casts ?? 0) +
+        ' 次',
+    )
+    return
+  }
+  if (action >= 0 && hero().hp <= bloodCost(gear.builds[action]))
+    say('需保留超過 ' + bloodCost(gear.builds[action]) + ' 生命')
   else if (action >= 0 && hero().mp < cost(bonusBuilds()[action], hero().hp < gear.stats.hp * 0.5))
     say('能量不足　·　普攻命中回能')
   held.set(id, action)
@@ -1078,6 +1152,7 @@ function hold(id: string, action: number) {
 }
 window.addEventListener('pointerdown', unlock, { passive: true })
 window.addEventListener('keydown', (e) => {
+  if ($('phials')) return
   if ($('salon')) {
     if (e.code === 'Escape') $('silkBack').click()
     return
@@ -1128,6 +1203,10 @@ window.addEventListener('keydown', (e) => {
       return
     }
     if (k === 'Escape' || k === 'Enter') ($('options').firstChild as HTMLElement)?.click()
+    return
+  }
+  if (k === 'KeyZ' || k === 'KeyX') {
+    sip(k === 'KeyZ' ? 0 : 1)
     return
   }
   if (k === 'KeyT' && !dead) {
@@ -1447,6 +1526,7 @@ function hud() {
                   : '第 ' + Math.max(1, wave) + ' / ' + waveCount() + ' 波　·　餘敵 ' + combat.enemies.length,
     )
   }
+  updatePotions(st)
   const basic = $('sword')
   const weapon = gear.equipped[0]
   const key = [
@@ -1475,11 +1555,17 @@ function hud() {
   show('use', !!use)
   const current = bonusBuilds()
   ;[...skillButtons, $('dash')].forEach((b, i) => {
-    const cd = i === 3 ? combat.dashCd : combat.cds[i]
+    const cd =
+      i === 3
+        ? combat.dashCd
+        : autoOf(current[i]) !== undefined
+          ? (combat.meters.get(current[i].id ?? '')?.cd ?? 0)
+          : combat.cds[i]
     if (i < 3) {
       const build = current[i],
         img = b.querySelector<HTMLElement>('.art')!
       if (build.skill < 0) {
+        b.classList.remove('automatic')
         if (img.hidden) return
         img.hidden = true
         b.title = '尚未指派'
@@ -1494,9 +1580,11 @@ function hud() {
       }
       if (img.dataset.art !== String(effect(activeIds[build.skill]))) {
         img.dataset.art = String(effect(activeIds[build.skill]))
-        img.style.backgroundPosition = position(effect(activeIds[build.skill]))
+        img.style.backgroundPosition = position(effect(activeIds[build.skill]) % 256)
+        img.style.backgroundImage = effect(activeIds[build.skill]) >= 512 ? 'url(./dawn.png)' : ''
         b.title = skills[build.skill].name
       }
+      b.classList.toggle('automatic', autoOf(build) !== undefined)
       img.style.opacity = h.mp < cost(build, h.hp < st.hp * 0.5) ? '.34' : '1'
     }
     if (cd > 0) {
@@ -1602,7 +1690,7 @@ function draw(blend: number) {
     c.fillRect(x, y - 20 - item.rarity * 6, 1, 20 + item.rarity * 6)
     const id = artId(item),
       art = id % 256,
-      texture = id >= 256 ? cacheArt : atlas,
+      texture = id >= 512 ? dawnPage : id >= 256 ? cacheArt : atlas,
       size = texture.naturalWidth / cells
     if (size)
       c.drawImage(
@@ -1708,7 +1796,13 @@ let last = 0,
 function loop(now: number) {
   const ms = now - last
   last = now
-  const blocked = paused || config.active || gear.opened || layout.settling || document.hidden
+  const blocked =
+    !!document.getElementById('phials') ||
+    paused ||
+    config.active ||
+    gear.opened ||
+    layout.settling ||
+    document.hidden
   const resized = display.frame(ms, !blocked)
   if (blocked) {
     acc = 0
@@ -1729,7 +1823,7 @@ function loop(now: number) {
   stopped = blocked
   requestAnimationFrame(loop)
 }
-base()
+base(true)
 if (import.meta.env.DEV)
   Object.assign(window, {
     game: {
@@ -1778,7 +1872,7 @@ if (import.meta.env.DEV)
       path,
     },
   })
-Promise.all([riftReady, guildReady, actorReady, ready, cacheArt.decode(), atlas.decode()])
+Promise.all([riftReady, guildReady, actorReady, ready, cacheArt.decode(), dawnPage.decode(), atlas.decode()])
   .then(() => {
     if (!gear.failed) {
       const skipped = upgradeOtherSlots(localStorage, gear.slot)

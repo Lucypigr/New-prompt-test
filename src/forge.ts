@@ -72,6 +72,8 @@ function join(it: Item) {
 export function forgeReason(it: Item, n: number) {
   if (!seals[n] || it.slot < 0 || !bases[it.slot]?.some((b) => b.name === it.base) || it.legacy || it.starter)
     return '此物品無法打造'
+  if (it.sockets.some((s) => s.gem?.locked) && [13, 14, 15].includes(n)) return '寶石受保護'
+  if (it.sockets.some((s) => s.type === '聖') && [13, 14, 15].includes(n)) return '聖孔受保護，可用接孔石'
   if (it.locked) return '請先解除保護'
   if ([5, 6, 13, 14, 15].includes(n) && !socketLimit(it)) return '飾品無孔，僅可打造詞綴'
   if (n === 13) return socketLimit(it) > 1 ? '' : '孔數固定'

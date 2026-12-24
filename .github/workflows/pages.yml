@@ -27,6 +27,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node tests/combat.mjs
+      - run: node tests/dawn.mjs
       - run: node tests/folio.mjs
       - run: node tests/weapons.mjs
       - run: node tests/forge.mjs

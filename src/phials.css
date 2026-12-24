@@ -1,0 +1,187 @@
+#phials {
+  margin: auto;
+  width: min(92vw, 740px);
+  height: min(88dvh, 520px);
+  padding: 0;
+  background: linear-gradient(130deg, #122235, #080d19);
+  color: #d4dee9;
+  border: 1px solid #b5935d;
+  font: 14px/1.6 system-ui;
+  overflow: hidden;
+}
+#phials::backdrop {
+  background: #030611c9;
+}
+#phials header {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  height: 44px;
+  color: #f5d08f;
+  border-bottom: 1px solid #766243;
+}
+#phials header button {
+  margin-left: auto;
+}
+#phials main {
+  display: grid;
+  grid-template-columns: min(34%, 192px) 1fr;
+  height: calc(100% - 44px);
+}
+#phials :is(nav, article) {
+  overflow: auto;
+  touch-action: pan-y;
+  padding: 6px;
+  overscroll-behavior: contain;
+}
+#phials article {
+  padding: 12px;
+  background: #04081375;
+}
+#phials button {
+  font: inherit;
+  color: #ffe3ac;
+  padding: 5px;
+  background: #172536;
+  border: 1px solid #465670;
+  min-height: 34px;
+}
+#phials nav button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 3px;
+}
+#phials nav .pick {
+  border-color: #fad490;
+  background: #22444c;
+}
+#phials small {
+  display: block;
+  font-size: 11px;
+  color: #99cdcc;
+}
+#phials .art {
+  width: 32px;
+  height: 32px;
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+}
+#phials details {
+  padding: 9px 0;
+  border-top: 1px solid #665535;
+}
+#phials summary {
+  cursor: pointer;
+  color: #facf88;
+}
+#phials output {
+  color: #7cf6d4;
+  display: block;
+}
+#phials section,
+#phials p {
+  margin: 9px 0;
+}
+#phials hr {
+  border: 0;
+  border-top: 1px solid #64513c;
+}
+#ui #commands button.vial {
+  width: 3rem;
+  height: 3rem;
+  padding: 0.34rem;
+  bottom: 11.35rem;
+  right: 1.3rem;
+  border-color: #80c6fa;
+  touch-action: none;
+}
+#ui #commands #lifeVial {
+  right: 4.75rem;
+  border-color: #ff8471;
+}
+#ui #commands .vial small {
+  position: absolute;
+  bottom: -0.12rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font: bold 0.78rem sans-serif;
+  white-space: nowrap;
+  background: #080e1bd9;
+  color: white;
+  padding: 0 3px;
+}
+#ui #commands .vial.dry ins {
+  opacity: 0.66;
+}
+#ui.configuring .vial {
+  visibility: hidden;
+}
+#commands .automatic kbd {
+  color: #ffc55c;
+}
+#commands .automatic kbd:after {
+  content: '自';
+}
+#vault [data-type='聖'] {
+  background: radial-gradient(#6e838b, #162530 60%, #fff);
+  border: 2px solid #fff5d1;
+  color: #fff;
+  box-shadow:
+    0 0 5px #d2f6ff,
+    inset 0 0 4px white;
+  border-radius: 35%;
+}
+@media (orientation: portrait) {
+  #ui #commands button.vial {
+    bottom: 9.94rem;
+  }
+}
+
+#commands .vial kbd {
+  left: 0;
+  bottom: 60%;
+  font-size: 0.72rem;
+}
+#vault .cultivate {
+  color: #ffe4ab;
+  padding: 0.3em 0;
+  border-bottom: 1px solid #655442;
+}
+#vault .cultivate progress {
+  width: 30%;
+  accent-color: #59ddcc;
+  height: 0.7em;
+}
+#vault .cultivate button {
+  padding: 0.25em;
+  min-height: 2em;
+}
+@media (max-width: 374px) and (orientation: portrait) {
+  #vault article header button {
+    padding: 0 0.28em;
+    font-size: 0.95em;
+  }
+}
+#ui #commands .automatic::before {
+  content: '自';
+  position: absolute;
+  top: -0.3em;
+  right: -0.25em;
+  color: #fff3ac;
+  border: 1px solid #ce9f68;
+  background: #151126;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  padding: 1px 3px;
+}
+#vault .chain span[data-type='聖'] {
+  border: 2px solid #fffcea;
+  box-shadow:
+    0 0 6px #c4f9ff,
+    inset 0 0 6px #fff3b4;
+  color: white;
+  border-radius: 42%;
+}

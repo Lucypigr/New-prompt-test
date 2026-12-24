@@ -30,7 +30,9 @@ try {
     +(process.env.SEED || 627),
   )
   await page.routeWebSocket('**/*', () => {})
-  await page.exposeFunction('capture', (name) => page.screenshot({ path: out + name + '.png' }).then(() => true))
+  await page.exposeFunction('capture', (name) =>
+    page.screenshot({ path: out + name + '.png' }).then(() => true),
+  )
   await page.exposeFunction('equipLoot', () => page.locator('[data-cmd="equip"]').click())
   await page.exposeFunction('dragLoot', async (x, y) => {
     const tile = await page.locator('[data-tile="0"]').boundingBox()
@@ -178,7 +180,8 @@ try {
         }
         if (game.paused) {
           if (document.querySelector('#options.boons')) {
-            if (document.querySelectorAll('#options button').length !== 3) throw Error('three choices required')
+            if (document.querySelectorAll('#options button').length !== 3)
+              throw Error('three choices required')
             await capture('boon' + G.boons.length)
             log('blessing', r.id, document.querySelector('#options button').textContent)
             document.querySelector('#options button').click()
@@ -263,7 +266,10 @@ try {
             tap('KeyI')
             cmds('item:0')
             const demo =
-              !cycle && o.sockets.length >= 2 && G.bag.some((i) => i.gem === 7) && G.bag.some((i) => i.gem === 13)
+              !cycle &&
+              o.sockets.length >= 2 &&
+              G.bag.some((i) => i.gem === 7) &&
+              G.bag.some((i) => i.gem === 13)
             if (demo) {
               await capture('found')
               const { fits } = await import('/src/inventory.ts')
@@ -469,6 +475,10 @@ try {
   delete result.thrones
   delete result.bossImage
   console.log(result)
+  const levels = await page.evaluate(() =>
+    game.gear.equipped.flatMap((it) => it?.sockets.map((s) => s.gem?.level ?? 0) ?? []),
+  )
+  console.log('Worn gem levels', levels)
   if (result.reports.length === 4) assert.ok(result.cycle)
   assert.equal(result.reports.length, +(process.env.FLOORS || 4))
   await page.screenshot({ path: out + 'clear-' + result.reports.length + '.png' })
@@ -626,7 +636,8 @@ try {
         if (i % 30 === 0) {
           const k = i % 60 ? 'KeyE' : 'Space'
           if (k === 'KeyE')
-            for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: k }))
+            for (const type of ['keydown', 'keyup'])
+              window.dispatchEvent(new KeyboardEvent(type, { code: k }))
           else
             for (const type of ['pointerdown', 'pointerup', 'lostpointercapture'])
               document

@@ -25,7 +25,9 @@ const {
   Combat,
   cost,
   linked,
-} = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
+} = await import(
+  'data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64')
+)
 let seed = 627
 Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 class Store extends Map {
@@ -97,7 +99,7 @@ assert.deepEqual(stored.builds, g.builds)
 assert.equal(new Set(g.owned().map((e) => e.o.id)).size, g.owned().length)
 const hero = calculate(1, [])
 hero.crit = 0
-hero.minionCrit=0
+hero.minionCrit = 0
 function fight(build) {
   const a = new Combat(
     () => true,
@@ -119,7 +121,7 @@ function fight(build) {
     peak = Math.max(peak, a.shots.length)
     allies = Math.max(allies, a.ghosts.length)
     shocked ||= a.enemies.some((e) => e.shock > 0)
-    for (const b of a.shots) if (b.src.k === 30 && b.src.e === 2) stars.add(b)
+    for (const b of a.shots) if (b.src.k === 99 && b.src.e === 2) stars.add(b)
   }
   return { hits, peak, allies, shocked, stars: stars.size, dealt: a.dealt }
 }
@@ -131,7 +133,11 @@ item.sockets[2].group = 0
 const arc = fight(linked(item, 0))
 console.log({ base, fast, arc })
 assert.ok(
-  base.hits.length < fast.hits.length && !fast.shocked && arc.shocked && arc.dealt > fast.dealt && arc.stars === 4,
+  base.hits.length < fast.hits.length &&
+    !fast.shocked &&
+    arc.shocked &&
+    arc.dealt > fast.dealt &&
+    arc.stars === 4,
 )
 assert.equal(arc.hits[0], fast.hits[0])
 assert.equal(fast.hits[1] - fast.hits[0], Math.ceil(60 * attackInterval(6, [9], hero)))
@@ -141,7 +147,10 @@ for (const skill of [8, 9, 20, 25]) assert.ok(fight({ skill, supports: [32] }).s
 let allowed = 0
 for (const [skill, n] of activeIds.entries())
   for (const [s, id] of supportIds.entries()) {
-    const b = linked({ sockets: [n, id].map((x) => ({ group: 0, type: '通', gem: gem(x) })) }, 0)
+    const b = linked(
+      { sockets: [n, id].map((x) => ({ group: 0, type: x >= 500 ? '聖' : '通', gem: gem(x) })) },
+      0,
+    )
     const ok = compatible(skill, s)
     assert.deepEqual(b.supports, ok ? [s] : [])
     if (!ok) continue
@@ -158,7 +167,7 @@ for (const [skill, n] of activeIds.entries())
       Number.isFinite(trial.arena.dealt) && trial.arena.ghosts.length <= 3 && trial.arena.shots.length <= 112,
     )
   }
-console.log('1200 combinations, permitted simulations', allowed)
+console.log('4920 combinations, permitted simulations', allowed)
 // The same ghost can trigger the conditional bolt only on a post-dash cast.
 for (const dodged of [false, true]) {
   const trial = scene(examples(214, { skill: 6, supports: [] }, hero)[1])

@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[寶石養成、觸發構築、藥水與聖潔孔](docs/dawn.md) · [實際錄影](https://lucypigr.github.io/New-prompt-test/dawn.mp4) · [新增圖集](public/dawn.png)
+
 [裝備物等、詞綴圖鑑與打造指南](docs/matrix.md) · [掉落實錄](https://lucypigr.github.io/New-prompt-test/drops.mp4) · [點金實錄](https://lucypigr.github.io/New-prompt-test/inscriptions.mp4)
 
 [技能標籤與選裝指南](docs/scaling.md) · [換裝比較](docs/scaling/compare.png) · [六職業舊角色數值](docs/scaling/legacy.json)

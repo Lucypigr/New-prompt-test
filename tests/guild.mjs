@@ -11,7 +11,9 @@ const compiled = await build({
   format: 'esm',
 })
 const { Inventory, gem, compatible, gemIds, stoneArt, effectArt, activeIds, supportIds, nameOf, key } =
-  await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
+  await import(
+    'data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64')
+  )
 let seed = 627
 Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 class Store extends Map {
@@ -27,8 +29,8 @@ assert.deepEqual(
   supportIds.slice(0, 12),
   Array.from({ length: 12 }, (_, i) => i + 8),
 )
-assert.equal(new Set(gemIds.map(nameOf)).size, 70)
-assert.equal(new Set(gemIds.flatMap((n) => [stoneArt(n), effectArt(n)])).size, 140)
+assert.equal(new Set(gemIds.map(nameOf)).size, 142)
+assert.equal(new Set(gemIds.flatMap((n) => [stoneArt(n), effectArt(n)])).size, 284)
 for (const n of gemIds) {
   const db = new Store(),
     g = new Inventory(db),
@@ -42,6 +44,7 @@ for (const n of gemIds) {
   assert.ok(g.take(main) && g.insert(w, 0, main))
   if (s >= 0) {
     const stone = gem(n)
+    if (n >= 500) w.sockets[1].type = '聖'
     assert.ok(g.take(stone) && g.insert(w, 1, stone))
   }
   g.embers = 9
@@ -55,4 +58,4 @@ for (const n of gemIds) {
   assert.deepEqual(load.builds[2].supports, s < 0 ? [] : [s])
   assert.deepEqual([...load.verify()].sort(), [...g.verify()].sort())
 }
-console.log('70 gem identities, links, bindings, and v2 round trips passed')
+console.log('142 gem identities, links, bindings, and v2 round trips passed')

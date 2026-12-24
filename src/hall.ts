@@ -1,3 +1,4 @@
+import { gate } from './dawn'
 import { makeGem } from './market'
 import { activeIds, supportIds, isActive, activeIndex, supportIndex, stoneArt, effectArt } from './codex'
 import { artId, nameOf } from './items'
@@ -39,7 +40,14 @@ export function drawGuild(c: CanvasRenderingContext2D, t: number, x: number, y: 
     const near = Math.hypot(x - spot.x, y - spot.y) < 48
     glow(c, spot.x, spot.y, near ? 50 : 32, spot.light, 0.22 + 0.08 * Math.sin(t * 4 + i) + (near ? 0.22 : 0))
     if (i === 4) label(c, '戰役・異境', 312, 90, '#aef6ff')
-    else label(c, (near ? '◆ ' : '') + spot.name, spot.x, spot.y - (i < 2 ? 56 : 32), near ? '#ffffff' : '#ffe4ad')
+    else
+      label(
+        c,
+        (near ? '◆ ' : '') + spot.name,
+        spot.x,
+        spot.y - (i < 2 ? 56 : 32),
+        near ? '#ffffff' : '#ffe4ad',
+      )
     for (let j = 0; j < 5; j++) {
       const age = (t * 0.38 + j * 0.21 + i * 0.07) % 1
       c.fillStyle = spot.light
@@ -54,7 +62,9 @@ export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => voi
   function browse(note = '') {
     const storing = !shop && tab === 0
     const list = shop
-      ? (tab === 0 ? activeIds : supportIds).slice().sort((a, b) => Number(b >= 100) - Number(a >= 100))
+      ? (tab === 0 ? activeIds : supportIds)
+          .filter((n) => gate(n) <= g.stage)
+          .sort((a, b) => Number(b >= 100) - Number(a >= 100))
       : storing
         ? g.bag
         : g.reserve
@@ -62,13 +72,22 @@ export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => voi
     const selected = list[idx]
     const id = typeof selected === 'number' ? selected : undefined
     const item = typeof selected === 'object' ? selected : undefined
-    const info = id === undefined ? undefined : isActive(id) ? skills[activeIndex(id)] : supports[supportIndex(id)]
+    const info =
+      id === undefined ? undefined : isActive(id) ? skills[activeIndex(id)] : supports[supportIndex(id)]
     const active = skills[activeIndex(id)]
-    const tags = active ? active.tags + ' · ' + active.cost + ' 能量 / ' + active.cd + ' 秒' : (info?.tags ?? '')
+    const tags = active
+      ? active.tags + ' · ' + active.cost + ' 能量 / ' + active.cd + ' 秒'
+      : (info?.tags ?? '')
     const detail = info
       ? tags + ' ' + info.desc
       : item
-        ? item.base + ' · Lv.' + item.level + ' · ' + item.sockets.length + ' 孔' + (item.locked ? ' ◆ 保護' : '')
+        ? item.base +
+          ' · Lv.' +
+          item.level +
+          ' · ' +
+          item.sockets.length +
+          ' 孔' +
+          (item.locked ? ' ◆ 保護' : '')
         : '此處尚無物品'
     const actions: [string, () => void][] = []
     if (list.length)
@@ -128,7 +147,9 @@ export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => voi
     title.textContent = id !== undefined ? nameOf(id) : (item?.name ?? '空')
     desc.append(title, document.createElement('br'), detail)
     if (id !== undefined && !isActive(id)) {
-      const fits = g.builds.filter((b) => compatible(b.skill, supportIndex(id))).map((b) => skills[b.skill].name)
+      const fits = g.builds
+        .filter((b) => compatible(b.skill, supportIndex(id)))
+        .map((b) => skills[b.skill].name)
       desc.append(document.createElement('br'), '目前相容 · ' + (fits.join('、') || '無'))
     }
     article.querySelector('p')!.before(block)

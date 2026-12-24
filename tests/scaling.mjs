@@ -127,7 +127,7 @@ for (const [k, v] of skills.entries()) {
   near(directDamage(b, { ...base, bonus: { spell: 0.25 } }), initial * 1.25)
   catalog.push([v.name, v.tags, initial, +rows['冷卻 秒'], firstDamage])
 }
-assert.equal(supports.length, 40)
+assert.equal(supports.length, 82)
 for (const v of supports) assert.ok(v.tags && v.desc)
 assert.equal(common.find((b) => b.name === '舍身').mod.spell, 0.25)
 near(first(0, { ...base, fire: 0.4 }, [6]), 33)
@@ -212,7 +212,7 @@ const merchant = new Set(stock(new Inventory(db)).flatMap((l) => l.item.affixes.
 for (const key of ['strike', 'magic', 'minion', 'minionCrit', 'attackSpeed', 'affliction']) {
   for (const list of [loot, forge, merchant]) assert.ok(list.has(key), key + ': ' + [...list])
 }
-console.log('30 skills, 40 supports, 6 origins, loot, crafts, market, weapons, ailments passed')
+console.log('60 skills, 82 supports, 6 origins, loot, crafts, market, weapons, ailments passed')
 if (process.env.REPORT)
   writeFileSync(
     'docs/scaling/checks.json',
@@ -261,10 +261,15 @@ if (process.env.OLD_ROOT) {
     assert.ok(!loaded.failed)
     assert.deepEqual(loaded.path, original.path)
     assert.deepEqual([...loaded.verify()], [...original.verify()])
-    assert.equal(saved, oldDb.get(slotKey + '.before-inscriptions'))
+    assert.equal(
+      saved,
+      oldDb.get(slotKey + (JSON.parse(saved).inscriptions ? '.before-dawn' : '.before-inscriptions')),
+    )
     assert.equal(JSON.parse(oldDb.get(slotKey)).inscriptions, 1)
     const strip = (items) =>
-      JSON.parse(JSON.stringify(items, (k, v) => (k === 'old' || k === 'inherited' ? undefined : v)))
+      JSON.parse(
+        JSON.stringify(items, (k, v) => (k === 'old' || k === 'inherited' || k === 'xp' ? undefined : v)),
+      )
     assert.deepEqual(strip(loaded.all()), strip(original.all()))
     assert.deepEqual(new Inventory(oldDb, i + 1).all(), loaded.all())
     for (const [j, b] of loaded.builds.entries()) {

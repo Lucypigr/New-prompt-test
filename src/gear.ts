@@ -1,3 +1,7 @@
+import { autoOf, cycle, threshold, bloodCost } from './combat'
+import { upgradeGem } from './items'
+import { holy, xpNeed, sourceText } from './dawn'
+import { phials, summary as vialInfo } from './phials'
 import { inspect, vacancies } from './lexicon'
 import { edgeOf, pairText, needLevel, profile } from './items'
 import { description } from './regalia'
@@ -245,6 +249,7 @@ export class Gear extends Inventory {
   private place = ''
   private query = ''
   private category = 'socket'
+  meter?: (id: string) => { cd: number; hurt: number; casts: number; spent: number; why: string } | undefined
   vitals?: () => { hp: number; mp: number }
   private search() {
     const input = this.panel.querySelector<HTMLInputElement>('.finder input')
@@ -538,6 +543,35 @@ export class Gear extends Inventory {
     }
     this.movingItem = action === 'relocate'
     switch (action) {
+      case 'vialInfo':
+      case 'vials':
+        return phials(this, false, () => this.render())
+      case 'autolv':
+        if (this.failed || this.readOnly) return
+        this.autoLevel = !this.autoLevel
+        this.cultivate(0)
+        this.save()
+        break
+      case 'levelGem': {
+        const o = this.stone ?? it?.sockets[this.socket]?.gem
+        if (!this.failed && !this.readOnly && o && upgradeGem(o)) {
+          this.refresh()
+          this.save()
+          this.message = o.name + ' Lv.' + o.level
+        }
+        break
+      }
+      case 'consecrate':
+        if (!confirm) {
+          this.warning = cmd
+          this.message = '消耗 4 珠砂改成聖潔專孔，再點確認'
+          break
+        }
+        this.message =
+          it && this.consecrate(it, this.socket)
+            ? '聖潔孔已開啟'
+            : '需要 4 珠砂、物等 13、同組主或通孔，限一聖孔'
+        break
       case 'relocate':
         this.message = '點選空格移動物品'
         break
@@ -887,6 +921,14 @@ export class Gear extends Inventory {
           )
         })
         .join('') +
+      (this.circuits.length
+        ? '<h4>生效中的自動連線</h4>' + this.circuits.map((b) => '<p>' + this.skillText(b) + '</p>').join('')
+        : '') +
+      '<h4>藥囊 · 珠砂 ' +
+      this.pearls +
+      '</h4>' +
+      this.belt.map((b) => '<p>' + vialInfo(b) + '</p>').join('') +
+      btn('vialInfo', '藥水圖鑑與改造') +
       '<h4>本層效果</h4>' +
       (ctx?.floor.map((t) => '<p>' + t + '</p>').join('') || '目前無暫時效果')
     return (
@@ -903,8 +945,16 @@ export class Gear extends Inventory {
         : this.equipped
     const st = calculate(this.level, set, this.gift, this.talents),
       low = (this.vitals?.().hp ?? st.hp) < st.hp * 0.5,
-      cd = cooldown(z, st)
+      cd = cycle(z, st),
+      auto = autoOf(z),
+      m = this.meter?.(z.id ?? '')
     return (
+      'Lv.' +
+      (z.rank ?? 1) +
+      ' ' +
+      (auto === undefined
+        ? ''
+        : `<strong>自動 · 不可手施</strong> ${m?.why ?? (auto === 41 && !z.driver ? '缺同組引導' : '等待條件')} ${auto === 40 ? '承傷 ' + Math.floor(m?.hurt ?? 0) + '/' + threshold(z) : ''} · 餘${(m?.cd ?? 0).toFixed(1)}秒 · ${m?.casts ?? 0} 次 / 耗 ${m?.spent ?? 0}<br>`) +
       linkNames(b) +
       (b.source ? ' · 來自' + b.source : '') +
       (added.length ? ' · 本層 ' + added.join('、') : '') +
@@ -912,7 +962,7 @@ export class Gear extends Inventory {
       +directDamage(z, st).toFixed(2) +
       ' · 能量 ' +
       cost(z, low) +
-      (z.supports.includes(13) ? ' · 生命 6' : '') +
+      (bloodCost(z) ? ' · 生命 ' + bloodCost(z) : '') +
       '　冷卻 ' +
       Number(cd.toFixed(2)) +
       ' 秒</span>'
@@ -1106,6 +1156,13 @@ export class Gear extends Inventory {
       ctx?.contract,
     )
 
+    const stone = book ? undefined : (this.stone ?? s?.gem)
+    const level = stone?.level ?? 1
+    const promote = (v: number) => {
+      const b = pair[1].build
+      return sid < 0 ? { ...b, rank: v } : { ...b, ranks: { ...b.ranks, [sid]: v } }
+    }
+    if (stone) pair[1].build = promote(level)
     const incompatible = sid >= 0 && current && !compatible(current.skill, sid)
     const reason = incompatible
       ? '與' + skills[current.skill].name + '不相容 · ' + mismatch(sid)
@@ -1124,6 +1181,27 @@ export class Gear extends Inventory {
       summary.scrollTop = 0
     }
     target.outerHTML = showcase(id, pair, this.mode, ' ' + reason + (worn ? '' : ' · 試穿'))
+    const next = (v: number) => {
+      const b = promote(v)
+      return (
+        '單擊 ' +
+        directDamage(b, stats).toFixed(2) +
+        ' · ' +
+        cycle(b, stats).toFixed(3) +
+        ' 秒' +
+        (autoOf(b) !== undefined ? ' · 技能冷卻 ' + cooldown(b, stats).toFixed(3) : '') +
+        (sid === 40 ? ' · 承傷 ' + threshold(b) : '')
+      )
+    }
+    const training = stone
+      ? `<div class="cultivate">Lv.${level} ${level >= 20 ? '滿級' : '<progress value="' + stone.xp + '" max="' + xpNeed(level) + '"></progress> ' + stone.xp + '/' + xpNeed(level)} ${btn('autolv', this.autoLevel ? '自動開' : '自動關')}${level < 20 && (stone.xp ?? 0) >= xpNeed(level) ? btn('levelGem', '升級') : ''}<br>${next(level)}${level < 20 ? '<br>下級 ' + next(level + 1) : ''}</div>`
+      : ''
+    this.panel
+      .querySelector('.showcase .info')!
+      .insertAdjacentHTML(
+        'afterbegin',
+        training + '<p>' + (holy(id) ? '白金聖孔限定 · 同組相容技能生效<br>' : '') + sourceText(id) + '</p>',
+      )
     if (ctx?.floor.length)
       this.panel
         .querySelector('.showcase .info')!
@@ -1177,13 +1255,20 @@ export class Gear extends Inventory {
       ['socket', '全部'],
       ['primary', '主動'],
       ['support', '輔助'],
+      ['holy', '聖潔'],
       ['fit', '相容'],
       ['book', '圖鑑'],
     ]
     const entries = this.owned()
     const list = entries
       .filter(({ o }) =>
-        this.category === 'primary' ? isActive(o.gem) : this.category === 'support' ? !isActive(o.gem) : true,
+        this.category === 'primary'
+          ? isActive(o.gem)
+          : this.category === 'support'
+            ? !isActive(o.gem) && !holy(o.gem)
+            : this.category === 'holy'
+              ? holy(o.gem)
+              : true,
       )
       .sort((a, b) => a.o.gem! - b.o.gem!)
     const book = this.category === 'book'
@@ -1191,7 +1276,7 @@ export class Gear extends Inventory {
       ? gemIds
           .map((id) => {
             const data = isActive(id) ? skills[activeIndex(id)] : supports[supportIndex(id)]
-            const kind = (isActive(id) ? '主動 · ' : '輔助 · ') + data.tags
+            const kind = (isActive(id) ? '主動 · ' : holy(id) ? '聖潔 · ' : '輔助 · ') + data.tags
             return btn(
               'study:' + id,
               img(stoneArt(id)) + '<span>' + data.name + '<small>' + kind + '</small></span>',
@@ -1220,6 +1305,9 @@ export class Gear extends Inventory {
               img(artId(o)) +
                 '<span>' +
                 esc(o.name) +
+                ' · ' +
+                o.level +
+                ((o.xp ?? 0) >= xpNeed(o.level) && o.level < 20 ? ' ↑' : '') +
                 '<small>' +
                 esc(label) +
                 (reason ? '<br>' + esc(reason) : '') +
@@ -1300,7 +1388,10 @@ export class Gear extends Inventory {
       : ''
     const actions = book
       ? btn('category:socket', '返回鑲嵌')
-      : (this.stone ? btn('cancelStone', '取消') : '') +
+      : (!s.gem && !this.stone && it.level >= 13 && !it.sockets.some((o) => o.type === '聖')
+          ? btn('consecrate', this.warning === 'consecrate' ? '確認 −4' : '祝聖')
+          : '') +
+        (this.stone ? btn('cancelStone', '取消') : '') +
         (s.gem && !this.stone
           ? btn('clear', it.locked || s.gem.locked ? '受保護' : '取下', false, !!(it.locked || s.gem.locked))
           : '') +
@@ -1330,7 +1421,7 @@ export class Gear extends Inventory {
           : this.tab === 'gear'
             ? this.inventory()
             : this.gems()
-    p.innerHTML = `<article><header>${btn('gear', '背包', this.tab === 'gear')}${btn('character', '角色資訊', this.tab === 'character')}${btn('gems', '寶石', this.tab === 'gems')}${this.atCamp ? btn('silk', '時裝', false, false, 'id="silkGate"') : ''}<em>◇　A B Y S S F A L L　◇</em><b>${this.failed ? '存檔異常 · 暫停寫入' : 'Lv. ' + this.level + '　' + this.xp + ' / ' + this.next}</b>${btn('close', '返回 ×')}</header><div class="gcols ${this.tab}">${content}</div></article>`
+    p.innerHTML = `<article><header>${btn('gear', '背包', this.tab === 'gear')}${btn('character', '角色資訊', this.tab === 'character')}${btn('gems', '寶石', this.tab === 'gems')}${btn('vials', '藥囊')}${this.atCamp ? btn('silk', '時裝', false, false, 'id="silkGate"') : ''}<b>${this.failed ? '存檔異常 · 暫停寫入' : 'Lv. ' + this.level + '　' + this.xp + ' / ' + this.next}</b>${btn('close', '返回 ×')}</header><div class="gcols ${this.tab}">${content}</div></article>`
     for (const el of p.querySelectorAll<HTMLElement>('.info,.readout,.glist')) {
       const hint = () =>
         el.classList.toggle('moreBelow', el.scrollTop + el.clientHeight < el.scrollHeight - 5)

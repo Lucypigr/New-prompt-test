@@ -53,7 +53,7 @@ function run(builds = defaults) {
   }
 }
 for (const [i, k] of skills.entries()) {
-  const ids = supports.map((s, j) => j).filter((j) => compatible(i, j))
+  const ids = supports.map((s, j) => j).filter((j) => compatible(i, j) && (j < 40 || j > 45))
   assert.ok(ids.length >= 2)
   const damage = []
   for (let j = 0; j < ids.length; j++) {
