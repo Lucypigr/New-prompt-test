@@ -20,7 +20,7 @@ try {
     let i = 0;
     i < 5 &&
     !(await page.evaluate(() =>
-      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/dawn.png')),
+      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/zenith.png')),
     ));
     i++
   ) {
@@ -48,8 +48,12 @@ try {
   await page.touchscreen.tap(240, 168)
   await page.locator('#counter div button').first().waitFor()
   assert.equal(await page.locator('#counter div button').count(), 30)
-  await page.locator('#counter nav button').last().tap()
+  await page.locator('#counter nav button').filter({ hasText: '輔助' }).tap()
   assert.equal(await page.locator('#counter div button').count(), 40)
+  await page.tap('#cutStone')
+  await page.locator('#lapis [data-pick]').first().waitFor()
+  await page.tap('#lapis [data-back]')
+  await page.waitForSelector('#lapis', { state: 'hidden' })
   await page.locator('#options button').last().tap()
   // Check the composed actor on the public build at rest without combat effects.
   await page.evaluate(() => {
