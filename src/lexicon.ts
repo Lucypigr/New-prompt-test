@@ -1,3 +1,4 @@
+import { sourceFor } from './engrave'
 import {
   paired,
   edgeOf,
@@ -51,6 +52,7 @@ const explain: Record<Key, string> = {
   hp: '生命上限，受到傷害時扣除。',
   mp: '能量上限，施放技能消耗。',
   defense: '防具局部防禦相加後轉為減傷。防禦 ÷（防禦 ＋ 500），再加固定減傷，合計最多 55%。',
+  chillWard: '抵抗敵人造成的冰緩，持續時間依比例縮短，最多 75%。',
   armor: '固定百分點與防禦換算相加，上限 55%。其他有條件護盾另計。',
   damage: '所有來源共用倍率，含普攻、法術與召喚物。100% 為原傷害。',
   strike: '普攻和攻擊技能的專精乘區，不影響法術。',
@@ -76,7 +78,7 @@ const categories: Record<string, string> = {
   攻擊: 'strike attackSpeed crit leech edge basic close breaker impact gain',
   法術: 'magic haste mp arc flow trap',
   召喚: 'minion minionCrit spirit hex',
-  生存: 'hp defense armor regen speed roll',
+  生存: 'hp defense armor chillWard regen speed roll',
   元素與異常: 'fire cold shock poison affliction ritual',
 }
 const opt = (name: string, list: string[], v: number) =>
@@ -230,7 +232,7 @@ export function inspect(
        `<tr class="${held?.tier === t.tier ? 'owned' : lv && t.min > lv ? 'locked' : ''}"><td>T${t.tier}${held?.tier === t.tier ? ' ◆' : ''}</td><td>${t.min}</td><td>${value(r.key, t.lo)}–${value(r.key, t.hi)}</td><td>${t.weight}</td></tr>`,
    )
    .join('')}</tbody></table>
- <small>階級旁 ◆ 代表此件持有。先抽詞綴再抽階級，權重不等於掉率。首領首條優先匹配元素。</small>
+ <small>階級旁 ◆ 代表此件持有。自然掉落先抽詞綴再抽階級，權重不等於掉率。首領首條優先匹配元素。村落工藝指定階內中值，每件限一條。${r.tiers.map((t) => 'T' + t.tier + ' ' + sourceFor(t)).join(' ／ ')}</small>
  <h4>取得線索 · 點下方階級查詢</h4><div class="tracks">${r.tiers.map((t) => `<button data-track="${Math.max(baseMin, t.min)}">T${t.tier}</button>`).join('')}</div><p class="route">${routeTo(Math.max(baseMin, active?.min ?? r.min)).join('<br>')}</p>
  <small>同組互斥 · ${
    rules
@@ -333,7 +335,7 @@ export function inspect(
           const current = it.affixes
             .map(
               (a) =>
-                `<button data-attr="${a.key}" data-held="${a.old ? 'old' : a.name}">${a.old ? '舊制 ' : ''}${a.side} T${a.tier} ${a.name} · ${labels[a.key]}${signed(a.key, a.value)}${pairText(a)}〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</button>`,
+                `<button data-attr="${a.key}" data-held="${a.old ? 'old' : a.name}">${a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : ''}${a.side} T${a.tier} ${a.name} · ${labels[a.key]}${signed(a.key, a.value)}${pairText(a)}〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</button>`,
             )
             .join('')
           intro = `<div class="piece">${img(artId(it))}<div>${it.base}　物等 ${it.level} · 需 Lv.${needLevel(it)} · 孔 ${it.sockets.length}/${socketLimit(it)}<br>固有 ${labels[it.mods[0][0]]}${signed(...it.mods[0])} ${p.defense ? '防禦 ' + p.defense : ''}${

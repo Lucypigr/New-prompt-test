@@ -20,7 +20,7 @@ import { sockets } from './dawn'
 import { rares, colors } from './items'
 import './phials.css'
 
-const sprite = (b: Bottle) => 656 + (b.legend === undefined ? 4 * b.kind + b.base : 8 + b.legend)
+export const sprite = (b: Bottle) => 656 + (b.legend === undefined ? 4 * b.kind + b.base : 8 + b.legend)
 export function summary(b: Bottle) {
   const f = formula(b)
   return `<b style="color:${colors[b.rarity]}">${vialName(b)}</b> · ${rares[b.rarity]} · 物等 ${b.level} · 需 Lv.${required(b)}<br>${f.seconds.toFixed(2)} 秒回復 ${f.amount} ${b.kind ? '能量' : '生命'} · 即時 ${Math.round(f.instant * 100)}%<br>充能 ${b.charges} / ${f.max} · 每次 −${f.cost}${b.legend === undefined ? '' : '<p>' + wonders[b.legend][1] + '</p>'}${b.mods
@@ -28,6 +28,7 @@ export function summary(b: Bottle) {
       const row = infusions.find((r) => r.key === m.key)!
       return (
         '<div>' +
+        (m.crafted ? '✧ 工藝 ' : '') +
         row.side +
         ' · ' +
         row.name +
@@ -90,7 +91,7 @@ export function phials(g: Inventory, shop = false, close = () => {}, kind = 0) {
    .slice(30)
    .map(([name, desc], i) => '<p>' + btn('gem' + i, img(stoneArt(500 + i)) + name) + desc + '</p>')
    .join('')}</details>
- <p>按 Z／X 或點藥瓶飲用，長按檢視。回廳補滿，擊殺 +1、精英 +3、首領 +10、清房 +2。相同藥效結束前不可再飲。</p></article></main>`
+ <p>按 Z／X 或點藥瓶飲用，長按檢視。回村補滿，擊殺 +1、精英 +3、首領 +10、清房 +2。相同藥效結束前不可再飲。</p></article></main>`
     el.querySelector('.pick')?.scrollIntoView({ block: 'nearest' })
   }
   el.onclick = (e) => {
@@ -164,7 +165,7 @@ export function potionHUD(
   function sip(i: number) {
     if (blocked() || document.querySelector('#phials')) return
     if (g.failed || g.readOnly) return say('存檔異常 · 無法飲用')
-    const why = camp() ? '大廳無需飲用' : c.drink(g.belt[i], g.stats)
+    const why = camp() ? '村落無需飲用' : c.drink(g.belt[i], g.stats)
     if (why) return say(why)
     g.save()
     say(g.failed ? '存檔寫入失敗' : vialName(g.belt[i]) + ' · 生效')
@@ -205,7 +206,7 @@ export function potionHUD(
     buttons.forEach((el, i) => {
       const b = g.belt[i],
         d = c.doses.list.get(i),
-        why = camp() ? '大廳' : c.doses.reason(b, c.hero, st, c.contract)
+        why = camp() ? '村落' : c.doses.reason(b, c.hero, st, c.contract)
       const label =
         vialName(b) +
         ' ' +

@@ -373,6 +373,8 @@ export class Inventory {
     }
     return true
   }
+  village = 0
+  rubbings = 0
   autoLevel = true
   pearls = 0
   belt = [bottle(0), bottle(1)]
@@ -510,6 +512,15 @@ export class Inventory {
           this.ledger = data.rifts
         }
         this.progress(data)
+        this.village = data.road?.village ?? (this.depth - 1) % 4
+        this.rubbings = data.road?.rubbings ?? 0
+        check(
+          Number.isInteger(this.village) &&
+            this.village >= 0 &&
+            this.village < Math.min(4, this.depth) &&
+            Number.isSafeInteger(this.rubbings) &&
+            this.rubbings >= 0,
+        )
         if (data.origin !== undefined) {
           this.origin = origins.findIndex((o) => o.id === data.origin)
           check(this.origin >= 0 && Array.isArray(data.path) && valid(this.origin, data.path, this.level))
@@ -604,6 +615,7 @@ export class Inventory {
       this.readOnly = this.failed = true
       this.origin = -1
       this.path = []
+      this.village = this.rubbings = 0
       this.level = this.depth = 1
       this.xp = 0
       this.bag = []
@@ -638,6 +650,7 @@ export class Inventory {
     const owned = new Set<number>()
     if (data) {
       this.progress(data)
+      this.village = (this.depth - 1) % 4
       check(data.equipped.length === 7 && data.builds.length === 3 && Array.isArray(data.bag))
       this.equipped = data.equipped.map((it) => (it ? legacy(it) : null))
       for (const o of data.bag) this.store(legacy(o))
@@ -738,6 +751,10 @@ export class Inventory {
             it.sockets.length === 0,
         )
       else check(slots[it.slot] && it.gem === undefined)
+      check(
+        it.affixes.filter((a) => a.crafted).length <= 1 &&
+          it.affixes.every((a) => a.crafted === undefined || (a.crafted === true && !a.old && it.rarity < 3)),
+      )
       const groups = new Set<string>()
       for (const a of it.affixes) {
         check(validAffix(it, a))
@@ -813,6 +830,7 @@ export class Inventory {
       if (this.storage!.getItem(target) !== this.previous) throw Error('存檔已更新')
       const raw = JSON.stringify({
         version: 2,
+        road: { village: this.village, rubbings: this.rubbings },
         inscriptions: 1,
         dawn: {
           version: 1,

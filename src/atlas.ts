@@ -94,7 +94,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
      ? `<button id="newHero" ${empty < 0 ? 'disabled' : ''}>${empty < 0 ? '已滿' : '建立新角色 · ' + o.name}</button>
  ${g.origin < 0 ? '<button id="adopt">原角選職 · 保留現有物品</button>' : ''}
  <h3>本機角色 · 倉庫與進度各自獨立</h3>${list.map((s, i) => (s ? `<button data-slot="${i}" ${i === g.slot ? 'disabled' : ''}>${i === g.slot ? '◆ ' : ''}${i || '原'}　${s}</button>` : '')).join('')}`
-     : '回大廳後可建立和切換角色'
+     : '回村落後可建立和切換角色'
  }</aside>`
     el.querySelectorAll<HTMLElement>('[data-class]').forEach(
       (b, i) =>
@@ -105,7 +105,9 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
         }),
     )
     el.querySelector('.lineup')!.scrollTop = scroll
-    el.querySelectorAll<HTMLElement>('[data-slot]').forEach((b) => (b.onclick = () => switchTo(+b.dataset.slot!)))
+    el.querySelectorAll<HTMLElement>('[data-slot]').forEach(
+      (b) => (b.onclick = () => switchTo(+b.dataset.slot!)),
+    )
     if (camp) {
       $('newHero').onclick = () => switchTo(empty, selected)
       if ($('adopt'))
@@ -293,7 +295,8 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
           ctx.fillStyle = on ? '#fff2bf' : near ? '#b5ffff' : color
           rows.forEach((line, j) => {
             for (let i = 0; i < 7; i++)
-              if (line & (1 << i)) ctx.fillRect(Math.round((i - 3.5) * px), Math.round((j - 3.5) * px), px, px)
+              if (line & (1 << i))
+                ctx.fillRect(Math.round((i - 3.5) * px), Math.round((j - 3.5) * px), px, px)
           })
         }
         if ((s.rule && z > 0.8) || (!s.id.includes('-') && z > 0.27)) {
@@ -325,7 +328,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
                 ? '需要 Lv.' + pick.gate
                 : owned
                   ? !camp
-                    ? '回廳洗點'
+                    ? '回村洗點'
                     : ok
                       ? '退還 1 點'
                       : '會斷開路徑'
@@ -362,12 +365,12 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
           st.rules?.includes('furnace') ? 0 : 11 + (st.bonus?.flow ?? 0),
         )
       $('detail').innerHTML =
-        `<h3>${pick.name} · ${pick.private ? '專精' : pick.rule ? '關鍵' : pick.large ? '要點' : '星點'}${owned ? ' ◆' : ''}</h3>${source(pick)}<button id="invest" ${ok ? '' : 'disabled'}>${reason}</button><small>${summary}</small><p>${steps.map((k) => stars.get(k)!.name).join(' › ') || '永久天賦 · 回廳可免費洗點'}</p>`
+        `<h3>${pick.name} · ${pick.private ? '專精' : pick.rule ? '關鍵' : pick.large ? '要點' : '星點'}${owned ? ' ◆' : ''}</h3>${source(pick)}<button id="invest" ${ok ? '' : 'disabled'}>${reason}</button><small>${summary}</small><p>${steps.map((k) => stars.get(k)!.name).join(' › ') || '永久天賦 · 回村可免費洗點'}</p>`
       $('invest').onclick = () => {
         if (ok && g.allocate(next)) refresh()
         else title.textContent = '存檔失敗'
       }
-      $('resetStars').textContent = camp ? '免費重置' : '回廳可洗點'
+      $('resetStars').textContent = camp ? '免費重置' : '回村可洗點'
       ;($('resetStars') as HTMLButtonElement).disabled = !camp || !g.path.length
       $('resetStars').onclick = () => {
         $('resetStars').textContent = '確認退還全部點數？'

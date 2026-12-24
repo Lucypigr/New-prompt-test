@@ -483,11 +483,20 @@ try {
   assert.equal(result.reports.length, +(process.env.FLOORS || 4))
   await page.screenshot({ path: out + 'clear-' + result.reports.length + '.png' })
   await page.locator('#options button').last().click()
+  await page.waitForSelector('#loading', { state: 'hidden' })
   await page.evaluate(() => window.testFrames.shift()(performance.now() + 5000000))
+  if (!(region >= 0)) {
+    const expected = result.reports.length % 4
+    assert.equal(await page.evaluate(() => game.gear.village), expected)
+    assert.equal(await page.locator('#title small').innerText(), '第 ' + (expected + 1) + ' 章')
+    await page.screenshot({ path: out + 'arrival.png' })
+  }
   assert.ok(await page.evaluate(() => game.gear.record.includes('通關')))
   await page.reload()
   await page.waitForFunction(() => window.testFrames.length > 0 && window.game)
   assert.equal(await page.evaluate(() => window.game.gear.depth), result.depth)
+  if (process.env.PROFILE)
+    writeFileSync(process.env.PROFILE, JSON.stringify(await page.evaluate(() => ({ ...localStorage }))))
   assert.ok(
     await page.evaluate(
       (n) => !game.gear.failed && game.gear.builds[0].skill === n && game.gear.verify().size > 0,

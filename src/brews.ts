@@ -116,7 +116,7 @@ export const infusions: Rule<K>[] = [
     ],
   ),
 ]
-type Roll = { key: K; tier: number; value: number }
+type Roll = { crafted?: true; key: K; tier: number; value: number }
 export type Bottle = {
   id: string
   kind: number
@@ -204,6 +204,11 @@ export function validVial(b: Bottle) {
         b.mods.length !== 2 ||
         b.level < 13
       : b.legend !== undefined
+  )
+    return false
+  if (
+    b.mods.filter((m) => m.crafted).length > 1 ||
+    b.mods.some((m) => m.crafted !== undefined && (m.crafted !== true || b.rarity === 3))
   )
     return false
   const test = { ...b, mods: [] as Roll[] }

@@ -845,7 +845,7 @@ export class Gear extends Inventory {
       return `<div data-cmd="help:stat:${k}" class="meter ${k}" style="--fill:${Math.max(0, (100 * current) / a[k])}%">${name} <b>${current} / ${a[k]}</b></div>`
     }
     const totals = `<div class="meters">${meter('hp', '生命')}${meter('mp', '能量')}</div><div class="profile">${img(w.icon)}<div><strong>${w.name}</strong>　${w.style}<br><span class="metrics"><span>傷害 ${w.hit}</span><span>射程 ${w.reach}</span><span>間隔 ${w.seconds} 秒</span><span>回能 ${w.gain}</span></span></div></div>
-      <div class="numbers">${group('防禦與回復', ['defense', 'armor', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
+      <div class="numbers">${group('防禦與回復', ['defense', 'armor', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['chillWard', 'edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
     const base = calculate(this.level, [])
     const entries = (Object.keys(labels) as Key[])
       .filter((k) => base[k])
@@ -1054,7 +1054,7 @@ export class Gear extends Inventory {
     const affixes = it.affixes
       .map(
         (a) =>
-          `<div class="affix" data-cmd="help:item:${esc(a.name)}"><small>${a.old ? '舊制 ' : ''}${a.side} · T${a.tier} ${esc(a.name)}</small> ${line(a.key, a.value)}${pairText(a)}<small> 〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</small></div>`,
+          `<div class="affix" data-cmd="help:item:${esc(a.name)}"><small>${a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : ''}${a.side} · T${a.tier} ${esc(a.name)}</small> ${line(a.key, a.value)}${pairText(a)}<small> 〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</small></div>`,
       )
       .join('')
     const spec = it.relic ? '<p class="gold">' + realm(it.relic).trait + '（同名不疊加）</p>' : ''
@@ -1111,7 +1111,7 @@ export class Gear extends Inventory {
     return `<section class="tools">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('die:' + i, token(i) + '<span>' + seals[i][0] + '<small>持有 ' + this.wallet[i] + '</small></span>', i === n)).join('')).join('')}</section>
     <section class="detail smith"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${rares[it.rarity]} · 物等 ${it.level}　孔 ${it.sockets.length}/${socketLimit(it)}</small></div></div>
     <div class="info">${btn('help:item', '合格池 · ' + vacancies(it))}${chain(it)}${weaponText(it)}${it.legend !== undefined ? '<div class="gold">固有 · ' + legends[it.legend].name + '（保留）</div>' : ''}
-    ${it.affixes.map((a) => '<span class="gain">' + (a.old ? '舊制 ' : '') + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + pairText(a) + '</span> ').join('') || '無隨機詞綴'}
+    ${it.affixes.map((a) => '<span class="gain">' + (a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : '') + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + pairText(a) + '</span> ').join('') || '無隨機詞綴'}
     </div><div class="terms"><p>${seals[n][2]} ${n === 6 ? previewJoin(it) : ''}</p><div class="loss">${reason || (this.warning === 'strike' ? '消耗 1 枚' + seals[n][0] + '，無法還原。' : '每次消耗 1 枚' + seals[n][0])}</div></div>
     <nav>${btn('back', this.warning ? '取消' : '返回背包')}${btn('strike', this.warning ? '確定消耗 ×1' : seals[n][1] + ' ×1', true, !!reason)}</nav></section>`
   }

@@ -1,0 +1,50 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 627,
+  "region": -1,
+  "world": 565305816,
+  "cycle": true,
+  "origin": -1,
+  "path": [],
+  "initial": 0,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 122.5,
+      "hp": 126,
+      "lvl": 6,
+      "deaths": 0,
+      "loots": 27,
+      "gear": 7,
+      "slashes": 74,
+      "casts": 170,
+      "dashes": 23,
+      "msg": "藥囊 · 赤露瓶\n第 1 層　·　擊殺 116　·　歷時 2 分 2 秒\n新深度與裝備已儲存。"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "shrine"
+    ],
+    [
+      1,
+      "trial"
+    ]
+  ],
+  "elapsed": 122.8,
+  "visited": 11,
+  "deaths": 0,
+  "loots": 27,
+  "gemDrops": [
+    120,
+    102,
+    114,
+    15,
+    117,
+    10,
+    100
+  ],
+  "gear": 7,
+  "depth": 2
+}

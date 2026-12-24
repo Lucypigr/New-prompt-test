@@ -41,6 +41,7 @@ export const labels = {
   breaker: '地裂傷害',
   impact: '玩家暴擊倍率加成',
 
+  chillWard: '冰緩抗性',
   armor: '減傷',
   crit: '玩家暴擊率',
   speed: '移速',
@@ -61,6 +62,7 @@ export type Affix = {
   name: string
   group: string
   key: Key
+  crafted?: true
   old?: boolean
   tier: number
   lo: number
@@ -676,6 +678,7 @@ export function calculate(
     ritual: 0,
     breaker: 0,
     impact: 0,
+    chillWard: 0,
     armor: 0,
     crit: 0.07,
     speed: 1,
@@ -735,6 +738,7 @@ export function calculate(
   for (const it of equipped)
     if (it && it.slot >= 1 && it.slot <= 4 && !it.legacy)
       st.defense += profile(it.slot, baseIndex(it)).defense
+  st.chillWard = Math.min(0.75, st.chillWard)
   st.armor = Math.min(0.55, Math.max(0, st.armor + st.defense / (st.defense + 500)))
   st.leech = Math.min(0.035, Math.max(0, st.leech))
   st.minionCrit = Math.min(0.65, Math.max(0, st.minionCrit))

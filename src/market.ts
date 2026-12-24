@@ -10,7 +10,7 @@ export function stock(g: Inventory) {
   const out: Lot[] = []
   for (let stage = 0; stage <= 3; stage++) {
     const level = marketLevels[stage]
-    const rand = rng(71131 + g.voyage * 8191 + g.slot * 71 + stage * 3037)
+    const rand = rng(71131 + g.village * 99991 + g.voyage * 8191 + g.slot * 71 + stage * 3037)
     const put = (slot: number, index: number, seal?: string) => {
       const base = bases[slot][index]
       const item = generate(1, 0, slot, [], {

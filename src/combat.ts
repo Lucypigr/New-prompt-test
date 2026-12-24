@@ -41,6 +41,7 @@ export type Stats = {
   breaker: number
   impact: number
 
+  chillWard: number
   armor: number
   crit: number
   speed: number
@@ -709,7 +710,7 @@ export class Combat {
       this.blast(h, 55, { d: d * 1.2, k: 99, s: [], r: 1, e: 5 }, false)
     this.shake = 3.5
     this.freeze = 0.044
-    if (slow && this.stats.gift !== 2) h.slow = 1.25
+    if (slow && this.stats.gift !== 2) h.slow = 1.25 * (1 - (this.stats.chillWard ?? 0))
     h.vx = Math.cos(a) * 99
     h.vy = Math.sin(a) * 99
     if (this.stats.cores?.includes('anchor')) {

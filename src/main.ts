@@ -1,3 +1,5 @@
+import { workshop } from './workbench'
+import { Village, towns, stops as stations, nearestStop, canWalk, folkReady } from './village'
 import { autoOf, bloodCost, threshold } from './combat'
 import { gate, holy } from './dawn'
 import { potionHUD } from './phials'
@@ -11,7 +13,7 @@ import { salon } from './salon'
 import { collection, loadLooks, dressed, identify } from './wardrobe'
 import { ranged, attackInfo } from './weapons'
 import { market } from './dealer'
-import { stations, drawGuild, guildReady, counter, omens } from './hall'
+import { drawTraining, counter, omens } from './hall'
 import { activeIds, gemIds } from './codex'
 import { artId, gem } from './items'
 import { Display } from './display'
@@ -52,6 +54,7 @@ let region = -1,
   ranks: number[] = [],
   ticket: ReturnType<typeof gear.expedition>,
   paid = false
+const village = new Village()
 const gear = new Gear(dressed, actor)
 identify(gear.origin)
 loadLooks(gear.slot)
@@ -145,12 +148,7 @@ const held = new Map<string, number>(),
   keys = new Set<string>()
 const combat = new Combat(
   (x, y, r) => {
-    if (
-      camp &&
-      !training &&
-      stations.some((s, i) => Math.abs(x - s.x) < (i < 2 ? 33 : 19) + r && Math.abs(y - s.y - 7) < 10 + r)
-    )
-      return false
+    if (camp && !training) return canWalk(village.index, x, y, r)
     return walk(room, x, y, r, !room.cleared)
   },
   killed,
@@ -340,21 +338,73 @@ function record(result: string) {
     traits.map((i) => omens[i][0]).join('、')
   gear.save()
 }
+function guide() {
+  const town = towns[village.index]
+  menu(town.name, town.keeper + '　' + town.line, [
+    ...['晶石工坊', '永久倉庫', '試煉木樁', '冒險紀錄', '戰役與異境', town.goods + '商人', '刻印工藝台'].map(
+      (title, i): [string, () => void] => [title, () => station(i)],
+    ),
+    ['行旅圖', travel],
+    ['返回', () => {}],
+  ])
+  $('options').firstElementChild!.id = 'guideStone'
+}
+function travel() {
+  menu('行旅圖', '擊敗前章首領開通航路 · 倉庫與工藝跨村共享', [
+    ...towns.map((t, i): [string, () => void] => [
+      t.name +
+        (gear.depth <= i
+          ? ' · 擊敗' + realm(i).boss
+          : i === village.index
+            ? ' · 在此'
+            : ' · ' + realm(i + 1).name),
+      () => {
+        if (i < gear.depth) {
+          gear.village = i
+          base()
+        }
+      },
+    ]),
+    ['返回', () => {}],
+  ])
+  towns.forEach((_, i) => {
+    const b = $('options').children[i] as HTMLButtonElement
+    b.disabled = gear.depth <= i || i === village.index
+    b.id = 'port' + i
+    b.dataset.stop = gear.depth <= i ? '未通' : i === village.index ? '所在' : '開放'
+    b.style.setProperty('--port', ['#64c8df', '#a8d378', '#ff9258', '#bf9cff'][i])
+  })
+}
 function station(i: number) {
+  if (i === 6) {
+    clear()
+    paused = true
+    gear.atCamp = true
+    show('ui', false)
+    return workshop(gear, towns[village.index].smith, () => {
+      paused = false
+      clear()
+    })
+  }
   sound('click')
   if (i === 5) {
     clear()
     paused = true
     show('ui', false)
-    return market(gear, (gems) => {
-      paused = false
-      clear()
-      if (gems) station(0)
-    })
+    return market(
+      gear,
+      (gems) => {
+        paused = false
+        clear()
+        if (gems) station(0)
+      },
+      towns[village.index].goods,
+    )
   }
   if (i === 0 || i === 1) return counter(gear, menu, i === 0, () => open(i === 0 ? 'gems' : 'gear'))
   if (i === 2) {
     training = !training
+    gear.atCamp = !training
     combat.reset(cx, cy + 20)
     combat.training = training
     if (training)
@@ -389,10 +439,12 @@ function station(i: number) {
       },
     ],
     ['異境', openRifts],
+    ['行旅圖', travel],
     ['返回', () => {}],
   ])
   $('options').children[0].id = 'enter'
   $('options').children[2].id = 'riftGate'
+  $('options').children[3].id = 'travel'
   const floor = document.createElement('select')
   floor.setAttribute('aria-label', '戰役層數')
   for (let n = 1; n <= gear.depth; n++)
@@ -508,6 +560,7 @@ function base(initial = false) {
   offered = bargain = combat.contract = -1
   marks.length = 0
   camp = true
+  gear.atCamp = true
   combat.doses.clear()
   if (!initial) {
     gear.refill()
@@ -524,8 +577,25 @@ function base(initial = false) {
   room.chest = false
   combat.reset(cx, cy + 20)
   full()
-  depth = gear.depth
+  depth = gear.village === (gear.depth - 1) % 4 ? gear.depth : gear.village + 1
   clear()
+  if (!initial && gear.village !== village.index) {
+    paused = true
+    show('loading', true)
+    village
+      .prepare(gear.village)
+      .then(() => {
+        paused = false
+        clear()
+        draw(0)
+        hud()
+        show('loading', false)
+      })
+      .catch(() => {
+        show('loading', false)
+        menu('航路中斷', '無法讀取村落，請檢查連線。', [['重試', () => base()]])
+      })
+  }
 }
 gear.onSilk = () => {
   if (!camp || training || paused || gear.opened) return
@@ -554,6 +624,8 @@ function openRifts() {
   })
 }
 function start() {
+  gear.atCamp = false
+  if (region < 0) gear.village = (depth - 1) % 4
   if (camp) {
     gear.refill()
     if (!gear.failed) gear.save()
@@ -720,6 +792,7 @@ function finish() {
       return
     }
     gear.depth = Math.max(gear.depth, depth + 1)
+    gear.village = depth % 4
     gear.clears++
     gear.save()
     if (!gear.failed)
@@ -729,12 +802,19 @@ function finish() {
     say(silkNotice + ' ' + zone().boss + '殞落　·　第 ' + (depth + 1) + ' 層已開放')
     sound('level')
   } else if (room.trial) {
+    if (region < 0 && gear.rubbings < 3) {
+      gear.rubbings++
+      gear.save()
+    }
     room.trial = false
     coin(true)
     drop(cx, cy, 2, true)
     if (trialLeft > 0) drop(cx + 28, cy, 1, true)
     sound('chest')
-    say(trialLeft > 0 ? '試煉速勝 · 遺物與額外裝備' : '試煉完成 · 遺物已降臨')
+    say(
+      (trialLeft > 0 ? '試煉速勝 · 遺物與額外裝備' : '試煉完成 · 遺物已降臨') +
+        (region < 0 ? ' · 拓印 ' + gear.rubbings + '/3' : ''),
+    )
   } else if (room.site) say('前往中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site))
   else say(room.chest ? '封印解除　·　寶箱已解鎖' : '封印解除　·　沿青光前進')
   if (blessing) {
@@ -786,6 +866,7 @@ function menu(title: string, info: string, choices: [string, () => void][]) {
   show('dialog', true)
   $('dialog').querySelector('h1')!.textContent = title
   $('dialog').querySelector('p')!.textContent = info
+  $('dialog').querySelector('article')!.scrollTop = 0
   $('options').classList.toggle('boons', title === '異境賜福')
   $('options').replaceChildren(
     ...choices.map(([name, fn]) => {
@@ -835,7 +916,7 @@ function pause() {
       (touch
         ? '左側移動，右側拖曳瞄準。點按自動選敵。'
         : '左鍵普攻　Q E R 技能　F 拾取　I 背包　C 角色　G 寶石') +
-      '\n角色、裝備與解鎖層數自動儲存。回廳會重置本層。',
+      '\n角色、裝備與解鎖層數自動儲存。回村會重置本層。',
     [
       ['繼續', () => {}],
       [
@@ -860,7 +941,7 @@ function pause() {
           ]),
       ],
       [gear.origin < 0 ? '角色與天賦' : '天賦 · ' + gear.remaining, starsPage],
-      ['回廳', base],
+      ['回村', base],
     ],
   )
 }
@@ -903,7 +984,7 @@ function visit() {
           '」遺物。\n' +
           r.trait +
           '\n15 秒內再得一件裝備。也可直接領取寶箱。'
-      : '祈福效果持續至本層結束，或選擇裝備帶回大廳。\n' + r.gift,
+      : '祈福效果持續至本層結束，或選擇裝備帶回村落。\n' + r.gift,
     [
       [
         trial ? '接受試煉' : '祈福',
@@ -945,7 +1026,7 @@ function contextual() {
   }
   if (camp) {
     if (training) return
-    const j = stations.findIndex((s) => nearest(s.x, s.y) < 41)
+    const j = nearestStop(hero().x, hero().y)
     if (j >= 0) action(stations[j].name, () => station(j))
     return
   }
@@ -984,7 +1065,7 @@ function contextual() {
           ' 顆',
         [
           ['再次挑戰', start],
-          ['整理戰利品', base],
+          ['返回' + towns[gear.village].name, base],
         ],
       ),
     )
@@ -1002,7 +1083,7 @@ function contextual() {
           ' 分 ' +
           Math.floor(runTime % 60) +
           ' 秒\n' +
-          (depth === 4 ? '你已走出沉水聖堂。更深處仍在呼喚。' : '新深度與裝備已儲存。'),
+          (depth === 4 ? '你已走出蝕月星庭。更深處仍在呼喚。' : '新深度與裝備已儲存。'),
         [
           [
             '挑戰下一層',
@@ -1012,7 +1093,7 @@ function contextual() {
               start()
             },
           ],
-          ['整理戰利品', base],
+          ['前往' + towns[gear.village].name + '整備', base],
         ],
       ),
     )
@@ -1055,7 +1136,20 @@ function update(dt: number) {
   const action = buffer > 0 ? queued : heldAction
   combat.contract = bargain
   combat.circuits = gear.circuits.map(applyFloor)
-  combat.update(dt, { x: x / len, y: y / len, aim, action, held: heldAction, dash }, stats, bonusBuilds())
+  const safe = camp && !training
+  combat.update(
+    dt,
+    {
+      x: x / len,
+      y: y / len,
+      aim,
+      action: safe ? -2 : action,
+      held: safe ? -2 : heldAction,
+      dash: !safe && dash,
+    },
+    stats,
+    bonusBuilds(),
+  )
   dash = false
   buffer -= dt
   if (combat.accepted) buffer = 0
@@ -1081,7 +1175,7 @@ function update(dt: number) {
               start()
             },
           ],
-          ['回廳整備', base],
+          ['回村整備', base],
         ],
       )
     return
@@ -1152,7 +1246,7 @@ function hold(id: string, action: number) {
 }
 window.addEventListener('pointerdown', unlock, { passive: true })
 window.addEventListener('keydown', (e) => {
-  if ($('phials')) return
+  if (!$('loading').hidden || $('phials') || $('bench')) return
   if ($('salon')) {
     if (e.code === 'Escape') $('silkBack').click()
     return
@@ -1213,6 +1307,7 @@ window.addEventListener('keydown', (e) => {
     starsPage()
     return
   }
+  if (k === 'KeyM' && camp && !training) return guide()
   keys.add(k)
   if (k in keyActions) hold(k, keyActions[k])
   if (k === 'Space') dash = true
@@ -1236,10 +1331,14 @@ let campTap: { id: number; x: number; y: number } | undefined
 function campAction() {
   const x = mouseX + cameraX,
     y = mouseY + cameraY
+  if (training) return Math.abs(x - 214) < 44 && Math.abs(y - 218) < 48 ? () => station(2) : undefined
   const i = stations.findIndex(
-    (s) => Math.abs(x - s.x) < 40 && y >= s.y - (s.y === 160 ? 59 : 38) && y <= s.y + 26,
+    (s, j) =>
+      Math.abs(x - s.x) < (j < 2 ? 36 : 30) && y >= s.y - (j < 2 ? 62 : j === 4 ? 70 : 46) && y <= s.y + 24,
   )
-  if (i >= 0 && (!training || i === 2)) return () => station(i)
+  if (i >= 0) return () => station(i)
+  const line = village.conversation(clock, x, y)
+  if (line) return () => say(line)
 }
 window.addEventListener(
   'pointerdown',
@@ -1363,7 +1462,7 @@ stick.onlostpointercapture = (e) => {
   }
 })
 $('use').onclick = interact
-$('fate').onclick = draft
+$('fate').onclick = () => (camp ? guide() : draft)
 $('starsButton').onclick = () => {
   if (config.active) config.finish()
   if (!paused && !gear.opened && !dead) starsPage()
@@ -1469,7 +1568,9 @@ function hud() {
   $('map').style.opacity = h.y > 235 ? '.42' : '.92'
   $('title').style.opacity = !camp && h.y > 252 ? '.3' : '1'
   const title = camp
-    ? '潮汐會館<small>冒 險 者 大 廳</small>'
+    ? training
+      ? '試煉場'
+      : towns[village.index].name + '<small>第 ' + (village.index + 1) + ' 章</small>'
     : region >= 0
       ? zone().name + '<small>異 境 · ' + cleared() + ' / 8</small>'
       : '第 ' +
@@ -1487,12 +1588,19 @@ function hud() {
   if (training) setText($('hint'), '累積傷害 ' + Math.round(combat.dealt) + ' · 再點木樁結束')
   show(
     'fate',
-    !camp &&
-      (gear.boons.length > 0 || offered >= 0 || choices.length > 0 || traits.length > 0 || bargain >= 0),
+    camp
+      ? !training
+      : gear.boons.length > 0 || offered >= 0 || choices.length > 0 || traits.length > 0 || bargain >= 0,
   )
   setText(
     $('fate'),
-    offered >= 0 ? '◇ 契約' : choices.length ? '✦ 選印記 ' + choices.length : '✦ 本層 ' + traits.length,
+    camp
+      ? '◇ 村誌'
+      : offered >= 0
+        ? '◇ 契約'
+        : choices.length
+          ? '✦ 選印記 ' + choices.length
+          : '✦ 本層 ' + traits.length,
   )
   show('map', !camp && room.id !== 8)
   show('toast', notice > 0)
@@ -1611,6 +1719,15 @@ function draw(blend: number) {
   cameraY = display.portrait
     ? bound(camp ? 192 - v / 2 : hy - v * 0.54, 416 - v)
     : bound(camp ? Math.max(28, 164 - v / 2) : hy - v * 0.55, 416 - v)
+  if (camp && !training) {
+    cameraX = Math.round(Math.max(-88, Math.min(712 - w, hx - w / 2)))
+    cameraY = Math.round(
+      Math.max(
+        -64,
+        Math.min(480 - v, hy - 214 + (display.portrait ? 192 - v / 2 : Math.max(28, 164 - v / 2))),
+      ),
+    )
+  }
   if (combat.shake > 0 || v >= 415 || w >= 623) {
     c.fillStyle = '#030715'
     c.fillRect(0, 0, w, v)
@@ -1620,8 +1737,11 @@ function draw(blend: number) {
     -cameraX + Math.round((Math.random() - 0.5) * combat.shake),
     -cameraY + Math.round((Math.random() - 0.5) * combat.shake),
   )
-  scenery(c, room, clock, depth, !room.cleared, camp)
-  if (camp) drawGuild(c, clock, h.x, h.y, training)
+  if (camp && !training) village.draw(c, clock, h.x, h.y)
+  else {
+    scenery(c, room, clock, depth, !room.cleared, camp)
+    if (camp) drawTraining(c)
+  }
   if (!camp && room.cleared && !won) {
     const d = path()
     if (d >= 0) {
@@ -1750,7 +1870,8 @@ function draw(blend: number) {
       else prop(c, p.k, p.x, p.y, p.size)
       c.globalAlpha = 1
     }
-  silhouette?.()
+  if (camp && !training) village.front(c, h.x, h.y, display.portrait)
+  else silhouette?.()
   if (Number.isFinite(dragAim)) {
     c.strokeStyle = '#93fbff'
     c.setLineDash([4, 4])
@@ -1872,7 +1993,16 @@ if (import.meta.env.DEV)
       path,
     },
   })
-Promise.all([riftReady, guildReady, actorReady, ready, cacheArt.decode(), dawnPage.decode(), atlas.decode()])
+Promise.all([
+  riftReady,
+  folkReady,
+  village.prepare(gear.village),
+  actorReady,
+  ready,
+  cacheArt.decode(),
+  dawnPage.decode(),
+  atlas.decode(),
+])
   .then(() => {
     if (!gear.failed) {
       const skipped = upgradeOtherSlots(localStorage, gear.slot)

@@ -1,0 +1,136 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 627,
+  "region": -1,
+  "world": 2056004577,
+  "cycle": true,
+  "origin": -1,
+  "path": [],
+  "initial": 0,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 122.5,
+      "hp": 126,
+      "lvl": 6,
+      "deaths": 0,
+      "loots": 27,
+      "gear": 7,
+      "slashes": 74,
+      "casts": 170,
+      "dashes": 23,
+      "msg": "藥囊 · 赤露瓶\n第 1 層　·　擊殺 116　·　歷時 2 分 2 秒\n新深度與裝備已儲存。"
+    },
+    {
+      "floor": 2,
+      "secs": 114.2,
+      "hp": 119,
+      "lvl": 10,
+      "deaths": 0,
+      "loots": 59,
+      "gear": 12,
+      "slashes": 120,
+      "casts": 351,
+      "dashes": 39,
+      "msg": "獲得時裝 · 疫月渡鴉\n第 2 層　·　擊殺 167　·　歷時 1 分 54 秒\n新深度與裝備已儲存。"
+    },
+    {
+      "floor": 3,
+      "secs": 141.3,
+      "hp": 150,
+      "lvl": 13,
+      "deaths": 0,
+      "loots": 98,
+      "gear": 18,
+      "slashes": 220,
+      "casts": 565,
+      "dashes": 63,
+      "msg": "藥囊 · 血珀甕\n第 3 層　·　擊殺 178　·　歷時 2 分 21 秒\n新深度與裝備已儲存。"
+    },
+    {
+      "floor": 4,
+      "secs": 177.8,
+      "hp": 56,
+      "lvl": 16,
+      "deaths": 0,
+      "loots": 135,
+      "gear": 23,
+      "slashes": 356,
+      "casts": 812,
+      "dashes": 113,
+      "msg": "◆ 餘命為薪 · 已入袋 · 珠砂 +1\n第 4 層　·　擊殺 190　·　歷時 2 分 57 秒\n你已走出沉水聖堂。更深處仍在呼喚。"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "shrine"
+    ],
+    [
+      1,
+      "trial"
+    ],
+    [
+      2,
+      "shrine"
+    ],
+    [
+      2,
+      "trial"
+    ],
+    [
+      3,
+      "trial"
+    ],
+    [
+      3,
+      "shrine"
+    ],
+    [
+      4,
+      "shrine"
+    ],
+    [
+      4,
+      "trial"
+    ]
+  ],
+  "elapsed": 556.7,
+  "visited": 43,
+  "deaths": 0,
+  "loots": 135,
+  "gemDrops": [
+    120,
+    102,
+    114,
+    15,
+    117,
+    10,
+    100,
+    101,
+    404,
+    121,
+    222,
+    217,
+    206,
+    15,
+    413,
+    402,
+    213,
+    303,
+    11,
+    100,
+    417,
+    208,
+    419,
+    114,
+    317,
+    225,
+    306,
+    3,
+    211,
+    314
+  ],
+  "gear": 23,
+  "depth": 5
+}

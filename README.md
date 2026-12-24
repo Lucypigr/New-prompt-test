@@ -1,5 +1,9 @@
 # ABYSSFALL《永墜深淵》
 
+[進入遊戲](https://lucypigr.github.io/New-prompt-test/) · [四章村落與刻印工藝台](docs/villages.md) · [跨村打造實錄](https://lucypigr.github.io/New-prompt-test/villages.mp4)
+
+從霧渡汀出發，打倒各章首領後可前往新村。點左側「村誌」或按 M 開啟服務和行旅圖。工藝台可用通貨定向刻印、退印、選孔與連線。配方與倉庫同一角色跨村共用。
+
 [寶石養成、觸發構築、藥水與聖潔孔](docs/dawn.md) · [實際錄影](https://lucypigr.github.io/New-prompt-test/dawn.mp4) · [新增圖集](public/dawn.png)
 
 [裝備物等、詞綴圖鑑與打造指南](docs/matrix.md) · [掉落實錄](https://lucypigr.github.io/New-prompt-test/drops.mp4) · [點金實錄](https://lucypigr.github.io/New-prompt-test/inscriptions.mp4)
@@ -12,15 +16,15 @@
 
 [八套首領時裝、十六種製裝通貨與六連](docs/silk.md) · [遊戲錄影](https://lucypigr.github.io/New-prompt-test/silk.mp4)
 
-[進入潮汐會館](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/armory7/four/classic-run-4.json)
+[進入村落](https://lucypigr.github.io/New-prompt-test/) · [手機尺寸模擬畫面](docs/evidence/cast.png) · [四層測試紀錄](docs/armory7/four/classic-run-4.json)
 
 [八座異境與永久改造](docs/rifts.md) · [失落皇宮實玩片段](https://lucypigr.github.io/New-prompt-test/rifts.mp4)
 
-在大廳點中央傳送門，再選「異境」，挑選主題與掉落。完成入口、懸賞、試煉或王座前庭後三選一。擊敗首領並清場可獲改格石，回廳投入已通關的異境，重入時生效。戰役可在傳送門選層。
+在村落點中央傳送門，再選「異境」，挑選主題與掉落。完成入口、懸賞、試煉或王座前庭後三選一。擊敗首領並清場可獲改格石，回村投入已通關的異境，重入時生效。戰役可在傳送門選層。
 
 [六職業與 186 點天賦網](docs/stars.md) · [創角、配點和戰鬥錄影](https://lucypigr.github.io/New-prompt-test/stars.mp4)
 
-大廳右上點「選職」（桌面 T）建立角色，或替原角色補選職業。職業固定，回大廳可免費洗點。
+村落右上點「選職」（桌面 T）建立角色，或替原角色補選職業。職業固定，回村落可免費洗點。
 
 [直橫切換與驗收](docs/turn.md) · [雙向操作錄影](https://lucypigr.github.io/New-prompt-test/turn.mp4)
 
@@ -36,13 +40,13 @@
 
 守夜人，循著沉水聖堂的金色路標逐層下行。每層淨化至少六座廳室，擊退各層的三階段守門人。第四層完成第一段旅途，之後可以挑戰更高難度。每次重返地城都會重新生成通路、敵群、柱位與戰利品。
 
-## 在潮汐會館準備出發
+## 在村落準備出發
 
 [四套構築實錄](https://lucypigr.github.io/New-prompt-test/guild.mp4) · [大廳與實測紀錄](docs/guild.md) · [寶石圖鑑](docs/guild/overview.png)
 
 點設施或靠近按 F。左上晶石工坊可製作 30 種主動、40 種輔助寶石，每顆花費 3 餘燼。初始 12 餘燼可先試「燈塔哨衛＋雙生＋急召」。把三顆鑲到武器同一組連孔，到左下試煉木樁看傷害。右上可存取物品，右下可看上次結果。中央傳送門可選標準、殘酷或異境。在大廳打開背包，點上方「時裝」可進收藏。
 
-清場可得餘燼。獵團會多出精英，清場加得 2 餘燼。寶庫會多掉裝備和寶石。點「選印記」挑選本層免費輔助。「契約」會附帶代價，拒絕可收取 2 餘燼。換層、死亡或回廳會重置本層強化，已入袋的物品和餘燼保留。
+清場可得餘燼。獵團會多出精英，清場加得 2 餘燼。寶庫會多掉裝備和寶石。點「選印記」挑選本層免費輔助。「契約」會附帶代價，拒絕可收取 2 餘燼。換層、死亡或回村會重置本層強化，已入袋的物品和餘燼保留。
 
 每間房首次清場還會獲得隨機製裝通貨。在背包選取掉落裝備後點「打造」，選一種工法，再確認消耗。傳奇武器的內建輔助會套用到全身已連線的相容主動技能。例如果你拿到蛇后遺齒，把毒液投射鑲在護甲上也能觸發汲霧。換下武器時，護甲上的技能可以繼續用，汲霧則會消失。
 
@@ -77,7 +81,7 @@
 
 首次升級自動保留原裝備與三組技能。背包放不下的舊物品可從「暫存」取回。詳見[裝備與寶石操作、實測畫面](docs/gear.md)。
 
-自動儲存在瀏覽器當前網站的 localStorage，保留等級、經驗、裝備、背包、技能連結與最高解鎖層數。重新整理、回廳或死亡會重置本層，地面未撿戰利品不保留。無跨裝置同步，清除網站資料會一併清除紀錄。
+自動儲存在瀏覽器當前網站的 localStorage，保留等級、經驗、裝備、背包、技能連結與最高解鎖層數。重新整理、回村或死亡會重置本層，地面未撿戰利品不保留。無跨裝置同步，清除網站資料會一併清除紀錄。
 
 [197 張像素圖示總覽](docs/armory7/overview.png) · [晶石、技能與裝備的遊戲畫面對照](docs/pixel.md)
 

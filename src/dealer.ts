@@ -13,7 +13,7 @@ import { seals, description } from './regalia'
 import type { Inventory } from './inventory'
 import './dealer.css'
 
-export function market(g: Inventory, leave: (gems: boolean) => void) {
+export function market(g: Inventory, leave: (gems: boolean) => void, marketName = '潮市') {
   const el = document.createElement('section')
   el.id = 'dealer'
   document.body.append(el)
@@ -100,7 +100,7 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
             : '每次通關換貨 · ' +
               (g.stage < 3 ? '下階需' + requirement + ' ≥ ' + thresholds[g.stage + 1] : '已解鎖全階')
           : '晶石工坊直購 · 全職業共用配方'
-    el.innerHTML = `<header><img src="./dealer.png" alt="">潮市 · ◇${g.embers}<nav>${buttons(['裝備', '主動', '輔助', '裝備圖鑑'], 'mode', mode)}</nav><button id="vialShop">藥水</button><button id="leaveShop">返回 ×</button></header>
+    el.innerHTML = `<header><img src="./dealer.png" alt="">${marketName} · ◇${g.embers}<nav>${buttons(['裝備', '主動', '輔助', '裝備圖鑑'], 'mode', mode)}</nav><button id="vialShop">藥水</button><button id="leaveShop">返回 ×</button></header>
  <div class="booth"><section>
  ${mode === 3 ? '<nav>' + buttons(['首領傳奇', '全部底材'], 'library', library) + '</nav>' : ''}
  ${
@@ -164,5 +164,12 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
     })
     el.querySelector('[data-lot].lit')?.scrollIntoView({ block: 'nearest' })
   }
-  render()
+  render(
+    [
+      '渡口新到的貨，先挑趁手的。',
+      '獵人的皮甲，沾著蕨葉香。',
+      '這批貨剛過爐，慢慢挑。',
+      '星光會照出器物的暗紋。',
+    ][g.village],
+  )
 }

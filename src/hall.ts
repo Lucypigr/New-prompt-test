@@ -6,54 +6,17 @@ import { img } from './art'
 import { skills, supports, compatible } from './combat'
 import type { Inventory } from './inventory'
 import { glow, label, prop } from './world'
-export const stations = [
-  { x: 184, y: 160, name: '晶石工坊', light: '#bb70ff' },
-  { x: 440, y: 160, name: '永久倉庫', light: '#ffb044' },
-  { x: 214, y: 226, name: '試煉木樁', light: '#ff7651' },
-  { x: 410, y: 226, name: '冒險紀錄', light: '#ffcc62' },
-  { x: 312, y: 125, name: '深淵之門', light: '#39e0ff' },
-  { x: 251, y: 169, name: '裝備商人', light: '#ffc66b' },
-]
-const art = new Image()
-art.src = './guild.png'
-const merchant = new Image()
-merchant.src = './dealer.png'
-export const guildReady = Promise.all([art.decode(), merchant.decode()])
-export function drawGuild(c: CanvasRenderingContext2D, t: number, x: number, y: number, training: boolean) {
-  if (training) {
-    for (const [a, b] of [
-      [360, 213],
-      [392, 187],
-      [412, 216],
-    ]) {
-      prop(c, 8, a, b, 22)
-      glow(c, a, b, 24, '#69f5ff', 0.24)
-    }
-    prop(c, 10, 214, 239, 43)
-    label(c, '離開試煉', 214, 167, '#ffdc94')
-    return
+export function drawTraining(c: CanvasRenderingContext2D) {
+  for (const [a, b] of [
+    [360, 213],
+    [392, 187],
+    [412, 216],
+  ]) {
+    prop(c, 8, a, b, 22)
+    glow(c, a, b, 24, '#69f5ff', 0.24)
   }
-  c.drawImage(art, 0, 0)
-  c.drawImage(merchant, 232, 134)
-  prop(c, 8, 312, 146, 60)
-  for (const [i, spot] of stations.entries()) {
-    const near = Math.hypot(x - spot.x, y - spot.y) < 48
-    glow(c, spot.x, spot.y, near ? 50 : 32, spot.light, 0.22 + 0.08 * Math.sin(t * 4 + i) + (near ? 0.22 : 0))
-    if (i === 4) label(c, '戰役・異境', 312, 90, '#aef6ff')
-    else
-      label(
-        c,
-        (near ? '◆ ' : '') + spot.name,
-        spot.x,
-        spot.y - (i < 2 ? 56 : 32),
-        near ? '#ffffff' : '#ffe4ad',
-      )
-    for (let j = 0; j < 5; j++) {
-      const age = (t * 0.38 + j * 0.21 + i * 0.07) % 1
-      c.fillStyle = spot.light
-      c.fillRect(spot.x + Math.round(Math.sin(i * 44 + j * 15 + t) * 18), spot.y - Math.round(age * 38), 1, 2)
-    }
-  }
+  prop(c, 10, 214, 239, 43)
+  label(c, '離開試煉', 214, 167, '#ffdc94')
 }
 export type Menu = (title: string, info: string, choices: [string, () => void][]) => void
 export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => void) {

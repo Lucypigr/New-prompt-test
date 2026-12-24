@@ -84,6 +84,6 @@ export const sourceText = (id: number) =>
     ? '聖潔限定 · 戰役四層或異境難度三起，首領 6% 或累積 12 枚珠砂兌換'
     : gate(id)
       ? '戰役 ' + (gate(id) + 1) + ' 層或異境難度 ' + gate(id) + ' 起 · 潮市第 ' + (gate(id) + 1) + ' 階'
-      : '大廳工坊、潮市及各層掉落'
+      : '村落工坊、商人及各層掉落'
 export const xpNeed = (lv: number) => (lv >= 20 ? 0 : 8 + lv * 4 + lv * lv)
 export const triggerCD = [1.05, 0.66, 0.65, 0.55, 0.88, 0.85]

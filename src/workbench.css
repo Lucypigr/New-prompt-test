@@ -1,0 +1,230 @@
+#bench {
+  width: min(96vw, 1040px);
+  height: min(94dvh, 640px);
+  margin: auto;
+  padding: 0;
+  color: #dfd7c4;
+  border: 1px solid #ac8855;
+  background: linear-gradient(135deg, #1e222b, #0a111d 48%, #151421);
+  font: clamp(12px, 1.6vw, 16px) / 1.46 system-ui;
+  overflow: hidden;
+  --br: 1px solid #87735369;
+}
+#bench::backdrop {
+  background: #030815bb;
+}
+#bench header,
+#bench .filter {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+#bench header {
+  height: 3.2em;
+  padding: 0 0.7em;
+  border-bottom: var(--br);
+  background: linear-gradient(90deg, #392626, #161727 58%, #17232c);
+  color: #f7d694;
+}
+#bench header span {
+  margin-left: auto;
+}
+#bench main {
+  display: grid;
+  grid-template-columns: 24% 32% 44%;
+  height: calc(100% - 3.3em);
+}
+#bench aside,
+#bench .plans,
+#bench .preview {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #70634d #101621;
+}
+#bench button,
+#bench select,
+#bench input {
+  font: inherit;
+  font-size: 0.97em;
+  min-height: 2.6em;
+  color: inherit;
+  background: #182431;
+  border: var(--br);
+  padding: 0.3em 0.52em;
+  min-width: 0;
+}
+#bench button {
+  cursor: pointer;
+}
+#bench :is(aside, .plans) button {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  width: 100%;
+  gap: 0.38em;
+  background: #101725;
+  border: 0;
+  border-bottom: var(--br);
+  padding: 0.6em 0.4em;
+}
+#bench aside span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#bench .art {
+  width: 2.35em;
+  height: 2.35em;
+}
+#bench .plans button {
+  display: block;
+}
+#bench :is(button, button:hover)[aria-pressed='true'] {
+  box-shadow: inset 3px 0 #deb470;
+  background: linear-gradient(90deg, #254946, #162936);
+  color: #ffdd9a;
+}
+#bench small {
+  display: block;
+  font-size: 0.86em;
+  color: #a4b9c3;
+}
+#bench section,
+#bench article {
+  display: flex;
+  flex-direction: column;
+  border-left: var(--br);
+  min-height: 0;
+  min-width: 0;
+}
+#bench .filter {
+  gap: 0.1em;
+}
+#bench .filter > * {
+  flex: 1;
+}
+#bench .filter input {
+  width: 54%;
+  flex: 1.45;
+}
+#bench article {
+  background: radial-gradient(ellipse at top, #30262a, #101624 60%);
+}
+#bench .preview {
+  padding: 0.5em 0.9em;
+  flex: 1;
+}
+#bench :is(h4, p) {
+  margin: 0.34em 0;
+}
+#bench h4 {
+  color: #f0c786;
+  border-bottom: var(--br);
+  padding-bottom: 0.2em;
+}
+#bench details {
+  margin-top: 1em;
+  color: #9eacbb;
+}
+#bench summary {
+  color: #e6c28c;
+  cursor: pointer;
+}
+#bench .etched,
+#bench output {
+  color: #89e2d9;
+}
+#bench footer {
+  padding: 0.4em 0.7em;
+  border-top: var(--br);
+  background: #0b121b;
+}
+#bench #stamp {
+  width: 100%;
+  margin-top: 0.24em;
+  background: linear-gradient(#804028, #4c251d);
+  border: 1px solid #c5864a;
+  color: #ffde9d;
+}
+#bench #stamp:disabled {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+@media (orientation: portrait) {
+  #bench header small {
+    display: none;
+  }
+  #bench main {
+    grid-template-columns: 42% 58%;
+    grid-template-rows: 45% 55%;
+  }
+  #bench article {
+    grid-column: 1/3;
+    border-top: var(--br);
+  }
+  #bench .filter > * {
+    min-height: 2.8em;
+  }
+  #bench .art {
+    width: 2em;
+    height: 2em;
+  }
+}
+
+#dialog #options:has(#port0),
+#dialog #options:has(#guideStone) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.52rem;
+}
+#dialog #options:has(#guideStone) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#dialog #options:has(#port0) button,
+#dialog #options:has(#guideStone) button {
+  font-size: 1rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.7rem;
+  box-shadow: none;
+}
+#dialog #options:has(#port0) button:last-child {
+  grid-column: 1/-1;
+}
+#dialog #options button[data-stop] {
+  text-align: left;
+  border-color: var(--port);
+  background: linear-gradient(100deg, #203143, #10151f);
+  color: #fff3da;
+}
+#dialog #options button[data-stop]::before {
+  content: '◆  ' attr(data-stop);
+  display: block;
+  color: var(--port);
+  font-size: 0.85em;
+  margin-bottom: 0.25em;
+}
+#dialog #options button[data-stop='未通'] {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+#dialog #options button[data-stop='所在'] {
+  background: #202131;
+}
+#dialog #options button[data-stop='開放']:hover {
+  background: #244251;
+}
+@media (orientation: portrait) {
+  #bench {
+    font-size: 13px;
+  }
+  #dialog #options:has(#port0) {
+    grid-template-columns: 1fr;
+  }
+  #dialog #options:has(#guideStone) button {
+    padding: 0.2rem;
+  }
+}
