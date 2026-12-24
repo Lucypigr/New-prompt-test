@@ -1,0 +1,74 @@
+[
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 1,
+    "level": 32,
+    "spawn": 22,
+    "elite": 2,
+    "kills": 22,
+    "taken": 61,
+    "charge": 20,
+    "drops": 2,
+    "sec": 6.98,
+    "first": 1.7,
+    "blue": 26,
+    "xp": 30,
+    "role": 1,
+    "path": [
+      "veil-3-0",
+      "veil-3-1",
+      "veil-3-2",
+      "veil-c-1"
+    ],
+    "links": [
+      [
+        806,
+        722,
+        514
+      ],
+      [
+        838,
+        727
+      ],
+      [
+        824,
+        726,
+        517
+      ],
+      [
+        626,
+        909
+      ],
+      [
+        628,
+        716
+      ]
+    ],
+    "max": 199,
+    "free": 149,
+    "percent": 25,
+    "peakFx": 32,
+    "peakEnemies": 22,
+    "peakShots": 7,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "seed": 3603196232,
+    "damage": 7966,
+    "combos": 0,
+    "produced": 0,
+    "energy": 42,
+    "triggers": 0,
+    "pearls": 0,
+    "endGems": 23,
+    "minMp": 0.0025944444444689907,
+    "kpm": 189,
+    "clear": false,
+    "alive": true,
+    "frames": 420,
+    "fps": 60,
+    "p95": 18.2
+  }
+]

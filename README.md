@@ -1,5 +1,11 @@
 # ABYSSFALL《永墜深淵》
 
+[272 種寶石與晶石工坊](docs/zenith.md) · [品質與超限查表](docs/zenith/stones.md) · [72 組圖示](docs/zenith/icons.png) · [工坊操作](https://lucypigr.github.io/New-prompt-test/lapidary.mp4) · [六職實測與四段錄影](docs/zenith.md#六職實戰與掉落)
+
+進入村誌的晶石工坊，點「養成」研磨、變異、覺醒或超限。變異和覺醒會另做一顆新石，原石完整保留。
+
+## 前版紀錄
+
 [200 種寶石與常駐戰備](docs/eclipse.md) · [58 顆圖示總覽](docs/eclipse/icons.png) · [配置與試演](https://lucypigr.github.io/New-prompt-test/rites.mp4) · [六召喚、飛刃及火焰連爆](https://lucypigr.github.io/New-prompt-test/eclipse.mp4)
 
 把常駐寶石鑲入穿戴裝備，在寶石頁或技能配置開啟「常駐／戰備」。開啟後預留部分魔力，三個快捷格仍可自由指派。
