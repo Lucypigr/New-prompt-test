@@ -1,7 +1,19 @@
 import { pact } from './regalia'
 import { activeIndex, supportIndex } from './codex'
 import { compatible } from './combat'
-import { socketCap, bases, legends, rules, rollAffix, validateSockets, flat, type Item, type Mod } from './items'
+import {
+  socketCap,
+  bases,
+  legends,
+  baseIndex,
+  pool as available,
+  weighted,
+  rollAffix,
+  validateSockets,
+  integer,
+  type Item,
+  type Mod,
+} from './items'
 // Append-only wallet IDs. Index 1 keeps both original upgrade paths.
 export const families = [
   [7, 8, 9, 1, 12],
@@ -35,15 +47,7 @@ export const seals = [
 ] as const
 export const socketLimit = (it: Item) =>
   socketCap(bases[it.slot]?.find((b) => b.name === it.base)?.cap ?? 0, it.level)
-function pool(it: Item) {
-  return rules.filter(
-    (r) =>
-      r.slots.includes(it.slot) &&
-      it.level >= r.min &&
-      !it.affixes.some((f) => f.group === r.group) &&
-      it.affixes.filter((f) => f.side === r.side).length < (it.rarity === 1 ? 1 : 3),
-  )
-}
+const pool = (it: Item) => available(it, baseIndex(it))
 function join(it: Item) {
   for (let i = 1; i < it.sockets.length; i++) {
     const a = it.sockets[i - 1].group,
@@ -133,7 +137,7 @@ export function craft(it: Item, n: number): Item | undefined {
       })
   } else if (n === 0) {
     for (const a of next.affixes) {
-      const scale = flat(a.key) && a.key !== 'regen' ? 1 : 1000
+      const scale = integer(a.key) ? 1 : 1000
       const steps = Math.round((a.hi - a.lo) * scale)
       if (!steps) continue
       a.value =
@@ -172,8 +176,7 @@ export function craft(it: Item, n: number): Item | undefined {
         if ((n === 8 || n === 11 || n === 10 || n === 7) && next.affixes.length) break
         return
       }
-      let w = Math.random() * choices.reduce((v, r) => v + r.weight, 0)
-      next.affixes.push(rollAffix(choices.find((r) => (w -= r.weight) < 0) ?? choices[0], it.level))
+      next.affixes.push(rollAffix(weighted(choices), it.level))
     }
     const suffix = next.affixes.find((a) => a.side === '後')
     next.name =
@@ -186,6 +189,7 @@ export function craft(it: Item, n: number): Item | undefined {
     ...(it.legend === undefined ? [] : legends[it.legend].mods),
     ...(it.seal ? [pact(it)!.price] : []),
   ]
-  if (JSON.stringify(next.affixes) === JSON.stringify(it.affixes) && next.rarity === it.rarity && n < 5) return
+  if (JSON.stringify(next.affixes) === JSON.stringify(it.affixes) && next.rarity === it.rarity && n < 5)
+    return
   return next
 }

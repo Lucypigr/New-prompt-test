@@ -1,0 +1,140 @@
+[
+  {
+    "depth": 1,
+    "loot": {
+      "id": "f458c8bb-6a16-4c80-9626-a1ffca7a2ba3",
+      "slot": 6,
+      "name": "殉道聖印",
+      "base": "殉道聖印",
+      "rarity": 0,
+      "level": 6,
+      "mods": [
+        [
+          "hp",
+          22
+        ]
+      ],
+      "affixes": [],
+      "sockets": [],
+      "pos": -1
+    }
+  },
+  {
+    "depth": 5,
+    "loot": {
+      "id": "3fa1e4cf-050f-43fc-a4ab-70e641dd17f7",
+      "slot": 0,
+      "name": "銳刃獄機弩・遠泉",
+      "base": "獄機弩",
+      "rarity": 2,
+      "level": 26,
+      "mods": [
+        [
+          "crit",
+          0.055
+        ],
+        [
+          "damage",
+          0.057
+        ],
+        [
+          "edge",
+          2
+        ],
+        [
+          "mp",
+          11
+        ],
+        [
+          "magic",
+          0.19
+        ],
+        [
+          "gain",
+          1
+        ],
+        [
+          "affliction",
+          0.111
+        ]
+      ],
+      "affixes": [
+        {
+          "name": "銳刃",
+          "key": "damage",
+          "group": "force",
+          "side": "前",
+          "tier": 4,
+          "lo": 0.051,
+          "hi": 0.065,
+          "value": 0.057
+        },
+        {
+          "name": "纏弦",
+          "key": "edge",
+          "group": "temper",
+          "side": "前",
+          "tier": 4,
+          "lo": 2,
+          "hi": 3,
+          "value": 2
+        },
+        {
+          "name": "遠泉",
+          "key": "mp",
+          "group": "reserve",
+          "side": "後",
+          "tier": 5,
+          "lo": 9,
+          "hi": 12,
+          "value": 11
+        },
+        {
+          "name": "秘文",
+          "key": "magic",
+          "group": "specialty",
+          "side": "前",
+          "tier": 3,
+          "lo": 0.171,
+          "hi": 0.2,
+          "value": 0.19
+        },
+        {
+          "name": "收割",
+          "key": "gain",
+          "group": "return",
+          "side": "後",
+          "tier": 3,
+          "lo": 1,
+          "hi": 1,
+          "value": 1
+        },
+        {
+          "name": "腐蝕",
+          "key": "affliction",
+          "group": "ailment",
+          "side": "後",
+          "tier": 5,
+          "lo": 0.09,
+          "hi": 0.13,
+          "value": 0.111
+        }
+      ],
+      "sockets": [
+        {
+          "group": 0,
+          "type": "主"
+        },
+        {
+          "group": 0,
+          "type": "輔"
+        },
+        {
+          "group": 0,
+          "type": "輔"
+        }
+      ],
+      "pos": -1
+    }
+  }
+]

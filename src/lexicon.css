@@ -1,0 +1,248 @@
+#lexicon {
+  width: min(96vw, 940px);
+  height: min(95dvh, 710px);
+  max-height: 95dvh;
+  max-width: 96vw;
+  box-sizing: border-box;
+  padding: 0 12px 10px;
+  background: radial-gradient(ellipse at 10% -15%, #203a48, transparent 55%), #08131e;
+  color: #dce6ea;
+  border: 1px solid #bd9462;
+  font: clamp(12px, min(1.8vw, 3.55dvh), 16px) / 1.52 system-ui;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+#lexicon[open] {
+  display: flex;
+  flex-direction: column;
+}
+#lexicon::backdrop {
+  background: #01040bd9;
+}
+#lexicon header,
+#lexicon nav,
+#lexicon .controls,
+#lexicon .piece,
+#lexicon .tracks {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#lexicon header {
+  justify-content: space-between;
+  color: var(--gold);
+  letter-spacing: 0.14em;
+  font-weight: bold;
+  padding: 4px 0;
+  font-size: 1.1em;
+}
+#lexicon :is(button, input, select) {
+  background: #102433;
+  border: 1px solid #304657;
+  font: inherit;
+  color: #e4edef;
+  border-radius: 2px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 3px 7px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#lexicon :is(select, input, nav button, .tracks button) {
+  flex: 1;
+  width: 0;
+}
+#lexicon input[type='search'] {
+  flex: 1.6;
+}
+#lexicon button[aria-pressed='true'],
+#lexicon button:hover {
+  color: #ffdfa2;
+  background: #273643;
+  border-color: #997346;
+}
+#lexicon .controls:not(:empty) {
+  margin-top: 5px;
+}
+#lexicon section {
+  display: grid;
+  grid-template-columns: minmax(180px, 35%) 1fr;
+  min-height: 0;
+  flex: 1;
+  margin-top: 6px;
+  border-top: 1px solid #846949;
+}
+#lexicon :is(aside, article) {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6c807e transparent;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 6px 10px;
+}
+#lexicon aside {
+  padding-left: 0;
+  border-right: 1px solid #2e4551;
+}
+#lexicon aside button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin: 2px 0;
+  border-color: transparent;
+  background: #101f2b;
+}
+#lexicon aside button[aria-pressed='true'] {
+  border-left: 3px solid var(--gold);
+  background: linear-gradient(90deg, #324648, #162634);
+}
+#lexicon article {
+  padding-left: 16px;
+}
+#lexicon .piece .art {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#lexicon h3,
+#lexicon h4 {
+  margin: 2px 0 6px;
+  color: var(--gold);
+}
+#lexicon p {
+  margin: 6px 0;
+  color: #c0d4e1;
+}
+#lexicon b,
+#lexicon .owned {
+  color: #89eece;
+}
+#lexicon small {
+  display: block;
+  color: #a7bdcc;
+  margin: 5px 0;
+  font-size: 0.91em;
+}
+#lexicon table {
+  width: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  margin: 6px 0;
+  background: #10202e;
+}
+#lexicon td,
+#lexicon th {
+  padding: 4px;
+  border-bottom: 1px solid #233746;
+}
+#lexicon th {
+  color: #e6c488;
+  background: #1a2d39;
+}
+#lexicon .locked {
+  color: #91a1af;
+}
+@media (max-width: 539px) {
+  #lexicon {
+    font-size: 13px;
+    padding: 0 7px 6px;
+  }
+  #lexicon .controls {
+    flex-wrap: wrap;
+  }
+  #lexicon .controls :is(input, select) {
+    flex: 1 1 28%;
+    padding: 2px;
+    font-size: 16px;
+  }
+  #lexicon section {
+    display: flex;
+    flex-direction: column;
+  }
+  #lexicon aside {
+    max-height: 28%;
+    flex-shrink: 0;
+    padding: 0;
+    border-bottom: 1px solid #836848;
+    border-right: 0;
+  }
+  #lexicon aside [data-row] {
+    display: inline-block;
+    width: 49%;
+    font-size: 12px;
+    vertical-align: top;
+    margin: 1px;
+    padding: 4px;
+  }
+  #lexicon article {
+    flex: 1;
+    padding: 8px 2px;
+  }
+}
+@media (max-height: 360px) {
+  #lexicon :is(button, select, input) {
+    min-height: 27px;
+  }
+  #lexicon header {
+    padding: 1px 0;
+  }
+}
+#vault .stat[data-cmd],
+#vault .meter[data-cmd],
+#vault .affix[data-cmd] {
+  cursor: pointer;
+}
+
+#lexicon .manual {
+  grid-column: 1/-1;
+}
+#lexicon .manual h4 {
+  margin-top: 12px;
+}
+#lexicon .manual summary {
+  cursor: pointer;
+  color: #99e3dc;
+  padding: 6px;
+  border-bottom: 1px solid #31434e;
+}
+@media (max-height: 430px) {
+  #lexicon :is(td, th) {
+    padding: 1px 3px;
+  }
+  #lexicon p {
+    margin: 3px 0;
+  }
+  #lexicon h3 {
+    margin: 0 0 2px;
+  }
+}
+@media (max-width: 539px) {
+  #lexicon nav button {
+    padding: 2px;
+  }
+  #lexicon aside [data-row] {
+    width: 48%;
+  }
+}
+#lexicon .attrLink {
+  float: right;
+  min-height: 23px;
+  padding: 0 5px;
+  color: var(--gold);
+  font-size: 12px;
+}
+#lexicon .manual details {
+  display: block;
+}
+#lexicon .manual details[open] {
+  padding-bottom: 8px;
+}
+#lexicon h3 .art {
+  width: 3em;
+  height: 3em;
+}
+#lexicon button.attrLink {
+  touch-action: manipulation;
+}

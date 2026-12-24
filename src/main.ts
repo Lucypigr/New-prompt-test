@@ -229,7 +229,8 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
   if (elite || boss || Math.random() < 0.064) drop(x, y, boss ? 2 : elite ? 1 : 0)
 }
 function drop(x: number, y: number, q: number, chest = false) {
-  const item = q === 2 ? gear.relic(depth) : gear.roll(depth, q, chest)
+  const item =
+    q === 2 ? gear.relic(depth, hard, region, ranks) : gear.roll(depth, q, chest, hard, region, ranks)
   room.items.push({ x, y, item })
   if (chest || q === 2 || (q === 1 && Math.random() < 0.18)) {
     const stone = gem(gemIds[Math.floor(Math.random() * gemIds.length)])
@@ -334,7 +335,7 @@ function station(i: number) {
       (gear.record || '尚未出發') + '\n庫存餘燼 ◇ ' + gear.embers + ' · 裝備與寶石永久保留',
       [['返回', () => {}]],
     )
-  menu('深淵之門', '殘酷 · 敵人升一級，額外精英，每房多得 1 餘燼。\n本層印記僅在此次冒險有效。', [
+  menu('深淵之門', '殘酷 · 敵人升一級，物等 +2，額外精英，每房多得 1 餘燼。\n本層印記僅在此次冒險有效。', [
     [
       '標準出發',
       () => {
@@ -432,7 +433,9 @@ function bounty() {
   }
   if (drops.length) currencyNotice = '獲得 ' + drops.join('、')
   if (claimed.size === 2) {
-    const offers = contracts.map((_, j) => j).filter((j) => !gear.boons.some((b) => b.support === contracts[j][2]))
+    const offers = contracts
+      .map((_, j) => j)
+      .filter((j) => !gear.boons.some((b) => b.support === contracts[j][2]))
     offered = offers[Math.floor(Math.random() * offers.length)] ?? -1
   }
   const n = (hard ? 2 : 1) + (room.id === 8 ? 4 : risks[room.id] === 1 ? 2 : 0)
@@ -554,11 +557,13 @@ function enter(id: number, from: number) {
   combat.reset(cx + dx * 188, cy + (dy < 0 ? -64 : dy > 0 ? 86 : 0))
   if (!walk(room, hero().x, hero().y, 7, true)) combat.reset(cx, cy)
   sound('portal')
-  if (risks[id]) say(risks[id] === 1 ? '獵團 · 每波額外精英，清場多得 2 餘燼' : '寶庫 · 清場後中央掉落裝備與寶石')
+  if (risks[id])
+    say(risks[id] === 1 ? '獵團 · 每波額外精英，清場多得 2 餘燼' : '寶庫 · 清場後中央掉落裝備與寶石')
   if (hunt) say('懸賞 · 前四殺擊敗精英，阻止援軍')
   if (id === 0) say(zone().intro)
   if (region >= 0 && id === 7 && !room.cleared) say('王座前庭 · 清場取得賜福')
-  if (room.site) say(room.site === 'trial' ? '血色試煉 · 可選挑戰換取遺物' : realm(depth).site + ' · 清場後可祈福')
+  if (room.site)
+    say(room.site === 'trial' ? '血色試煉 · 可選挑戰換取遺物' : realm(depth).site + ' · 清場後可祈福')
   if (id === 8) say(zone().boss + ' · ' + zone().tip)
 }
 function spawnWave() {
@@ -647,7 +652,9 @@ function finish() {
     if (region >= 0) {
       paid = gear.complete(ticket)
       if (paid)
-        silkNotice = [collection?.award(region, depth), gear.reward(region, depth)].filter(Boolean).join(' · ')
+        silkNotice = [collection?.award(region, depth), gear.reward(region, depth, hard, ranks)]
+          .filter(Boolean)
+          .join(' · ')
       expire()
       sound('level')
       say(paid ? '異境通關 · 改格石 +1 ' + silkNotice : '存檔失敗，未獲改格石')
@@ -657,7 +664,9 @@ function finish() {
     gear.clears++
     gear.save()
     if (!gear.failed)
-      silkNotice = [collection?.award(region, depth), gear.reward(region, depth)].filter(Boolean).join(' · ')
+      silkNotice = [collection?.award(region, depth), gear.reward(region, depth, hard, ranks)]
+        .filter(Boolean)
+        .join(' · ')
     say(silkNotice + ' ' + zone().boss + '殞落　·　第 ' + (depth + 1) + ' 層已開放')
     sound('level')
   } else if (room.trial) {
@@ -764,7 +773,9 @@ function pause() {
       '，命中回能 ' +
       info.gain +
       '。\n' +
-      (touch ? '左側移動，右側拖曳瞄準。點按自動選敵。' : '左鍵普攻　Q E R 技能　F 拾取　I 背包　C 角色　G 寶石') +
+      (touch
+        ? '左側移動，右側拖曳瞄準。點按自動選敵。'
+        : '左鍵普攻　Q E R 技能　F 拾取　I 背包　C 角色　G 寶石') +
       '\n角色、裝備與解鎖層數自動儲存。回廳會重置本層。',
     [
       ['繼續', () => {}],
@@ -828,7 +839,11 @@ function visit() {
   menu(
     trial ? '血色試煉' : r.site,
     trial
-      ? '再戰一波精英，獲得「' + r.relic + '」遺物。\n' + r.trait + '\n15 秒內再得一件裝備。也可直接領取寶箱。'
+      ? '再戰一波精英，獲得「' +
+          r.relic +
+          '」遺物。\n' +
+          r.trait +
+          '\n15 秒內再得一件裝備。也可直接領取寶箱。'
       : '祈福效果持續至本層結束，或選擇裝備帶回大廳。\n' + r.gift,
     [
       [
@@ -1078,6 +1093,7 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return
   unlock()
   const k = e.code
+  if (document.querySelector('#lexicon')) return
   if (['Space', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k) && !gear.opened)
     e.preventDefault()
   if (config.active) {
@@ -1104,7 +1120,10 @@ window.addEventListener('keydown', (e) => {
       if (index >= 0) ($('options').children[index] as HTMLButtonElement)?.click()
       return
     }
-    if (k === 'Escape' && ($('counter') || ['稍後', '返回'].includes($('options').lastChild?.textContent ?? ''))) {
+    if (
+      k === 'Escape' &&
+      ($('counter') || ['稍後', '返回'].includes($('options').lastChild?.textContent ?? ''))
+    ) {
       ;($('options').lastChild as HTMLElement).click()
       return
     }
@@ -1389,7 +1408,8 @@ function hud() {
   if (training) setText($('hint'), '累積傷害 ' + Math.round(combat.dealt) + ' · 再點木樁結束')
   show(
     'fate',
-    !camp && (gear.boons.length > 0 || offered >= 0 || choices.length > 0 || traits.length > 0 || bargain >= 0),
+    !camp &&
+      (gear.boons.length > 0 || offered >= 0 || choices.length > 0 || traits.length > 0 || bargain >= 0),
   )
   setText(
     $('fate'),

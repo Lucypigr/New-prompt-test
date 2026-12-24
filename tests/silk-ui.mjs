@@ -56,6 +56,7 @@ try {
   await p.evaluate(async () => {
     const { generate } = await import('/src/items.ts')
     const g = game.gear
+    g.gain(180)
     let it
     do it = generate(5, 0, 2, [])
     while (it.rarity !== 0)

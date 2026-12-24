@@ -30,10 +30,17 @@ import { activeIndex, supportIndex } from './codex'
 import type { actor } from './actors'
 import { img, effect } from './art'
 
-type Example = { build: Build; stats: Stats; title: string; condition: number; low: boolean; contract: number }
+type Example = {
+  build: Build
+  stats: Stats
+  title: string
+  condition: number
+  low: boolean
+  contract: number
+}
 const demos = [
-  0, 0, 2, 0, 1, 0, 0, 2, 3, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 3, 0, 0, 4, 0, 3, 2, 0, 0, 0, 1, 8,
-  10, 0,
+  0, 0, 2, 0, 1, 0, 0, 2, 3, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 3, 0, 0, 4, 0, 3, 2, 0, 0, 0,
+  1, 8, 10, 0,
 ]
 const setups: Record<number, string> = {
   7: '必暴擊示範',
@@ -137,7 +144,8 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (s.includes(36)) put('獻祭爆炸', '125%')
   if (s.includes(38)) put('起點爆炸', '65%')
   const radius = [
-    28, 66, 0, 53, 0, 33, 0, 0, 0, 56, 32, 0, 32, 54, 58, 62, 0, 0, 45, 78, 43, 0, 104, 61, 51, 64, 0, 0, 80, 0,
+    28, 66, 0, 53, 0, 33, 0, 0, 0, 56, 32, 0, 32, 54, 58, 62, 0, 0, 45, 78, 43, 0, 104, 61, 51, 64, 0, 0, 80,
+    0,
   ][k]
   if (radius) put('半徑', radius * r)
   const range: Record<number, number> = { 2: 188, 5: 133, 7: 214, 8: 135, 11: 192, 18: 158, 29: 165 }
@@ -291,7 +299,11 @@ export function overview(ex: Example) {
   if (r['半徑']) parts.push('半徑 ' + r['半徑'])
   if (r['燃燒／秒'] || r['每層毒／秒'])
     parts.push(
-      (r['燃燒／秒'] ? '燃燒 ' : '每層毒 ') + (r['燃燒／秒'] ?? r['每層毒／秒']) + '/秒 × ' + r['異常 秒'] + ' 秒',
+      (r['燃燒／秒'] ? '燃燒 ' : '每層毒 ') +
+        (r['燃燒／秒'] ?? r['每層毒／秒']) +
+        '/秒 × ' +
+        r['異常 秒'] +
+        ' 秒',
     )
   return '<b>' + meta.name + ' · ' + ex.title + '</b>　' + parts.join(' · ')
 }
@@ -331,7 +343,12 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
           : '單擊'
   const base =
     src === '攻擊'
-      ? coefficient(k) / 2 + ' ＋ 武器 ' + weaponOf(st).power + ' × ' + fmt(weaponRatio(k) * 100) + '%'
+      ? coefficient(k) / 2 +
+        ' ＋ 武器 ' +
+        (weaponOf(st).power + (st.edge ?? 0)) +
+        ' × ' +
+        fmt(weaponRatio(k) * 100) +
+        '%'
       : '基礎 ' + coefficient(k)
   const label = sid < 0 ? skill.tags : supports[sid].tags
   const allowed = sid < 0 ? '' : skills.filter((_, i) => compatible(i, sid)).map((v) => v.name)
@@ -340,7 +357,8 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
     : ''
   const bonus = full.supports.slice(full.supports.length - (full.free ?? 0)).map((i) => supports[i].name)
   const free = full.free ? '內建或樓層 · ' + bonus.join('、') + '。' : ''
-  const warning = cost(pair[mode].build, pair[mode].low) > pair[mode].stats.mp ? '能量上限不足，無法施放。' : ''
+  const warning =
+    cost(pair[mode].build, pair[mode].low) > pair[mode].stats.mp ? '能量上限不足，無法施放。' : ''
 
   const details = full.supports
     .filter((i) => i !== sid)
@@ -360,7 +378,13 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
     pair
       .map(
         (x, i) =>
-          '<button class="' + (i === mode ? 'glit' : '') + '" data-cmd="mode:' + i + '">' + x.title + '</button>',
+          '<button class="' +
+          (i === mode ? 'glit' : '') +
+          '" data-cmd="mode:' +
+          i +
+          '">' +
+          x.title +
+          '</button>',
       )
       .join('') +
     '</nav><div class="info"><div class="scaling"><b>' +
@@ -405,7 +429,9 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
     (pair[1].low ? '低血量試演。' : '') +
     (full.tax ? '契約能耗 ×1.25。' : '') +
     free +
-    (pair[1].stats.cores ?? []).map((id) => '<br>' + byId.get(id)!.name + ' · ' + byId.get(id)!.desc).join('') +
+    (pair[1].stats.cores ?? [])
+      .map((id) => '<br>' + byId.get(id)!.name + ' · ' + byId.get(id)!.desc)
+      .join('') +
     (full.source ? '傳奇 · ' + full.source : '') +
     '</p><p>試演上方顯示生命、能量及剩餘冷卻。距離以遊戲座標計。</p>' +
     details +
@@ -477,7 +503,13 @@ export function scene(ex: Example) {
         ((k === 11 || k === 29 || c === 22 || c === 9 || c === 20) && frame > start && frame < 100)
       arena.update(
         1 / 60,
-        { aim: 0, x: 0, y: 0, action: cast ? 0 : c === 36 && frame === 2 ? 1 : -2, dash: c === 26 && frame === 2 },
+        {
+          aim: 0,
+          x: 0,
+          y: 0,
+          action: cast ? 0 : c === 36 && frame === 2 ? 1 : -2,
+          dash: c === 26 && frame === 2,
+        },
         trial,
         [build, { skill: 6, supports: [] }],
       )

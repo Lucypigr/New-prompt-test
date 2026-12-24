@@ -163,10 +163,17 @@ export const facing = (angle: number) =>
 export const ranged = (k: Weapon) => k === 'staff' || k === 'bow' || k === 'wand' || k === 'crossbow'
 export function basicDamage(
   kind: Weapon,
-  st: { strike?: number; damage: number; bonus?: import('./stars').Bonus; fire?: number; poison?: number },
+  st: {
+    edge?: number
+    strike?: number
+    damage: number
+    bonus?: import('./stars').Bonus
+    fire?: number
+    poison?: number
+  },
 ) {
   return (
-    weapons[kind].power *
+    (weapons[kind].power + (st.edge ?? 0)) *
     st.damage *
     (1 + (st.strike ?? 0)) *
     (1 + (st.bonus?.basic ?? 0) + (ranged(kind) ? (st.bonus?.far ?? 0) : (st.bonus?.close ?? 0))) *
@@ -175,7 +182,9 @@ export function basicDamage(
 }
 export function muzzle(a: number, kind: Weapon = 'staff') {
   const sector = facing(a),
-    [x, y] = (kind === 'bow' || kind === 'wand' || kind === 'crossbow' ? extraTips[kind] : staffTips)[sector + 2]
+    [x, y] = (kind === 'bow' || kind === 'wand' || kind === 'crossbow' ? extraTips[kind] : staffTips)[
+      sector + 2
+    ]
   return { x: Math.abs(sector) !== 2 && Math.cos(a) < 0 ? -x : x, y }
 }
 export function attackInfo(st: {

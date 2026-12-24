@@ -1,3 +1,6 @@
+import { rules, type Rule } from './inscriptions'
+export { rules } from './inscriptions'
+import { lootFloor } from './mines'
 import { additions, pact, byId } from './regalia'
 import type { Weapon } from './weapons'
 import { isActive, activeIndex, supportIndex, gemIds, stoneArt } from './codex'
@@ -17,6 +20,24 @@ export const labels = {
   minionCrit: '召喚物暴擊率',
   attackSpeed: '攻擊速度',
   affliction: '異常傷害',
+  defense: '防禦值',
+  edge: '局部攻擊',
+  flow: '額外每秒回能',
+  gain: '額外普攻回能',
+  roll: '閃避冷卻縮減',
+  basic: '普攻傷害',
+  shot: '投射技能傷害',
+  close: '近戰傷害',
+  field: '範圍技能傷害',
+  spirit: '召喚與圖騰',
+  arc: '射線與引導',
+  trap: '陷阱傷害',
+  stride: '位移傷害',
+  hex: '幽系傷害',
+  ritual: '持續技能傷害',
+  breaker: '地裂傷害',
+  impact: '玩家暴擊倍率加成',
+
   armor: '減傷',
   crit: '玩家暴擊率',
   speed: '移速',
@@ -37,12 +58,13 @@ export type Affix = {
   name: string
   group: string
   key: Key
+  old?: boolean
   tier: number
   lo: number
   hi: number
   value: number
 }
-type Rule = {
+type OldRule = {
   side: Affix['side']
   name: string
   key: Key
@@ -68,6 +90,7 @@ export type Item = {
   legend?: number
   seal?: string
   code?: string
+  inherited?: boolean
   starter?: boolean
   legacy?: boolean
   locked?: boolean
@@ -86,10 +109,14 @@ export const shapes = [
   [1, 2],
 ]
 export const shape = (it: Item) => shapes[it.slot] ?? [1, 1]
-export const flat = (k: Key) => ['hp', 'mp', 'projectiles', 'regen'].includes(k)
-export const value = (k: Key, v: number) => +(v * (flat(k) ? 1 : 100)).toFixed(2) + (flat(k) ? '' : '%')
+export const flat = (k: Key) =>
+  ['hp', 'mp', 'defense', 'edge', 'gain', 'flow', 'projectiles', 'regen'].includes(k)
+export const integer = (k: Key) => flat(k) && k !== 'regen' && k !== 'flow'
+export const value = (k: Key, v: number) =>
+  +(v * (flat(k) ? 1 : 100)).toFixed(flat(k) ? 3 : 2) + (flat(k) ? '' : '%')
 export const signed = (k: Key, v: number) => (v > 0 ? '+' : '') + value(k, v)
-export const nameOf = (n: number) => (isActive(n) ? skills[activeIndex(n)].name : supports[supportIndex(n)].name)
+export const nameOf = (n: number) =>
+  isActive(n) ? skills[activeIndex(n)].name : supports[supportIndex(n)].name
 export const gem = (n: number): Item => {
   if (!Number.isInteger(n) || !gemIds.includes(n)) throw Error('寶石編號無效')
   return {
@@ -170,8 +197,8 @@ const rule = (
   min: number,
   lo: number,
   hi: number,
-): Rule => ({ side, name, key, group, weight, slots, min, range: [lo, hi] })
-export const rules = [
+): OldRule => ({ side, name, key, group, weight, slots, min, range: [lo, hi] })
+const retired = [
   rule('前', '赤燼', 'fire', 'element', 14, all, 1, 0.11, 0.18),
   rule('前', '凝霜', 'cold', 'element', 14, all, 1, 0.11, 0.18),
   rule('前', '雷鳴', 'shock', 'element', 14, all, 1, 0.11, 0.18),
@@ -292,7 +319,10 @@ export const legends: { name: string; mods: Mod[]; desc: string; innate?: number
   },
 ]
 export function baseIndex(it: Item) {
-  return Math.max(0, bases[it.slot]?.findIndex((b) => (it.code ? b.code === it.code : b.name === it.base)) ?? 0)
+  return Math.max(
+    0,
+    bases[it.slot]?.findIndex((b) => (it.code ? b.code === it.code : b.name === it.base)) ?? 0,
+  )
 }
 export const artId = (it: Item) =>
   it.seal
@@ -301,11 +331,97 @@ export const artId = (it: Item) =>
       ? stoneArt(it.gem)
       : (bases[it.slot]?.[baseIndex(it)]?.art ?? 20 + it.slot * 2 + baseIndex(it))
 
+export function profile(slot: number, index: number) {
+  const base = bases[slot][index]
+  const grade = base.code ? index - (slot === 0 ? 11 : 1) : 0
+  const min = [1, 4, 8, 12, 16, 21][grade]
+  const defense =
+    slot > 0 && slot <= 4
+      ? [
+          [0],
+          [8, 5, 9, 10, 14, 11, 16],
+          [16, 10, 18, 17, 20, 19, 27],
+          [4, 6, 7, 6, 9, 9, 12],
+          [5, 7, 9, 8, 10, 10, 14],
+        ][slot][index]
+      : 0
+  const tag =
+    slot === 0
+      ? ['wand', 'staff'].includes(base.attack!)
+        ? '秘器'
+        : ['bow', 'crossbow'].includes(base.attack!)
+          ? '弦器'
+          : '近兵'
+      : slot <= 4
+        ? ['重裝', '輕裝', '重裝', '輕裝', '重裝', '輕裝', '重裝'][index]
+        : slot === 5
+          ? '指環'
+          : '墜飾'
+  return {
+    min,
+    defense,
+    tag,
+    edge: slot === 0 ? [0, 1, 1, 2, 3, 4][grade] : 0,
+    required: min >= 21 ? 5 : min >= 12 ? 3 : 1,
+  }
+}
+export function edgeOf(it: Item) {
+  return it.slot === 0 && !it.legacy
+    ? profile(0, baseIndex(it)).edge + it.mods.reduce((a, [k, n]) => a + (k === 'edge' ? n : 0), 0)
+    : 0
+}
+export const needLevel = (it: Item) =>
+  it.inherited || it.legacy || it.starter || it.slot < 0 ? 1 : profile(it.slot, baseIndex(it)).required
+export const eligible = (slot: number, index: number, level: number) =>
+  rules.filter(
+    (r) => r.slots.includes(slot) && level >= r.min && (!r.tag || profile(slot, index).tag === r.tag),
+  )
+export function pool(it: Pick<Item, 'slot' | 'level' | 'rarity' | 'affixes'>, index: number) {
+  return eligible(it.slot, index, it.level).filter(
+    (r) =>
+      !it.affixes.some((a) => a.group === r.group) &&
+      it.affixes.filter((a) => a.side === r.side).length < [0, 1, 3, 3][it.rarity],
+  )
+}
+const pairs = new Map(rules.filter((r) => r.pair).map((r) => [r.name, r.pair!]))
+export function paired(a: Affix): Mod | undefined {
+  const k = pairs.get(a.name)
+  return k ? [k, a.value] : undefined
+}
+export const pairText = (a: Affix) => {
+  const p = paired(a)
+  return p ? ' ＋ ' + labels[p[0]] + signed(...p) : ''
+}
+export function validAffix(it: Item, a: Affix) {
+  const match = (r: OldRule | Rule) =>
+    r.name === a.name &&
+    a.group === r.group &&
+    a.side === r.side &&
+    a.key === r.key &&
+    r.slots.includes(it.slot) &&
+    it.level >= r.min
+  if (a.old) {
+    const r = retired.find(match)
+    const factor = ({ 1: 1.9, 2: 1.4, 3: 1 } as Record<number, number>)[a.tier]
+    if (!it.inherited || !r || !factor || it.level < (a.tier === 1 ? 10 : a.tier === 2 ? 5 : 1)) return false
+    const [lo, hi] = r.range.map((n) => (integer(a.key) ? Math.round(n * factor) : +(n * factor).toFixed(3)))
+    return a.lo === lo && a.hi === hi
+  }
+  const t = eligible(it.slot, baseIndex(it), it.level)
+    .find(match)
+    ?.tiers.find((t) => t.tier === a.tier)
+  return t && it.level >= t.min && t.lo === a.lo && t.hi === a.hi
+}
+export function weighted<T extends { weight: number }>(choices: T[], random = Math.random) {
+  let n = random() * choices.reduce((s, t) => s + t.weight, 0)
+  return choices.find((t) => (n -= t.weight) < 0) ?? choices[choices.length - 1]
+}
 export function rollAffix(r: Rule, l: number, random = Math.random): Affix {
-  const tier = r.key === 'projectiles' ? 3 : pick(random, l >= 10 ? [3, 2, 2, 1, 1] : l >= 5 ? [3, 2, 2] : [3])
-  const scale = [0, 1.9, 1.4, 1][tier]
-  const round = (v: number) => (flat(r.key) && r.key !== 'regen' ? Math.round(v) : +v.toFixed(3))
-  const [lo, hi] = r.range.map((x) => round(x * scale))
+  const { tier, lo, hi } = weighted(
+    r.tiers.filter((t) => t.min <= l),
+    random,
+  )
+  const scale = integer(r.key) ? 1 : 1000
   return {
     name: r.name,
     key: r.key,
@@ -314,7 +430,7 @@ export function rollAffix(r: Rule, l: number, random = Math.random): Affix {
     tier,
     lo,
     hi,
-    value: round(lo + random() * (hi - lo)),
+    value: (Math.round(lo * scale) + Math.floor(random() * (1 + Math.round((hi - lo) * scale)))) / scale,
   }
 }
 export const socketCap = (cap: number, level: number) => Math.min(cap, 3 + Math.floor((level + 1) / 3))
@@ -332,7 +448,14 @@ export function generate(
   q: number,
   slot: number,
   builds: Build[],
-  spec?: { base?: string; code?: string; seal?: string; level?: number; rarity?: number; random?: () => number },
+  spec?: {
+    base?: string
+    code?: string
+    seal?: string
+    level?: number
+    rarity?: number
+    random?: () => number
+  },
 ): Item {
   const random = spec?.random ?? Math.random,
     choose = <T>(arr: T[]) => pick(random, arr)
@@ -360,17 +483,23 @@ export function generate(
                 : r < 0.68
                   ? 1
                   : 0))
-  const level = spec?.level ?? Math.max(1, (depth - 1) * 3 + 1 + Math.floor(random() * 3) + q)
+  const rolled = spec?.level ?? lootFloor(depth, q) + Math.floor(random() * 4)
   const base = code
     ? bases[slot].find((b) => b.code === code)!
     : spec?.base
       ? bases[slot].find((b) => b.name === spec.base)!
-      : choose(bases[slot])
+      : choose(bases[slot].filter((_, i) => profile(slot, i).min <= rolled))
+  // Named boss rewards have their own base floor. Normal rolls and shop stock are prefiltered.
+  if (!base) throw Error('未知底材')
+  const index = bases[slot].indexOf(base),
+    floor = profile(slot, index).min
+  if (!mark && spec?.level !== undefined && rolled < floor) throw Error('物等不足')
+  const level = Math.max(rolled, floor)
   const affixes: Affix[] = []
   const elements = builds
     .filter((b) => b.skill >= 0)
     .map((b) => ['fire', 'cold', 'shock', '', 'poison'][element(b)])
-  const legend = !mark && rarity === 3 ? (base.unique ?? Math.floor(Math.random() * 3)) : undefined
+  const legend = !mark && rarity === 3 ? (base.unique ?? Math.floor(random() * 3)) : undefined
   const count = mark
     ? 2
     : rarity === 0
@@ -381,18 +510,11 @@ export function generate(
           ? choose([3, 4, 4, 5, 6])
           : 3
   for (let i = 0; i < count; i++) {
-    let pool = rules.filter(
-      (a) =>
-        a.slots.includes(slot) &&
-        level >= a.min &&
-        !affixes.some((f) => f.group === a.group) &&
-        affixes.filter((f) => f.side === a.side).length < (rarity === 1 ? 1 : 3),
-    )
-    if (!pool.length) break
-    const matching = pool.filter((a) => elements.includes(a.key))
-    if (!i && q >= 2 && matching.length) pool = matching
-    let w = random() * pool.reduce((s, a) => s + a.weight, 0)
-    affixes.push(rollAffix(pool.find((a) => (w -= a.weight) < 0) ?? pool[0], level, random))
+    let choices = pool({ slot, level, affixes, rarity }, index)
+    if (!choices.length) break
+    const matching = choices.filter((a) => elements.includes(a.key))
+    if (!i && q >= 2 && matching.length) choices = matching
+    affixes.push(rollAffix(weighted(choices, random), level, random))
   }
   const max = socketCap(base.cap, level)
   const n = Math.min(max, 1 + Math.floor(random() * max) + (q ? 1 : 0))
@@ -517,6 +639,23 @@ export function calculate(
     minionCrit: 0.07,
     attackSpeed: 0,
     affliction: 0,
+    defense: 0,
+    edge: 0,
+    flow: 0,
+    gain: 0,
+    roll: 0,
+    basic: 0,
+    shot: 0,
+    close: 0,
+    field: 0,
+    spirit: 0,
+    arc: 0,
+    trap: 0,
+    stride: 0,
+    hex: 0,
+    ritual: 0,
+    breaker: 0,
+    impact: 0,
     armor: 0,
     crit: 0.07,
     speed: 1,
@@ -544,7 +683,39 @@ export function calculate(
   if (marks.length) st.cores = marks.map((m) => m.id)
   st.hp = Math.max(1, Math.round(st.hp))
   st.mp = Math.max(1, Math.round(st.mp))
-  st.armor = Math.min(0.55, Math.max(0, st.armor))
+  for (const it of equipped)
+    if (it?.affixes)
+      for (const a of it.affixes) {
+        const pair = paired(a)
+        if (pair) st[pair[0]] += pair[1]
+      }
+  st.roll = Math.min(0.55, st.roll)
+  const extras = [
+    'flow',
+    'gain',
+    'roll',
+    'basic',
+    'shot',
+    'close',
+    'field',
+    'spirit',
+    'arc',
+    'trap',
+    'stride',
+    'hex',
+    'ritual',
+    'breaker',
+    'impact',
+  ] as const
+  if (extras.some((k) => st[k] !== (st.bonus?.[k] ?? 0))) {
+    st.bonus = { ...st.bonus }
+    for (const k of extras) if (st[k]) st.bonus[k] = st[k]
+  }
+  if (equipped[0]?.slot === 0 && !equipped[0].legacy) st.edge += profile(0, baseIndex(equipped[0])).edge
+  for (const it of equipped)
+    if (it && it.slot >= 1 && it.slot <= 4 && !it.legacy)
+      st.defense += profile(it.slot, baseIndex(it)).defense
+  st.armor = Math.min(0.55, Math.max(0, st.armor + st.defense / (st.defense + 500)))
   st.leech = Math.min(0.035, Math.max(0, st.leech))
   st.minionCrit = Math.min(0.65, Math.max(0, st.minionCrit))
   st.crit = Math.min(0.65, Math.max(0, st.crit))

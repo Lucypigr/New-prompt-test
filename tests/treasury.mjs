@@ -53,6 +53,7 @@ for (const [slot, row] of additions.entries())
   for (const base of row) {
     codes.add(base.code)
     const g = new Inventory(new Store())
+    g.gain(180)
     const it = generate(4, 0, slot, [], { code: base.code, rarity: 0 })
     art(it)
     assert.ok(g.take(it) && g.collect(8) && g.forge(it, 8) && g.equip(it))
@@ -78,6 +79,7 @@ console.log('300000 boss rolls', JSON.stringify(samples))
 for (const s of seals) {
   const db = new Store(),
     g = new Inventory(db)
+  g.gain(180)
   const it = generate(5, 2, s.slot, [], { seal: s.id })
   art(it)
   assert.ok(g.take(it) && g.equip(it))

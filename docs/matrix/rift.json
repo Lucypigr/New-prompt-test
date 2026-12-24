@@ -1,0 +1,49 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 627,
+  "region": 0,
+  "world": 565305816,
+  "cycle": true,
+  "origin": -1,
+  "path": [],
+  "initial": 0,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 79.3,
+      "hp": 142,
+      "lvl": 5,
+      "deaths": 0,
+      "loots": 18,
+      "gear": 7,
+      "slashes": 35,
+      "casts": 94,
+      "dashes": 8,
+      "msg": "獲得時裝 · 疫月渡鴉\n百齒獄母殞落 · 改格石 +1 · 持有 1 顆"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "shrine"
+    ],
+    [
+      1,
+      "trial"
+    ]
+  ],
+  "elapsed": 79.5,
+  "visited": 11,
+  "deaths": 0,
+  "loots": 18,
+  "gemDrops": [
+    13,
+    101,
+    101,
+    5,
+    119,
+    105
+  ],
+  "gear": 7,
+  "depth": 1
+}

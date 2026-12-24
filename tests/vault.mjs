@@ -3,7 +3,10 @@ import assert from 'node:assert/strict'
 const ios = !!process.env.IOS
 const b = await (ios
   ? webkit.launch()
-  : chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium', args: ['--no-sandbox'] }))
+  : chromium.launch({
+      executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
+      args: ['--no-sandbox'],
+    }))
 const phase = process.env.BEFORE ? 'before' : ios ? 'ios' : 'after'
 try {
   for (const [width, height] of ios
@@ -45,6 +48,7 @@ try {
     await p.evaluate(async () => {
       const { generate, gem } = await import('/src/items.ts')
       const g = game.gear
+      g.gain(180)
       let seed = 810
       Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
       function make(slot, rarity, legend) {

@@ -1,3 +1,4 @@
+import { thresholds, lootFloor } from './mines'
 import { pact, prize } from './regalia'
 import { combine, legal, balance, emptyBook, regions, type Ledger, type Boon } from './rifts'
 import { origins, valid, effects, points } from './stars'
@@ -19,7 +20,10 @@ import {
   relic,
   validateSockets,
   legends,
-  rules,
+  validAffix,
+  needLevel,
+  profile,
+  baseIndex,
   bases,
 } from './items'
 export const columns = 8,
@@ -245,12 +249,15 @@ export class Inventory {
   }
   get stage() {
     const rank = this.depth - 1 + Object.values(this.ledger).filter((b) => b.wins).length
-    return rank >= 4 ? 3 : rank >= 2 ? 2 : rank >= 1 ? 1 : 0
+    return thresholds.filter((n) => rank >= n).length - 1
   }
-  reward(zone: number, depth: number) {
+  reward(zone: number, depth: number, cruel = false, ranks: number[] = []) {
     const s = prize(zone, depth)
     if (!s || this.failed || this.readOnly) return ''
-    const item = generate(depth, 2, s.slot, this.builds, { seal: s.id })
+    const item = generate(depth, 2, s.slot, this.builds, {
+      seal: s.id,
+      level: lootFloor(depth, 2, cruel, zone, ranks) + Math.floor(Math.random() * 4),
+    })
     const pos = first(this.bag, item),
       dest = pos < 0 ? this.reserve : this.bag
     item.pos = pos
@@ -290,7 +297,9 @@ export class Inventory {
       keys = this.keys.slice(),
       stash = this.reserve.slice()
     this.returns = ''
-    this.refund(it.sockets.flatMap((s) => (s.gem && !next.sockets.some((t) => t.gem === s.gem) ? [s.gem] : [])))
+    this.refund(
+      it.sockets.flatMap((s) => (s.gem && !next.sockets.some((t) => t.gem === s.gem) ? [s.gem] : [])),
+    )
     Object.assign(it, next)
     this.wallet[n]--
     try {
@@ -340,8 +349,11 @@ export class Inventory {
       const raw = (this.previous = this.storage.getItem(slotKey(this.slot)))
       if (create >= 0) check(raw === null)
       if (this.slot && raw === null) check(create >= 0)
+      let upgrade = false
       if (raw !== null) {
         const data = JSON.parse(raw)
+        check(data.inscriptions === undefined || data.inscriptions === 1)
+        upgrade = data.inscriptions === undefined
         check(data.version === 2)
         if (data.rifts !== undefined) {
           check(legal(data.rifts))
@@ -393,12 +405,20 @@ export class Inventory {
           this.start(old === null ? null : JSON.parse(old))
         }
       }
+      if (upgrade)
+        for (const it of this.all())
+          if (it.slot >= 0) {
+            it.inherited = true
+            for (const a of it.affixes) a.old = true
+          }
       const oldAccessories = this.all().filter((it) => it.slot >= 5 && it.sockets.length)
       const migrate = raw !== null && (oldAccessories.length > 0 || JSON.parse(raw).wallet?.length === 7)
       if (migrate) {
         const k = slotKey(this.slot) + '.before-silk'
         if (this.storage.getItem(k) === null) this.storage.setItem(k, raw)
-        this.refund(oldAccessories.flatMap((it) => it.sockets.splice(0).flatMap((s) => (s.gem ? [s.gem] : []))))
+        this.refund(
+          oldAccessories.flatMap((it) => it.sockets.splice(0).flatMap((s) => (s.gem ? [s.gem] : []))),
+        )
         this.migration = this.returns
       }
       this.verify()
@@ -411,7 +431,14 @@ export class Inventory {
           this.readOnly = this.failed = true
         }
       }
-      if (raw === null || migrate) this.save()
+      if (raw !== null && upgrade) {
+        const firstBackup = slotKey(this.slot) + '.before-inscriptions'
+        const previous = this.storage.getItem(firstBackup)
+        const backup = previous !== null && previous !== raw ? firstBackup + '.' + uid() : firstBackup
+        if (this.storage.getItem(backup) === null) this.storage.setItem(backup, raw)
+        check(this.storage.getItem(backup) === raw)
+      }
+      if (raw === null || migrate || upgrade) this.save()
     } catch {
       // Never replace a save that could not be read.
       this.readOnly = this.failed = true
@@ -527,7 +554,7 @@ export class Inventory {
         )
       validMods(it.mods, mark ? [mark.price] : it.legend === undefined ? [] : legends[it.legend].mods)
       check(
-        it.sockets.length <= ([6, 4, 6, 4, 4, 0, 0][it.slot] ?? 0) &&
+        it.sockets.length <= Math.max(0, ...(bases[it.slot] ?? []).map((b) => b.cap)) &&
           Array.isArray(it.affixes) &&
           !validateSockets(it),
       )
@@ -542,20 +569,9 @@ export class Inventory {
       else check(slots[it.slot] && it.gem === undefined)
       const groups = new Set<string>()
       for (const a of it.affixes) {
+        check(validAffix(it, a))
         check(
-          rules.some(
-            (r) =>
-              r.name === a.name &&
-              r.group === a.group &&
-              r.side === a.side &&
-              r.key === a.key &&
-              r.slots.includes(it.slot) &&
-              it.level >= r.min,
-          ),
-        )
-        check(
-          [1, 2, 3].includes(a.tier) &&
-            [a.lo, a.value, a.hi].every(Number.isFinite) &&
+          [a.lo, a.value, a.hi].every(Number.isFinite) &&
             a.lo <= a.value &&
             a.value <= a.hi &&
             !groups.has(a.group),
@@ -566,9 +582,11 @@ export class Inventory {
         check(it.affixes.filter((a) => a.side === side).length <= [0, 1, 3, 3][it.rarity])
       const base = bases[it.slot]?.find((b) => (it.code ? b.code === it.code : b.name === it.base))
       if (it.code && base) it.base = base.name
+      if (it.slot >= 0 && !it.legacy) check(base || it.base === '守夜' + oldBases[it.slot])
       check(base?.code === it.code)
       if ((it.legend ?? 0) >= 3) check(!it.legacy && it.slot === 0 && base?.unique === it.legend)
       if (base && !it.legacy) {
+        check(it.inherited === true || it.starter || it.level >= profile(it.slot, baseIndex(it)).min)
         const expected = [
           base.mod,
           ...it.affixes.map((a) => [a.key, a.value]),
@@ -614,6 +632,7 @@ export class Inventory {
       if (this.storage!.getItem(target) !== this.previous) throw Error('存檔已更新')
       const raw = JSON.stringify({
         version: 2,
+        inscriptions: 1,
         ...(this.sold.length || this.clears ? { market: { clears: this.clears, sold: this.sold } } : {}),
         ...(this.migration ? { silkNotice: this.migration } : {}),
         ...(Object.keys(this.ledger).length ? { rifts: this.ledger } : {}),
@@ -648,15 +667,17 @@ export class Inventory {
     }
     this.save()
   }
-  roll(depth: number, q: number, chest = false) {
+  roll(depth: number, q: number, chest = false, cruel = false, zone = -1, ranks: number[] = []) {
     const empty = chest ? slots.map((_, i) => i).filter((i) => !this.equipped[i]) : []
     const slot = empty.length
       ? empty[Math.floor(Math.random() * empty.length)]
       : Math.max(0, Math.floor(Math.random() * 8) - 1)
-    return generate(depth, q, slot, this.builds)
+    return generate(depth, q, slot, this.builds, {
+      level: lootFloor(depth, q, cruel, zone, ranks) + Math.floor(Math.random() * 4),
+    })
   }
-  relic(depth: number) {
-    return relic(this.roll(depth, 2, true), depth)
+  relic(depth: number, cruel = false, zone = -1, ranks: number[] = []) {
+    return relic(this.roll(depth, 2, true, cruel, zone, ranks), depth)
   }
   purchase(it: Item, cost: number, lot?: string) {
     if (
@@ -710,7 +731,9 @@ export class Inventory {
   }
   sort() {
     const plan: Item[] = []
-    for (const it of [...this.bag].sort((a, b) => area(b) - area(a) || b.rarity - a.rarity || a.slot - b.slot)) {
+    for (const it of [...this.bag].sort(
+      (a, b) => area(b) - area(a) || b.rarity - a.rarity || a.slot - b.slot,
+    )) {
       const pos = first(plan, it)
       if (pos < 0) return false
       plan.push({ ...it, pos })
@@ -720,7 +743,7 @@ export class Inventory {
   }
   equip(it: Item) {
     const i = this.bag.indexOf(it)
-    if (i < 0 || it.slot < 0) return false
+    if (i < 0 || it.slot < 0 || this.level < needLevel(it)) return false
     const old = this.equipped[it.slot]
     if (old) {
       old.pos = it.pos
@@ -765,7 +788,13 @@ export class Inventory {
         if (it.gem !== undefined) entries.push({ o: it, index: -1, place, label: place })
         it.sockets.forEach(({ gem }, index) => {
           if (gem)
-            entries.push({ o: gem, parent: it, index, place, label: place + '・' + it.base + ' #' + (index + 1) })
+            entries.push({
+              o: gem,
+              parent: it,
+              index,
+              place,
+              label: place + '・' + it.base + ' #' + (index + 1),
+            })
         })
       }
     }
@@ -777,7 +806,12 @@ export class Inventory {
   plan(it: Item, index: number, stone: Item, entries = this.owned()) {
     const dest = it.sockets[index],
       source = entries.find((e) => e.o === stone)
-    if (!dest || !source || stone.gem === undefined || (!this.bag.includes(it) && !this.equipped.includes(it)))
+    if (
+      !dest ||
+      !source ||
+      stone.gem === undefined ||
+      (!this.bag.includes(it) && !this.equipped.includes(it))
+    )
       return '無法存取'
     const { parent, index: from, place, label } = source,
       old = dest.gem
@@ -923,7 +957,8 @@ export function upgradeOtherSlots(db: Storage, current: number) {
         const v = JSON.parse(raw)
         if (
           v.version === 2 &&
-          (v.wallet?.length === 7 ||
+          (v.inscriptions === undefined ||
+            v.wallet?.length === 7 ||
             [...v.equipped, ...v.bag, ...v.reserve].some((it) => it?.slot >= 5 && it.sockets?.length))
         ) {
           if (new Inventory(db, slot).failed) failures.push(slot)

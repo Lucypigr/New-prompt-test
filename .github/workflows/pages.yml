@@ -33,6 +33,7 @@ jobs:
       - run: node tests/inventory.mjs
       - run: node tests/links.mjs
       - run: node tests/scaling.mjs
+      - run: node tests/matrix.mjs
       - run: node tests/stars.mjs
       - run: node tests/rifts.mjs
       - run: node tests/silk.mjs
@@ -75,6 +76,7 @@ jobs:
           IOS=1 node tests/rift-ui.mjs
           IOS=1 node tests/silk-ui.mjs
           IOS=1 node tests/treasury-ui.mjs
+          IOS=1 node tests/matrix-ui.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -84,6 +86,7 @@ jobs:
             docs/turn/webkit*.png
             docs/silk/*.png
             docs/treasury/*.png
+            docs/matrix/*.png
           retention-days: 5
   deploy:
     needs: [build, vault]
@@ -126,7 +129,7 @@ jobs:
           cmp public/turn.mp4 /tmp/turn.mp4
           curl -fsSL --retry 3 "${GAME_URL%/}/stars.mp4" -o /tmp/stars.mp4
           cmp public/stars.mp4 /tmp/stars.mp4
-          for asset in regions.png denizens.png scatter.png boons.png rifts.mp4 silk.png silk.json mint.png silk.mp4 dealer.png treasury.png inlay.png inlay.json treasury.mp4 links.mp4; do
+          for asset in regions.png denizens.png scatter.png boons.png rifts.mp4 silk.png silk.json mint.png silk.mp4 dealer.png treasury.png inlay.png inlay.json treasury.mp4 links.mp4 inscriptions.mp4 drops.mp4; do
             curl -fsSL --retry 3 "${GAME_URL%/}/$asset" -o "/tmp/$asset"
             cmp "public/$asset" "/tmp/$asset"
           done

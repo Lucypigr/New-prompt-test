@@ -21,6 +21,24 @@ export type Stats = {
   attackSpeed: number
   affliction: number
   damage: number
+  defense: number
+  edge: number
+  flow: number
+  gain: number
+  roll: number
+  basic: number
+  shot: number
+  close: number
+  field: number
+  spirit: number
+  arc: number
+  trap: number
+  stride: number
+  hex: number
+  ritual: number
+  breaker: number
+  impact: number
+
   armor: number
   crit: number
   speed: number
@@ -110,7 +128,7 @@ export function skillSpeed(k: number, st: Stats) {
 export const weaponRatio = (k: number) => coefficient(k) / (2 * weapons.sword.power)
 export function baseHit(k: number, st: Stats) {
   const power = coefficient(k)
-  return sourceOf(k) === '攻擊' ? power / 2 + weaponOf(st).power * weaponRatio(k) : power
+  return sourceOf(k) === '攻擊' ? power / 2 + (weaponOf(st).power + (st.edge ?? 0)) * weaponRatio(k) : power
 }
 export function critical(k: number, st: Stats) {
   return sourceOf(k) === '召喚物' ? (st.minionCrit ?? 0.07) : st.crit
@@ -386,7 +404,8 @@ export class Combat {
     if (this.walk(e.x, e.y + y, r)) e.y += y
   }
   private line(p: Pt, a: number, d: number) {
-    for (let i = 4; i <= d; i += 4) if (!this.walk(p.x + Math.cos(a) * i, p.y + Math.sin(a) * i, 2)) return i - 4
+    for (let i = 4; i <= d; i += 4)
+      if (!this.walk(p.x + Math.cos(a) * i, p.y + Math.sin(a) * i, 2)) return i - 4
     return d
   }
   hazard(x: number, y: number, level: number) {
@@ -417,7 +436,8 @@ export class Combat {
     h.hp = Math.max(0, h.hp - d)
     h.flash = 0.12
     this.inv = this.stats.cores?.includes('carapace') && h.hp <= this.stats.hp / 2 ? 0.72 : 0.46
-    if (this.stats.cores?.includes('briar')) this.blast(h, 55, { d: d * 1.2, k: 30, s: [], r: 1, e: 5 }, false)
+    if (this.stats.cores?.includes('briar'))
+      this.blast(h, 55, { d: d * 1.2, k: 30, s: [], r: 1, e: 5 }, false)
     this.shake = 3.5
     this.freeze = 0.044
     if (slow && this.stats.gift !== 2) h.slow = 1.25
@@ -466,7 +486,9 @@ export class Combat {
     const tethered =
       this.region < 0 && e.kind === 6 && e.level % 4 === 2 && this.enemies.some((t) => t !== e && t.hp > 0)
     const guard =
-      this.region === 1 && e.kind !== 0 && this.enemies.some((t) => t.kind === 0 && t.hp > 0 && dist(e, t) < 100)
+      this.region === 1 &&
+      e.kind !== 0 &&
+      this.enemies.some((t) => t.kind === 0 && t.hp > 0 && dist(e, t) < 100)
     const shell =
       this.region === 4 &&
       (e.kind === 5 || e.kind === 6) &&
@@ -566,8 +588,10 @@ export class Combat {
           this.hero.mp -= 6
           echo(2, 0.75, 43)
         }
-        if (core('fault') && (z.basic === 'hammer' || tags.includes('地裂'))) e.exposed = Math.max(0.65, e.exposed)
-        if (core('weaver') && !z.basic && crit && once(-58)) this.cds = this.cds.map((t) => Math.max(0, t - 0.16))
+        if (core('fault') && (z.basic === 'hammer' || tags.includes('地裂')))
+          e.exposed = Math.max(0.65, e.exposed)
+        if (core('weaver') && !z.basic && crit && once(-58))
+          this.cds = this.cds.map((t) => Math.max(0, t - 0.16))
         if (core('shard') && tags.includes('投射') && once(-59))
           for (const theta of [-0.46, 0.46])
             this.shoot(
@@ -582,8 +606,17 @@ export class Combat {
         if (core('squall') && z.dashed && z.basic && once(-61)) echo(2, 0.5, 38)
         if (core('snare') && tags.includes('陷阱') && once(-62)) echo(1, 0.65, 60, 0.6)
         if (core('aftershock') && tags.includes('範圍') && once(-63))
-          this.blast(this.hero, 50 * z.r, { d: z.d * 0.46, e: 5, k: 30, minion: z.minion, r: 1, s: [] }, false)
-        if (core('quake') && (z.heavy || z.basic === 'hammer' || skills[k]?.tags.includes('地裂')) && once(-51))
+          this.blast(
+            this.hero,
+            50 * z.r,
+            { d: z.d * 0.46, e: 5, k: 30, minion: z.minion, r: 1, s: [] },
+            false,
+          )
+        if (
+          core('quake') &&
+          (z.heavy || z.basic === 'hammer' || skills[k]?.tags.includes('地裂')) &&
+          once(-51)
+        )
           echo(5, 0.58, 54)
         if (core('thaw') && z.e === 1 && chilled) {
           if (e.kind === 6 || e.elite) e.shock = 1.2
@@ -789,7 +822,8 @@ export class Combat {
       this.shoot(p, (i * Math.PI) / 2, 155, { ...z, s: [], k: 30, d: z.d * 0.26 }, false, true)?.hit.add(p)
   }
   private shootRadial(p: Pt, count: number, d: number, a: number) {
-    for (let j = 0; j < count; j++) this.shoot(p, a + (j * tau) / count, 76, { k: 8, d, e: 8, s: [], r: 1 }, true)
+    for (let j = 0; j < count; j++)
+      this.shoot(p, a + (j * tau) / count, 76, { k: 8, d, e: 8, s: [], r: 1 }, true)
   }
   private cast(a: number, z: Cast) {
     const h = this.hero,
@@ -881,14 +915,18 @@ export class Combat {
     } else if (z.basic === 'dagger') {
       const t = this.grid
         .near(h, weapons.dagger.range)
-        .filter((t) => Math.cos(dir(h, t) - a) > 0.53 && this.line(h, dir(h, t), dist(h, t)) >= dist(h, t) - 2)
+        .filter(
+          (t) => Math.cos(dir(h, t) - a) > 0.53 && this.line(h, dir(h, t), dist(h, t)) >= dist(h, t) - 2,
+        )
         .sort((a, b) => dist(a, h) - dist(b, h))[0]
       this.fx.put('beam', h.x, h.y - 12, a, this.line(h, a, 31), 4, 0.09)
       if (t) this.hit(t, z, a, false)
     } else if (z.basic === 'fist') {
       const t = this.grid
         .near(h, weapons.fist.range)
-        .filter((t) => Math.cos(dir(h, t) - a) > 0.67 && this.line(h, dir(h, t), dist(h, t)) >= dist(h, t) - 2)
+        .filter(
+          (t) => Math.cos(dir(h, t) - a) > 0.67 && this.line(h, dir(h, t), dist(h, t)) >= dist(h, t) - 2,
+        )
         .sort((x, y) => dist(h, x) - dist(h, y))[0]
       const p = offset(h, a, t ? dist(h, t) : 20)
       this.fx.put('ring', p.x, p.y - 10, a, 7, 5, 0.1)
@@ -917,7 +955,9 @@ export class Combat {
     else if (k === 2) {
       const t = this.grid
         .near(h, 188)
-        .filter((t) => Math.cos(dir(h, t) - a) > 0.65 && this.line(h, dir(h, t), dist(h, t)) >= dist(h, t) - 4)
+        .filter(
+          (t) => Math.cos(dir(h, t) - a) > 0.65 && this.line(h, dir(h, t), dist(h, t)) >= dist(h, t) - 4,
+        )
         .sort((x, y) => Math.cos(dir(h, y) - a) - Math.cos(dir(h, x) - a) || dist(h, x) - dist(h, y))[0]
       const p = t ?? offset(h, a, this.line(h, a, 134))
       this.fx.put('bolt', h.x, h.y - 13, dir(h, p), dist(h, p), e, 0.25)
@@ -978,7 +1018,10 @@ export class Combat {
       for (const delta of [-1, 0, 1])
         this.fx.put('beam', h.x, h.y - 10 + delta * (1 + this.focus), a, len, delta ? e : 2, 0.19)
       for (const t of this.grid.near(h, len + 4))
-        if (Math.cos(dir(h, t) - a) > 0 && Math.abs(Math.sin(dir(h, t) - a)) * dist(t, h) < (8 + this.focus) * r)
+        if (
+          Math.cos(dir(h, t) - a) > 0 &&
+          Math.abs(Math.sin(dir(h, t) - a)) * dist(t, h) < (8 + this.focus) * r
+        )
           this.hit(t, z, a)
     }
     const targets = (p: Pt, radius: number) =>
@@ -1032,7 +1075,8 @@ export class Combat {
       const m = missiles(k, s, this.stats)
       z.volley = new Set()
       for (let i = 0; i < m; i++) {
-        const theta = k === 21 ? (i * tau) / m : Math.ceil(i / 2) * (i % 2 ? 1 : -1) * (k === 16 ? 0.26 : 0.17)
+        const theta =
+          k === 21 ? (i * tau) / m : Math.ceil(i / 2) * (i % 2 ? 1 : -1) * (k === 16 ? 0.26 : 0.17)
         this.shoot(h, a + theta, (k === 27 ? 245 : 200) * (s.includes(9) ? 1.32 : 1), z)
       }
     }
@@ -1107,7 +1151,9 @@ export class Combat {
           f.y = this.hero.y
         }
         const radius = ({ 13: 54, 14: 58, 19: 78, 20: 35, 25: 64 } as Record<number, number>)[z.k] * z.r
-        const list = this.grid.near(f, radius).filter((t) => this.line(f, dir(f, t), dist(f, t)) >= dist(f, t) - 4)
+        const list = this.grid
+          .near(f, radius)
+          .filter((t) => this.line(f, dir(f, t), dist(f, t)) >= dist(f, t) - 4)
         if (z.k === 20) {
           if (list.length) {
             const mines = this.fields.filter((o) => o.z === z)
@@ -1119,7 +1165,15 @@ export class Combat {
           continue
         }
         f.tick = attackInterval(z.k, z.s, this.stats)
-        this.fx.put(z.k === 25 ? 'ice' : z.k === 14 ? 'spin' : 'ring', f.x, f.y - 4, this.time, radius, z.e, 0.44)
+        this.fx.put(
+          z.k === 25 ? 'ice' : z.k === 14 ? 'spin' : 'ring',
+          f.x,
+          f.y - 4,
+          this.time,
+          radius,
+          z.e,
+          0.44,
+        )
         for (const t of list) {
           this.hit(t, z, dir(f, t))
           if (z.k === 19 && t.kind !== 6) {
@@ -1294,7 +1348,12 @@ export class Combat {
         for (let j = 0; j < phase * 2; j++) this.spawn(3, 312 + (j % 2 ? 155 : -155), j < 2 ? 135 : 255, 1)
       } else if ([1, 2, 3, 7].includes(this.region)) {
         for (const side of [-1, 1])
-          this.spawn([3, 0, 1, 4, 2, 5, 4, 1][this.region], 312 + side * 141, phase === 1 ? 140 : 250, e.level)
+          this.spawn(
+            [3, 0, 1, 4, 2, 5, 4, 1][this.region],
+            312 + side * 141,
+            phase === 1 ? 140 : 250,
+            e.level,
+          )
       } else if (this.region < 0 && e.level >= 2) {
         for (const side of [-1, 1]) {
           const x = 312 + side * 155,
@@ -1335,7 +1394,8 @@ export class Combat {
       e.set('attack', k === 2 || (k === 6 && e.cycle % 3 === 1) ? 0.36 : 0.23)
       e.wait = (k === 6 ? 1.55 - phase * 0.24 : k === 1 || k === 4 ? 2 : 1.22) + this.random() * 0.4
       if (k === 1) {
-        for (const angle of this.volley(e)) this.shoot(e, angle, 94, { e: 8, d: damage, k: 8, s: [], r: 1 }, true)
+        for (const angle of this.volley(e))
+          this.shoot(e, angle, 94, { e: 8, d: damage, k: 8, s: [], r: 1 }, true)
       } else if (k === 4 || (k === 6 && e.cycle % 3 === 0)) {
         const r = k === 6 ? 54 : 32
         this.fx.put('ice', e.tx, e.ty, 0, r, 8, 0.41)
@@ -1384,7 +1444,8 @@ export class Combat {
           e.cycle % 3 === 2
         )
           this.after(0.45, () => {
-            if (e.hp > 0) this.shootRadial(e, e.level % 4 === 0 ? 10 + phase * 2 : 16, damage * 0.6, e.a + 0.23)
+            if (e.hp > 0)
+              this.shootRadial(e, e.level % 4 === 0 ? 10 + phase * 2 : 16, damage * 0.6, e.a + 0.23)
           })
       }
       return
@@ -1402,8 +1463,10 @@ export class Combat {
       if (k === 6 || k === 2 || k === 5) this.sound('warning')
       return
     }
-    const pace = (this.contract === 2 ? 1.25 : 1) * [32, 23, 37, 53, 24, 22, 31][k] * (1 + 0.05 * (e.level - 1))
-    let toward = d > range[k] * 0.86 || this.line(e, a, d) < d - 5 ? 1 : (k === 1 || k === 4) && d < 79 ? -1 : 0
+    const pace =
+      (this.contract === 2 ? 1.25 : 1) * [32, 23, 37, 53, 24, 22, 31][k] * (1 + 0.05 * (e.level - 1))
+    let toward =
+      d > range[k] * 0.86 || this.line(e, a, d) < d - 5 ? 1 : (k === 1 || k === 4) && d < 79 ? -1 : 0
     let x = Math.cos(a) * toward,
       y = Math.sin(a) * toward
     const side = e.id % 2 ? 1 : -1
@@ -1435,7 +1498,8 @@ export class Combat {
     if (X === e.x && Y === e.y && toward) {
       const side = e.cycle % 2 ? 1 : -1
       this.move(e, -Math.sin(a) * side * rate * pace, Math.cos(a) * side * rate * pace)
-      if (X === e.x && Y === e.y) this.move(e, Math.sin(a) * side * rate * pace, -Math.cos(a) * side * rate * pace)
+      if (X === e.x && Y === e.y)
+        this.move(e, Math.sin(a) * side * rate * pace, -Math.cos(a) * side * rate * pace)
     }
     e.move = Math.hypot(e.x - X, e.y - Y) > 0.05
   }
@@ -1475,7 +1539,10 @@ export class Combat {
       return
     }
     h.hp = Math.min(stats.hp, h.hp + (this.contract === 1 ? 0 : stats.regen) * dt)
-    h.mp = Math.min(stats.mp, h.mp + (stats.rules?.includes('furnace') ? 0 : 11 + (stats.bonus?.flow ?? 0)) * dt)
+    h.mp = Math.min(
+      stats.mp,
+      h.mp + (stats.rules?.includes('furnace') ? 0 : 11 + (stats.bonus?.flow ?? 0)) * dt,
+    )
     this.leechBudget = Math.min(5, this.leechBudget + dt * 3)
     h.maxHp = stats.hp
     this.grid.build(this.enemies)
@@ -1564,6 +1631,7 @@ export class Combat {
           const d = basic
             ? (heavy
                 ? 32 *
+                  (1 + (stats.edge ?? 0) / weapons.sword.power) *
                   (1 + (stats.strike ?? 0)) *
                   stats.damage *
                   (1 + (stats.bonus?.basic ?? 0) + (stats.bonus?.close ?? 0))
@@ -1876,7 +1944,8 @@ export class Combat {
       const dx = mode === 'dead' ? 0 : (e.previousX - e.x) * blend
       const dy = mode === 'dead' ? 0 : (e.previousY - e.y) * blend
       const p = Math.min(1, 1 - e.timer / e.duration)
-      c.globalAlpha = mode === 'dead' ? 1 - p * p : e.kind === 7 ? 0.75 : e.kind === -1 && this.inv > 0 ? 0.72 : 1
+      c.globalAlpha =
+        mode === 'dead' ? 1 - p * p : e.kind === 7 ? 0.75 : e.kind === -1 && this.inv > 0 ? 0.72 : 1
       drawActor(
         e.kind,
         e.x + dx,

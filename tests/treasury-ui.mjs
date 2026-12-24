@@ -51,6 +51,7 @@ try {
   await p.evaluate(async () => {
     const { generate, gem } = await import('/src/items.ts')
     const g = game.gear
+    g.gain(180)
     for (const [slot, seal] of [
       [0, 'quake'],
       [1, 'thaw'],

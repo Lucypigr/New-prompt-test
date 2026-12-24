@@ -1,5 +1,6 @@
 import { seals } from './regalia'
-import { bases, generate, socketCap, gem, type Item } from './items'
+import { marketLevels } from './mines'
+import { profile, bases, generate, socketCap, gem, type Item } from './items'
 import { rng } from './rifts'
 import { gemIds } from './codex'
 import type { Inventory } from './inventory'
@@ -7,7 +8,7 @@ export type Lot = { id: string; item: Item; cost: number; stage: number }
 export function stock(g: Inventory) {
   const out: Lot[] = []
   for (let stage = 0; stage <= 3; stage++) {
-    const level = [1, 4, 8, 12][stage]
+    const level = marketLevels[stage]
     const rand = rng(71131 + g.voyage * 8191 + g.slot * 71 + stage * 3037)
     const put = (slot: number, index: number, seal?: string) => {
       const base = bases[slot][index]
@@ -19,17 +20,23 @@ export function stock(g: Inventory) {
         random: rand,
         seal,
       })
-      item.sockets = Array.from({ length: Math.min(socketCap(base.cap, level), [2, 3, 4, 6][stage]) }, (_, i) => ({
-        type: i === 0 ? '主' : '通',
-        group: i < [2, 3, 4, 5][stage] ? 0 : 1,
-      }))
+      item.sockets = Array.from(
+        { length: Math.min(socketCap(base.cap, level), [2, 3, 4, 6][stage]) },
+        (_, i) => ({
+          type: i === 0 ? '主' : '通',
+          group: i < [2, 3, 4, 5][stage] ? 0 : 1,
+        }),
+      )
       const id = [g.voyage, stage, slot, seal ?? base.code ?? index].join('/')
       out.push({ item, cost: seal ? 24 : [2, 5, 10, 16][stage], stage, id })
     }
-    bases[0].forEach((_, i) => put(0, i))
+    bases[0].forEach((_, i) => {
+      if (profile(0, i).min <= level) put(0, i)
+    })
     for (let j = 1; j < 7; j++) {
-      const start = Math.floor(rand() * bases[j].length)
-      for (let i = 0; i <= stage; i++) put(j, (start + i) % bases[j].length)
+      const indices = bases[j].map((_, i) => i).filter((i) => profile(j, i).min <= level)
+      const start = Math.floor(rand() * indices.length)
+      for (let i = 0; i <= stage; i++) put(j, indices[(start + i) % indices.length])
     }
     if (stage === 2)
       for (const mark of seals.filter((s) => s.zone < 0 && ['pilgrim', 'undertow'].includes(s.id))) {

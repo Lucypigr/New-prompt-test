@@ -1,3 +1,6 @@
+import { inspect } from './lexicon'
+import { pairText, needLevel, profile, baseIndex } from './items'
+import { marketLevels, thresholds, stages as tiers } from './mines'
 import { stock, order, makeGem } from './market'
 import { bases, labels, signed, slots, artId, colors, rares, gem, nameOf, generate } from './items'
 import { activeIds, supportIds, activeIndex, supportIndex } from './codex'
@@ -7,7 +10,7 @@ import { img } from './art'
 import { seals, description } from './regalia'
 import type { Inventory } from './inventory'
 import './dealer.css'
-const tiers = ['啟程', '巡境', '深航', '王座']
+
 export function market(g: Inventory, leave: (gems: boolean) => void) {
   const el = document.createElement('section')
   el.id = 'dealer'
@@ -17,9 +20,14 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
     ids.map((n) => ({ id: 'gem' + n, item: gem(n), stage: 0, cost: 3 })),
   )
   const catalogue = bases.flatMap((row, slot) =>
-    row.map((b) => ({
+    row.map((b, i) => ({
       id: b.name,
-      item: generate(3, 0, slot, [], { base: b.name, rarity: 0, random: () => 0.5 }),
+      item: generate(3, 0, slot, [], {
+        base: b.name,
+        level: profile(slot, i).min,
+        rarity: 0,
+        random: () => 0.5,
+      }),
       stage: 0,
       cost: 0,
     })),
@@ -69,7 +77,11 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
     const sold = lot && g.sold.includes(lot.id)
     const price = locked ? '未解鎖' : sold ? '已售出' : (confirm ? '確認支付' : '購買') + ' ◇' + lot?.cost
     const info =
-      it?.gem === undefined ? undefined : mode === 1 ? skills[activeIndex(it.gem)] : supports[supportIndex(it.gem)]
+      it?.gem === undefined
+        ? undefined
+        : mode === 1
+          ? skills[activeIndex(it.gem)]
+          : supports[supportIndex(it.gem)]
     const compatibleNames =
       mode === 2 && it
         ? g.builds.filter((b) => compatible(b.skill, supportIndex(it.gem))).map((b) => skills[b.skill].name)
@@ -82,9 +94,9 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
           : '首領另有 32% 機率掉落池中一件 · 隨機詞綴依掉落為準'
         : mode === 0
           ? locked
-            ? requirement + ' ≥ ' + [0, 1, 2, 4][stage]
+            ? requirement + ' ≥ ' + thresholds[stage]
             : '每次通關換貨 · ' +
-              (g.stage < 3 ? '下階需' + requirement + ' ≥ ' + [1, 2, 4][g.stage] : '已解鎖全階')
+              (g.stage < 3 ? '下階需' + requirement + ' ≥ ' + thresholds[g.stage + 1] : '已解鎖全階')
           : '晶石工坊直購 · 全職業共用配方'
     el.innerHTML = `<header><img src="./dealer.png" alt="">潮市 · ◇${g.embers}<nav>${buttons(['裝備', '主動', '輔助', '裝備圖鑑'], 'mode', mode)}</nav><button id="leaveShop">返回 ×</button></header>
  <div class="booth"><section>
@@ -93,7 +105,7 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
    mode === 0
      ? '<nav>' +
        buttons(
-         tiers.map((v, i) => v + (i > g.stage ? ' ◇' : '')),
+         tiers.map((v, i) => v + ' ' + marketLevels[i] + (i > g.stage ? ' ◇' : '')),
          'stage',
          stage,
        ) +
@@ -102,7 +114,7 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
  }
  ${mode === 0 || mode === 3 ? '<nav>' + buttons(['全', ...slots], 'slot', slot + 1) + '</nav>' : mode === 2 ? '<button id="fit">' + (fit ? '✓ ' : '') + '目前相容</button>' : ''}
  <small>${hint}</small><div class="lots">${list.map((l, j) => '<button data-lot="' + j + '" class="' + (selected === j ? 'lit' : '') + '" style="color:' + colors[l.item.rarity] + '">' + img(artId(l.item)) + '<span>' + (l.item.seal ? l.item.name.split('・')[0] : l.item.name) + '<small>' + (mode === 3 ? (library ? slots[l.item.slot] : l.item.base) : g.sold.includes(l.id) ? '已售出' : '◇ ' + l.cost) + '</small></span></button>').join('') || '目前沒有相符商品'}</div></section>
- <aside>${it ? `<div class="product">${img(artId(it))}<strong style="color:${colors[it.rarity]}">${it.name}</strong></div><div class="details">${weaponText(it)}${info ? info.tags + ' · ' + info.desc + (mode === 2 ? '<p>目前相容 · ' + (compatibleNames.join('、') || '無') + '</p>' : '') : mode === 3 ? (library ? '固定 · ' + labels[it.mods[0][0]] + signed(...it.mods[0]) + '<p>孔數上限 ' + bases[it.slot].find((b) => b.name === it.base)!.cap + '</p>' : description(it) + '<p>固定代價 ' + signed(...it.mods.at(-1)!) + labels[it.mods.at(-1)![0]] + '</p>') : rares[it.rarity] + ' · Lv.' + it.level + ' · ' + (it.sockets.length ? it.sockets.map((s, i) => (i ? (s.group === it.sockets[i - 1].group ? '─' : '　') : '') + s.type).join('') : '無孔') + '<p>' + it.mods.map(([k, n], i) => (it.affixes[i - 1] ? it.affixes[i - 1].name + ' T' + it.affixes[i - 1].tier + ' ' : '') + labels[k] + signed(k, n)).join(' · ') + '</p><strong>換裝比較</strong><div>' + compare(it, g.equipped, g.keys, g.level, g.gift, g.talents) + '</div>'}</div>` : ''}
+ <aside>${it ? `<div class="product">${img(artId(it))}<strong style="color:${colors[it.rarity]}">${it.name}</strong></div><div class="details">${it.slot >= 0 ? '<button id="dealerGuide">詞綴圖鑑</button> 需 Lv.' + needLevel(it) + (profile(it.slot, baseIndex(it)).defense ? ' · 防禦 ' + profile(it.slot, baseIndex(it)).defense : '') : ''}${weaponText(it)}${info ? info.tags + ' · ' + info.desc + (mode === 2 ? '<p>目前相容 · ' + (compatibleNames.join('、') || '無') + '</p>' : '') : mode === 3 ? (library ? '固定 · ' + labels[it.mods[0][0]] + signed(...it.mods[0]) + '<p>孔數上限 ' + bases[it.slot].find((b) => b.name === it.base)!.cap + '</p>' : description(it) + '<p>固定代價 ' + signed(...it.mods.at(-1)!) + labels[it.mods.at(-1)![0]] + '</p>') : rares[it.rarity] + ' · 物等 ' + it.level + ' · ' + (it.sockets.length ? it.sockets.map((s, i) => (i ? (s.group === it.sockets[i - 1].group ? '─' : '　') : '') + s.type).join('') : '無孔') + '<p>' + it.mods.map(([k, n], i) => (it.affixes[i - 1] ? it.affixes[i - 1].name + ' T' + it.affixes[i - 1].tier + ' ' : '') + labels[k] + signed(k, n) + (it.affixes[i - 1] ? pairText(it.affixes[i - 1]) : '')).join(' · ') + '</p><strong>換裝比較</strong><div>' + compare(it, g.equipped, g.keys, g.level, g.gift, g.talents) + '</div>'}</div>` : ''}
  <output>${note}</output><nav>${sale ? '<button id="purchase" class="lit" ' + (locked || sold || lot.cost > g.embers ? 'disabled' : '') + '>' + price + (lot.cost > g.embers && !locked && !sold ? ' · 不足' : '') + '</button>' : ''}${confirm ? '<button id="cancelLot">取消</button>' : mode === 1 || mode === 2 ? '<button id="workshop">工坊</button>' : ''}</nav></aside></div>`
     el.querySelector('#leaveShop')!.addEventListener('click', () => close())
     el.querySelector('#workshop')?.addEventListener('click', () => close(true))
@@ -111,6 +123,7 @@ export function market(g: Inventory, leave: (gems: boolean) => void) {
       b.onclick = () => {
         if (!b.isConnected) return
         const d = b.dataset
+        if (b.id === 'dealerGuide') return inspect(g, it)
         if (b.id === 'purchase') {
           if (!confirm) {
             confirm = true

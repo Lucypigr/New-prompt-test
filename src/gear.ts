@@ -1,3 +1,5 @@
+import { inspect, vacancies } from './lexicon'
+import { edgeOf, pairText, needLevel, profile } from './items'
 import { description } from './regalia'
 import { stars, origins } from './stars'
 import { source } from './starText'
@@ -59,7 +61,13 @@ function desc(it: Item) {
   const n = it.gem!
   const info = isActive(n) ? skills[activeIndex(n)] : supports[supportIndex(n)]
   return (
-    '<div class="effect">' + img(effect(n)) + '<span>' + esc(info.tags) + '<br>' + esc(info.desc) + '</span></div>'
+    '<div class="effect">' +
+    img(effect(n)) +
+    '<span>' +
+    esc(info.tags) +
+    '<br>' +
+    esc(info.desc) +
+    '</span></div>'
   )
 }
 const hot = 'QER'
@@ -68,7 +76,9 @@ const linkNames = (b: Build) =>
     ? '空格'
     : [
         skills[b.skill].name,
-        ...b.supports.map((i, j) => (b.free && j === b.supports.length - 1 ? '內建 ' : '') + supports[i].name),
+        ...b.supports.map(
+          (i, j) => (b.free && j === b.supports.length - 1 ? '內建 ' : '') + supports[i].name,
+        ),
       ].join('・')
 const summary = (b: Build) =>
   b.skill < 0 ? '空格' : linkNames(b) + '  ◇' + cost(b) + (b.source ? ' · 來自' + b.source : '')
@@ -100,7 +110,7 @@ export function weaponText(it: Item) {
     w = weapons[kind]
   return (
     '<div class="gain">武器攻擊 ' +
-    w.power +
+    (w.power + edgeOf(it)) +
     ' · 間隔 ' +
     w.interval +
     ' 秒' +
@@ -159,7 +169,8 @@ export function compare(
             )
           : '')
       return (
-        change + (stats ? '<div class="skillDiff">' + hot[i] + ' ' + skills[b.skill].name + stats + '</div>' : '')
+        change +
+        (stats ? '<div class="skillDiff">' + hot[i] + ' ' + skills[b.skill].name + stats + '</div>' : '')
       )
     })
     .join('')
@@ -270,7 +281,15 @@ export class Gear extends Inventory {
   private filter = 0
   private warning = ''
   private message = ''
-  private dragging?: { id: number; item: Item; x: number; y: number; dx: number; dy: number; ghost?: HTMLElement }
+  private dragging?: {
+    id: number
+    item: Item
+    x: number
+    y: number
+    dx: number
+    dy: number
+    ghost?: HTMLElement
+  }
   interrupt = () => {}
   private ignoreClick = false
   private hold?: number
@@ -294,7 +313,7 @@ export class Gear extends Inventory {
         return
       }
       const el = e.target as HTMLElement
-      const cmd = el.closest('button')?.dataset.cmd
+      const cmd = el.closest<HTMLElement>('[data-cmd]')?.dataset.cmd
       if (cmd) this.act(cmd)
       else if (this.tab === 'gear' && el.closest('.paper,.pack') && !el.closest('button')) this.act('dismiss')
       else if (el === p) this.close()
@@ -405,7 +424,11 @@ export class Gear extends Inventory {
         this.movingItem = false
         this.selected = d.item
         const ok = slot ? +slot.dataset.slot! === d.item.slot && this.equip(d.item) : this.move(d.item, pos)
-        this.message = ok ? '' : '位置無效，已復原'
+        this.message = ok
+          ? ''
+          : slot && this.level < needLevel(d.item)
+            ? '需角色 Lv.' + needLevel(d.item)
+            : '位置無效，已復原'
         if (slot && ok) this.selected = undefined
         this.warning = ''
         d.ghost.remove()
@@ -485,6 +508,18 @@ export class Gear extends Inventory {
   }
   private act(cmd: string) {
     if (this.dragging) return
+    if (cmd.startsWith('help:')) {
+      const [, action, id] = cmd.split(':')
+      inspect(
+        this,
+        action === 'item' ? this.selected : undefined,
+        action === 'stat' ? (id as Key) : undefined,
+        this.tab === 'forge' ? this.die : undefined,
+        action === 'item' ? id : undefined,
+        this.context?.(),
+      )
+      return
+    }
     if (cmd === 'expand') {
       const expanded = this.panel.querySelector('.gems')!.classList.toggle('expanded')
       this.panel.querySelector('[data-cmd="expand"]')!.setAttribute('aria-expanded', String(expanded))
@@ -720,7 +755,11 @@ export class Gear extends Inventory {
               '<b>' +
               name +
               '</b>' +
-              (it && this.tab !== 'gems' ? chain(it) : badges ? '<span class="keys">' + badges + '</span>' : ''),
+              (it && this.tab !== 'gems'
+                ? chain(it)
+                : badges
+                  ? '<span class="keys">' + badges + '</span>'
+                  : ''),
             !!it && this.tab !== 'character' && this.selected === it,
             !it,
             `data-slot="${i}" title="${it ? esc(it.name) : name + ' · 空'}" style="--tone:${it ? tone(it) : '#768692'}"`,
@@ -755,16 +794,24 @@ export class Gear extends Inventory {
       '</h4>' +
       keys
         .map((k) => {
-          return '<div class="stat">' + labels[k] + '<b>' + value(k, a[k]) + '</b></div>'
+          return (
+            '<div role="button" tabindex="0" class="stat" data-cmd="help:stat:' +
+            k +
+            '">' +
+            labels[k] +
+            '<b>' +
+            value(k, a[k]) +
+            '</b></div>'
+          )
         })
         .join('') +
       '</div>'
     const meter = (k: 'hp' | 'mp', name: string) => {
       const current = Math.min(a[k], Math.ceil(v[k]))
-      return `<div class="meter ${k}" style="--fill:${Math.max(0, (100 * current) / a[k])}%">${name} <b>${current} / ${a[k]}</b></div>`
+      return `<div data-cmd="help:stat:${k}" class="meter ${k}" style="--fill:${Math.max(0, (100 * current) / a[k])}%">${name} <b>${current} / ${a[k]}</b></div>`
     }
     const totals = `<div class="meters">${meter('hp', '生命')}${meter('mp', '能量')}</div><div class="profile">${img(w.icon)}<div><strong>${w.name}</strong>　${w.style}<br><span class="metrics"><span>傷害 ${w.hit}</span><span>射程 ${w.reach}</span><span>間隔 ${w.seconds} 秒</span><span>回能 ${w.gain}</span></span></div></div>
-      <div class="numbers">${group('防禦與回復', ['armor', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
+      <div class="numbers">${group('防禦與回復', ['defense', 'armor', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
     const base = calculate(this.level, [])
     const entries = (Object.keys(labels) as Key[])
       .filter((k) => base[k])
@@ -797,6 +844,10 @@ export class Gear extends Inventory {
             '　' +
             esc(o.name) +
             weaponText(o) +
+            (o.slot >= 1 && o.slot <= 4 && !o.legacy
+              ? ' · 防禦 ' + profile(o.slot, baseIndex(o)).defense
+              : '') +
+            o.affixes.map(pairText).join('') +
             '<br><span class="gain">' +
             (o.mods
               .slice(0, o.mods.length - count)
@@ -840,7 +891,7 @@ export class Gear extends Inventory {
       (ctx?.floor.map((t) => '<p>' + t + '</p>').join('') || '目前無暫時效果')
     return (
       this.paper() +
-      `<section class="sheet"><nav>${['戰鬥屬性', '數值來源', '寶石與本層'].map((t, i) => btn('sheet:' + i, t, i === this.sheetPage)).join('')}</nav><div class="readout">${[totals, sources, skillsView][this.sheetPage]}</div></section>`
+      `<section class="sheet"><nav>${['戰鬥屬性', '數值來源', '寶石與本層'].map((t, i) => btn('sheet:' + i, t, i === this.sheetPage)).join('')}${btn('help:all', '詞綴圖鑑')}</nav><div class="readout">${[totals, sources, skillsView][this.sheetPage]}</div></section>`
     )
   }
   private skillText(b: Build) {
@@ -928,7 +979,9 @@ export class Gear extends Inventory {
       '</nav>' +
       (this.filter === 4
         ? '<div class="reserve">' +
-          this.reserve.map((it, i) => btn('recover:' + i, img(artId(it)) + esc(it.name) + ' · 取回')).join('') +
+          this.reserve
+            .map((it, i) => btn('recover:' + i, img(artId(it)) + esc(it.name) + ' · 取回'))
+            .join('') +
           '</div>'
         : '<div class="grid">' + cells + tiles + '</div>') +
       '<nav><small>' +
@@ -951,18 +1004,22 @@ export class Gear extends Inventory {
     const affixes = it.affixes
       .map(
         (a) =>
-          `<div class="affix"><small>${a.side} · T${a.tier} ${esc(a.name)}</small> ${line(a.key, a.value)}<small> 〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</small></div>`,
+          `<div class="affix" data-cmd="help:item:${esc(a.name)}"><small>${a.old ? '舊制 ' : ''}${a.side} · T${a.tier} ${esc(a.name)}</small> ${line(a.key, a.value)}${pairText(a)}<small> 〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</small></div>`,
       )
       .join('')
     const spec = it.relic ? '<p class="gold">' + realm(it.relic).trait + '（同名不疊加）</p>' : ''
     const attrs = stone
       ? desc(it)
-      : chain(it) +
+      : btn('help:item', '詞綴圖鑑') +
+        chain(it) +
         weaponText(it) +
         (it.legacy
           ? '<h4>舊裝 · 保留原值</h4>' + mods.join(' ')
           : '<div class="base">固定 ' +
             (mods[0] ?? '初始刻座') +
+            (profile(it.slot, baseIndex(it)).defense
+              ? ' · 防禦 ' + profile(it.slot, baseIndex(it)).defense
+              : '') +
             '</div>' +
             fold('詞綴詳情 · ' + it.affixes.length, affixes)) +
         (it.legend !== undefined
@@ -977,25 +1034,34 @@ export class Gear extends Inventory {
         (!worn
           ? fold(
               '換裝比較',
-              compare(it, this.equipped, this.keys, this.level, this.gift, this.talents, this.context?.().apply),
+              compare(
+                it,
+                this.equipped,
+                this.keys,
+                this.level,
+                this.gift,
+                this.talents,
+                this.context?.().apply,
+              ),
             )
           : '')
     const actions =
       (stone
         ? btn('match', '找孔鑲嵌', true)
-        : btn('edit', '鑲嵌') + btn(worn ? 'remove' : 'equip', worn ? '卸裝' : '穿戴', true)) +
+        : btn('edit', '鑲嵌') +
+          btn(worn ? 'remove' : 'equip', worn ? '卸裝' : '穿戴', true, !worn && this.level < needLevel(it))) +
       (!stone && !it.legacy && !it.starter ? btn('forge', '打造') : '') +
       btn('lock', it.locked ? '解鎖' : '保護') +
       (!worn ? btn('drop', this.warning === 'drop' ? '確認丟棄' : '丟棄', false, !canDrop(it)) : '')
-    return `<section class="detail float ${worn ? 'worn' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${stone ? esc(it.base) : slots[it.slot] + (worn ? ' · 已穿戴' : btn('compare', '換裝比較'))}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · Lv.' + it.level} · ${shape(it).join('×')}</small></div></div>${attrs}</div><nav>${actions}</nav></section>`
+    return `<section class="detail float ${worn ? 'worn' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${stone ? esc(it.base) : slots[it.slot] + (worn ? ' · 已穿戴' : btn('compare', '換裝比較'))}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · 物等 ' + it.level + ' · 需 Lv.' + needLevel(it)} · ${shape(it).join('×')}</small></div></div>${attrs}</div><nav>${actions}</nav></section>`
   }
   private smith(it: Item) {
     const n = this.die
     const reason = forgeReason(it, n) || (!this.wallet[n] ? '通貨不足，清理地城房間可取得' : '')
     return `<section class="tools">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('die:' + i, token(i) + '<span>' + seals[i][0] + '<small>持有 ' + this.wallet[i] + '</small></span>', i === n)).join('')).join('')}</section>
-    <section class="detail smith"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${rares[it.rarity]} · Lv.${it.level}　孔 ${it.sockets.length}/${socketLimit(it)}</small></div></div>
-    <div class="info">${chain(it)}${weaponText(it)}${it.legend !== undefined ? '<div class="gold">固有 · ' + legends[it.legend].name + '（保留）</div>' : ''}
-    ${it.affixes.map((a) => '<span class="gain">' + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + '</span> ').join('') || '無隨機詞綴'}
+    <section class="detail smith"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${rares[it.rarity]} · 物等 ${it.level}　孔 ${it.sockets.length}/${socketLimit(it)}</small></div></div>
+    <div class="info">${btn('help:item', '合格池 · ' + vacancies(it))}${chain(it)}${weaponText(it)}${it.legend !== undefined ? '<div class="gold">固有 · ' + legends[it.legend].name + '（保留）</div>' : ''}
+    ${it.affixes.map((a) => '<span class="gain">' + (a.old ? '舊制 ' : '') + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + pairText(a) + '</span> ').join('') || '無隨機詞綴'}
     </div><div class="terms"><p>${seals[n][2]} ${n === 6 ? previewJoin(it) : ''}</p><div class="loss">${reason || (this.warning === 'strike' ? '消耗 1 枚' + seals[n][0] + '，無法還原。' : '每次消耗 1 枚' + seals[n][0])}</div></div>
     <nav>${btn('back', this.warning ? '取消' : '返回背包')}${btn('strike', this.warning ? '確定消耗 ×1' : seals[n][1] + ' ×1', true, !!reason)}</nav></section>`
   }
@@ -1194,7 +1260,10 @@ export class Gear extends Inventory {
       const row = (move?.keys ?? this.keys).indexOf(sample.sockets[i].gem!.id)
       const issues = sample.sockets.filter(
         (o) =>
-          o.group === s.group && o.gem && !isActive(o.gem.gem) && !compatible(b.skill, supportIndex(o.gem.gem)),
+          o.group === s.group &&
+          o.gem &&
+          !isActive(o.gem.gem) &&
+          !compatible(b.skill, supportIndex(o.gem.gem)),
       )
       return (
         '<div class="links">' +
@@ -1263,7 +1332,8 @@ export class Gear extends Inventory {
             : this.gems()
     p.innerHTML = `<article><header>${btn('gear', '背包', this.tab === 'gear')}${btn('character', '角色資訊', this.tab === 'character')}${btn('gems', '寶石', this.tab === 'gems')}${this.atCamp ? btn('silk', '時裝', false, false, 'id="silkGate"') : ''}<em>◇　A B Y S S F A L L　◇</em><b>${this.failed ? '存檔異常 · 暫停寫入' : 'Lv. ' + this.level + '　' + this.xp + ' / ' + this.next}</b>${btn('close', '返回 ×')}</header><div class="gcols ${this.tab}">${content}</div></article>`
     for (const el of p.querySelectorAll<HTMLElement>('.info,.readout,.glist')) {
-      const hint = () => el.classList.toggle('moreBelow', el.scrollTop + el.clientHeight < el.scrollHeight - 5)
+      const hint = () =>
+        el.classList.toggle('moreBelow', el.scrollTop + el.clientHeight < el.scrollHeight - 5)
       el.onscroll = hint
       el.addEventListener('toggle', hint, true)
       hint()

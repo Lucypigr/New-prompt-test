@@ -167,6 +167,7 @@ console.log('16 currency samples', counts)
 for (let n = 0; n < 16; n++) {
   const db = new Store(),
     g = new Inventory(db)
+  g.gain(180)
   let it = plain(2)
   if ([0, 2, 3, 4, 9, 10].includes(n)) it = craft(it, 1)
   if ([11, 12].includes(n)) it = craft(it, 8)
@@ -199,6 +200,7 @@ for (let n = 0; n < 16; n++) {
 for (const n of [13, 14, 15]) {
   const db = new Store(),
     g = new Inventory(db)
+  g.gain(180)
   const it = plain(2)
   it.sockets = Array.from({ length: 6 }, (_, j) => ({ type: '主', group: j, gem: gem(j) }))
   assert.ok(g.take(it) && g.equip(it) && g.assign(it.sockets[5].gem.id, 2))

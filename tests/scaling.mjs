@@ -29,7 +29,9 @@ const {
   sourceOf,
   directDamage,
   cooldown,
-} = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
+} = await import(
+  'data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64')
+)
 const base = { ...calculate(1, []), crit: 0, minionCrit: 0, weapon: 'sword' }
 function first(skill, st = base, links = [], roll = 0.5) {
   const a = new Combat(
@@ -49,7 +51,12 @@ function first(skill, st = base, links = [], roll = 0.5) {
     result ??= a.dealt - old
   }
   for (let i = 0; i < 90 && result === undefined; i++)
-    a.update(1 / 60, { x: 0, y: 0, action: i === 0 ? (skill === -1 ? -1 : 0) : -2, aim: 0, dash: false }, st, [b])
+    a.update(
+      1 / 60,
+      { x: 0, y: 0, action: i === 0 ? (skill === -1 ? -1 : 0) : -2, aim: 0, dash: false },
+      st,
+      [b],
+    )
   assert.ok(result > 0, 'no hit ' + skill)
   return result
 }
@@ -180,7 +187,7 @@ const items = [],
   forge = new Set()
 for (const [slot, list] of bases.entries())
   for (const t of list) {
-    const it = generate(4, 0, slot, [], { base: t.name, rarity: 0, level: 12 })
+    const it = generate(4, 0, slot, [], { base: t.name, rarity: 0, level: 25 })
     const st = calculate(
       1,
       Array.from({ length: 7 }, (_, i) => (slot === i ? it : null)),
@@ -248,12 +255,18 @@ if (process.env.OLD_ROOT) {
         original.reserve.push(item)
       }
     original.save()
-    const saved = JSON.stringify([...oldDb])
+    const slotKey = [...oldDb.keys()].find((k) => k.endsWith('.hero.' + (i + 1)))
+    const saved = oldDb.get(slotKey)
     const loaded = new Inventory(oldDb, i + 1)
     assert.ok(!loaded.failed)
     assert.deepEqual(loaded.path, original.path)
     assert.deepEqual([...loaded.verify()], [...original.verify()])
-    assert.equal(saved, JSON.stringify([...oldDb]))
+    assert.equal(saved, oldDb.get(slotKey + '.before-inscriptions'))
+    assert.equal(JSON.parse(oldDb.get(slotKey)).inscriptions, 1)
+    const strip = (items) =>
+      JSON.parse(JSON.stringify(items, (k, v) => (k === 'old' || k === 'inherited' ? undefined : v)))
+    assert.deepEqual(strip(loaded.all()), strip(original.all()))
+    assert.deepEqual(new Inventory(oldDb, i + 1).all(), loaded.all())
     for (const [j, b] of loaded.builds.entries()) {
       const prev = original.builds[j]
       records.push({
@@ -265,6 +278,6 @@ if (process.env.OLD_ROOT) {
       })
     }
   }
-  writeFileSync('docs/scaling/legacy.json', JSON.stringify(records, null, 2) + '\n')
+  writeFileSync('docs/matrix/legacy.json', JSON.stringify(records, null, 2) + '\n')
   console.log('Six actual prior-version saves, allocated stars and all bases preserved')
 }

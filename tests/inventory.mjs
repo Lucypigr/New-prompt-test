@@ -10,7 +10,9 @@ const compiled = await build({
   format: 'esm',
 })
 const { Inventory, generate, rules, gem, calculate, Combat, capacity, key, oldKey, cost, linked, bases } =
-  await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
+  await import(
+    'data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64')
+  )
 let seed = 627
 Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 class Store extends Map {
@@ -124,7 +126,9 @@ for (let i = 0; i < 3500; i++) {
   assert.ok(!seen.has(item.id))
   seen.add(item.id)
   const cap = bases[item.slot].find((b) => b.name === item.base).cap
-  assert.ok(item.slot >= 5 ? item.sockets.length === 0 : item.sockets.length > 0 && item.sockets.length <= cap)
+  assert.ok(
+    item.slot >= 5 ? item.sockets.length === 0 : item.sockets.length > 0 && item.sockets.length <= cap,
+  )
   counts.add(item.sockets.length)
   rarities.add(item.rarity)
   assert.equal(new Set(item.affixes.map((a) => a.group)).size, item.affixes.length)
@@ -137,7 +141,7 @@ for (let i = 0; i < 3500; i++) {
         item.level >= r.min &&
         a.value >= a.lo &&
         a.value <= a.hi &&
-        item.level >= [0, 10, 5, 1][a.tier],
+        r.tiers.some((t) => t.tier === a.tier && item.level >= t.min && a.lo === t.lo && a.hi === t.hi),
     )
   }
   assert.equal(item.legend !== undefined, item.rarity === 3)

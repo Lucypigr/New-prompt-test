@@ -77,6 +77,7 @@ try {
   const ids = await p.evaluate(async () => {
     const { gem, generate } = await import('/src/items.ts')
     const g = game.gear
+    g.gain(180)
     const it = generate(6, 0, 0, [], { base: '暮鴉鐮', rarity: 0 })
     it.sockets = [6, 17, 220].map((n) => ({ type: '通', group: 0, gem: gem(n) }))
     const chest = generate(6, 0, 2, [], { rarity: 0 })
