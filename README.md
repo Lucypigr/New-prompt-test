@@ -1,5 +1,9 @@
 # ABYSSFALL《永墜深淵》
 
+[198 點星盤與 30 顆核心](docs/cores.md) · [燭誓者實戰](https://lucypigr.github.io/New-prompt-test/hordes.mp4) · [六魂與十倍投射物實錄](https://lucypigr.github.io/New-prompt-test/barrage.mp4)
+
+每個職業區域有五顆核心。選取核心可看沿途投入後的收益、代價與相容技能。舊角色沿用原路徑，回村可以免費洗點。
+
 [進入遊戲](https://lucypigr.github.io/New-prompt-test/) · [四村擴建與擊殺充能](docs/expansion.md) · [四村移動實錄](https://lucypigr.github.io/New-prompt-test/expansion.mp4) · [四章村落與刻印工藝台](docs/villages.md) · [跨村打造實錄](https://lucypigr.github.io/New-prompt-test/villages.mp4)
 
 紅藍藥水各自計算充能。副本擊殺普通怪、精英、首領各補 1、3、10 點，含技能與召喚物擊殺。長按藥瓶查看成本與剩餘次數。用「村誌 → 補滿藥囊」整備，回村和重試不會自動補滿。
@@ -24,7 +28,7 @@
 
 在村落點中央傳送門，再選「異境」，挑選主題與掉落。完成入口、懸賞、試煉或王座前庭後三選一。擊敗首領並清場可獲改格石，回村投入已通關的異境，重入時生效。戰役可在傳送門選層。
 
-[六職業與 186 點天賦網](docs/stars.md) · [創角、配點和戰鬥錄影](https://lucypigr.github.io/New-prompt-test/stars.mp4)
+[六職業與初版天賦網](docs/stars.md) · [創角、配點和戰鬥錄影](https://lucypigr.github.io/New-prompt-test/stars.mp4)
 
 村落右上點「選職」（桌面 T）建立角色，或替原角色補選職業。職業固定，回村落可免費洗點。
 

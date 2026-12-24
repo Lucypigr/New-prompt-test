@@ -1,0 +1,27 @@
+[
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 1,
+    "level": 32,
+    "spawn": 23,
+    "elite": 3,
+    "kills": 21,
+    "taken": 25,
+    "charge": 20,
+    "drops": 3,
+    "sec": 6.98,
+    "first": 1.58,
+    "peakShots": 114,
+    "peakGhosts": 6,
+    "casts": 3,
+    "seed": 811018310,
+    "kpm": 181,
+    "clear": false,
+    "alive": true,
+    "frames": 420,
+    "fps": 59.2,
+    "p95": 18.6
+  }
+]

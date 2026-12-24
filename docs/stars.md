@@ -1,5 +1,7 @@
 # 星契 · 六職業與永久天賦
 
+此頁記錄初版。最新的 198 點星盤、30 顆核心與職業重配說明請見[核心與怪群更新](cores.md)。
+
 [開始遊戲](https://lucypigr.github.io/New-prompt-test/) · [31 秒遊戲操作錄影](https://lucypigr.github.io/New-prompt-test/stars.mp4) · [天賦全圖](stars/all-1440.png) · [全部畫面與原始數據](stars/)
 
 ## 第一次選職

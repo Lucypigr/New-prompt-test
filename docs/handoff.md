@@ -1,5 +1,9 @@
 # 永墜深淵 · 交接
 
+## 六職核心與怪群
+
+基準 690f3713，遊戲 a8c03fb。[戰鬥前後數據、圖紋、錄影及重測方式](cores.md)。調整天賦時同步檢查 stars、corePreview、combat、weapons 和 folio，並重跑 keystones 與 core-ui。怪群位置與難度曲線在 encounters，波次及組成在 main。
+
 ## 四村擴建與藥水充能
 
 基準 14f83ea2，遊戲 8a832e0。[實錄、可達範圍、充能數字與重跑方式](expansion.md)。外區座標可為負數，沿用 312、214 出生點。設施與碰撞由 settlements.py 統一產生。開關背包不改變所在場景，只有村誌手動整備才能補滿既有藥水。
