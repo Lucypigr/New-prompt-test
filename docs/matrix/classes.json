@@ -1,0 +1,388 @@
+[
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 627,
+    "region": -1,
+    "world": 565305816,
+    "cycle": false,
+    "origin": 0,
+    "path": [
+      "bell-1-0",
+      "bell-1-1",
+      "bell-1-2",
+      "bell-1-3",
+      "bell-1-4",
+      "bell-1-5"
+    ],
+    "initial": 24,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 143.3,
+        "hp": 152,
+        "lvl": 6,
+        "deaths": 0,
+        "loots": 29,
+        "gear": 8,
+        "slashes": 155,
+        "casts": 139,
+        "dashes": 33,
+        "msg": "獲得時裝 · 淵海螺騎 · ◆ 歸途餘香 · 已入袋\n第 1 層　·　擊殺 122　·　歷時 2 分 23 秒\n新深度與裝備已儲存。"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "shrine"
+      ],
+      [
+        1,
+        "trial"
+      ]
+    ],
+    "elapsed": 143.5,
+    "visited": 11,
+    "deaths": 0,
+    "loots": 29,
+    "gemDrops": [
+      109,
+      212,
+      212,
+      203,
+      109,
+      2,
+      109
+    ],
+    "gear": 8,
+    "depth": 2,
+    "returnCheck": {
+      "forge": "守夜・獅首墜",
+      "currency": 0,
+      "relinked": 12,
+      "resetAndReload": true
+    }
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 627,
+    "region": -1,
+    "world": 565305816,
+    "cycle": true,
+    "origin": 1,
+    "path": [
+      "veil-1-0",
+      "veil-1-1",
+      "veil-1-2",
+      "veil-1-3",
+      "veil-1-4",
+      "veil-1-5"
+    ],
+    "initial": 23,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 106.9,
+        "hp": 149,
+        "lvl": 6,
+        "deaths": 0,
+        "loots": 32,
+        "gear": 10,
+        "slashes": 59,
+        "casts": 133,
+        "dashes": 16,
+        "msg": "\n第 1 層　·　擊殺 124　·　歷時 1 分 46 秒\n新深度與裝備已儲存。"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "shrine"
+      ],
+      [
+        1,
+        "trial"
+      ]
+    ],
+    "elapsed": 107.1,
+    "visited": 11,
+    "deaths": 0,
+    "loots": 32,
+    "gemDrops": [
+      103,
+      102,
+      218,
+      110,
+      206,
+      110,
+      108,
+      220
+    ],
+    "gear": 10,
+    "depth": 2,
+    "returnCheck": {
+      "forge": "銳刃灰月戒・游風",
+      "currency": 0,
+      "relinked": 12,
+      "resetAndReload": true
+    }
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 627,
+    "region": -1,
+    "world": 565305816,
+    "cycle": true,
+    "origin": 2,
+    "path": [
+      "pine-2-0",
+      "pine-2-1",
+      "pine-2-2",
+      "pine-2-3",
+      "pine-2-4",
+      "pine-2-5"
+    ],
+    "initial": 16,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 120.5,
+        "hp": 137,
+        "lvl": 6,
+        "deaths": 0,
+        "loots": 31,
+        "gear": 7,
+        "slashes": 45,
+        "casts": 143,
+        "dashes": 19,
+        "msg": "\n第 1 層　·　擊殺 124　·　歷時 2 分 0 秒\n新深度與裝備已儲存。"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "shrine"
+      ],
+      [
+        1,
+        "trial"
+      ]
+    ],
+    "elapsed": 120.7,
+    "visited": 11,
+    "deaths": 0,
+    "loots": 31,
+    "gemDrops": [
+      12,
+      112,
+      100,
+      222,
+      100,
+      107,
+      120,
+      19
+    ],
+    "gear": 7,
+    "depth": 2,
+    "returnCheck": {
+      "forge": "守夜・沉鐘盔",
+      "currency": 0,
+      "relinked": 9,
+      "resetAndReload": true
+    }
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 627,
+    "region": -1,
+    "world": 565305816,
+    "cycle": true,
+    "origin": 3,
+    "path": [
+      "tide-1-0",
+      "tide-1-1",
+      "tide-1-2",
+      "tide-1-3",
+      "tide-1-4",
+      "tide-1-5"
+    ],
+    "initial": 2,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 95.2,
+        "hp": 172,
+        "lvl": 6,
+        "deaths": 0,
+        "loots": 33,
+        "gear": 7,
+        "slashes": 31,
+        "casts": 125,
+        "dashes": 9,
+        "msg": "\n第 1 層　·　擊殺 115　·　歷時 1 分 35 秒\n新深度與裝備已儲存。"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "shrine"
+      ],
+      [
+        1,
+        "trial"
+      ]
+    ],
+    "elapsed": 95.5,
+    "visited": 11,
+    "deaths": 0,
+    "loots": 33,
+    "gemDrops": [
+      112,
+      14,
+      224,
+      113,
+      3,
+      116,
+      104,
+      9,
+      209
+    ],
+    "gear": 7,
+    "depth": 2,
+    "returnCheck": {
+      "forge": "守夜・幽棘匕首",
+      "currency": 0,
+      "relinked": 10,
+      "resetAndReload": true
+    }
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 627,
+    "region": -1,
+    "world": 565305816,
+    "cycle": false,
+    "origin": 4,
+    "path": [
+      "wake-2-0",
+      "wake-2-1",
+      "wake-2-2",
+      "wake-2-3",
+      "wake-2-4",
+      "wake-2-5"
+    ],
+    "initial": 6,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 107.1,
+        "hp": 168,
+        "lvl": 6,
+        "deaths": 0,
+        "loots": 31,
+        "gear": 5,
+        "slashes": 37,
+        "casts": 108,
+        "dashes": 17,
+        "msg": "◆ 雙生節拍 · 已入袋\n第 1 層　·　擊殺 117　·　歷時 1 分 47 秒\n新深度與裝備已儲存。"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "shrine"
+      ],
+      [
+        1,
+        "trial"
+      ]
+    ],
+    "elapsed": 107.3,
+    "visited": 11,
+    "deaths": 0,
+    "loots": 31,
+    "gemDrops": [
+      224,
+      116,
+      207,
+      226,
+      119,
+      13,
+      224,
+      103,
+      104,
+      0
+    ],
+    "gear": 5,
+    "depth": 2,
+    "returnCheck": {
+      "forge": "破鋒殘燭環・遠泉",
+      "currency": 0,
+      "relinked": 16,
+      "resetAndReload": true
+    }
+  },
+  {
+    "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+    "seed": 627,
+    "region": -1,
+    "world": 565305816,
+    "cycle": false,
+    "origin": 5,
+    "path": [
+      "brand-0-0",
+      "brand-0-1",
+      "brand-0-2",
+      "brand-0-3",
+      "brand-0-4",
+      "brand-0-5"
+    ],
+    "initial": 10,
+    "reports": [
+      {
+        "floor": 1,
+        "secs": 111.8,
+        "hp": 162,
+        "lvl": 6,
+        "deaths": 0,
+        "loots": 28,
+        "gear": 5,
+        "slashes": 45,
+        "casts": 144,
+        "dashes": 13,
+        "msg": "\n第 1 層　·　擊殺 124　·　歷時 1 分 51 秒\n新深度與裝備已儲存。"
+      }
+    ],
+    "encounters": [
+      [
+        1,
+        "shrine"
+      ],
+      [
+        1,
+        "trial"
+      ]
+    ],
+    "elapsed": 112.1,
+    "visited": 11,
+    "deaths": 0,
+    "loots": 28,
+    "gemDrops": [
+      216,
+      9,
+      19,
+      226,
+      120,
+      225,
+      215,
+      224
+    ],
+    "gear": 5,
+    "depth": 2,
+    "returnCheck": {
+      "forge": "守夜・獵影腕甲",
+      "currency": 0,
+      "relinked": 12,
+      "resetAndReload": true
+    }
+  }
+]

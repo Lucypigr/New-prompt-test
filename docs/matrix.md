@@ -57,3 +57,20 @@
 - [腐渠地牢通關](matrix/clear.png) · [改格後重進](matrix/reentry.png) · [操作紀錄](matrix/rift.json)。專案自動玩家在 Chromium 模擬輸入與加速時鐘，拾取 18 件、換裝、擊殺首領、讀檔並使用改格石。
 - [第一層拾取](matrix/pick1.png) · [第五層拾取](matrix/pick5.png) · [實際物品資料](matrix/drops.json)。tests/drops-ui.mjs 預先設定戰役進度和經驗，進入殘酷戰役，用遊戲技能擊殺，移動拾取自然生成的物等 6、26 裝備。tests/matrix-ui.mjs 提供一頂普通沉鐘盔和一枚點金石，以固定亂數示範取消、點金與換裝。兩段皆為瀏覽器實錄，無聲。測試在本機 Vite 5185 埠執行。
 - [320×568](matrix/guide320.png) · [390×844](matrix/guide390.png) · [568×320](matrix/guide568.png) · [667×320](matrix/guide667.png) · [1280×720](matrix/guide1280.png)。以上為瀏覽器視窗模擬，未用實體手機驗證。
+
+### 六職業第一層回歸
+
+以 ROLE=0 至 5 分別設定職業、FLOORS=1 執行 node tests/run.mjs。每個角色使用新的瀏覽器環境，固定種子 627。六次都完成首領、配點、清點通貨、調值、寶石重連、重置天賦與重載。時間為模擬遊戲秒數，每職業一局。[六份操作與讀檔紀錄](matrix/classes.json)
+
+| 職業 | 秒 | 拾取件數 | 死亡 |
+|---|---:|---:|---:|
+| 沉鐘衛 | 143.3 | 29 | 0 |
+| 緋影 | 106.9 | 32 | 0 |
+| 霧獵手 | 120.5 | 31 | 0 |
+| 潮星使 | 95.2 | 33 | 0 |
+| 渡魂師 | 107.1 | 31 | 0 |
+| 燭誓者 | 111.8 | 28 | 0 |
+
+### 發布紀錄
+
+遊戲提交 dea500f，正式發布 a5a90e6。[GitHub Actions 驗收](https://github.com/Lucypigr/New-prompt-test/actions/runs/51508664510) 完成建置、手機 WebKit、Pages 部署、公開站 Chromium 與 WebKit 操作及影片逐檔比對。首次選職測試遇到重載競態，已改為等待新頁面。另一次 WebKit 等待寶石頁返回按鈕逾時，原版重跑通過，未確認該次逾時的根因。新增的六職業報告只更新文件。
