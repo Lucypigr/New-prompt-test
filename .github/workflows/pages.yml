@@ -78,6 +78,8 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
       options: --shm-size=1g
     timeout-minutes: 6
+    env:
+      WEBKIT_DISABLE_DMABUF_RENDERER: '1'
     steps:
       - uses: actions/checkout@v5
         with:
@@ -171,6 +173,8 @@ jobs:
             docs/evidence/gems.png
           retention-days: 5
   webkit:
+    env:
+      WEBKIT_DISABLE_DMABUF_RENDERER: '1'
     needs: deploy
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.56.1-noble

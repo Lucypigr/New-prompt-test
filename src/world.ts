@@ -156,14 +156,26 @@ function underlay(c: CanvasRenderingContext2D, room: Room, depth: number, camp: 
   const scale = c.getTransform().a
   const width = Math.min(roomImg.naturalWidth, Math.round(W * scale))
   if (!floor || cachedRoom !== room || cachedDepth !== key || floor.width !== width) {
-    if (!floor || floor.width !== width) floor = buffer(width, Math.round((width * H) / W))
+    // Reuse the backing store across orientation changes. WebKit can defer GC
+    // of detached, full-resolution canvases until long after a rotation.
+    if (!floor) floor = buffer(width, Math.round((width * H) / W))
+    else if (floor.width !== width) {
+      floor.width = 1
+      floor.height = Math.round((width * H) / W)
+      floor.width = width
+    }
     const g = floor.getContext('2d', { alpha: false })!
     g.save()
     const hue = camp || room.id === 8 ? 0 : [0, -58, 162, 52][(depth - 1) % 4]
     const reuse = quality && room.region === undefined && room.id !== 8 && !camp
     if (reuse) {
       if (!stone || stone.width !== floor.width || stoneHue !== hue) {
-        if (!stone || stone.width !== floor.width) stone = buffer(floor.width, floor.height)
+        if (!stone) stone = buffer(floor.width, floor.height)
+        else if (stone.width !== floor.width) {
+          stone.width = 1
+          stone.height = floor.height
+          stone.width = floor.width
+        }
         const base = stone.getContext('2d', { alpha: false })!
         base.save()
         if (hue) base.filter = 'hue-rotate(' + hue + 'deg) saturate(.79)'
@@ -178,7 +190,10 @@ function underlay(c: CanvasRenderingContext2D, room: Room, depth: number, camp: 
       }
       g.drawImage(stone, 0, 0)
     } else {
-      if (!quality || camp) stone = undefined
+      if ((!quality || camp) && stone) {
+        stone.width = 1
+        stone = undefined
+      }
       if (hue) g.filter = 'hue-rotate(' + hue + 'deg) saturate(.79)'
       g.drawImage(room.id === 8 ? bossImg : roomImg, 0, 0, floor.width, floor.height)
     }

@@ -468,6 +468,12 @@ type Bump = { points: Float32Array; x: number; y: number; w: number; h: number }
 let sample: CanvasRenderingContext2D | undefined
 const litFrames = new Map<string, HTMLCanvasElement>()
 
+// WebKit uses a separate surface for every canvas. Limit their count on
+// Apple devices while retaining the same lights and full sprite resolution.
+const compact =
+  typeof navigator !== 'undefined' &&
+  /AppleWebKit/.test(navigator.userAgent) &&
+  !/Chrome|Chromium/.test(navigator.userAgent)
 const normals = new Map<string, Bump>()
 export const lightStats = () => ({
   normals: normals.size,
@@ -536,7 +542,7 @@ export function relight(
   if (!key) return
   let tile = normals.get(key)
   if (!tile) {
-    if (normals.size >= 160) normals.delete(normals.keys().next().value!)
+    if (normals.size >= (compact ? 96 : 160)) normals.delete(normals.keys().next().value!)
     tile = emboss(source, sx, sy, size)
     normals.set(key, tile)
   }
@@ -549,12 +555,12 @@ export function relight(
   const id = key + '@' + code
   let film = litFrames.get(id)
   if (!film) {
-    if (litFrames.size >= 220) {
+    if (litFrames.size >= (compact ? 64 : 220)) {
       const oldest = litFrames.keys().next().value!
       film = litFrames.get(oldest)!
       litFrames.delete(oldest)
-      film.width = tile.w
-      film.height = tile.h
+      if (film.width !== tile.w) film.width = tile.w
+      if (film.height !== tile.h) film.height = tile.h
     } else film = canvas(tile.w, tile.h)
     const ctx = film.getContext('2d', { willReadFrequently: true })!
     const im = ctx.createImageData(tile.w, tile.h)
