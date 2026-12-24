@@ -46,9 +46,19 @@
 
 ## 驗收記錄
 
+### 單獨檢驗傷害
+
+使用同一份 Lv.16 通關存檔開兩個獨立頁面，只在第二個頁面替白鴉符加入 T6 秘文。進入試煉後固定相同亂數 0.79，按一次火焰彈。第一筆非零累計傷害由 89.59788 變成 96.40279，比例與 1.275 ÷ 1.185 相符。首擊後 750 ms 截圖的整數累計已包含後續命中。
+
+| [刻印前，法術加成 18.5%](villages/before-hit.png) | [刻印後，法術加成 27.5%](villages/after-hit.png) |
+| --- | --- |
+| ![累計 255](villages/before-hit.png) | ![累計 275](villages/after-hit.png) |
+
+### 戰役、工藝與畫面
+
 [初次通關數據](villages/first-boss.json) · [四章數據](villages/four.json) · [倉庫](villages/vault.png) · [商人](villages/market.png)
 
-- 基準 main 0f49942f。Linux 容器，Chromium 156.0.8078.79，Playwright 模擬觸控。從首次進入戰役至擊倒首領、選擇前往鹿蕨寨，確認 village=1、depth=2、拓印 1 和重讀。固定種子 627，測試加速輸入，第一章 122.5 遊戲秒，拾取 27 次。另一次四章回歸到第 5 層，角色 Lv.16，拓印 3，拾取 135 次。為加速收集該存檔，四章數據那次停用主畫布的部分繪圖命令，未用於畫面或 FPS 評估。
+- 基準 main 0f49942f。Linux 容器，Chromium 156.0.8078.79，Playwright 模擬觸控。從首次進入戰役至擊倒首領、選擇前往鹿蕨寨，確認 village=1、depth=2、拓印 1 和重讀。固定種子 627，測試加速輸入，第一章 122.5 遊戲秒，拾取 27 次。另一次四章回歸到第 5 層，角色 Lv.16，拓印 3，拾取 135 次。為加速收集測試存檔，第一趟停用主畫布的部分繪圖命令。第二趟完整渲染，兩次四章報表逐位元相符。[第四層首領結算](villages/fourth.png) 取自完整渲染。兩趟均採模擬時鐘，未用於 FPS 評估。
 - 50.04 秒影片是上述通關存檔在正常繪製的開發版直接錄製。844×390，25 fps H.264，無音訊。左搖桿移動、跨村存取、商人、工藝台六筆交易、重新整理、試煉傷害及過橋均在遊戲內操作。物品與通貨取自戰役。試煉退出使用 Enter。影片不包含加速打王過程。
 - [法術](villages/spell.png) 在白鴉符加入 9% 法術傷害，角色合計 27.5%。[普攻](villages/strike.png) 為戰靴加入 11.5%，再由[召喚](villages/summon.png) 取代成 11%，[成品](villages/result.png) 保留自然詞綴。[防禦](villages/guard.png) 使用背包的靈媒兜帽，未穿戴不影響即時防禦。[藥水](villages/phial.png) 加甘醇，[定孔](villages/socket.png) 將戰靴收成一孔。餘燼 66 → 53。逐筆斷言預覽與實物、餘額一致，重新載入驗證存檔。
 - 另外用測試角色固定法杖、通貨與章節來重複檢查邊界。死亡回村以測試介面將生命設為零。四村全圖以 4 單位步距和角色半徑 6 搜尋路線，核對七處服務和兩橋兩岸。從出生點直走卡欄杆的情況已調整橋面與碰撞並重測。原始無 starter 標記的守夜空殼也已排除。重複確認、舊快照、儲存額度不足、聖孔、滿包與寶石經驗均有回歸。
@@ -65,6 +75,8 @@
 
 本機 Vite 導航到載入遮罩消失，舊大廳 1192 ms，改版後 1004 ms。各為一次測量，背景有其他測試，不能推論手機網路載入加速。P95 增加約 0.2–1.6 ms。FPS 取自瀏覽器回呼間隔，與固定 60 Hz 的戰鬥更新分開。村落圖集及居民合計 487890 bytes。
 
+另以完整渲染四章後的 Lv.16 角色重做六項工藝，截圖、試煉、死亡回村、異境入口及過橋通過。第二次導航 846 ms，四村依序 59.13、60.32、58.11、60.09 FPS，P95 分別為 17.4、17.0、18.2、17.3 ms。兩個進度樣本都移除 road 欄位重讀以模擬舊 v2，再逐村存檔。第二層樣本有 39 個物品 ID 和 3 瓶藥囊物品，第五層樣本有 34 個 ID 和 12 瓶，排除新增的 road 後整份存檔深度比對相等。
+
 ### 重跑
 
 執行 npm ci、npm run build 和 node tests/engrave.mjs。開啟 Vite 後在另一個終端執行下列指令。需 Playwright、Chromium 或其 CHROME_BIN 路徑，錄影另需 Playwright FFmpeg。PROFILE 必須指向測試專用資料，戰役指令會寫入該檔案。
@@ -77,3 +89,7 @@ mkdir -p /tmp/road
 GAME_URL=http://127.0.0.1:5185 SHOTS=/tmp/road/ PROFILE=/tmp/road/save.json FLOORS=4 node tests/run.mjs
 PROFILE=/tmp/road/save.json FILM=1 QUICK=1 OUT=/tmp/road/reel node tests/settlement.mjs
 ```
+
+## 發布
+
+遊戲變更 6139b35。第一次部署前 WebKit 頁面崩潰，未發布該次建置。941f5df 提高測試容器共享記憶體、調整 Linux WebKit 繪圖後端與錯誤記錄。重跑 [Actions 51569134897](https://github.com/Lucypigr/New-prompt-test/actions/runs/51569134897) 的 build、vault、deploy、verify、webkit 全數成功。WebKit 在測試環境完成 20 次畫面切換與村落全流程。公開 Pages 通過 Chromium 和 WebKit，線上四張 WebP、居民 PNG、錄影 MP4 與提交檔逐位元相符。測試環境調整無法單獨證明首次崩潰的根因。無真機結論，未使用付費資源。
