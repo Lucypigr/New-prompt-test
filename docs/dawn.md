@@ -39,3 +39,11 @@
 - Vite 開在 127.0.0.1:5185，`FILM=1 node tests/dawn-ui.mjs` 產生錄影和截圖。另以 `REGION=7 ROLE=3 FLOORS=1 node tests/run.mjs` 透過既有輸入腳本及固定亂數、加速時鐘通關斷旗元帥，取得珠砂、改格石與時裝，九顆穿戴寶石升到 6 級，重載並再入異境。此場與上方測試存檔分開。
 - `TALL=1 node tests/vault.mjs` 涵蓋 320×568、375×667、390×844、430×932、568×320、667×320、844×390、1280×720。`node tests/turn.mjs` 驗證 24 次轉向。`node tests/gear.mjs` 驗證拖曳、保護、滿格與重載。`node tests/folio-ui.mjs` 逐一開啟 142 顆，檢查圖示 ID、畫布變化、切換和隔離。
 - 舊 v2 角色保留原位置。已完成詞綴遷移的舊檔第一次升級前另存 .before-dawn，較早的角色沿用 .before-inscriptions。經驗存在個別物品上，dawn.version 1 包含自動設定、珠砂、兩瓶當前裝備和藥囊。
+
+## 發布驗證
+
+遊戲版本 [65915c1](https://github.com/Lucypigr/New-prompt-test/commit/65915c169d04f2a3c889e3f48d7ec674f1ab48f0) 的 [GitHub Actions 51519155286](https://github.com/Lucypigr/New-prompt-test/actions/runs/51519155286) 已通過建置、WebKit 整備及轉向、Pages 部署、公開站 Chromium 操作及公開站 WebKit 五項工作。正式站 WebKit 開啟藥囊、檢查十重星芒試演圖示、換石、讀檔、施法及使用藍水。工作區直接連線 Pages 回覆 403，未另行逐位元比對公開影片。未使用實體 iPhone。
+
+另以初始角色和既有測試控制器執行四層主線，遊戲內經過 569.5 秒，零死亡、拾取 170 次。九顆穿戴寶石升到 13 級，第四層出現珠砂、血珀甕與傳奇獎勵，回廳重載後確認第 5 層已解鎖。
+
+![第四層通關與藥囊獎勵](dawn/campaign.png)
