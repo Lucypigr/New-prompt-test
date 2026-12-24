@@ -1,0 +1,29 @@
+start {"charges":[30,30],"hp":100,"mp":100,"room":0,"ghosts":0,"failed":false}
+drink {"charges":[20,20],"hp":26.583333333333336,"mp":12.516666666666666,"room":0,"ghosts":0,"failed":false}
+after effect {"charges":[20,20],"hp":62.999999999999694,"mp":72.60000000000018,"room":0,"ghosts":0,"failed":false}
+drink {"charges":[10,10],"hp":26.583333333333336,"mp":12.516666666666666,"room":0,"ghosts":0,"failed":false}
+after effect {"charges":[10,10],"hp":62.999999999999694,"mp":72.60000000000018,"room":0,"ghosts":0,"failed":false}
+drink {"charges":[0,0],"hp":26.583333333333336,"mp":12.516666666666666,"room":0,"ghosts":0,"failed":false}
+after effect {"charges":[0,0],"hp":62.999999999999694,"mp":72.60000000000018,"room":0,"ghosts":0,"failed":false}
+dry and wait {"charges":[0,0],"hp":25,"mp":99.10000000000018,"room":0,"ghosts":0,"failed":false}
+reload {"charges":[0,0],"hp":100,"mp":100,"room":0,"ghosts":0,"failed":false}
+reenter {"charges":[0,0],"hp":100,"mp":100,"room":0,"ghosts":0,"failed":false}
+swap back {"charges":[0,0],"hp":100,"mp":100,"room":0,"ghosts":0,"failed":false}
+sword 0 false {"charges":[1,1],"hp":100,"mp":100,"room":0,"ghosts":0,"failed":false}
+duplicate {"charges":[1,1],"hp":100,"mp":100,"room":0,"ghosts":0,"failed":false}
+sword 0 true {"charges":[4,4],"hp":91.41221374045801,"mp":100,"room":0,"ghosts":0,"failed":false}
+duplicate {"charges":[4,4],"hp":91.41221374045801,"mp":100,"room":0,"ghosts":0,"failed":false}
+sword 6 false {"charges":[14,14],"hp":108,"mp":102,"room":0,"ghosts":0,"failed":false}
+duplicate {"charges":[14,14],"hp":108,"mp":102,"room":0,"ghosts":0,"failed":false}
+q 0 false {"charges":[15,15],"hp":108,"mp":85.71666666666687,"room":0,"ghosts":1,"failed":false}
+duplicate {"charges":[15,15],"hp":108,"mp":85.71666666666687,"room":0,"ghosts":1,"failed":false}
+before clear {"charges":[5,5],"hp":26.583333333333336,"mp":12.516666666666666,"room":0,"ghosts":1,"failed":false}
+clear {"charges":[14,14],"hp":63.91666666666637,"mp":70.41666666666676,"room":0,"ghosts":0,"failed":false}
+wave two drink {"charges":[4,4],"hp":26.583333333333336,"mp":12.516666666666666,"room":0,"ghosts":0,"failed":false}
+clear {"charges":[13,13],"hp":106.91666666666637,"mp":104,"room":0,"ghosts":0,"failed":false}
+next room {"charges":[13,13],"hp":108.49999999999969,"mp":104,"room":1,"ghosts":0,"failed":false}
+retry {"charges":[13,13],"hp":116,"mp":104,"room":0,"ghosts":0,"failed":false}
+return {"charges":[13,13],"hp":116,"mp":104,"room":0,"ghosts":0,"failed":false}
+dummy {"charges":[13,13],"hp":116,"mp":104,"room":0,"ghosts":1,"failed":false}
+supply {"charges":[30,30],"hp":116,"mp":104,"room":0,"ghosts":0,"failed":false}
+persist supply {"charges":[30,30],"hp":116,"mp":104,"room":0,"ghosts":0,"failed":false}

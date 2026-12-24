@@ -1,5 +1,9 @@
 # 永墜深淵 · 交接
 
+## 四村擴建與藥水充能
+
+基準 14f83ea2，遊戲 8a832e0。[實錄、可達範圍、充能數字與重跑方式](expansion.md)。外區座標可為負數，沿用 312、214 出生點。設施與碰撞由 settlements.py 統一產生。開關背包不改變所在場景，只有村誌手動整備才能補滿既有藥水。
+
 ## 章節村落與刻印工藝台
 
 基準 main 0f49942f。[畫面、實錄、回歸與重建](villages.md)。村落地表、深度圖集、碰撞與居民由 scripts/settlements.py 同步產生，入口座標與章節循環見 src/village.ts 和 src/main.ts。v2 的 road 屬每角色。新增詞綴沿用 inscriptions 或 brews 的階級表，檢查 engrave 的分類、裝備及藥水合法性和圖鑑，再執行 tests/engrave.mjs。CI 另跑村落 WebKit 流程及 Pages 素材比對。

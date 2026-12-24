@@ -1,6 +1,8 @@
 # ABYSSFALL《永墜深淵》
 
-[進入遊戲](https://lucypigr.github.io/New-prompt-test/) · [四章村落與刻印工藝台](docs/villages.md) · [跨村打造實錄](https://lucypigr.github.io/New-prompt-test/villages.mp4)
+[進入遊戲](https://lucypigr.github.io/New-prompt-test/) · [四村擴建與擊殺充能](docs/expansion.md) · [四村移動實錄](https://lucypigr.github.io/New-prompt-test/expansion.mp4) · [四章村落與刻印工藝台](docs/villages.md) · [跨村打造實錄](https://lucypigr.github.io/New-prompt-test/villages.mp4)
+
+紅藍藥水各自計算充能。副本擊殺普通怪、精英、首領各補 1、3、10 點，含技能與召喚物擊殺。長按藥瓶查看成本與剩餘次數。用「村誌 → 補滿藥囊」整備，回村和重試不會自動補滿。
 
 從霧渡汀出發，打倒各章首領後可前往新村。點左側「村誌」或按 M 開啟服務和行旅圖。工藝台可用通貨定向刻印、退印、選孔與連線。配方與倉庫同一角色跨村共用。
 
