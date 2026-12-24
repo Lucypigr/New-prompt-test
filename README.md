@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[裝備物等、詞綴圖鑑與打造指南](docs/matrix.md) · [掉落實錄](https://lucypigr.github.io/New-prompt-test/drops.mp4) · [點金實錄](https://lucypigr.github.io/New-prompt-test/inscriptions.mp4)
+
 [技能標籤與選裝指南](docs/scaling.md) · [換裝比較](docs/scaling/compare.png) · [六職業舊角色數值](docs/scaling/legacy.json)
 
 [傳送門、共享輔助與直接移轉](docs/links.md) · [暮鴉鐮移轉與幽魂實戰](https://lucypigr.github.io/New-prompt-test/links.mp4)

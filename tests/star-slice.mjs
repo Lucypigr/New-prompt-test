@@ -54,7 +54,11 @@ try {
   await ready()
   await open()
   await tap('#adopt')
-  await tap('#adopt')
+  // adopt mutates the origin on the outgoing page before location.reload().
+  // Check both the final origin and the backup on the newly loaded page.
+  await Promise.all([p.waitForEvent('framenavigated', (f) => f === p.mainFrame()), tap('#adopt')])
+  await p.waitForLoadState('domcontentloaded')
+  await ready()
   await p.waitForFunction(() => window.game?.gear.origin === 0)
   assert.equal(await p.evaluate(() => localStorage['abyssfall.gear.v2.before-stars']), original)
   console.log('slice ok')
