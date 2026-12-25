@@ -1,0 +1,64 @@
+--- a/tests/aegis-play.mjs
++++ b/tests/aegis-play.mjs
+@@ -18,10 +18,11 @@
+     ['mix', [0, 3, 6, 3], ['鏡鎧', '霧衣', '鏡鎧', '霧衣', '無蹤', '瞬凝', '天穹'], 1280, 720],
+     ['dual', [0, 3, 6, 3], ['鏡鎧', '霧衣', '鏡鎧', '霧衣', '無蹤', '瞬凝', '天穹'], 844, 390],
+   ]) {
++    if(!['mix','dual','shell'].includes(name))continue
+     const p = await browser.newPage({
+-      viewport: film ? { width: 844, height: 390 } : { width, height },
+-      isMobile: width < 1000,
+-      hasTouch: width < 1000,
++      viewport: { width: 844, height: 390 },
++      isMobile: true,
++      hasTouch: true,
+     })
+     p.on('pageerror', (e) => {
+       console.error(e)
+@@ -144,32 +145,21 @@
+       },
+       [name, indices, recipes],
+     )
+-    if (film || name === 'dual' || name === 'shell') {
+-      await p.evaluate(() => game.gear.open('gear'))
+-      await p.screenshot({ path: out + '/' + name + '-gear.png' })
+-      await p.evaluate(() => game.gear.open('character'))
+-      await p.screenshot({ path: out + '/' + name + '-stats.png' })
+-      if (film) {
+-        const screen = await p.screenshot({ type: 'jpeg', quality: 96 })
+-        for (let i = 0; i < 34; i++)
+-          writeFileSync(out + '/f' + String(seq++).padStart(4, '0') + '.jpg', screen)
++    const dev=await p.context().newCDPSession(p)
++    const stats=await p.evaluate(async()=>{
++      const times=[]
++      let result,last=performance.now()
++      for(let i=0;i<420;i++){
++        await new Promise(requestAnimationFrame)
++        const now=performance.now()
++        if(i>60)times.push(now-last)
++        last=now
++        result=fight(1)
+       }
+-      await p.evaluate(() => game.gear.close())
+-    }
+-    let stats
+-    for (const frame of [90, 180, 270, 360, 450, 540, 630, 720]) {
+-      if (film && frame <= 360) {
+-        for (let i = 0; i < 30; i++) {
+-          stats = await p.evaluate(() => fight(3))
+-          await p.screenshot({
+-            path: out + '/f' + String(seq++).padStart(4, '0') + '.jpg',
+-            type: 'jpeg',
+-            quality: 96,
+-          })
+-        }
+-      } else stats = await p.evaluate(() => fight(90))
+-      if (frame <= 360) await p.screenshot({ path: out + '/' + name + frame + '.png' })
+-    }
++      return {...result, fps:1000*times.length/times.reduce((a,b)=>a+b),p95:times.sort((a,b)=>a-b)[Math.floor(.95*times.length)]}
++    })
++    await dev.send('HeapProfiler.collectGarbage')
++    stats.heap=await dev.send('Runtime.getHeapUsage')
+     assert(stats.swings > 0 && stats.lost + stats.absorbed > 0)
+     if (name === 'dual') assert(stats.off > 0)
+     console.log(stats)

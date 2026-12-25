@@ -1,0 +1,32 @@
+--- a/tests/hordes.mjs
++++ b/tests/hordes.mjs
+@@ -82,9 +82,9 @@
+         first: 0,
+       })
+       if (g.level > 1) {
+-        const { generate } = await import('/src/items.ts')
++        const { generate, bases } = await import('/src/items.ts')
+         for (let j = 3; j < 7; j++)
+-          g.equipped[j] = generate(depth, 1, j, g.builds, { level: g.level, rarity: 2 })
++          g.equipped[j] = generate(depth, 1, j, g.builds, { level: g.level, rarity: 0,base:bases[j][2].name })
+         for (const it of g.equipped.slice(0, 3))
+           for (const o of it.sockets) if (o.gem) o.gem.level = Math.min(20, Math.ceil(g.level * 0.53))
+         g.refresh()
+@@ -118,7 +118,7 @@
+         return r
+       }
+       if (role >= 0) {
+-        const { gem, generate } = await import('/src/items.ts')
++        const { gem, generate, bases } = await import('/src/items.ts')
+         const { route, origins } = await import('/src/stars.ts')
+         const { compatible, skills } = await import('/src/combat.ts')
+         const { activeIndex, supportIndex } = await import('/src/codex.ts')
+@@ -270,7 +270,7 @@
+         g.wishes = []
+         let row = 0
+         for (const [slot, list] of sets.entries()) {
+-          const it = (g.equipped[slot] = generate(depth, 1, slot, g.builds, { level: g.level, rarity: 2 }))
++          const it = (g.equipped[slot] = generate(depth, 1, slot, g.builds, { level: g.level, rarity: 0,base:bases[slot][slot ? 2 : 0].name }))
+           const k = activeIndex(list[0])
+           it.sockets = list.map((id, i) => {
+             const o = gem(id)

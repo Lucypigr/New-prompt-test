@@ -1,5 +1,9 @@
 # 永墜深淵 · 交接
 
+## 裝備系統 2.0
+
+從 d850726 延續至 89375c4。[防禦與雙持規則、實戰、效能及重跑](aegis.md)。src/items.ts 的 slots 仍是七種底材，places 是九個穿戴位置。請用 fitsPlace 和 locationOf 驗證目標，勿以物品 slot 推定其所在位置。第二戒在 7，副手在 8。Inventory 載入七格 v2 時補空格，卸主手會提升副手。新詞綴加在 inscriptions.ts 最後，工藝 ID 依陣列位置產生，勿重排。注意副手內建輔助要在快捷鍵、常駐、觸發和預覽取相同來源，普攻取 nextHand，技能仍用主手。Combat.hurt 的 hazard 參數標示場地與爆炸，換房時保留護盾及剩餘延遲。新增驗收 tests/aegis.mjs、tests/aegis-ui.mjs、tests/aegis-play.mjs。
+
 ## 混合光影
 
 基準 165935e2。[畫面、測試和重建](lighting.md)。光影由 src/radiance.ts 管理。world.ts 快取一份同章共用地表和目前房間，village.ts 在合成建築前投射陰影。修改村落圖集、建築座標、chapel、throne 或 regions 時，於 Vite 開啟後執行 node scripts/bake-light.mjs 重建七張 light-*.webp。角色法線依 wardrobe.ts 的完整合成鍵生成，換裝資料更新時必須保留鍵值完整性。測試切換原版要同步驗證村落、地城與裝備介面。光影偏好獨立於 v2。

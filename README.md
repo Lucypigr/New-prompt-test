@@ -1,5 +1,9 @@
 # ABYSSFALL《永墜深淵》
 
+[裝備系統 2.0](docs/aegis.md) · [五套配裝實戰](https://lucypigr.github.io/New-prompt-test/aegis.mp4)
+
+背包可選兩枚戒指與副手。長劍、匕首、戰斧與短杖可混搭雙持。角色資訊可查物理減傷、被動閃避與能量護盾。
+
 [遊戲](https://lucypigr.github.io/New-prompt-test/) · [光影對照](https://lucypigr.github.io/New-prompt-test/lighting.html) · [戰鬥錄影](https://lucypigr.github.io/New-prompt-test/radiance.mp4) · [效能與開發紀錄](docs/lighting.md)
 
 從「暫停 → 光影」可選擇原版、低、中、高或自動。預設自動，不改動角色存檔。
