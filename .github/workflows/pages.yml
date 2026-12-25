@@ -50,6 +50,7 @@ jobs:
       - run: node tests/zenith.mjs
       - run: node tests/rifts.mjs
       - run: node tests/campaign.mjs
+      - run: node tests/campaign-doors.mjs
       - run: node tests/silk.mjs
       - run: node tests/treasury.mjs
       - run: node tests/guild.mjs
@@ -176,7 +177,7 @@ jobs:
           node tests/gm-ui.mjs
           node tests/warehouse-live.mjs
           node tests/trade-live.mjs
-          for file in public/lands/* public/voyages/* public/atlas.html public/voyages.mp4; do
+          for file in public/campaign/* public/lands/* public/voyages/* public/atlas.html public/voyages.mp4; do
             curl -fsSL --retry 3 "${GAME_URL%/}/${file#public/}" -o /tmp/abyss-atlas-live
             cmp "$file" /tmp/abyss-atlas-live
           done

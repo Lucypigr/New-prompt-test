@@ -134,7 +134,7 @@ export function walk(room: Room, x: number, y: number, r: number, locked: boolea
   }
   if (x > 64 + r && x < 558 - r && y > 96 + r && y < 315 - r) return true
   if (locked) return false
-  const d = x < 64 + r ? 3 : x > 558 - r ? 1 : y < 96 + r ? 0 : 2
+  const d = x <= 64 + r ? 3 : x >= 558 - r ? 1 : y <= 96 + r ? 0 : 2
   return (
     room.exits[d] >= 0 &&
     (d % 2
