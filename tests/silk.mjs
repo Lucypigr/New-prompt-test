@@ -122,7 +122,7 @@ for (let slot = 0; slot <= 12; slot++) {
     oldData = JSON.parse(data.get(db + '.before-silk'))
   const g = new Inventory(data, slot)
   assert.ok(!g.failed)
-  assert.deepEqual(g.wallet, [...old, ...Array(9).fill(0)])
+  assert.deepEqual(g.wallet, [...old, ...Array(11).fill(0)])
   assert.deepEqual(g.keys, ['', '', ''])
   assert.ok(g.all().every((o) => o.slot < 5 || !o.sockets.length))
   for (const item of [oldData.equipped[5], oldData.bag.at(-1), oldData.reserve[0]])
@@ -162,7 +162,8 @@ for (let j = 0; j < 20000; j++) {
   const item = generate((j % 6) + 1, j % 3, j % 7, [])
   assert.ok(item.sockets.length <= socketLimit(item))
 }
-assert.ok(counts.every((n) => n > 300))
+assert.ok(counts.slice(0, 16).every((n) => n > 300))
+assert.deepEqual(counts.slice(16), [0, 0])
 console.log('16 currency samples', counts)
 for (let n = 0; n < 16; n++) {
   const db = new Store(),

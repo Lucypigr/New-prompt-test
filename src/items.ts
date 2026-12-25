@@ -1,3 +1,4 @@
+import { layers, chants, depths, polish } from './deep'
 import { trades } from './myths'
 import { effects as skyEffects, orbits, inlays, sky, signature, type Sky } from './astral'
 import { uid, weighted } from './roll'
@@ -109,6 +110,9 @@ type OldRule = {
 }
 export type Socket = { type: '主' | '輔' | '通' | '聖'; group: number; gem?: Item }
 export type Item = {
+  temper?: number
+  chant?: number
+  abyss?: number
   sky?: Sky
   pin?: string
   id: string
@@ -494,7 +498,25 @@ export const inlayText = (slot: number, index: number) => {
   const o = inlay(slot, index)
   return o.title + ' · ' + o.mods.map(([k, n]) => labels[k] + signed(k, n)).join(' ／ ')
 }
+export const modText = (mods: Mod[]) => mods.map((m) => labels[m[0]] + signed(...m)).join(' · ')
 export function astralInfo(it: Item) {
+  const extra = [
+    it.temper ? '淬質 ' + it.temper + '/4 · ' + modText([polish(it, it.temper)]) : '',
+    it.chant !== undefined ? '附魔「' + chants[it.chant].name + '」 ' + modText(chants[it.chant].mods) : '',
+    it.abyss !== undefined
+      ? '<b style="color:#ff997e">侵蝕封存 · ' +
+        depths[it.abyss].name +
+        ' ' +
+        (modText(depths[it.abyss].mods) || '無增益') +
+        '</b>'
+      : '',
+  ].filter(Boolean)
+  return (
+    (extra.length ? '<div class="skyInfo" style="color:#76dfce">' + extra.join('<br>') + '</div>' : '') +
+    starInfo(it)
+  )
+}
+function starInfo(it: Item) {
   const a = sky(it)
   if (!a) return ''
   const line = it.sky === 'frozen' ? it.affixes[0] : it.affixes.find((x) => x.group === 'orbit')
@@ -852,6 +874,9 @@ export function calculate(
           st[k] += n
   for (const it of equipped)
     if (it?.sky === 'cast') for (const [key, n] of inlay(it.slot, baseIndex(it)).mods) st[key] += n
+  for (const it of equipped)
+    if (it && (it.temper || it.chant !== undefined || it.abyss !== undefined))
+      for (const [k, n] of layers(it)) st[k] += n
   if (talents) {
     st.bonus = talents.mod
     st.rules = talents.rules

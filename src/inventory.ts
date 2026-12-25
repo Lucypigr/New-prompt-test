@@ -8,6 +8,7 @@ import { discover, pact, prize } from './regalia'
 import { combine, legal, balance, emptyBook, regions, type Ledger, type Boon } from './rifts'
 import { origins, valid, effects, points } from './stars'
 import { activeIds, supportIds } from './codex'
+import { validLayers } from './deep'
 import { socketLimit, seals, craft, forgeReason } from './forge'
 import { isActive, activeIndex, supportIndex, gemIds } from './codex'
 import { type Build, type Stats, compatible, mismatch } from './combat'
@@ -537,6 +538,7 @@ export class Inventory {
     if (
       this.failed ||
       this.readOnly ||
+      it.abyss !== undefined ||
       this.pearls < 4 ||
       !this.all().includes(it) ||
       it.level < 13 ||
@@ -622,7 +624,9 @@ export class Inventory {
         if (data.wallet !== undefined) {
           check(
             Array.isArray(data.wallet) &&
-              (data.wallet.length === 7 || data.wallet.length === seals.length) &&
+              (data.wallet.length === 7 ||
+                data.wallet.length === 16 ||
+                data.wallet.length === seals.length) &&
               data.wallet.every((n: number) => Number.isSafeInteger(n) && n >= 0),
           )
           data.wallet.forEach((n: number, i: number) => (this.wallet[i] = n))
@@ -903,6 +907,7 @@ export class Inventory {
           it.rarity <= 3,
       )
       check(Number.isInteger(it.slot) && Array.isArray(it.sockets))
+      check(validLayers(it))
       if (it.sky !== undefined) {
         check(
           typeof it.sky === 'string' &&

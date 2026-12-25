@@ -151,9 +151,10 @@ export function outcome(r: Recipe) {
 }
 function prepare(v: Material, r: Recipe, removed: Item[]): Material | string {
   if (v.locked) return '物品受保護'
+  if (isGear(v) && v.abyss !== undefined) return '侵蝕封存，不可再加工'
   if (isGear(v) && blankFrame(v)) return '初始、舊式與寶石不可刻印'
   if (v.rarity === 3 || (isGear(v) && (v.relic || v.legend !== undefined || v.seal)))
-    return '傳奇、遺物只可用原有通貨'
+    return '傳奇請用高階工藝，遺物只可用原有通貨'
   if (r.t && v.level < r.t.min) return '物等需 ' + r.t.min
   if (isGear(v)) {
     if (r.flask !== undefined) return '需藥水'

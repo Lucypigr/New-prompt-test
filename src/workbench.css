@@ -228,3 +228,123 @@
     padding: 0.2rem;
   }
 }
+#bench.critical main {
+  display: block;
+}
+#bench.critical aside,
+#bench.critical section {
+  display: none;
+}
+#bench.critical article {
+  height: 100%;
+  width: 100%;
+  max-width: 760px;
+  margin: auto;
+}
+#bench.critical .omens {
+  display: grid;
+  gap: 0.35em;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+}
+#bench .omens > div {
+  padding: 0.32em 0.48em;
+  border-left: 2px solid #ce7b66;
+  background: #371e26;
+  margin-bottom: 0.18em;
+}
+#bench .omens > div:nth-child(n + 4) {
+  color: #a6e0d0;
+  border-color: #73ccbf;
+  background: #122d32;
+}
+#bench .preview .art {
+  vertical-align: middle;
+  margin-right: 0.5em;
+}
+#bench.critical .preview h4:first-child {
+  display: flex;
+  align-items: center;
+}
+@media (orientation: landscape) {
+  #bench.critical .preview h4:first-child {
+    margin: 0;
+  }
+  #bench.critical .preview .art {
+    height: 1.6em;
+    width: 1.6em;
+  }
+  #bench.critical .omens {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.2em;
+    line-height: 1.32;
+  }
+  #bench.critical .omens > div {
+    padding: 0.2em 0.35em;
+  }
+}
+#bench.critical .confirm button {
+  flex: 1;
+}
+#bench.deep .filter {
+  display: none;
+}
+#bench #deepMode {
+  color: #92f2e5;
+  background: linear-gradient(#234047, #102128);
+  border-color: #58847c;
+  margin-left: auto;
+}
+#bench .schools {
+  padding: 0.38em;
+  background: #1d2837;
+}
+#bench .schools select {
+  width: 100%;
+  color: #ffdf9e;
+}
+#bench .pit {
+  color: #ffa68d;
+  display: block;
+}
+#bench #accept {
+  vertical-align: middle;
+  min-height: 0;
+  width: 1.4em;
+  height: 1.4em;
+  accent-color: #c25331;
+}
+#bench .confirm {
+  display: flex;
+  gap: 0.35em;
+}
+#bench #execute {
+  flex: 1;
+  color: #ffdb91;
+  background: linear-gradient(#763d27, #472128);
+}
+#bench #execute:disabled {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+#bench.deep .preview {
+  overflow-wrap: anywhere;
+}
+#bench.deep section {
+  overflow: hidden;
+}
+@media (max-width: 560px) {
+  #bench header span {
+    display: none;
+  }
+  #bench #deepMode {
+    font-size: 0.88em;
+  }
+}
+@media (max-height: 350px) {
+  #bench .schools small {
+    display: none;
+  }
+  #bench.deep footer {
+    padding: 0.2em 0.5em;
+  }
+}

@@ -1,5 +1,5 @@
 import { chromium } from 'playwright'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 const out = process.env.OUT || '/tmp/hordes'
 mkdirSync(out, { recursive: true })
 const viewport = process.env.TALL ? { width: 390, height: 844 } : { width: 844, height: 390 }
@@ -23,15 +23,19 @@ await p.route('**/src/main.ts*', async (route) => {
     response,
     body:
       (await response.text()) +
-      '\nwindow.lab={startRun(d,r,b,id){depth=d;region=r;hard=b;start();if(id)enter(id,-1)},update,draw,hud,drive(i,roll){held.set(555,i);dash=roll},get count(){return kills}}',
+      '\nwindow.lab={base,startRun(d,r,b,id){depth=d;region=r;hard=b;start();if(id)enter(id,-1)},update,draw,hud,drive(i,roll){held.set(555,i);dash=roll},get count(){return kills}}',
   })
 })
-await p.addInitScript((q) => {
-  localStorage.clear()
-  if (q) localStorage.setItem('abyss.light.1', q)
-  const raf = window.requestAnimationFrame.bind(window)
-  window.requestAnimationFrame = (f) => (f.name === 'loop' ? 0 : raf(f))
-}, process.env.LIGHT)
+await p.addInitScript(
+  ([q, saved]) => {
+    localStorage.clear()
+    if (saved) for (const [k, v] of Object.entries(saved)) localStorage.setItem(k, v)
+    if (q) localStorage.setItem('abyss.light.1', q)
+    const raf = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (f) => (f.name === 'loop' ? 0 : raf(f))
+  },
+  [process.env.LIGHT, process.env.PROFILE23 ? JSON.parse(readFileSync(process.env.PROFILE23)) : null],
+)
 async function load() {
   await p.goto(process.env.GAME_URL || 'http://127.0.0.1:5185')
   await p.waitForSelector('#loading', { state: 'hidden', timeout: 10000 })
@@ -50,12 +54,27 @@ async function load() {
 async function run([depth, hard, region, room, role = Number(process.env.ROLE ?? -1)], visual = false) {
   await load()
   await p.evaluate(
-    async ([depth, hard, region, room, stress, built, legacy, role, zen, legion, oaths, relay]) => {
+    async ([
+      depth,
+      hard,
+      region,
+      room,
+      stress,
+      built,
+      legacy,
+      role,
+      zen,
+      legion,
+      oaths,
+      relay,
+      profile23,
+      trial,
+    ]) => {
       const { gear: g, combat: c } = game
       let h
       let seed = 7619
       Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-      g.level = depth === 1 ? (room === 8 ? 6 : 1) : depth * 8
+      if (!profile23) g.level = depth === 1 ? (room === 8 ? 6 : 1) : depth * 8
       g.depth = depth
       g.belt.forEach((b) => (b.charges = 10))
       if (region >= 0) g.ledger.siege = { wins: 12, ranks: [0, 3, 0, 2] }
@@ -81,7 +100,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
         sec: 0,
         first: 0,
       })
-      if (g.level > 1) {
+      if (g.level > 1 && !profile23) {
         const { generate } = await import('/src/items.ts')
         for (let j = 3; j < 7; j++)
           g.equipped[j] = generate(depth, 1, j, g.builds, { level: g.level, rarity: 2 })
@@ -117,7 +136,30 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
         m.blue += r[1]
         return r
       }
-      if (role >= 0) {
+      if (profile23) {
+        if (!g.equipped[7]?.temper) {
+          for (const [o, i] of [
+            [g.bag.find((v) => !v.rarity && v.slot === 5), 7],
+            [g.bag.find((v) => v.sky === 'eclipse'), 6],
+            [g.bag.find((v) => v.slot === 5 && v.seal), 5],
+          ]) {
+            if (!o || !g.equip(o, i)) throw Error('missing farmed equipment')
+          }
+        }
+        g.verify()
+        if (g.failed) throw Error('save failed')
+        m.gear = g.equipped.map((o) => o?.name)
+        m.role = role
+        m.peakGhosts = m.peakShots = m.peakEnemies = m.peakFx = 0
+        m.craft = {
+          command: g.stats.command,
+          crit: g.stats.minionCrit,
+          hymn: g.stats.hymn,
+          relayTempo: g.stats.relayTempo,
+          max: g.stats.mp,
+        }
+        seed = trial
+      } else if (role >= 0) {
         const { gem, generate } = await import('/src/items.ts')
         const { route, origins } = await import('/src/stars.ts')
         const { compatible, skills } = await import('/src/combat.ts')
@@ -349,6 +391,10 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
       h = c.hero
       m.seed = game.seed
       let frame = 0
+      window.resetClock = () => {
+        frame = 0
+        h = c.hero
+      }
       window.play = () => {
         const t = frame++ / 60
         if (h.hp <= 0 || game.room.cleared || game.paused || t >= 120) return false
@@ -443,6 +489,8 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
       !!process.env.LEGION,
       !!process.env.OATHS,
       !!process.env.RELAY,
+      !!process.env.PROFILE23,
+      Number(process.env.TRIAL ?? 7619),
     ],
   )
   if (process.env.OATHS) {
@@ -457,8 +505,16 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
     )
     await p.waitForTimeout(650)
   }
+  if (process.env.FARM) {
+    const { journey } = await import('./journey.mjs')
+    return await journey(p, out)
+  }
   let measured = {}
-  if (process.env.SHOTS) {
+  if (process.env.PAIRED) {
+    await p.evaluate(() => {
+      for (let i = 0; i < 480 && play(); i++);
+    })
+  } else if (process.env.SHOTS) {
     for (const n of [67, 100, 160, 235, 320]) {
       await p.evaluate((n) => {
         while (m.sec * 60 < n && play()) {}
@@ -468,7 +524,8 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
       await p.screenshot({ path: out + '/wave' + n + '.png' })
     }
   }
-  if (process.env.MOVIE) {
+  if (process.env.PAIRED) measured.steps = 480
+  else if (process.env.MOVIE) {
     for (let j = 0; j < 160; j++) {
       const active = await p.evaluate(() => {
         for (let n = 0; n < 3; n++) if (!play()) return false

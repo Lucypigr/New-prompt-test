@@ -1,4 +1,5 @@
 import { sky, badge, mark } from './astral'
+import { crystal } from './crystal'
 import { astralInfo } from './items'
 import {
   evadeChance,
@@ -642,6 +643,10 @@ export class Gear extends Inventory {
         break
       }
       case 'consecrate':
+        if (it?.abyss !== undefined) {
+          this.message = '侵蝕封存，不可改孔'
+          break
+        }
         if (!confirm) {
           this.warning = cmd
           this.message = '消耗 4 珠砂改成聖潔專孔，再點確認'
@@ -901,7 +906,7 @@ export class Gear extends Inventory {
     ${this.equippedList()}<div class="foot">${center}</div></section>`
   }
   private walletView() {
-    return `<section class="float purse"><h3>製裝通貨　·　餘燼 ${this.embers}　◆ ${this.stones}${btn('dismiss', '×')}</h3><div class="info">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('choose:' + i, token(i) + '<span>' + seals[i][0] + '</span><b>× ' + this.wallet[i] + '</b>')).join('')).join('')}</div><small>點通貨，再選裝備預覽。確認才扣除。</small></section>`
+    return `<section class="float purse"><h3>製裝通貨　·　餘燼 ${this.embers}　◆ ${this.stones}${btn('dismiss', '×')}</h3><div class="info">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('choose:' + i, token(i) + '<span>' + seals[i][0] + '</span><b>× ' + this.wallet[i] + '</b>')).join('')).join('')}<strong>營地工藝台 · 高階</strong>${[16, 17].map((i) => '<span>' + crystal(i) + seals[i][0] + ' × ' + this.wallet[i] + '</span>').join('')}</div><small>點通貨，再選裝備預覽。確認才扣除。</small></section>`
   }
   private character() {
     const ctx = this.context?.(),

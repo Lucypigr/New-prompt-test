@@ -1,3 +1,6 @@
+import { crystal } from './crystal'
+import { paths, plans, fire, ticket, problem, price } from './furnace'
+import { source, depths } from './deep'
 import { mark, badge } from './astral'
 import { astralInfo } from './items'
 import {
@@ -24,14 +27,14 @@ import {
   labels,
   signed,
   pairText,
-  calculate,
+  fitsPlace,
   type Item,
   type Key,
 } from './items'
 import { sprite, summary } from './phials'
 import { infusions, vialName } from './brews'
 import { img } from './art'
-import type { Inventory } from './inventory'
+import { previewStats, type Inventory } from './inventory'
 import { socketLimit } from './forge'
 import './workbench.css'
 
@@ -45,12 +48,14 @@ function detail(o: Material) {
  ${socketLimit(o) ? '孔 ' + s.length + '/' + socketLimit(o) + '　' + s.map((a, j) => (j && s[j - 1].group === a.group ? '─' : ' ') + a.type + (a.gem ? '〔' + esc(a.gem.name) + '〕' : '')).join('') : '無孔'}`
 }
 function change(g: Inventory, a: Item, b: Item) {
+  if (!fitsPlace(g.equipped, a, locationOf(g.equipped, a))) return '請先卸下副手再比較'
   const stats = (v: Item) =>
-    calculate(
+    previewStats(
       g.level,
       g.equipped.map((it, i) => (i === locationOf(g.equipped, a) ? v : it)),
       g.gift,
       g.talents,
+      g.wishes,
     )
   const before = stats(a),
     after = stats(b)
@@ -64,16 +69,20 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
   const el = document.createElement('dialog')
   el.id = 'bench'
   document.body.append(el)
-  const rows = [...materials(g), ...g.belt, ...g.satchel]
+  let rows = [...materials(g), ...g.belt, ...g.satchel]
   let v =
     rows.find((o) => !o.locked && o.rarity < 3 && (!isGear(o) || (!blankFrame(o) && !o.relic))) ?? rows[0]
+  let advanced = false,
+    path = 0,
+    which = '',
+    ack = ''
   let category = '',
     mode = 'fit',
     query = '',
     chosen: Recipe | undefined,
     key = ''
   const groups = Array.from(new Set(recipes.map((r) => r.group)))
-  el.innerHTML = `<header><strong>✦ 刻印工藝台</strong><small>${smith}</small><span>試煉拓印 ${Math.min(3, g.rubbings)}/3</span><button id="shutBench">返回 ×</button></header>
+  el.innerHTML = `<header><strong>✦ 刻印工藝台</strong><small>${smith}</small><button id="deepMode">高階工藝</button><span>試煉拓印 ${Math.min(3, g.rubbings)}/3</span><button id="shutBench">返回 ×</button></header>
  <main><aside aria-label="選擇物品"></aside><section><div class="filter"><input type="search" placeholder="搜尋工藝" aria-label="搜尋工藝"><select aria-label="分類"><option value="">全部</option>${groups.map((t) => '<option>' + t + '</option>').join('')}</select></div><div class="filter"><button data-mode="fit">適用</button><button data-mode="ready">可做</button><button data-mode="book">圖鑑</button></div><div class="plans"></div></section>
  <article><div class="preview"></div><footer></footer></article></main>`
   const $ = (s: string) => el.querySelector<HTMLElement>(s)!
@@ -93,13 +102,16 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
     const r = chosen
     const q = r ? quote(g, v, r) : undefined
     const result = q?.next
-    const reason = v.locked
-      ? '受保護，請先解除保護'
-      : v.rarity === 3
-        ? '傳奇僅適用原有通貨'
-        : isGear(v) && (blankFrame(v) || v.relic)
-          ? '初始、舊式、遺物不支援工藝'
-          : ''
+    const reason =
+      isGear(v) && v.abyss !== undefined
+        ? '侵蝕已封存'
+        : v.locked
+          ? '受保護，請先解除保護'
+          : v.rarity === 3
+            ? '傳奇可切換高階工藝'
+            : isGear(v) && (blankFrame(v) || v.relic)
+              ? '初始、舊式、遺物不支援工藝'
+              : ''
     const sides = isGear(v)
       ? v.affixes.map((a) => a.side)
       : v.mods.map((m) => infusions.find((r) => r.key === m.key)!.side)
@@ -116,7 +128,60 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
     $('footer').innerHTML =
       `<output>${note || reason || q?.error || (!r ? '請選擇物品與工藝' : '')}</output>${q ? '<small>持有／消耗　' + q.price + '</small>' : ''}<button id="stamp" ${!q || q.error ? 'disabled' : ''}>${note ? '重新選擇工藝' : '預備刻印'}</button>`
   }
+  function advancedView(note: string, keep: boolean) {
+    const top = keep ? list.scrollTop : 0
+    const opts = isGear(v) ? plans(g, v, path) : []
+    if (note) which = ''
+    else if (!opts.some((o) => o.id === which)) which = (opts.find((o) => !o.reason) ?? opts[0])?.id ?? ''
+    const r = opts.find((o) => o.id === which)
+    const why = r ? problem(g, r) : ''
+    const [title, desc] = paths[path]
+    const stage = path === 8
+    const empty = !isGear(v)
+      ? '請選擇裝備'
+      : path === 6
+        ? '行囊需另一件同部位且有詞綴的裝備'
+        : '先定向增加詞綴'
+    list.innerHTML =
+      opts
+        .map(
+          (o, i) =>
+            `<button data-plan="${i}" aria-pressed="${r === o}"><b>${esc(o.title)}</b><small>${esc(o.reason || o.note)}</small></button>`,
+        )
+        .join('') || empty
+    list.scrollTop = top
+    const ordered = !!ack && !!r
+    el.classList.toggle('critical', ordered && (stage || !!r?.donor))
+    const fixed = isGear(v) && r?.fixed && !r.reason ? r.make() : null
+    const donor = r?.donor
+    const target = `<h4>主材</h4>${detail(v)}`
+    const info = `<h4>${ordered ? icon(v) + name(v) + ' → ' : ''}${r ? esc(r.title) : title}</h4>${desc}
+    ${r ? '<p class="etched">' + esc(r.note) + '</p>' : ''}
+    ${r?.options?.length ? (stage ? '<div class="pit omens">' + r.options.map((s) => '<div>' + s + '</div>').join('') + '</div>' : '<details><summary>合格詞與相對權重</summary>' + r.options.join('<br>') + '</details>') : ''}
+    ${donor ? '<h4 class="pit">將永久銷毀副材 · 行囊第 ' + (g.bag.indexOf(donor) + 1) + ' 件</h4>' + detail(donor) : ''}
+    ${fixed && isGear(v) ? '<h4>成品預覽</h4>' + detail(fixed) + '<p class="etched">試穿變化 · ' + (change(g, v, fixed) || '未改變面板值') + '</p>' : ''}`
+    $('.preview').innerHTML =
+      `${note ? '<h4 class="etched">' + esc(note) + '</h4>' : ''}${note ? target + info : info + target}
+    <details><summary>工藝圖鑑 · 材料來源</summary>${source}<p>${crystal(16)}爐晶 ${g.wallet[16]}　${crystal(17)}淵核 ${g.wallet[17]}</p>${paths.map(([a, b]) => '<p><b>' + a + '</b> · ' + b + '</p>').join('')}
+    先淬質或定向，升格後再留印、合成。附魔獨立佔一格。凝固首詞永久保留，星蝕專屬只能轉至星蝕。副材必須無寶石且未上鎖。傳奇限淬質、附魔、侵蝕。初始、舊式與遺物不適用。</details>`
+    $('.preview').scrollTop = 0
+    $('footer').innerHTML =
+      `<output>${esc(note ? '' : why || (!r ? empty : ''))}</output>${r ? '<small>' + crystal(r.cost[0][0]) + '持有／消耗 · ' + price(g, r) + '</small>' : ''}
+    ${ordered && (stage || donor) ? '<label class="pit"><input id="accept" type="checkbox">' + (stage ? '了解永久封存與弱化風險' : '確定銷毀上述副材') + '</label>' : ''}
+    <div class="confirm">${ordered ? '<button id="abort">取消</button>' : ''}<button id="execute" ${!r || why || (ordered && (stage || donor)) ? 'disabled' : ''}>${ordered ? '確認消耗 · ' + title : '預備' + title}</button></div>`
+    if (el.querySelector('#accept'))
+      $('#accept').onchange = (e) => {
+        ;($('#execute') as HTMLButtonElement).disabled = !(e.target as HTMLInputElement).checked
+      }
+  }
   function render(note = '', keep = false) {
+    el.classList.remove('critical')
+    ack = ''
+    key = ''
+    if (advanced) {
+      items()
+      return advancedView(note, keep)
+    }
     items()
     const top = keep ? list.scrollTop : 0
     el.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) =>
@@ -156,6 +221,59 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
     const btn = (e.target as Element).closest('button')
     if (!btn || !btn.isConnected || btn.disabled) return
     if (btn.id === 'shutBench') return el.close()
+    if (btn.id === 'deepMode') {
+      advanced = !advanced
+      btn.textContent = advanced ? '返回刻印' : '高階工藝'
+      el.classList.toggle('deep', advanced)
+      if (advanced) {
+        if (!isGear(v)) v = rows.find(isGear) ?? v
+        const nav = document.createElement('div')
+        nav.className = 'schools'
+        nav.innerHTML =
+          '<select aria-label="高階配方">' +
+          paths.map(([t], i) => '<option value="' + i + '">' + t + '</option>').join('') +
+          '</select><small>' +
+          crystal(16) +
+          g.wallet[16] +
+          ' ' +
+          crystal(17) +
+          g.wallet[17] +
+          '</small>'
+        list.before(nav)
+        const select = nav.querySelector('select')!
+        select.value = String(path)
+        select.onchange = () => {
+          path = +select.value
+          which = ''
+          render()
+        }
+      } else $('.schools').remove()
+      return render()
+    }
+    if (advanced && isGear(v)) {
+      const opts = plans(g, v, path)
+      if (btn.dataset.plan !== undefined) {
+        which = opts[+btn.dataset.plan].id
+        return render('', true)
+      }
+      if (btn.id === 'abort') return render('', true)
+      if (btn.id === 'execute') {
+        if (!ack) {
+          ack = ticket(g, v, which)
+          return advancedView('', true)
+        }
+        const accepted = el.querySelector<HTMLInputElement>('#accept')
+        if ((path === 8 || path === 6) && !accepted?.checked) return
+        btn.disabled = true
+        const err = fire(g, v, which, ack)
+        rows = [...materials(g), ...g.belt, ...g.satchel]
+        $('.schools small').innerHTML = crystal(16) + g.wallet[16] + ' ' + crystal(17) + g.wallet[17]
+        return render(
+          err || '完成 · ' + paths[path][0] + (v.abyss !== undefined ? ' · ' + depths[v.abyss].name : ''),
+          true,
+        )
+      }
+    }
     const { target, mode: filter, recipe } = btn.dataset
     if (target !== undefined) {
       v = rows[+target]

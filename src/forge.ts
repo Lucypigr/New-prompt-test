@@ -1,3 +1,4 @@
+import { source } from './deep'
 import { pin, immutable } from './astral'
 import { pact } from './regalia'
 import { activeIndex, supportIndex } from './codex'
@@ -44,6 +45,8 @@ export const seals = [
   ['洗孔石', '洗孔', '重抽 1 至上限的不同孔數。移除的寶石退回暫存，解除相關快捷鍵。'],
   ['洗連石', '洗連', '重抽相鄰連線。衝突寶石退回暫存並解除相關快捷鍵。'],
   ['改孔石', '改孔', '隨機改變一孔的主、輔、通類型。衝突寶石退回暫存並解除相關快捷鍵。'],
+  ['爐晶', '高階工藝', '工藝台 · 淬質、定向、合成或附魔。' + source],
+  ['淵核', '深淵侵蝕', '工藝台 · 一次性封存，可能永久弱化。' + source],
 ] as const
 export const socketLimit = (it: Item) =>
   socketCap(bases[it.slot]?.find((b) => b.name === it.base)?.cap ?? 0, it.level)
@@ -70,6 +73,8 @@ function join(it: Item) {
   }
 }
 export function forgeReason(it: Item, n: number) {
+  if (it.abyss !== undefined) return '侵蝕封存，不可再加工'
+  if (n >= 16) return '請至營地工藝台選高階'
   if (!seals[n] || it.slot < 0 || !bases[it.slot]?.some((b) => b.name === it.base) || it.legacy || it.starter)
     return '此物品無法打造'
   if (it.sockets.some((s) => s.gem?.locked) && [13, 14, 15].includes(n)) return '寶石受保護'

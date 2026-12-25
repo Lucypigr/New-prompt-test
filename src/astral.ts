@@ -20,7 +20,7 @@ export type Sky = keyof typeof skies
 export const sky = (it?: Item | null) => (it?.sky ? skies[it.sky] : undefined)
 export const badge = (it?: Item | null) => {
   const a = sky(it)
-  return a ? a.glyph + a.name + ' · ' : ''
+  return (it?.abyss !== undefined ? '侵蝕 · ' : '') + (a ? a.glyph + a.name + ' · ' : '')
 }
 export const pin = (it: Item, a: Affix) => it.sky === 'frozen' && it.affixes[0] === a
 export const mark = (it: Item, a: Affix) => (pin(it, a) ? '❖ 凝固 ' : a.group === 'orbit' ? '◐ 星蝕 ' : '')

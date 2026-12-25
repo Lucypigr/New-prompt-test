@@ -19,6 +19,7 @@ import { foe, scatter, riftReady } from './riftArt'
 import { rng, regions, configure, rates, traps, bonusLoot, drawBoons, common, native } from './rifts'
 import { panel } from './riftUI'
 import { atlas as openAtlas } from './atlas'
+import { spoils } from './deep'
 import { seals, rollSeal } from './forge'
 import { upgradeOtherSlots } from './inventory'
 import { salon } from './salon'
@@ -63,6 +64,7 @@ const canvas = $('view') as HTMLCanvasElement,
   c = canvas.getContext('2d', { alpha: false })!
 const map = ($('map') as HTMLCanvasElement).getContext('2d')!
 let region = -1,
+  furnaceRoll = rng(3),
   oathRoll = rng(2),
   astralRoll = rng(1),
   seed = 0,
@@ -593,6 +595,9 @@ function bounty() {
     const id = rollSeal(room.id === 8 || risks[room.id] === 1)
     if (gear.collect(id)) drops.push(seals[id][0])
   }
+  if (!camp && !training)
+    for (const id of spoils(depth, region, room.id === 8, !!risks[room.id] || !!room.trial, furnaceRoll))
+      if (gear.collect(id)) drops.push(seals[id][0])
   if (drops.length) currencyNotice = '獲得 ' + drops.join('、')
   if (claimed.size === 2) {
     const offers = contracts
@@ -710,6 +715,7 @@ function start() {
 
   clear()
   seed = (Math.random() * 4294967296) >>> 0
+  furnaceRoll = rng(seed ^ 0x472fce)
   oathRoll = rng(seed ^ 0x57b929)
   astralRoll = rng(seed ^ 0x51a57)
   rooms = dungeon(seed)
