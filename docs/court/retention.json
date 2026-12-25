@@ -1,0 +1,418 @@
+[
+  {
+    "version": "before",
+    "stage": 1,
+    "jsMiB": 7.74,
+    "sheets": [
+      "quay.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 2,
+    "jsMiB": 7.02,
+    "sheets": [
+      "hold.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 3,
+    "jsMiB": 7.09,
+    "sheets": [
+      "grotto.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 4,
+    "jsMiB": 7.13,
+    "sheets": [
+      "ossuary.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 5,
+    "jsMiB": 7.12,
+    "sheets": [
+      "chapel.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 6,
+    "jsMiB": 7.16,
+    "sheets": [
+      "mill.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 7,
+    "jsMiB": 7.16,
+    "sheets": [
+      "pine.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 8,
+    "jsMiB": 7.16,
+    "sheets": [
+      "wax.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 9,
+    "jsMiB": 7.18,
+    "sheets": [
+      "silk.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 10,
+    "jsMiB": 7.22,
+    "sheets": [
+      "spring.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 11,
+    "jsMiB": 7.18,
+    "sheets": [
+      "canal.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 12,
+    "jsMiB": 7.18,
+    "sheets": [
+      "fissure.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 13,
+    "jsMiB": 7.22,
+    "sheets": [
+      "shaft.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 14,
+    "jsMiB": 7.22,
+    "sheets": [
+      "yard.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 15,
+    "jsMiB": 7.19,
+    "sheets": [
+      "vault.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 16,
+    "jsMiB": 7.18,
+    "sheets": [
+      "chain.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 17,
+    "jsMiB": 7.18,
+    "sheets": [
+      "wheel.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 18,
+    "jsMiB": 7.18,
+    "sheets": [
+      "forge.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 19,
+    "jsMiB": 7.19,
+    "sheets": [
+      "stairs.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 20,
+    "jsMiB": 7.2,
+    "sheets": [
+      "jade.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 21,
+    "jsMiB": 7.22,
+    "sheets": [
+      "mirror.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 22,
+    "jsMiB": 7.19,
+    "sheets": [
+      "winter.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 23,
+    "jsMiB": 7.2,
+    "sheets": [
+      "belfry.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 24,
+    "jsMiB": 7.5,
+    "sheets": [
+      "orbit.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 25,
+    "jsMiB": 7.22,
+    "sheets": [
+      "abyss.webp"
+    ]
+  },
+  {
+    "version": "before",
+    "stage": 26,
+    "jsMiB": 7.19,
+    "sheets": [
+      "moon.webp"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 1,
+    "jsMiB": 6.92,
+    "sheets": [
+      "quay.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 2,
+    "jsMiB": 7.13,
+    "sheets": [
+      "hold.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 3,
+    "jsMiB": 7.12,
+    "sheets": [
+      "grotto.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 4,
+    "jsMiB": 7.15,
+    "sheets": [
+      "ossuary.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 5,
+    "jsMiB": 7.17,
+    "sheets": [
+      "chapel.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 6,
+    "jsMiB": 7.2,
+    "sheets": [
+      "mill.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 7,
+    "jsMiB": 7.19,
+    "sheets": [
+      "pine.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 8,
+    "jsMiB": 7.19,
+    "sheets": [
+      "wax.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 9,
+    "jsMiB": 7.25,
+    "sheets": [
+      "silk.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 10,
+    "jsMiB": 7.24,
+    "sheets": [
+      "spring.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 11,
+    "jsMiB": 7.24,
+    "sheets": [
+      "canal.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 12,
+    "jsMiB": 7.24,
+    "sheets": [
+      "fissure.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 13,
+    "jsMiB": 7.25,
+    "sheets": [
+      "shaft.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 14,
+    "jsMiB": 7.24,
+    "sheets": [
+      "yard.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 15,
+    "jsMiB": 7.26,
+    "sheets": [
+      "vault.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 16,
+    "jsMiB": 7.25,
+    "sheets": [
+      "chain.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 17,
+    "jsMiB": 7.24,
+    "sheets": [
+      "wheel.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 18,
+    "jsMiB": 7.53,
+    "sheets": [
+      "forge.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 19,
+    "jsMiB": 7.25,
+    "sheets": [
+      "stairs.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 20,
+    "jsMiB": 7.28,
+    "sheets": [
+      "jade.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 21,
+    "jsMiB": 7.25,
+    "sheets": [
+      "mirror.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 22,
+    "jsMiB": 7.25,
+    "sheets": [
+      "winter.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 23,
+    "jsMiB": 7.25,
+    "sheets": [
+      "belfry.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 24,
+    "jsMiB": 7.25,
+    "sheets": [
+      "orbit.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 25,
+    "jsMiB": 7.25,
+    "sheets": [
+      "abyss.webp?court=3"
+    ]
+  },
+  {
+    "version": "after",
+    "stage": 26,
+    "jsMiB": 7.26,
+    "sheets": [
+      "moon.webp?court=3"
+    ]
+  }
+]

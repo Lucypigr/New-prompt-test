@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 主線場景與敵人重製
+
+bcd1387 → 6252843 → 52e1e2d。[美術規範、全關對照、兩段實戰與量測](court.md) · [Pages 驗證](https://github.com/Lucypigr/New-prompt-test/actions/runs/51849425289)
+
+主線圖集已改為 1200×1296，與舊異境的 624×1296 分開。保留 scripts/masters，使用 scripts/campaign.py 重建，scripts/check_court.py 檢查 104 組共 1,872 格。新增敵人要先看原尺寸與分件動作，特別注意補片層次、蛇尾、翼根及武器碰邊。調整圖集請更新快取版本，維持角色錨點、預警與戰鬥時序。後續應補實體 iPhone 的行動網路載入、長時間 GPU 記憶體與熱降頻檢查。
+
 ## 四章戰役與漸進探索
 
 b0a9f4c → 5458aa2 → 4b9fb16。[26 關對照、四章錄影、實測與重跑](campaign.md) · [Pages 與線上驗證](https://github.com/Lucypigr/New-prompt-test/actions/runs/51836328797)
