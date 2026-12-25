@@ -220,7 +220,7 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
   el.onclick = (e) => {
     const btn = (e.target as Element).closest('button')
     if (!btn || !btn.isConnected || btn.disabled) return
-    if (btn.id === 'shutBench') return el.close()
+    if (btn.id === 'shutBench') return finish()
     if (btn.id === 'deepMode') {
       advanced = !advanced
       btn.textContent = advanced ? '返回刻印' : '高階工藝'
@@ -309,10 +309,14 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
       render(err || '完成 · ' + title + ' · ' + receipt(), true)
     }
   }
-  el.onclose = () => {
+  // Release movement before the browser dispatches its deferred close event.
+  function finish() {
+    el.onclose = null
+    if (el.open) el.close()
     el.remove()
     back()
   }
+  el.onclose = finish
   el.showModal()
   render()
   $('#shutBench').focus()
