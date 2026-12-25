@@ -1,0 +1,47 @@
+--- a/tests/astral-play.mjs
++++ b/tests/astral-play.mjs
+@@ -151,18 +151,24 @@
+         [name, special],
+       )
+       const label = name + Number(special)
+-      await p.evaluate(() => fight(200))
+-      await p.screenshot({ path: out + '/' + label + '.png' })
+-      const row = await p.evaluate(() => fight(220))
+-      console.log(label, JSON.stringify(row))
++      const row=await p.evaluate(async()=>{
++        const elapsed=[]
++        let prev, result
++        for(let i=0;i<420;i++){
++          await new Promise(r=>requestAnimationFrame(r))
++          const now=performance.now()
++          if(i>=60)elapsed.push(now-prev)
++          prev=now
++          result=fight(1)
++        }
++        return {...result,fps:+(1000*elapsed.length/elapsed.reduce((a,b)=>a+b)).toFixed(1),
++          p95:+elapsed.sort((a,b)=>a-b)[Math.ceil(elapsed.length*.95)-1].toFixed(1)}
++      })
++      const dev=await p.context().newCDPSession(p)
++      await dev.send('HeapProfiler.collectGarbage')
++      row.heap=await dev.send('Runtime.getHeapUsage')
++      console.log(label,row.fps,row.p95,row.heap.usedSize,row.damage)
+       rows.push(row)
+-      if (row.loot.length && name === 'fire' && special) {
+-        await p.screenshot({ path: out + '/loot.png' })
+-        const after = await p.evaluate(() => fight(300, true))
+-        row.picked = after.picked
+-        assert(row.picked.includes(row.loot[0]))
+-        await p.screenshot({ path: out + '/picked.png' })
+-      }
+       await p.close()
+     }
+   writeFileSync(out + '/runs.json', JSON.stringify(rows, null, 2))
+@@ -172,7 +178,7 @@
+   assert(rows[5].damage > rows[4].damage)
+   assert.deepEqual(rows[6].lines, rows[7].lines)
+   assert.deepEqual(rows[8].lines[0], rows[9].lines[0])
+-  assert(rows.some((x) => x.picked.length))
++
+ } finally {
+   await browser.close()
+ }

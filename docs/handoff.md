@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 裝備系統 2.1
+
+基準 0e10814，程式 dce5b71。[刷取路線、五組實戰、原始幀時間與驗收](astral.md)。src/astral.ts 定義互斥的 sky、專屬 orbits 與星鑄 inlays。星蝕共用 orbit 組，不可加入 inscriptions.ts 的普通工藝清單。凝固的第一詞有 pin 簽名，移除、重洗、調值、工藝預覽與讀檔要保留同一條，保護鎖與凝固分開。星鑄依原底材取額外固有，勿再寫入 mods。請保持原底材分類順序。v2 無 sky 視為普通裝備。
+
+Inventory.special 使用副本種子衍生的獨立亂數，擊殺才抽。調整機率後同步調整 lexicon.ts 刷取路線及 tests/astral.mjs。換裝預演和屬性來源共用 previewStats，常駐技能依實際孔位重算。新增測試見 tests/astral*.mjs，觸發上限另見 tests/dawn.mjs，正式站入口見 tests/touch.mjs。
+
 ## 裝備系統 2.0
 
 從 d850726 延續至 89375c4。[防禦與雙持規則、實戰、效能及重跑](aegis.md)。src/items.ts 的 slots 仍是七種底材，places 是九個穿戴位置。請用 fitsPlace 和 locationOf 驗證目標，勿以物品 slot 推定其所在位置。第二戒在 7，副手在 8。Inventory 載入七格 v2 時補空格，卸主手會提升副手。新詞綴加在 inscriptions.ts 最後，工藝 ID 依陣列位置產生，勿重排。注意副手內建輔助要在快捷鍵、常駐、觸發和預覽取相同來源，普攻取 nextHand，技能仍用主手。Combat.hurt 的 hazard 參數標示場地與爆炸，換房時保留護盾及剩餘延遲。新增驗收 tests/aegis.mjs、tests/aegis-ui.mjs、tests/aegis-play.mjs。

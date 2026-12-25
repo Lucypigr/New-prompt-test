@@ -1,0 +1,408 @@
+[
+  {
+    "name": "fire",
+    "special": false,
+    "seed": 3858763585,
+    "base": "灰月戒",
+    "lines": [
+      [
+        "赤燼",
+        1,
+        0.312
+      ]
+    ],
+    "hp": 348,
+    "skill": 0,
+    "command": 0,
+    "duet": 0,
+    "peak": 0,
+    "attacks": 0,
+    "steps": 420,
+    "kills": 14,
+    "life": 71.19653587786256,
+    "damage": 3764.7004768573997,
+    "loot": [
+      "極光沉鐘盔・巫火"
+    ],
+    "picked": [],
+    "fps": 59.8,
+    "p95": 18.2,
+    "heap": {
+      "usedSize": 8099776,
+      "totalSize": 9035776,
+      "embedderHeapUsedSize": 2792040,
+      "backingStorageSize": 6047971
+    }
+  },
+  {
+    "name": "fire",
+    "special": true,
+    "seed": 3858763585,
+    "base": "灰月戒",
+    "sky": "eclipse",
+    "lines": [
+      [
+        "饑焰",
+        1,
+        0.257
+      ]
+    ],
+    "hp": 348,
+    "skill": 0,
+    "command": 0,
+    "duet": 0,
+    "peak": 0,
+    "attacks": 0,
+    "steps": 420,
+    "kills": 12,
+    "life": 12.00119999999994,
+    "damage": 3731.76730028537,
+    "loot": [
+      "極光沉鐘盔・巫火"
+    ],
+    "picked": [],
+    "fps": 60,
+    "p95": 17.6,
+    "heap": {
+      "usedSize": 8026112,
+      "totalSize": 8773632,
+      "embedderHeapUsedSize": 2773016,
+      "backingStorageSize": 6090394
+    }
+  },
+  {
+    "name": "pack",
+    "special": false,
+    "seed": 3858763585,
+    "base": "晨星墜",
+    "lines": [
+      [
+        "引魂",
+        1,
+        0.292
+      ]
+    ],
+    "hp": 348,
+    "skill": 6,
+    "command": 0,
+    "duet": 0,
+    "peak": 2,
+    "attacks": 14,
+    "steps": 420,
+    "kills": 4,
+    "life": 94.98609160305342,
+    "damage": 1577.6428536000003,
+    "loot": [
+      "極光沉鐘盔・巫火"
+    ],
+    "picked": [],
+    "fps": 58.4,
+    "p95": 22,
+    "heap": {
+      "usedSize": 7866664,
+      "totalSize": 8511488,
+      "embedderHeapUsedSize": 2477352,
+      "backingStorageSize": 6155775
+    }
+  },
+  {
+    "name": "pack",
+    "special": true,
+    "seed": 3858763585,
+    "base": "晨星墜",
+    "sky": "eclipse",
+    "lines": [
+      [
+        "獵群",
+        1,
+        0.258
+      ]
+    ],
+    "hp": 348,
+    "skill": 6,
+    "command": 0.258,
+    "duet": 0,
+    "peak": 2,
+    "attacks": 17,
+    "steps": 420,
+    "kills": 2,
+    "life": 7.869870229007631,
+    "damage": 1369.6452000000002,
+    "loot": [
+      "極光沉鐘盔・巫火"
+    ],
+    "picked": [],
+    "fps": 57.1,
+    "p95": 24.4,
+    "heap": {
+      "usedSize": 7846796,
+      "totalSize": 8773632,
+      "embedderHeapUsedSize": 2589680,
+      "backingStorageSize": 6152737
+    }
+  },
+  {
+    "name": "dual",
+    "special": false,
+    "seed": 3858763585,
+    "base": "獵影腕甲",
+    "lines": [
+      [
+        "鬥技",
+        1,
+        0.241
+      ]
+    ],
+    "hp": 348,
+    "skill": 0,
+    "command": 0,
+    "duet": 0,
+    "peak": 0,
+    "attacks": 0,
+    "steps": 420,
+    "kills": 11,
+    "life": 120.714,
+    "damage": 3105.6237868233625,
+    "loot": [
+      "極光沉鐘盔・巫火"
+    ],
+    "picked": [],
+    "fps": 57.6,
+    "p95": 19.7,
+    "heap": {
+      "usedSize": 7995932,
+      "totalSize": 8773632,
+      "embedderHeapUsedSize": 2425520,
+      "backingStorageSize": 5893124
+    }
+  },
+  {
+    "name": "dual",
+    "special": true,
+    "seed": 3858763585,
+    "base": "獵影腕甲",
+    "sky": "eclipse",
+    "lines": [
+      [
+        "交鋒",
+        1,
+        0.31
+      ]
+    ],
+    "hp": 348,
+    "skill": 0,
+    "command": 0,
+    "duet": 0.31,
+    "peak": 0,
+    "attacks": 0,
+    "steps": 420,
+    "kills": 12,
+    "life": 148.308,
+    "damage": 3206.6146236059885,
+    "loot": [
+      "極光沉鐘盔・巫火"
+    ],
+    "picked": [],
+    "fps": 58.7,
+    "p95": 18.2,
+    "heap": {
+      "usedSize": 7986920,
+      "totalSize": 8511488,
+      "embedderHeapUsedSize": 2444272,
+      "backingStorageSize": 6193649
+    }
+  },
+  {
+    "name": "crown",
+    "special": false,
+    "seed": 3858763585,
+    "base": "沉鐘盔",
+    "lines": [
+      [
+        "無蹤",
+        1,
+        0.249
+      ],
+      [
+        "靈泉",
+        1,
+        1.647
+      ],
+      [
+        "鑄鐵",
+        5,
+        7
+      ],
+      [
+        "星幕",
+        5,
+        4
+      ],
+      [
+        "守誓",
+        4,
+        24
+      ]
+    ],
+    "hp": 372,
+    "skill": 6,
+    "command": 0,
+    "duet": 0,
+    "peak": 2,
+    "attacks": 14,
+    "steps": 420,
+    "kills": 1,
+    "life": 170.06239152542372,
+    "damage": 1083.3965999999998,
+    "loot": [
+      "極光沉鐘盔・巫火"
+    ],
+    "picked": [],
+    "fps": 58.2,
+    "p95": 19.6,
+    "heap": {
+      "usedSize": 7832264,
+      "totalSize": 8511488,
+      "embedderHeapUsedSize": 2457512,
+      "backingStorageSize": 6155409
+    }
+  },
+  {
+    "name": "crown",
+    "special": true,
+    "seed": 3858763585,
+    "base": "沉鐘盔",
+    "sky": "cast",
+    "lines": [
+      [
+        "無蹤",
+        1,
+        0.249
+      ],
+      [
+        "靈泉",
+        1,
+        1.647
+      ],
+      [
+        "鑄鐵",
+        5,
+        7
+      ],
+      [
+        "星幕",
+        5,
+        4
+      ],
+      [
+        "守誓",
+        4,
+        24
+      ]
+    ],
+    "hp": 358,
+    "skill": 6,
+    "command": 0.13,
+    "duet": 0,
+    "peak": 2,
+    "attacks": 16,
+    "steps": 420,
+    "kills": 1,
+    "life": 119.95726440677961,
+    "damage": 1366.0218000000002,
+    "loot": [
+      "極光沉鐘盔・巫火"
+    ],
+    "picked": [],
+    "fps": 59,
+    "p95": 17.8,
+    "heap": {
+      "usedSize": 7844532,
+      "totalSize": 8249344,
+      "embedderHeapUsedSize": 2498168,
+      "backingStorageSize": 6132348
+    }
+  },
+  {
+    "name": "pin",
+    "special": false,
+    "seed": 3858763585,
+    "base": "雷紋戒",
+    "sky": "frozen",
+    "lines": [
+      [
+        "赤燼",
+        2,
+        0.266
+      ]
+    ],
+    "hp": 348,
+    "skill": 0,
+    "command": 0,
+    "duet": 0,
+    "peak": 0,
+    "attacks": 0,
+    "steps": 420,
+    "kills": 14,
+    "life": 0,
+    "damage": 4168.800288191496,
+    "loot": [
+      "極光沉鐘盔・巫火"
+    ],
+    "picked": [],
+    "fps": 60,
+    "p95": 17.5,
+    "heap": {
+      "usedSize": 8093064,
+      "totalSize": 8773632,
+      "embedderHeapUsedSize": 2535008,
+      "backingStorageSize": 6052307
+    }
+  },
+  {
+    "name": "pin",
+    "special": true,
+    "seed": 3858763585,
+    "base": "雷紋戒",
+    "sky": "frozen",
+    "lines": [
+      [
+        "赤燼",
+        2,
+        0.266
+      ],
+      [
+        "貫星",
+        4,
+        0.14
+      ],
+      [
+        "流風",
+        4,
+        0.037
+      ]
+    ],
+    "hp": 348,
+    "skill": 0,
+    "command": 0,
+    "duet": 0,
+    "peak": 0,
+    "attacks": 0,
+    "steps": 420,
+    "kills": 14,
+    "life": 231.35929923664122,
+    "damage": 4279.913934085533,
+    "loot": [
+      "極光沉鐘盔・巫火"
+    ],
+    "picked": [],
+    "fps": 59.3,
+    "p95": 17.5,
+    "heap": {
+      "usedSize": 8070788,
+      "totalSize": 8773632,
+      "embedderHeapUsedSize": 2732640,
+      "backingStorageSize": 5981758
+    }
+  }
+]
