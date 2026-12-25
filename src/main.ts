@@ -1,3 +1,5 @@
+import { road, destination, expedition, progress, remaining, nextExit, type Stage } from './campaign'
+import { roadMap } from './roadMap'
 import { trading } from './trading'
 import { stronghold } from './stronghold'
 import { land, province, navigation } from './frontier'
@@ -18,7 +20,7 @@ import { Village, towns, stops as stations, nearestStop, canWalk, folkReady } fr
 import { autoOf, bloodCost, threshold } from './combat'
 import { gate, holy } from './dawn'
 import { potionHUD } from './phials'
-import { loadLand, foe, scatter, riftReady } from './riftArt'
+import { readyStage, loadLand, foe, scatter, riftReady } from './riftArt'
 import { rng, regions, configure, rates, traps, bonusLoot, drawBoons, common, native } from './rifts'
 import { panel } from './riftUI'
 import { atlas as openAtlas } from './atlas'
@@ -100,17 +102,31 @@ let hazardWait = 0,
   trialLeft = 0,
   hunt = 0
 const marks: ReturnType<typeof pattern> = []
-const zone = () => (region < 0 ? realm(depth) : regions[region])
+let stage: Stage | undefined
+let selected = -1
+const zone = () => stage ?? (region < 0 ? realm(depth) : regions[region])
+const terrain = () => stage?.family ?? region
 function waveCount() {
+  if (stage && !room.trial && hunt !== -1 && room.id !== 8) {
+    if (room.beacon) return stage.task === 'watch' ? 3 : 2
+    if (stage.index > 0)
+      return room.id === 0 || room.id === 5
+        ? 1
+        : 1 + Number(room.group % 3 === 0 || (depth >= 3 && risks[room.id] === 1))
+  }
   return room.trial || hunt === -1 ? 1 : region >= 0 ? (room.id === 3 ? 2 : 1) : waves(depth, room.id)
 }
 let omenPhase = 0
 function danger(dt: number) {
-  if ((region < 0 && depth % 4 === 1) || room.cleared || !combat.enemies.length) {
+  if (
+    (region < 0 && depth % 4 === 1 && (!stage || stage.index === 0 || stage.final)) ||
+    room.cleared ||
+    !combat.enemies.length
+  ) {
     marks.length = 0
     return
   }
-  const king = room.id === 8 && land(region) ? combat.enemies.find((e) => e.kind === 6) : undefined
+  const king = room.id === 8 && land(terrain()) ? combat.enemies.find((e) => e.kind === 6) : undefined
   if (king && king.phase > omenPhase) {
     omenPhase = king.phase
     // Lock the local hazard to each phase, without overlapping a previous wave.
@@ -120,9 +136,9 @@ function danger(dt: number) {
     const h = hero()
     hazardWait = Math.max(3.7, 6 - depth * 0.45)
     marks.push(
-      ...(region < 0
+      ...(region < 0 && (!stage || stage.final)
         ? pattern(depth, h.x, h.y, round++)
-        : traps(region, h.x, h.y, round++, combat.enemies.find((e) => e.kind === 6)?.phase ?? 0)
+        : traps(terrain(), h.x, h.y, round++, combat.enemies.find((e) => e.kind === 6)?.phase ?? 0)
       ).filter((m) => walk(room, m.x, m.y, 2, true)),
     )
     sound('warning')
@@ -318,7 +334,9 @@ function bonusOath(x: number, y: number, q: number, chest: boolean) {
 function drop(x: number, y: number, q: number, chest = false) {
   if (chest && !training && !camp) bonusOath(x, y, q, true)
   const item =
-    q === 2 ? gear.relic(depth, hard, region, ranks) : gear.roll(depth, q, chest, hard, region, ranks)
+    q === 2
+      ? gear.relic(depth, hard, region, ranks, stage?.minimumRoll)
+      : gear.roll(depth, q, chest, hard, region, ranks, stage?.minimumRoll)
   if (
     q === 2 &&
     depth >= (region < 0 ? 4 : 3) &&
@@ -528,7 +546,7 @@ function station(i: number) {
       (gear.record || '尚未出發') + '\n可用餘燼 ◇ ' + gear.funds + ' · 裝備與寶石永久保留',
       [['返回', () => {}]],
     )
-  menu('深淵之門', '殘酷 · 敵人升一級，物等 +2，額外精英，每房多得 1 餘燼。\n本層印記僅在此次冒險有效。', [
+  menu('戰役行圖', '', [
     [
       '標準出發',
       () => {
@@ -550,14 +568,10 @@ function station(i: number) {
   $('options').children[0].id = 'enter'
   $('options').children[2].id = 'riftGate'
   $('options').children[3].id = 'travel'
-  const floor = document.createElement('select')
-  floor.setAttribute('aria-label', '戰役層數')
-  for (let n = 1; n <= gear.depth; n++)
-    floor.add(new Option(realm(n).name + ' · 第 ' + n + ' 層', String(n), false, n === depth))
-  floor.onchange = () => {
-    depth = Number(floor.value)
-  }
-  $('dialog').querySelector('h1')!.append(' ', floor)
+  roadMap($('dialog').querySelector('p')!, towns, gear.depth, gear.campaignWins, selected, (index, tier) => {
+    selected = index
+    depth = tier
+  })
 }
 function draft() {
   if (offered >= 0) return contract()
@@ -669,9 +683,11 @@ function bounty() {
 }
 function base(initial = false) {
   record(won ? '通關' : dead ? '陣亡' : '撤離')
+  stage = undefined
+  if (region >= 0) void loadLand(-1)
+  combat.chapter = 0
   region = combat.region = -1
   combat.route = undefined
-  void loadLand(-1)
   gear.expedition(-1)
   training = hard = false
   traits = []
@@ -696,6 +712,7 @@ function base(initial = false) {
   combat.reset(cx, cy + 20)
   full()
   depth = gear.village === (gear.depth - 1) % 4 ? gear.depth : gear.village + 1
+  selected = destination(depth, gear.campaignWins)
   clear()
   if (!initial && gear.village !== village.index) {
     paused = true
@@ -756,6 +773,35 @@ function openRifts() {
   })
 }
 function start() {
+  const next = region < 0 && depth <= 4 ? road[selected] : undefined
+  if (
+    region < 0 &&
+    (depth > gear.depth || (depth <= 4 && (!next || next.chapter !== depth || selected > gear.campaignWins)))
+  ) {
+    say('尚未解鎖此路線')
+    return
+  }
+  if (next && !readyStage(next.key)) {
+    paused = true
+    clear()
+    show('loading', true)
+    loadLand(next.family, next.key).then(
+      () => {
+        show('loading', false)
+        paused = false
+        start()
+      },
+      () => {
+        show('loading', false)
+        menu('航路中斷', '無法讀取' + next.name, [
+          ['重試', start],
+          ['回村', base],
+        ])
+      },
+    )
+    return
+  }
+  stage = next
   gear.atCamp = false
   if (region < 0) gear.village = (depth - 1) % 4
   if (camp && !gear.failed) gear.save()
@@ -774,19 +820,27 @@ function start() {
   furnaceRoll = rng(seed ^ 0x472fce)
   oathRoll = rng(seed ^ 0x57b929)
   astralRoll = rng(seed ^ 0x51a57)
-  rooms = dungeon(seed)
+  if (stage) {
+    const generated = expedition(stage, rng(seed ^ 0x53b0b7))
+    rooms = generated.rooms
+    risks = generated.risks
+  } else rooms = dungeon(seed)
   ticket = gear.expedition(region)
-  combat.region = region
+  combat.chapter = stage?.chapter ?? 0
+  combat.region = stage && !stage.final ? stage.family : region
   paid = false
   silkNotice = ''
   if (region >= 0) {
     depth = regions[region].level
     ranks = gear.book(region).ranks.slice()
   }
-  risks =
-    region >= 0
-      ? configure(rooms, region, seed, ranks)
-      : rooms.map((r) => (r.id === 0 || r.id === 8 || r.site || r.id === 3 ? 0 : Math.random() < 0.5 ? 1 : 2))
+  if (!stage)
+    risks =
+      region >= 0
+        ? configure(rooms, region, seed, ranks)
+        : rooms.map((r) =>
+            r.id === 0 || r.id === 8 || r.site || r.id === 3 ? 0 : Math.random() < 0.5 ? 1 : 2,
+          )
   kills = 0
   gear.gift = 0
   runTime = 0
@@ -801,8 +855,9 @@ function enter(id: number, from: number) {
   round = id
   hazardWait = 3
   marks.length = 0
+  guided = undefined
   room = rooms[id]
-  combat.route = land(region) && id !== 8 ? navigation((x, y) => walk(room, x, y, 8, true)) : undefined
+  combat.route = land(terrain()) && id !== 8 ? navigation((x, y) => walk(room, x, y, 8, true)) : undefined
   room.seen = true
   wave = 0
   notice = 0
@@ -815,6 +870,16 @@ function enter(id: number, from: number) {
     say(risks[id] === 1 ? '獵團 · 每波額外精英，清場多得 2 餘燼' : '寶庫 · 清場後中央掉落裝備與寶石')
   if (hunt) say('懸賞 · 前四殺擊敗精英，阻止援軍')
   if (id === 0) say(zone().intro)
+  if (stage && room.beacon && !room.secured)
+    say(
+      stage.objective +
+        stage.mark +
+        (stage.task === 'watch'
+          ? ' · 守住三波'
+          : stage.task === 'hunt'
+            ? ' · 精英增援'
+            : ' · 清場後觸碰中央'),
+    )
   if (region >= 0 && id === 7 && !room.cleared) say('王座前庭 · 清場取得賜福')
   if (room.sanctum) say(land(region).event + ' · 清場後前往中央')
   if (room.site)
@@ -823,7 +888,7 @@ function enter(id: number, from: number) {
 }
 function spawnWave() {
   wave++
-  combat.pressure = pressure(depth, hard, region, ranks)
+  combat.pressure = Math.min(0.35, pressure(depth, hard, region, ranks) + (stage?.step ?? 0) * 0.009)
   if (room.id === 8) {
     combat.spawn(6, cx + (hero().x > cx ? -109 : 109), cy, depth)
     if (region >= 0) {
@@ -854,6 +919,7 @@ function spawnWave() {
   const count =
     (room.trial ? 5 + Math.min(depth, 4) : 7 + Math.min(3, depth) + Math.floor(roll() * 3)) +
     extra +
+    (stage && !room.trial ? Math.floor(stage.step / 2) : 0) +
     (hard ? 3 : 0) +
     (special && depth > 1 ? 2 : 0)
   const positions = formation(count, hero(), (x, y) => walk(room, x, y, 11, true), roll, touch)
@@ -863,7 +929,7 @@ function spawnWave() {
   for (const [n, { x, y, d }] of positions.entries()) {
     const line = d > 185 ? back : front
     const k =
-      region < 0 && risks[room.id] === 1 && n === 2
+      !stage && region < 0 && risks[room.id] === 1 && n === 2
         ? Math.floor(Math.random() * 6)
         : n % 2 && line.length
           ? line[(room.group + Math.floor(n / 2) + wave) % line.length]
@@ -884,7 +950,9 @@ function spawnWave() {
   }
 }
 const cleared = () => rooms.filter((r) => r.cleared && r.id !== 8).length
-const required = () => Math.max(6, Math.ceil((rooms.length - 1) * 0.65))
+const required = () => stage?.need ?? Math.max(6, Math.ceil((rooms.length - 1) * 0.65))
+const unlocked = () => cleared() >= required() && !remaining(rooms)
+const mission = () => (stage ? progress(stage, rooms) : '') + '淨化 ' + cleared() + '/' + required()
 function bossSpoils() {
   const note = gear.harvest(depth, region, hard, ranks, true)
   if (note) gear.save()
@@ -899,6 +967,8 @@ function finish() {
     gear.save()
   }
   room.cleared = true
+  if (stage && room.beacon && stage.task !== 'relic') room.secured = true
+  guided = undefined
   heal(20, 36)
   if (room.id === 8) {
     won = true
@@ -913,15 +983,29 @@ function finish() {
       say(paid ? '異境通關 · 改格石 +1 ' + silkNotice : '存檔失敗，未獲改格石')
       return
     }
-    gear.depth = Math.max(gear.depth, depth + 1)
-    gear.village = depth % 4
-    gear.clears++
-    gear.save()
+    if (stage) {
+      if (!gear.finishStage(stage.index)) {
+        say('存檔失敗，未解鎖')
+        return
+      }
+    } else {
+      gear.depth = Math.max(gear.depth, depth + 1)
+      gear.village = depth % 4
+      gear.clears++
+      gear.save()
+    }
     if (!gear.failed)
       silkNotice = [collection?.award(region, depth), gear.reward(region, depth, hard, ranks), bossSpoils()]
         .filter(Boolean)
         .join(' · ')
-    say(silkNotice + ' ' + zone().boss + '殞落　·　第 ' + (depth + 1) + ' 層已開放')
+    say(
+      silkNotice +
+        ' ' +
+        zone().boss +
+        '殞落 · ' +
+        (stage ? (road[stage.index + 1]?.name ?? '深層遠征') : '第 ' + (depth + 1) + ' 層') +
+        '已開放',
+    )
     sound('level')
   } else if (room.trial) {
     if (region < 0 && gear.rubbings < 3) {
@@ -1057,13 +1141,15 @@ function pause() {
     '深淵靜止',
     (camp
       ? ''
-      : (region < 0 ? titles[room.id] : zone().name) +
+      : (!stage && region < 0 ? titles[room.id] : zone().name) +
         ' · 經驗 ' +
         gear.xpPercent(depth, hard, dangerRanks()) +
         '% · ' +
         (gear.gift ? realm(depth).gift : '金菱祈福，紅菱試煉') +
         '\n') +
-      '淨化六座廳室，再沿金色箭頭前往王座。\n' +
+      (stage
+        ? mission() + ' · ' + stage.mission + '循金光前往王座。\n'
+        : '淨化六座廳室，再沿金色箭頭前往王座。\n') +
       info.name +
       ' · ' +
       info.style +
@@ -1128,20 +1214,15 @@ function open(t: 'gear' | 'gems' | 'character') {
   gear.atCamp = camp && !training
   gear.open(t)
 }
+let guided: Room | undefined,
+  direction = -1
 function path() {
-  const queue = [{ n: room.id, d: -1 }],
-    seen = new Set([room.id])
-  while (queue.length) {
-    const { n, d } = queue.shift()!
-    if (cleared() >= required() ? n === 8 : !rooms[n].cleared && n !== 8) return d
-    rooms[n].exits.forEach((a, i) => {
-      if (a >= 0 && !seen.has(a)) {
-        seen.add(a)
-        queue.push({ n: a, d: d < 0 ? i : d })
-      }
-    })
+  // A cleared room's waypoint only changes after collecting a relic or changing rooms.
+  if (guided !== room || !room.cleared) {
+    direction = nextExit(rooms, room, unlocked(), remaining(rooms) > 0)
+    guided = room.cleared ? room : undefined
   }
-  return -1
+  return direction
 }
 let use: undefined | (() => void)
 function sanctuary() {
@@ -1268,6 +1349,13 @@ function contextual() {
     if (j >= 0) action(stations[j].name, () => station(j))
     return
   }
+  if (stage && room.cleared && room.beacon && !room.secured && nearest(cx, cy) < 55)
+    return action('收集' + stage.mark, () => {
+      room.secured = true
+      guided = undefined
+      sound('chest')
+      say(mission())
+    })
   if (room.cleared && room.sanctum && nearest(cx, cy) < 40) return action(land(region).event, sanctuary)
   const drops = room.items.sort((a, b) => nearest(a.x, a.y) - nearest(b.x, b.y))
   const loot = drops[0]
@@ -1311,7 +1399,7 @@ function contextual() {
   else if (won)
     action('結算本層', () =>
       menu(
-        depth === 4 ? '聖堂解咒' : '破除封印',
+        stage ? stage.name + ' · 通關' : '破除封印',
         silkNotice +
           '\n第 ' +
           depth +
@@ -1322,13 +1410,22 @@ function contextual() {
           ' 分 ' +
           Math.floor(runTime % 60) +
           ' 秒\n' +
-          (depth === 4 ? '你已走出蝕月星庭。更深處仍在呼喚。' : '新深度與裝備已儲存。'),
+          (gear.failed
+            ? '儲存失敗，請重新載入'
+            : stage
+              ? '下一站 · ' + (road[stage.index + 1]?.name ?? '深層遠征')
+              : '新深度與裝備已儲存。'),
         [
           [
-            '挑戰下一層',
+            stage ? '繼續冒險' : '挑戰下一層',
             () => {
               record('通關')
-              depth++
+              if (gear.failed) return base()
+              if (stage) {
+                selected = stage.index + 1
+                depth = road[selected]?.chapter ?? 5
+                if (depth > 4) selected = -1
+              } else depth++
               start()
             },
           ],
@@ -1450,8 +1547,8 @@ function update(dt: number) {
     const d = h.x < 48 ? 3 : h.x > 576 ? 1 : h.y < 74 ? 0 : h.y > 342 ? 2 : -1
     if (d >= 0 && room.exits[d] >= 0) {
       const next = room.exits[d]
-      if (next === 8 && cleared() < required()) {
-        say('王座封鎖　·　還需淨化 ' + (required() - cleared()) + ' 座廳室')
+      if (next === 8 && !unlocked()) {
+        say('王座封鎖 · ' + mission())
         h.x -= dirs[d][0] * 45
         h.y -= dirs[d][1] * 45
       } else enter(next, (d + 2) % 4)
@@ -1743,7 +1840,7 @@ document.onvisibilitychange = () => {
 let mapRoom: Room | undefined,
   mapState = ''
 function minimap() {
-  const state = String(room.cleared) + room.site + room.sanctum
+  const state = String(room.cleared) + room.site + room.sanctum + room.secured
   if (mapRoom === room && mapState === state) return
   mapRoom = room
   mapState = state
@@ -1771,6 +1868,11 @@ function minimap() {
   map.stroke()
   for (const r of rooms) {
     const [x, y] = pos(r)
+    map.save()
+    map.translate(x, y)
+    const shrink = Math.min(1, scale / 14)
+    map.scale(shrink, shrink)
+    map.translate(-x, -y)
     map.fillStyle = r === room ? '#fff5b9' : r.id === 8 ? '#fb7557' : r.cleared ? '#4dcbc4' : '#9d94a2'
     map.fillRect(x - 5, y - 4, 10, 8)
     if (!r.cleared && r !== room) {
@@ -1785,6 +1887,11 @@ function minimap() {
       map.fillStyle = '#d487ff'
       map.fillRect(x - 2, y - 2, 4, 4)
     }
+    if (r.beacon && !r.secured) {
+      map.fillStyle = '#ffda68'
+      map.fillRect(x - 4, y - 1, 8, 2)
+      map.fillRect(x - 1, y - 4, 2, 8)
+    }
     if (r.site || r.sanctum) {
       map.fillStyle = r.sanctum ? zone().hue : r.site === 'trial' ? '#ff525e' : '#ffca42'
       map.save()
@@ -1797,6 +1904,7 @@ function minimap() {
       map.strokeStyle = '#f9d568'
       map.strokeRect(x - 7, y - 6, 14, 12)
     }
+    map.restore()
   }
 }
 let lastTitle = ''
@@ -1856,9 +1964,8 @@ function hud() {
       : towns[village.index].name + '<small>第 ' + (village.index + 1) + ' 章</small>'
     : region >= 0
       ? zone().name + '<small>異 境 · ' + cleared() + ' / ' + (rooms.length - 1) + '</small>'
-      : '第 ' +
-        depth +
-        ' 層<small>' +
+      : (stage ? '第 ' + depth + ' 章 · ' + (stage.step + 1) : '第 ' + depth + ' 層') +
+        '<small>' +
         (room.id === 8 ? zone().boss : zone().name) +
         (gear.gift ? ' ◆' : '') +
         '</small>'
@@ -1902,26 +2009,30 @@ function hud() {
         ? (region === 4 || (region < 0 && depth % 4 === 3)) && boss.exposed > 0
           ? '破綻 · 傷害 +45%'
           : zone().tip
-        : hunt > 0
-          ? '懸賞 · ' + hunt + ' 殺內擊敗精英'
-          : room.trial
-            ? '試煉 · ' + Math.ceil(trialLeft) + ' 秒 · 餘敵 ' + combat.enemies.length
-            : won
-              ? '王座已破　·　收集戰利品'
-              : room.cleared && room.sanctum
-                ? '中央 · ' + land(region).event
-                : room.cleared && room.site
-                  ? '中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site)
-                  : room.cleared
-                    ? cleared() >= required()
-                      ? '前往王座'
-                      : '淨化 ' + cleared() + ' / ' + required() + '　·　循金光前進'
-                    : '第 ' +
-                      Math.max(1, wave) +
-                      ' / ' +
-                      waveCount() +
-                      ' 波　·　餘敵 ' +
-                      combat.enemies.length,
+        : stage && room.beacon && !room.secured
+          ? (room.cleared ? '中央收集' : stage.objective) +
+            stage.mark +
+            (room.cleared ? '' : ' · ' + Math.max(1, wave) + '/' + waveCount() + ' 波')
+          : hunt > 0
+            ? '懸賞 · ' + hunt + ' 殺內擊敗精英'
+            : room.trial
+              ? '試煉 · ' + Math.ceil(trialLeft) + ' 秒 · 餘敵 ' + combat.enemies.length
+              : won
+                ? '王座已破　·　收集戰利品'
+                : room.cleared && room.sanctum
+                  ? '中央 · ' + land(region).event
+                  : room.cleared && room.site
+                    ? '中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site)
+                    : room.cleared
+                      ? unlocked()
+                        ? '前往王座'
+                        : mission() + ' · 循金光前進'
+                      : '第 ' +
+                        Math.max(1, wave) +
+                        ' / ' +
+                        waveCount() +
+                        ' 波　·　餘敵 ' +
+                        combat.enemies.length,
     )
   }
   updatePotions(st)
@@ -2094,7 +2205,11 @@ function draw(blend: number) {
         trial ? '#ff9481' : '#ffdc75',
       )
     }
-    if (room.site || room.sanctum) {
+    if (stage && room.beacon && !room.secured) {
+      prop(c, 8, cx, cy, 52)
+      glow(c, cx, cy - 23, 46, '#ffce75', 0.65)
+      label(c, '收集' + stage.mark, cx, cy - 55, '#ffdc75')
+    } else if (room.site || room.sanctum) {
       const trial = room.site === 'trial',
         color = trial ? '#ff6153' : zone().hue
       prop(c, trial ? 11 : 8, cx, cy, 52)
@@ -2175,8 +2290,8 @@ function draw(blend: number) {
     (k, x, y, a, t, state, p, f) => {
       castShadow(c, x, y, k === 6 ? 23 : 12)
       shadow(c, x, y, k === 6 ? 23 : 12)
-      if (region >= 0 && (k === 6 || regions[region].pack.includes(k)))
-        foe(c, region, k, x, y, a, t, state, p, f)
+      if (terrain() >= 0 && (k === 6 || zone().pack.includes(k)))
+        foe(c, terrain(), k, x, y, a, t, state, p, f)
       else actor(c, k, x, y, a, t, state, p, f, attire)
       if (region < 0 && k === 6 && state !== 'dead' && depth % 4 !== 1) {
         const color = zone().hue
@@ -2203,7 +2318,7 @@ function draw(blend: number) {
   for (const p of room.props)
     if (p.r && p.y > h.y && Math.abs(p.x - h.x) < p.size * 0.45 && p.y - h.y < p.size) {
       c.globalAlpha = 0.4
-      if (region >= 0) scatter(c, region, p)
+      if (terrain() >= 0) scatter(c, terrain(), p)
       else prop(c, p.k, p.x, p.y, p.size)
       c.globalAlpha = 1
     }
@@ -2336,6 +2451,7 @@ if (import.meta.env.DEV)
   })
 Promise.all([
   riftReady,
+  ...(road[selected] ? [loadLand(road[selected].family, road[selected].key)] : []),
   folkReady,
   village.prepare(gear.village),
   actorReady,

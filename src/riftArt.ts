@@ -3,16 +3,22 @@ import { quality, relight, shadeBase, floorDetail } from './radiance'
 import { regions } from './rifts'
 import type { Room, Prop } from './world'
 let current: HTMLImageElement | undefined
-export async function loadLand(i: number) {
+let loaded = ''
+export const readyStage = (key: string) => loaded === 'campaign/' + key
+export async function loadLand(i: number, key?: string) {
   const z = land(i)
   if (!z) {
+    loaded = ''
     current = undefined
     return
   }
+  const path = key ? 'campaign/' + key : 'lands/' + z.id
+  if (loaded === path) return
   const tile = new Image()
-  tile.src = './lands/' + z.id + '.webp'
+  tile.src = './' + path + '.webp'
   await tile.decode()
   if (tile.width !== 624 || tile.height !== 1296) throw Error('Incomplete map')
+  loaded = path
   current = tile
 }
 const sheets = ['regions', 'denizens', 'scatter'].map((n) => {

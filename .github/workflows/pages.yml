@@ -49,6 +49,7 @@ jobs:
       - run: node tests/eclipse.mjs
       - run: node tests/zenith.mjs
       - run: node tests/rifts.mjs
+      - run: node tests/campaign.mjs
       - run: node tests/silk.mjs
       - run: node tests/treasury.mjs
       - run: node tests/guild.mjs

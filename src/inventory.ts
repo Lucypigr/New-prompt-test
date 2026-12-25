@@ -1,3 +1,4 @@
+import { offsets, road } from './campaign'
 import {
   PackedPages,
   colors,
@@ -610,6 +611,23 @@ export class Inventory {
   level = 1
   xp = 0
   private xpCarry = 0
+  // Depth remains the economy tier. Wins is the unlocked prefix of the main road.
+  private wonStages = 0
+  get campaignWins() {
+    return Math.max(this.wonStages, offsets[Math.min(4, this.depth - 1)])
+  }
+  finishStage(index: number) {
+    const stage = road[index]
+    if (!stage || this.failed || index > this.campaignWins) return false
+    const old = [this.wonStages, this.depth, this.village, this.clears]
+    this.wonStages = Math.max(this.campaignWins, index + 1)
+    if (stage.final) this.depth = Math.max(this.depth, stage.chapter + 1)
+    this.village = (stage.chapter - 1 + Number(stage.final)) % 4
+    this.clears++
+    this.save()
+    if (this.failed) [this.wonStages, this.depth, this.village, this.clears] = old
+    return !this.failed
+  }
   depth = 1
   equipped: (Item | null)[] = places.map(() => null)
   bag: Item[] = []
@@ -850,6 +868,12 @@ export class Inventory {
         this.progress(data)
         this.village = data.road?.village ?? (this.depth - 1) % 4
         this.rubbings = data.road?.rubbings ?? 0
+        this.wonStages = data.road?.wins ?? 0
+        check(
+          Number.isInteger(this.wonStages) &&
+            this.wonStages >= 0 &&
+            (this.depth > 4 ? this.wonStages <= road.length : this.wonStages < offsets[this.depth]),
+        )
         check(
           Number.isInteger(this.village) &&
             this.village >= 0 &&
@@ -1005,16 +1029,14 @@ export class Inventory {
     this.xpCarry = carry
     this.depth = data.depth
   }
-  private importLegacy(
-    data: {
-      level: number
-      depth: number
-      xp: number
-      equipped: (Item | null)[]
-      bag: Item[]
-      builds: Build[]
-    },
-  ) {
+  private importLegacy(data: {
+    level: number
+    depth: number
+    xp: number
+    equipped: (Item | null)[]
+    bag: Item[]
+    builds: Build[]
+  }) {
     this.progress(data)
     this.village = (this.depth - 1) % 4
     check(data.equipped.length === 7 && data.builds.length === 3 && Array.isArray(data.bag))
@@ -1325,7 +1347,11 @@ export class Inventory {
           version: 2,
           wishes: this.wishes,
           souls: this.souls,
-          road: { village: this.village, rubbings: this.rubbings },
+          road: {
+            village: this.village,
+            rubbings: this.rubbings,
+            ...(this.wonStages ? { wins: this.wonStages } : {}),
+          },
           inscriptions: 1,
           dawn: {
             version: 1,
@@ -1423,17 +1449,26 @@ export class Inventory {
       random,
     })
   }
-  roll(depth: number, q: number, chest = false, cruel = false, zone = -1, ranks: number[] = []) {
+  roll(
+    depth: number,
+    q: number,
+    chest = false,
+    cruel = false,
+    zone = -1,
+    ranks: number[] = [],
+    minimumRoll = 0,
+  ) {
     const empty = chest ? slots.map((_, i) => i).filter((i) => !this.equipped[i]) : []
     const slot = empty.length
       ? empty[Math.floor(Math.random() * empty.length)]
       : Math.max(0, Math.floor(Math.random() * 8) - 1)
     return generate(depth, q, slot, this.builds, {
-      level: lootFloor(depth, q, cruel, zone, ranks) + Math.floor(Math.random() * 4),
+      level:
+        lootFloor(depth, q, cruel, zone, ranks) + minimumRoll + Math.floor(Math.random() * (4 - minimumRoll)),
     })
   }
-  relic(depth: number, cruel = false, zone = -1, ranks: number[] = []) {
-    return relic(this.roll(depth, 2, true, cruel, zone, ranks), depth)
+  relic(depth: number, cruel = false, zone = -1, ranks: number[] = [], minimumRoll = 0) {
+    return relic(this.roll(depth, 2, true, cruel, zone, ranks, minimumRoll), depth)
   }
   purchase(it: Item, cost: number, lot?: string) {
     if (

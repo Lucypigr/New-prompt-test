@@ -799,6 +799,7 @@ export class Combat {
       this.after(0.14, () => this.flashStep(z, seen))
   }
 
+  chapter = 0
   region = -1
   route?: (x: number, y: number, hx: number, hy: number) => number
   private guard?: { z: Cast; left: number }
@@ -1065,9 +1066,11 @@ export class Combat {
     const pos = { x: t.x, y: t.y }
     for (const b of this.stats.auras ?? []) {
       if (b.skill === 89) this.standard = Math.min(10, this.standard + 1)
-      if (
-        !((b.skill === 80 && t.dot > 0) || (b.skill === 81 && t.slow > 0) || (b.skill === 82 && t.shock > 0))
-      )
+      if (!(
+        (b.skill === 80 && t.dot > 0) ||
+        (b.skill === 81 && t.slow > 0) ||
+        (b.skill === 82 && t.shock > 0)
+      ))
         continue
       if ((z.depth ?? 0) >= 3) continue
       const q = { ...this.auraCast(b), depth: (z.depth ?? 0) + 1 }
@@ -3201,7 +3204,7 @@ export class Combat {
     const length = Math.hypot(tip.x, tip.y),
       limit = weapons[b.src.basic!].range
     const end = Math.min(limit, distance + amount)
-    for (let d = distance; d < end; ) {
+    for (let d = distance; d < end;) {
       d = Math.min(end, d + 2)
       const blend = Math.min(1, Math.max(0, (d - length) / 46))
       const u = Math.min(1, d / length) * (1 - blend)
@@ -3355,7 +3358,13 @@ export class Combat {
     if (z) return z.fan + e.phase * 2
     return this.region === 4 ? 8 : [7, 8, 9, 6, 8, 10, 12, 8][this.region] + e.phase * 2
   }
+  // Shared offsets for the lit warning rings and the impact check.
+  private altars(e: Unit) {
+    const offsets = this.chapter === 4 ? [-49, 0, 49] : [-20, 20]
+    return offsets.map((n) => ({ x: e.tx - Math.sin(e.a) * n, y: e.ty + Math.cos(e.a) * n }))
+  }
   private volley(e: Unit) {
+    if (this.chapter === 3) return (e.cycle % 2 ? [-0.12, 0.12] : [-0.38, 0, 0.38]).map((a) => e.a + a)
     const count =
       (land(this.region)?.pattern === 'cannon'
         ? 3
@@ -3497,6 +3506,10 @@ export class Combat {
       if (k === 1) {
         for (const angle of this.volley(e))
           this.shoot(e, angle, 94, { e: 8, d: damage, k: 8, s: [], r: 1 }, true)
+      } else if (k === 4 && this.chapter >= 2) {
+        const circles = this.altars(e)
+        for (const t of circles) this.fx.put('ice', t.x, t.y, 0, 25, 8, 0.41)
+        if (circles.some((t) => Math.hypot(h.x - t.x, h.y - t.y) < 25)) this.hurt(damage, e.a, true, true)
       } else if (k === 4 || (k === 6 && e.cycle % 3 === 0)) {
         const r = k === 6 ? 54 : 32
         this.fx.put('ice', e.tx, e.ty, 0, r, 8, 0.41)
@@ -3591,7 +3604,7 @@ export class Combat {
       } else e.cycle++
       e.tx = h.x
       e.ty = h.y
-      e.set('wind', wind[k] - phase * 0.12)
+      e.set('wind', wind[k] - phase * 0.12 + (k === 4 && this.chapter >= 2 ? 0.2 : 0))
       if (k === 6 || k === 2 || k === 5) this.sound('warning')
       return
     }
@@ -4351,10 +4364,16 @@ export class Combat {
           c.restore()
         }
       } else {
-        const R = aim ? (k === 6 ? 54 : 32) : k === 6 ? 55 : range[k] + 7
+        const paired = k === 4 && this.chapter >= 2
+        const R = paired ? 25 : aim ? (k === 6 ? 54 : 32) : k === 6 ? 55 : range[k] + 7
         const region = (radius: number) => {
           c.beginPath()
-          if (k === 0 || k === 3) {
+          if (paired) {
+            for (const t of this.altars(e)) {
+              c.moveTo(t.x - e.tx + radius, t.y - e.ty)
+              c.arc(t.x - e.tx, t.y - e.ty, radius, 0, tau)
+            }
+          } else if (k === 0 || k === 3) {
             c.moveTo(0, 0)
             c.arc(0, 0, radius, e.a - Math.acos(0.05), e.a + Math.acos(0.05))
             c.closePath()
