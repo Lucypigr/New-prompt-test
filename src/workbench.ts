@@ -17,6 +17,8 @@ import {
   colors,
   rares,
   slots,
+  locationOf,
+  places,
   labels,
   signed,
   pairText,
@@ -44,7 +46,7 @@ function change(g: Inventory, a: Item, b: Item) {
   const stats = (v: Item) =>
     calculate(
       g.level,
-      g.equipped.map((it, i) => (i === a.slot ? v : it)),
+      g.equipped.map((it, i) => (i === locationOf(g.equipped, a) ? v : it)),
       g.gift,
       g.talents,
     )
@@ -79,7 +81,7 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
     $('aside').innerHTML = rows
       .map(
         (o, i) =>
-          `<button data-target="${i}" aria-pressed="${o === v}">${icon(o)}<span style="color:${colors[o.rarity]}">${name(o)}<small>${isGear(o) ? (g.equipped.includes(o) ? '穿戴' : '行囊') : g.belt.includes(o) ? '佩帶' : '藥囊'} · ${isGear(o) ? slots[o.slot] : o.kind ? '藍' : '紅'} ${o.level}</small></span></button>`,
+          `<button data-target="${i}" aria-pressed="${o === v}">${icon(o)}<span style="color:${colors[o.rarity]}">${name(o)}<small>${isGear(o) ? (g.equipped.includes(o) ? places[g.equipped.indexOf(o)] : '行囊') : g.belt.includes(o) ? '佩帶' : '藥囊'} · ${isGear(o) ? slots[o.slot] : o.kind ? '藍' : '紅'} ${o.level}</small></span></button>`,
       )
       .join('')
     $('aside').scrollTop = top

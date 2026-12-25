@@ -34,6 +34,27 @@ export function row<K extends string>(
     tiers: data.map(([min, lo, hi, weight], i) => ({ min, lo, hi, weight, tier: data.length - i })),
   }
 }
+const armourSlots = [1, 2, 3, 4],
+  defensive = [...armourSlots, 5, 6]
+const rating: [number, number, number, number][] = [
+  [1, 4, 7, 25],
+  [6, 8, 12, 32],
+  [12, 13, 17, 23],
+  [20, 18, 23, 14],
+  [27, 24, 30, 6],
+]
+const increase: typeof rating = [
+  [3, 0.06, 0.09, 27],
+  [9, 0.1, 0.14, 35],
+  [17, 0.15, 0.19, 25],
+  [25, 0.2, 0.25, 13],
+]
+const hybrid: typeof rating = [
+  [5, 3, 5, 35],
+  [11, 6, 8, 33],
+  [19, 9, 11, 21],
+  [26, 12, 15, 11],
+]
 export const rules: Rule[] = [
   row(
     '前',
@@ -899,6 +920,29 @@ export const rules: Rule[] = [
       [12, 0.18, 0.22, 21],
       [18, 0.23, 0.28, 11],
       [24, 0.29, 0.33, 4],
+    ],
+  ),
+  row('前', '疊鋼', 'defense', 'plate', 17, [3, 4], rating, '重裝'),
+  row('前', '掠風', 'evasion', 'veil', 22, armourSlots, rating),
+  row('前', '星幕', 'shield', 'shell', 20, armourSlots, rating),
+  row('前', '鏡鎧', 'defense', 'plate', 12, armourSlots, hybrid, '重裝', 'shield'),
+  row('前', '霧衣', 'evasion', 'veil', 13, armourSlots, hybrid, '輕裝', 'shield'),
+  row('後', '百鍛', 'plateRate', 'foundation', 14, defensive, increase),
+  row('後', '無蹤', 'evadeRate', 'foundation', 14, defensive, increase),
+  row('後', '天穹', 'shieldRate', 'foundation', 14, defensive, increase),
+  row('後', '回潮', 'recharge', 'current', 14, [1, 3, 5, 6], increase),
+  row(
+    '後',
+    '瞬凝',
+    'delayCut',
+    'current',
+    12,
+    [2, 4, 5, 6],
+    [
+      [4, 0.04, 0.06, 38],
+      [12, 0.07, 0.09, 32],
+      [19, 0.1, 0.12, 21],
+      [28, 0.13, 0.16, 9],
     ],
   ),
 ]

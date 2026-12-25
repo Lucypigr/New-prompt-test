@@ -155,7 +155,10 @@ export function imbueAuras(st: Stats, active: Build[], percent: number) {
       if (b.skill === 83) {
         st.strike += v / 100
       }
-      if (b.skill === 84) st.armor = Math.min(0.8, st.armor + v / 100)
+      if (b.skill === 84) {
+        st.flatGuard = Math.min(0.8, (st.flatGuard ?? st.armor) + v / 100)
+        st.armor = Math.min(0.8, st.armor + v / 100)
+      }
       if (b.skill === 85) st.haste *= 1 + v / 100
       if (b.skill === 86) {
         st.regen += v

@@ -9,6 +9,8 @@ import {
   value,
   signed,
   slots,
+  places,
+  protection,
   artId,
   calculate,
   baseIndex,
@@ -51,7 +53,16 @@ const explain: Record<Key, string> = {
 
   hp: '生命上限，受到傷害時扣除。',
   mp: '能量上限，施放技能消耗。',
-  defense: '防具局部防禦相加後轉為減傷。防禦 ÷（防禦 ＋ 500），再加固定減傷，合計最多 55%。',
+  plateRate: '全身護甲值相加後，乘以 1 ＋ 護甲增幅。',
+  evasion:
+    '近戰、衝鋒和飛行物有機率完全避開。閃避值 ÷（閃避值 ＋ 310），上限 50%。成功後 0.32 秒內避開同類攻擊。獨立於翻滾，地面法術、爆炸和殘影無效。',
+  evadeRate: '全身閃避值相加後乘以 1 ＋ 閃避增幅。',
+  shield: '優先吸收敵人與場地傷害，不抵生命消耗。停止受傷 3 秒後每秒恢復上限的 20%。',
+  shieldRate: '護盾總量乘以 1 ＋ 護盾增幅。',
+  recharge: '護盾每秒恢復量乘以 1 ＋ 恢復速度，速度加成上限 100%。',
+  delayCut: '延遲為 3 秒乘以 1 減縮減率，最短 1.5 秒。',
+  defense:
+    '護甲值降低近戰、衝鋒與飛行物的物理傷害。地面法術、爆炸和殘影僅計固定減傷。防禦 ÷（防禦 ＋ 500），再加固定減傷，合計最多 55%。',
   chillWard: '抵抗敵人造成的冰緩，持續時間依比例縮短，最多 75%。',
   armor: '固定百分點與防禦換算相加，上限 55%。其他有條件護盾另計。',
   damage: '所有來源共用倍率，含普攻、法術與召喚物。100% 為原傷害。',
@@ -78,7 +89,7 @@ const categories: Record<string, string> = {
   攻擊: 'strike attackSpeed crit leech edge basic close breaker impact gain',
   法術: 'magic haste mp arc flow trap',
   召喚: 'minion minionCrit spirit hex',
-  生存: 'hp defense armor chillWard regen speed roll',
+  生存: 'hp defense armor plateRate evasion evadeRate shield shieldRate recharge delayCut chillWard regen speed roll',
   元素與異常: 'fire cold shock poison affliction ritual',
 }
 const opt = (name: string, list: string[], v: number) =>
@@ -189,7 +200,7 @@ export function inspect(
         return n ? { ...o, mods: o.mods.slice(0, -n), legend: undefined, seal: undefined } : o
       })
       const plain = calculate(g.level, gearOnly)
-      return `<h3>${labels[k]}　<b>${value(k, actual)}</b></h3>${explain[k]}${DEF ? `<p>防禦 ${a.defense} · 總減傷 ${value('armor', a.armor)}<br>原傷 100 → 承受 ${+(100 - 100 * a.armor).toFixed(2)}（其他效果前）</p>` : ''}<h4>目前構築 · 依序套用，已計上限</h4>等級基礎　${value(k, initial[k])}<br>裝備　${signed(k, plain[k] - initial[k])}<br>傳奇固定　${signed(k, equipment[k] - plain[k])}<br>永久天賦　${signed(k, permanent[k] - equipment[k])}<br>局內與祈福　${signed(k, actual - permanent[k])}<p>${g.equipped
+      return `<h3>${labels[k]}　<b>${value(k, actual)}</b></h3>${explain[k]}${DEF ? `<p>防禦 ${a.defense} · 物理減傷 ${value('armor', a.armor)}<br>原傷 100 → 承受 ${+(100 - 100 * a.armor).toFixed(2)}（其他效果前）</p>` : ''}<h4>目前構築 · 依序套用，已計上限</h4>等級基礎　${value(k, initial[k])}<br>裝備　${signed(k, plain[k] - initial[k])}<br>傳奇固定　${signed(k, equipment[k] - plain[k])}<br>永久天賦　${signed(k, permanent[k] - equipment[k])}<br>局內與祈福　${signed(k, actual - permanent[k])}<p>${g.equipped
         .map((o, i) => {
           if (!o) return ''
           const diff = noHeal
@@ -202,7 +213,7 @@ export function inspect(
                 g.talents,
               )[k]
           return Math.abs(diff) > 0.00001
-            ? slots[i] +
+            ? places[i] +
                 ' · ' +
                 o.base +
                 ' ' +
@@ -282,7 +293,7 @@ export function inspect(
                 b.name,
                 p.tag,
                 labels[b.mod[0]],
-                p.defense ? '防禦' : '',
+                p.defense ? '防禦' + protection(p) : '',
                 ...(b.attack
                   ? specialization({ slot: s, base: b.name, code: b.code } as Item).map(([k]) => labels[k])
                   : []),
@@ -295,7 +306,7 @@ export function inspect(
               id: b.name,
               label: b.name + ' · ' + p.min,
               html: () =>
-                `<h3>${img(b.art ?? 20 + s * 2 + i)} ${b.name}　${slots[s]} · ${p.tag}</h3>開放物等 ${p.min} ／ 穿戴 Lv.${p.required} ／ 最多 ${b.cap} 孔<p>固有　${labels[b.mod[0]]} ${signed(...b.mod)}${p.defense ? ' · 防禦 ' + p.defense : ''}${
+                `<h3>${img(b.art ?? 20 + s * 2 + i)} ${b.name}　${slots[s]} · ${p.tag}</h3>開放物等 ${p.min} ／ 穿戴 Lv.${p.required} ／ 最多 ${b.cap} 孔<p>固有　${labels[b.mod[0]]} ${signed(...b.mod)}${p.defense ? ' · ' + protection(p) : ''}${
                   w
                     ? ' · 攻擊 ' +
                       (w.power + p.edge) +
@@ -338,7 +349,7 @@ export function inspect(
                 `<button data-attr="${a.key}" data-held="${a.old ? 'old' : a.name}">${a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : ''}${a.side} T${a.tier} ${a.name} · ${labels[a.key]}${signed(a.key, a.value)}${pairText(a)}〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</button>`,
             )
             .join('')
-          intro = `<div class="piece">${img(artId(it))}<div>${it.base}　物等 ${it.level} · 需 Lv.${needLevel(it)} · 孔 ${it.sockets.length}/${socketLimit(it)}<br>固有 ${labels[it.mods[0][0]]}${signed(...it.mods[0])} ${p.defense ? '防禦 ' + p.defense : ''}${
+          intro = `<div class="piece">${img(artId(it))}<div>${it.base}　物等 ${it.level} · 需 Lv.${needLevel(it)} · 孔 ${it.sockets.length}/${socketLimit(it)}<br>固有 ${labels[it.mods[0][0]]}${signed(...it.mods[0])} ${p.defense ? protection(p) : ''}${
             it.slot === 0
               ? ' · 攻擊 ' +
                 (weapons[bases[0][idx].attack!].power + edgeOf(it)) +

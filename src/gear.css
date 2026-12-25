@@ -820,7 +820,7 @@
   background: #281d1c;
   box-shadow: inset 0 0 3px #fbcd68;
 }
-/* Two work areas share a compact, seven-slot equipment rail. */
+/* Two work areas share a compact socket equipment rail. */
 #vault .gcols,
 #vault .gcols.gems {
   grid-template-columns: 46% 54%;
@@ -839,7 +839,7 @@
   background: #07101c70;
 }
 #vault .geq {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.22em;
 }
 #vault .geq button,

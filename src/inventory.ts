@@ -15,6 +15,9 @@ import {
   type Mod,
   labels,
   slots,
+  places,
+  locationOf,
+  fitsPlace,
   resolve,
   shape,
   uid,
@@ -103,7 +106,8 @@ function validMods(mods: Mod[], fixed: Mod[] = []) {
 export const activeSlot = 'abyssfall.active.v1'
 export const slotKey = (n: number) => (n === 0 ? key : key + '.hero.' + n)
 export function outfit(origin: number) {
-  return slots.map((_, i) => {
+  return places.map((_, i) => {
+    if (i >= 7) return null
     const b = bases[i][origins[origin].kit[i]]
     return b ? { ...frame(i), name: b.name, base: b.name, mods: [b.mod] } : null
   })
@@ -371,7 +375,7 @@ export class Inventory {
   level = 1
   xp = 0
   depth = 1
-  equipped: (Item | null)[] = slots.map(() => null)
+  equipped: (Item | null)[] = places.map(() => null)
   bag: Item[] = []
   reserve: Item[] = []
   keys = ['', '', '']
@@ -630,7 +634,7 @@ export class Inventory {
           ]
         this.bag = data.bag
         this.reserve = data.reserve
-        this.equipped = data.equipped
+        this.equipped = data.equipped.length === 7 ? [...data.equipped, null, null] : data.equipped
       } else {
         if (create >= 0) this.initiate(create)
         else {
@@ -694,7 +698,7 @@ export class Inventory {
       this.bag = []
       this.reserve = []
       this.keys = ['', '', '']
-      this.equipped = slots.map(() => null)
+      this.equipped = places.map(() => null)
       this.start(null)
       this.refresh()
     }
@@ -725,7 +729,7 @@ export class Inventory {
       this.progress(data)
       this.village = (this.depth - 1) % 4
       check(data.equipped.length === 7 && data.builds.length === 3 && Array.isArray(data.bag))
-      this.equipped = data.equipped.map((it) => (it ? legacy(it) : null))
+      this.equipped = data.equipped.map((it) => (it ? legacy(it) : null)).concat([null, null])
       for (const o of data.bag) this.store(legacy(o))
     }
     const grant = (n: number) => {
@@ -845,7 +849,7 @@ export class Inventory {
   }
   verify() {
     check(
-      this.equipped.length === 7 &&
+      this.equipped.length === places.length &&
         this.keys.length === 3 &&
         Array.isArray(this.reserve) &&
         Array.isArray(this.bag),
@@ -948,7 +952,7 @@ export class Inventory {
       }
     }
     for (const it of this.all()) visit(it)
-    this.equipped.forEach((it, i) => check(!it || it.slot === i))
+    this.equipped.forEach((it, i) => check(!it || fitsPlace(this.equipped, it, i)))
     for (const it of this.bag) check(fits(this.bag, it, it.pos))
     check(
       this.keys.every((k) => typeof k === 'string' && (!k || actives.has(k))) &&
@@ -976,7 +980,7 @@ export class Inventory {
             const b = linked(it, i)
             if (!maintained(b.skill)) return []
             if (this.keys.includes(s.gem!.id)) this.keys = this.keys.map((id) => (id === s.gem!.id ? '' : id))
-            return [{ ...imbue(b, this.equipped[0]), id: s.gem!.id }]
+            return [{ ...imbue(b, it.slot === 0 ? it : this.equipped[0]), id: s.gem!.id }]
           })
         : [],
     )
@@ -986,7 +990,7 @@ export class Inventory {
         ? it.sockets.flatMap((s, i) => {
             if (!isActive(s.gem?.gem)) return []
             const b = linked(it, i)
-            return b.supports.some(trigger) ? [imbue(b, this.equipped[0])] : []
+            return b.supports.some(trigger) ? [imbue(b, it.slot === 0 ? it : this.equipped[0])] : []
           })
         : [],
     )
@@ -1118,16 +1122,17 @@ export class Inventory {
     for (const it of this.bag) it.pos = plan.find((x) => x.id === it.id)!.pos
     return this.commit()
   }
-  equip(it: Item) {
+  equip(it: Item, place = locationOf(this.equipped, it)) {
+    if (!fitsPlace(this.equipped, it, place)) return false
     const i = this.bag.indexOf(it)
     if (i < 0 || it.slot < 0 || this.level < needLevel(it)) return false
-    const old = this.equipped[it.slot]
+    const old = this.equipped[place]
     if (old) {
       old.pos = it.pos
       this.bag[i] = old
     } else this.bag.splice(i, 1)
     it.pos = -1
-    this.equipped[it.slot] = it
+    this.equipped[place] = it
     return this.commit()
   }
   remove(slot: number) {
@@ -1136,6 +1141,10 @@ export class Inventory {
     const pos = first(this.bag, it)
     if (pos < 0) return false
     this.equipped[slot] = null
+    if (slot === 0 && this.equipped[8]) {
+      this.equipped[0] = this.equipped[8]
+      this.equipped[8] = null
+    }
     it.pos = pos
     this.bag.unshift(it)
     return this.commit()

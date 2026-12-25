@@ -1,4 +1,15 @@
-import { contactScale, flowRate, autoOf, cycle, threshold, bloodCost } from './combat'
+import {
+  evadeChance,
+  rechargeDelay,
+  rechargeSpeed,
+  nextHand,
+  contactScale,
+  flowRate,
+  autoOf,
+  cycle,
+  threshold,
+  bloodCost,
+} from './combat'
 import { guideGem, originName } from './lapidary'
 import { family } from './zenith'
 import { upgradeGem } from './items'
@@ -39,6 +50,12 @@ import {
   colors,
   rares,
   slots,
+  places,
+  fitsPlace,
+  slotAt,
+  single,
+  protection,
+  locationOf,
   shape,
   signed,
   value,
@@ -119,7 +136,9 @@ export function weaponText(it: Item) {
   const kind = bases[0][baseIndex(it)]?.attack ?? 'sword',
     w = weapons[kind]
   return (
-    '<div class="gain">武器攻擊 ' +
+    '<div class="gain">' +
+    (single(it) ? '單手' : '雙手') +
+    ' · 武器攻擊 ' +
     (w.power + edgeOf(it)) +
     ' · 間隔 ' +
     w.interval +
@@ -139,7 +158,30 @@ export function compare(
   talents: Inventory['talents'],
   apply: (b: Build) => Build = (b) => b,
 ) {
-  const set = equipped.map((o, i) => (i === it.slot ? it : o))
+  const targets = it.slot === 0 ? [0, 8] : it.slot === 5 ? [5, 7] : [it.slot]
+  return targets
+    .map((place) => {
+      const name = '<h4>' + places[place] + '</h4>'
+      if (!fitsPlace(equipped, it, place))
+        return name + (place === 8 ? '雙持限長劍、匕首、戰斧與短杖' : '請先卸下副手')
+      return (
+        (targets.length > 1 ? name : '') +
+        previewPlace(place, it, equipped, keys, level, gift, talents, apply)
+      )
+    })
+    .join('')
+}
+function previewPlace(
+  place: number,
+  it: Item,
+  equipped: (Item | null)[],
+  keys: string[],
+  level: number,
+  gift: number,
+  talents: Inventory['talents'],
+  apply: (b: Build) => Build,
+) {
+  const set = equipped.map((o, i) => (i === place ? it : o))
   const before = calculate(level, equipped, gift, talents),
     after = calculate(level, set, gift, talents)
   const prev = resolve(equipped, keys),
@@ -184,13 +226,13 @@ export function compare(
       )
     })
     .join('')
-  const lost = equipped[it.slot]
-  const prior = attackInfo(before),
-    future = attackInfo(after)
+  const lost = equipped[place]
+  const prior = attackInfo(nextHand(before, place === 8)),
+    future = attackInfo(nextHand(after, place === 8))
   const unbound = it.sockets
     .map((s, i) =>
       s.gem && isActive(s.gem.gem) && !keys.includes(s.gem.id)
-        ? '<div>可指派 ' + summary(imbue(linked(it, i), set[0]), after) + '</div>'
+        ? '<div>可指派 ' + summary(imbue(linked(it, i), it.slot === 0 ? it : set[0]), after) + '</div>'
         : '',
     )
     .join('')
@@ -199,29 +241,45 @@ export function compare(
     (lost?.seal ? '<p>失去 ' + description(lost) + '</p>' : '') +
     (it.slot === 0
       ? '<div>' +
-        prior.name +
+        (place === 8 && !before.off ? '空' : prior.name) +
         ' → ' +
         future.name +
         ' · ' +
         future.style +
         '</div><div>射程 ' +
-        prior.reach +
+        (place === 8 && !before.off ? 0 : prior.reach) +
         ' → ' +
         future.reach +
         '　普攻 ' +
-        prior.hit +
+        (place === 8 && !before.off ? 0 : prior.hit) +
         ' → ' +
         future.hit +
         '　回能 ' +
-        prior.gain +
+        (place === 8 && !before.off ? 0 : prior.gain) +
         ' → ' +
         future.gain +
         '　間隔 ' +
-        prior.seconds +
+        (place === 8 && !before.off ? 0 : prior.seconds) +
         ' → ' +
         future.seconds +
         ' 秒' +
         '</div>'
+      : '') +
+    (before.evasion !== after.evasion
+      ? '<div>被動閃避 ' +
+        value('armor', evadeChance(before)) +
+        ' → ' +
+        value('armor', evadeChance(after)) +
+        '</div>'
+      : '') +
+    (before.shield !== after.shield ||
+    before.recharge !== after.recharge ||
+    before.delayCut !== after.delayCut
+      ? '<div>護盾恢復 ' +
+        +rechargeSpeed(after).toFixed(1) +
+        '／秒 · 延遲 ' +
+        +rechargeDelay(after).toFixed(2) +
+        ' 秒</div>'
       : '') +
     (changes + stats + unbound || '數值及快捷鍵不變') +
     (lost
@@ -232,7 +290,9 @@ export function compare(
         lost.sockets
           .map((s, i) =>
             s.gem && isActive(s.gem.gem)
-              ? '<div class="loss">卸下 ' + summary(imbue(linked(lost, i), equipped[0]), before) + '</div>'
+              ? '<div class="loss">卸下 ' +
+                summary(imbue(linked(lost, i), lost.slot === 0 ? lost : equipped[0]), before) +
+                '</div>'
               : '',
           )
           .join('') +
@@ -405,10 +465,10 @@ export class Gear extends Inventory {
       const over = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-slot]')
       d.ghost.classList.toggle(
         'bad',
-        over ? Number(over.dataset.slot) !== d.item.slot : !fits(this.bag, d.item, pos),
+        over ? !fitsPlace(this.equipped, d.item, Number(over.dataset.slot)) : !fits(this.bag, d.item, pos),
       )
       p.querySelectorAll('.landing').forEach((el) => el.classList.remove('landing'))
-      if (over && Number(over.dataset.slot) === d.item.slot) over.classList.add('landing')
+      if (over && fitsPlace(this.equipped, d.item, Number(over.dataset.slot))) over.classList.add('landing')
       else if (!over && fits(this.bag, d.item, pos)) {
         const [w, h] = shape(d.item)
         for (let y = 0; y < h; y++)
@@ -440,7 +500,7 @@ export class Gear extends Inventory {
         const slot = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-slot]')
         this.movingItem = false
         this.selected = d.item
-        const ok = slot ? +slot.dataset.slot! === d.item.slot && this.equip(d.item) : this.move(d.item, pos)
+        const ok = slot ? this.equip(d.item, +slot.dataset.slot!) : this.move(d.item, pos)
         this.message = ok
           ? ''
           : slot && this.level < needLevel(d.item)
@@ -710,10 +770,10 @@ export class Gear extends Inventory {
         }
         break
       case 'equip':
-        if (it) this.equip(it)
+        if (it && !this.equip(it, id ? n : it.slot)) this.message = '雙持須兩把單手武器，換雙手前請卸副手'
         break
       case 'remove':
-        if (it && !this.remove(it.slot)) this.message = '背包空間不足'
+        if (it && !this.remove(this.equipped.indexOf(it))) this.message = '背包空間不足'
         break
       case 'match': {
         if (!it || it.gem === undefined) break
@@ -789,16 +849,23 @@ export class Gear extends Inventory {
   private equippedList() {
     return (
       '<div class="geq">' +
-      slots
+      places
         .map((name, i) => {
           const it = this.equipped[i]
+          if (this.tab === 'gems' && slotAt(i) >= 5 && !it?.sockets.length) return ''
           const badges =
             it && this.tab === 'gems'
               ? it.sockets.map((s) => hot[this.keys.indexOf(s.gem?.id ?? '-')] ?? '').join('')
               : ''
           return btn(
             'slot:' + i,
-            img(it ? (i === 0 && this.tab !== 'gems' ? packed(artId(it)) : artId(it)) : 20 + i * 2) +
+            img(
+              it
+                ? slotAt(i) === 0 && this.tab !== 'gems'
+                  ? packed(artId(it))
+                  : artId(it)
+                : 20 + slotAt(i) * 2,
+            ) +
               '<b>' +
               name +
               '</b>' +
@@ -858,7 +925,9 @@ export class Gear extends Inventory {
       return `<div data-cmd="help:stat:${k}" class="meter ${k}" style="--fill:${Math.max(0, (100 * current) / a[k])}%">${name} <b>${current} / ${a[k]}</b></div>`
     }
     const totals = `<div class="meters">${meter('hp', '生命')}${meter('mp', '能量')}</div><div class="profile">${img(w.icon)}<div><strong>${w.name}</strong>　${w.style}<br><span class="metrics"><span>傷害 ${w.hit}</span><span>射程 ${w.reach}</span><span>間隔 ${w.seconds} 秒</span><span>回能 ${w.gain}</span></span></div></div>
-      <p>自然回能 ${+flowRate(a).toFixed(2)}／秒　普攻回能 ${w.gain}</p><div class="numbers">${group('防禦與回復', ['defense', 'armor', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['chillWard', 'edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
+      ${a.off ? '<p>雙持輪擊 · 普攻速度 +10%　副手 ' + attackInfo(nextHand(a, true)).name + ' · 傷害 ' + attackInfo(nextHand(a, true)).hit + ' · 間隔 ' + attackInfo(nextHand(a, true)).seconds + ' 秒</p>' : ''}
+      <p>物理減傷 ${value('armor', a.armor)} · 被動閃避 ${value('armor', evadeChance(a))}（近戰／衝鋒／飛行物）<br>能量護盾 ${a.shield} · 停傷 ${+rechargeDelay(a).toFixed(2)} 秒後恢復 ${+rechargeSpeed(a).toFixed(1)}／秒</p>
+      <p>自然回能 ${+flowRate(a).toFixed(2)}／秒　普攻回能 ${w.gain}</p><div class="numbers">${group('防禦與回復', ['defense', 'armor', 'evasion', 'shield', 'plateRate', 'evadeRate', 'shieldRate', 'recharge', 'delayCut', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['chillWard', 'edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
     const base = calculate(this.level, [])
     const entries = (Object.keys(labels) as Key[])
       .filter((k) => base[k])
@@ -887,12 +956,12 @@ export class Gear extends Inventory {
           const count = o.legend === undefined ? 0 : legends[o.legend].mods.length
           return (
             '<p>' +
-            slots[i] +
+            places[i] +
             '　' +
             esc(o.name) +
             weaponText(o) +
             (o.slot >= 1 && o.slot <= 4 && !o.legacy
-              ? ' · 防禦 ' + profile(o.slot, baseIndex(o)).defense
+              ? ' · ' + protection(profile(o.slot, baseIndex(o)))
               : '') +
             o.affixes.map(pairText).join('') +
             '<br><span class="gain">' +
@@ -957,7 +1026,9 @@ export class Gear extends Inventory {
     const added = z.supports.slice(b.supports.length).map((i) => supports[i].name)
     const set =
       this.selected && !this.equipped.includes(this.selected)
-        ? this.equipped.map((item, i) => (i === this.selected!.slot ? this.selected! : item))
+        ? this.equipped.map((item, i) =>
+            i === locationOf(this.equipped, this.selected!) ? this.selected! : item,
+          )
         : this.equipped
     const st = calculate(this.level, set, this.gift, this.talents),
       low = (this.vitals?.().hp ?? st.hp) < st.hp * 0.5,
@@ -1090,12 +1161,17 @@ export class Gear extends Inventory {
       : btn('help:item', '詞綴圖鑑') +
         chain(it) +
         weaponText(it) +
+        (single(it)
+          ? '<p>雙持普攻輪擊，速度 +10%。技能取主手攻擊力，武器內建輔助僅套用一把（副手孔用副手，其餘用主手）。</p>'
+          : it.slot === 0 && this.equipped[8]
+            ? '<p>雙手武器 · 請先卸下副手</p>'
+            : '') +
         (it.legacy
           ? '<h4>舊裝 · 保留原值</h4>' + mods.join(' ')
           : '<div class="base">固定 ' +
             (mods[0] ?? '初始刻座') +
             (profile(it.slot, baseIndex(it)).defense
-              ? ' · 防禦 ' + profile(it.slot, baseIndex(it)).defense
+              ? ' · ' + protection(profile(it.slot, baseIndex(it)))
               : '') +
             '</div>' +
             fold('詞綴詳情 · ' + it.affixes.length, affixes)) +
@@ -1126,11 +1202,24 @@ export class Gear extends Inventory {
       (stone
         ? btn('match', '找孔鑲嵌', true)
         : btn('edit', '鑲嵌') +
-          btn(worn ? 'remove' : 'equip', worn ? '卸裝' : '穿戴', true, !worn && this.level < needLevel(it))) +
+          btn(
+            worn ? 'remove' : 'equip',
+            worn ? '卸裝' : it.slot === 5 ? '戒Ⅰ' : single(it) ? '主手' : '穿戴',
+            true,
+            !worn && (this.level < needLevel(it) || !fitsPlace(this.equipped, it, it.slot)),
+          ) +
+          (!worn && (single(it) || it.slot === 5)
+            ? btn(
+                it.slot === 5 ? 'equip:7' : 'equip:8',
+                it.slot === 5 ? '戒Ⅱ' : '副手',
+                false,
+                this.level < needLevel(it) || (it.slot === 0 && !single(this.equipped[0])),
+              )
+            : '')) +
       (!stone && !it.legacy && !it.starter ? btn('forge', '打造') : '') +
       btn('lock', it.locked ? '解鎖' : '保護') +
       (!worn ? btn('drop', this.warning === 'drop' ? '確認丟棄' : '丟棄', false, !canDrop(it)) : '')
-    return `<section class="detail float ${worn ? 'worn' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${stone ? esc(it.base) : slots[it.slot] + (worn ? ' · 已穿戴' : btn('compare', '換裝比較'))}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · 物等 ' + it.level + ' · 需 Lv.' + needLevel(it)} · ${shape(it).join('×')}</small></div></div>${attrs}</div><nav>${actions}</nav></section>`
+    return `<section class="detail float ${worn ? 'worn' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${stone ? esc(it.base) : (worn ? places[this.equipped.indexOf(it)] : slots[it.slot]) + (worn ? ' · 已穿戴' : btn('compare', '換裝比較'))}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · 物等 ' + it.level + ' · 需 Lv.' + needLevel(it)} · ${shape(it).join('×')}</small></div></div>${attrs}</div><nav>${actions}</nav></section>`
   }
   private smith(it: Item) {
     const n = this.die
@@ -1154,7 +1243,9 @@ export class Gear extends Inventory {
     const id = this.study ?? this.stone?.gem ?? s?.gem?.gem ?? (current ? activeIds[current.skill] : 0)
     const sid = supportIndex(id)
     const worn = !it || this.equipped.includes(it)
-    const set = worn ? this.equipped : this.equipped.map((v, i) => (i === it.slot ? it : v))
+    const set = worn
+      ? this.equipped
+      : this.equipped.map((v, i) => (i === locationOf(this.equipped, it) ? it : v))
     const stats = worn && !book ? this.stats : calculate(this.level, set, this.gift, this.talents)
     const active = activeIndex(id)
     const ctx = this.context?.()
@@ -1176,7 +1267,7 @@ export class Gear extends Inventory {
       id,
       linkedHere,
       stats,
-      set[0],
+      it?.slot === 0 ? it : set[0],
       ctx?.apply,
       (this.vitals?.().hp ?? stats.hp) < stats.hp / 2,
       book,

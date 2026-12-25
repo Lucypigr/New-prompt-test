@@ -27,6 +27,15 @@ export type Stats = {
   attackSpeed: number
   affliction: number
   damage: number
+  off?: Weapon
+  offEdge?: number
+  plateRate: number
+  evasion: number
+  evadeRate: number
+  shield: number
+  shieldRate: number
+  recharge: number
+  delayCut: number
   defense: number
   edge: number
   flow: number
@@ -46,6 +55,7 @@ export type Stats = {
   impact: number
 
   chillWard: number
+  flatGuard?: number
   armor: number
   crit: number
   speed: number
@@ -166,6 +176,12 @@ export function element(b: Build) {
   return b.supports.includes(6) ? (e === 1 ? 0 : 1) : e
 }
 export const coefficient = (k: number) => spells[k - 8]?.[6] ?? [33, 36, 44, 14, 17, 31, 22, 24][k]
+export const evadeChance = (s: Stats) => Math.min(0.5, (s.evasion || 0) / ((s.evasion || 0) + 310))
+export const rechargeDelay = (s: Stats) => 3 * (1 - (s.delayCut || 0))
+export const rechargeSpeed = (s: Stats) => (s.shield || 0) * 0.2 * (1 + (s.recharge || 0))
+export function nextHand(s: Stats, alternate: boolean): Stats {
+  return alternate && s.off ? { ...s, weapon: s.off, edge: s.offEdge ?? 0 } : s
+}
 export const weaponOf = (st: Stats) => weapons[st.weapon ?? 'sword']
 // Crossbows fire two successive attacks per cycle. Skills use the per-bolt interval.
 export function skillSpeed(k: number, st: Stats) {
@@ -174,7 +190,9 @@ export function skillSpeed(k: number, st: Stats) {
     st.haste *
     (1 + (st.attackSpeed ?? 0)) *
     (k < 0
-      ? 1
+      ? st.off
+        ? 1.1
+        : 1
       : (2 * weapons.sword.interval) /
         (weapons.sword.interval + weaponOf(st).interval / (st.weapon === 'crossbow' ? 2 : 1)))
   )
@@ -566,6 +584,12 @@ export class Combat {
   circuits: Build[] = []
   meters = new Map<string, { cd: number; hurt: number; casts: number; spent: number; why: string }>()
   private signals = new Set<number>()
+  private evadeGrace = 0
+  shield = 0
+  shieldWait = 0
+  alternate = false
+  usingOff = false
+  private secondary?: Weapon
   private suffered = 0
   private driving = ''
   private echoes = new Map<string, number>()
@@ -1225,6 +1249,8 @@ export class Combat {
     this.shelter = 0
     this.fx.clear()
     this.grid.cells.clear()
+    this.evadeGrace = 0
+    this.alternate = this.usingOff = false
     this.lock = this.shake = this.dashCd = this.inv = this.freeze = this.dashBuffer = 0
     this.reprise = undefined
     this.counterCd = this.castTime = this.starTime = this.combo = this.comboTime = 0
@@ -1279,12 +1305,20 @@ export class Combat {
   hazard(x: number, y: number, level: number) {
     this.fx.put('boom', x, y, 0, 35, 8, 0.38)
     this.fx.burst(x, y, 8, 15)
-    if (Math.hypot(x - this.hero.x, y - this.hero.y) < 35) this.hurt(12 + level * 4, dir({ x, y }, this.hero))
+    if (Math.hypot(x - this.hero.x, y - this.hero.y) < 35)
+      this.hurt(12 + level * 4, dir({ x, y }, this.hero), false, true)
   }
-  private hurt(d: number, a: number, slow = false) {
+  private hurt(d: number, a: number, slow = false, hazard = false) {
     const h = this.hero
     if (this.training) return
     if (this.inv > 0 || h.hp <= 0) return
+    // A single volley should not re-roll every overlapping bolt after an evade.
+    if (!hazard && this.evadeGrace > 0) return
+    if (!hazard && this.stats.evasion && this.random() < evadeChance(this.stats)) {
+      this.evadeGrace = 0.32
+      this.fx.put('text', h.x, h.y - 30, 0, 0, 4, 0.55, '閃避')
+      return
+    }
     if (this.banner && dist(h, this.banner) < this.banner.range) d *= 0.8
     if (this.ghosts.some((g) => g.src?.k === 65 && g.phase >= 5)) d *= 0.89
     if (this.guard) {
@@ -1304,7 +1338,20 @@ export class Combat {
     }
     if (this.stats.rules?.includes('bond')) d *= 1 - 0.09 * Math.min(6, this.ghosts.length)
     if (this.starTime > 0 && this.stats.rules?.includes('wall')) d *= 0.5
-    d = Math.max(1, d * (1 - Math.min(0.8, this.stats.armor)))
+    // Physical strikes and projectiles use armour. Ground spells bypass
+    // rating, retaining flat mitigation from legacy modifiers and auras.
+    d = Math.max(
+      1,
+      d * (1 - Math.min(0.8, hazard ? (this.stats.flatGuard ?? this.stats.armor) : this.stats.armor)),
+    )
+    this.shieldWait = rechargeDelay(this.stats)
+    const absorbed = Math.min(d, this.shield)
+    if (absorbed) {
+      this.shield -= absorbed
+      d -= absorbed
+      this.fx.put('text', h.x, h.y - 43, 0, 0, 1, 0.76, this.shield ? '盾 −' + Math.ceil(absorbed) : '破盾')
+      if (!this.shield) this.fx.burst(h.x, h.y - 12, 1, 16)
+    }
     if (this.stats.cores?.includes('reservoir')) {
       const absorb = Math.min(h.mp, d * 0.4)
       h.mp -= absorb
@@ -1343,7 +1390,7 @@ export class Combat {
     h.set(h.hp ? 'hurt' : 'dead', h.hp ? 0.14 : 0.65)
     this.sound(h.hp ? 'hurt' : 'death')
     this.fx.burst(h.x, h.y - 12, 8, 13)
-    this.fx.put('text', h.x, h.y - 30, 0, 0, 8, 0.55, '−' + Math.ceil(d))
+    if (d > 0) this.fx.put('text', h.x, h.y - 30, 0, 0, 8, 0.55, '−' + Math.ceil(d))
   }
   // Snapshot offensive power before crit/target mitigation. Resolve target state once per tick.
   private tickAilments(e: Unit, dt: number) {
@@ -3281,7 +3328,7 @@ export class Combat {
           }
         if (Math.hypot(h.x - e.tx, h.y - e.ty) < r) {
           const pull = this.region === 5 && this.inv <= 0
-          this.hurt(damage, e.a, true)
+          this.hurt(damage, e.a, true, true)
           if (pull) {
             h.vx = (e.x - h.x) * 3
             h.vy = (e.y - h.y) * 3
@@ -3301,7 +3348,7 @@ export class Combat {
           this.shootRadial(e, this.spokes(e), damage * 0.66, e.a)
         } else this.shootRadial(e, e.level % 4 === 0 ? 10 + phase * 2 : 12 + phase * 4, damage * 0.73, e.a)
         this.fx.put('boom', e.x, e.y, 0, 55, 8, 0.54)
-        if (d < 55) this.hurt(damage, e.a)
+        if (d < 55) this.hurt(damage, e.a, false, true)
       } else if (k !== 2 && k !== 6) {
         this.fx.put(k === 5 ? 'boom' : 'arc', e.x, e.y - 5, e.a, range[k] + 6, 8, 0.24)
         if (d <= range[k] + 7 && (k === 5 || Math.cos(a - e.a) > 0.05)) this.hurt(damage, e.a, k === 3)
@@ -3382,10 +3429,11 @@ export class Combat {
     e.move = Math.hypot(e.x - X, e.y - Y) > 0.05
   }
   update(dt: number, input: Input, stats: Stats, builds: Build[]) {
-    const kind = stats.weapon ?? 'sword',
-      profile = weapons[kind]
-    if (kind !== this.weapon) {
-      this.weapon = kind
+    const main = stats.weapon ?? 'sword'
+    if (main !== this.weapon || stats.off !== this.secondary) {
+      this.secondary = stats.off
+      this.alternate = this.usingOff = false
+      this.weapon = main
       this.combo = this.comboTime = 0
       this.swing++
       if (this.hero.mode === 'attack' && (!this.casting || this.basicCast)) this.hero.set('idle', 0)
@@ -3401,6 +3449,11 @@ export class Combat {
     this.shake = Math.max(0, this.shake - dt * 26)
     this.freeze -= dt
     if (this.freeze > 0) return
+    this.shieldWait = Math.max(0, this.shieldWait - dt)
+    this.shield = Math.min(
+      stats.shield || 0,
+      this.shield + (!this.shieldWait && this.hero.hp > 0 ? dt * rechargeSpeed(stats) : 0),
+    )
     this.time += dt
     if ((this.comboTime -= dt) <= 0) this.combo = 0
     this.fx.update(dt)
@@ -3408,6 +3461,7 @@ export class Combat {
     this.castTime -= dt
     this.counterCd -= dt
     this.starTime -= dt
+    this.evadeGrace = Math.max(0, this.evadeGrace - dt)
     this.inv -= dt
     this.hitSound -= dt
     this.dashCd = Math.max(0, this.dashCd - dt)
@@ -3431,7 +3485,7 @@ export class Combat {
       else if ((echo.left -= dt) <= 0) {
         this.reprise = undefined
         this.fx.put('boom', echo.x, echo.y, 0, 43, 8, 0.36)
-        if (dist(echo, h) < 43) this.hurt(echo.damage, dir(echo, h))
+        if (dist(echo, h) < 43) this.hurt(echo.damage, dir(echo, h), false, true)
       }
     }
     this.hasteTime -= dt
@@ -3510,6 +3564,11 @@ export class Combat {
             h.mp >= cost(b, h.hp < stats.hp * 0.5, stats) &&
             h.hp > bloodCost(b, stats, h.hp < stats.hp * 0.5))
         ) {
+          this.usingOff = basic && !!stats.off && this.alternate
+          const hand = nextHand(stats, this.usingOff),
+            kind = hand.weapon ?? 'sword',
+            profile = weapons[kind]
+          if (basic) this.alternate = !!stats.off && !this.alternate
           const k = basic ? -1 : b.skill,
             s = basic ? [] : [...b.supports]
           const e = basic
@@ -3531,7 +3590,7 @@ export class Combat {
           this.accepted = true
           const heavy = basic && kind === 'sword' && this.combo === 2
           const d = basic
-            ? (heavy ? (basicDamage(kind, stats) * 32) / weapons.sword.power : basicDamage(kind, stats)) *
+            ? (heavy ? (basicDamage(kind, hand) * 32) / weapons.sword.power : basicDamage(kind, hand)) *
               (kind === 'greatsword' && !moving ? 1.4 : 1)
             : directDamage(b, stats)
           const paid = basic ? 0 : cost(b, h.hp < stats.hp * 0.5, stats)

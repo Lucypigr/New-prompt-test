@@ -197,6 +197,7 @@ export function muzzle(a: number, kind: Weapon = 'staff') {
   return { x: Math.abs(sector) !== 2 && Math.cos(a) < 0 ? -x : x, y }
 }
 export function attackInfo(st: {
+  off?: Weapon
   weapon?: Weapon
   bonus?: import('./stars').Bonus
   attackSpeed?: number
@@ -211,7 +212,7 @@ export function attackInfo(st: {
     ...w,
     reach: Math.round(w.range * (kind === 'sword' ? st.area : 1)),
     hit: +basicDamage(kind, st).toFixed(1),
-    seconds: +(w.interval / (st.haste * (1 + (st.attackSpeed ?? 0)))).toFixed(2),
+    seconds: +(w.interval / ((st.off ? 1.1 : 1) * st.haste * (1 + (st.attackSpeed ?? 0)))).toFixed(2),
     gain: Math.max(0, w.energy + (st.bonus?.gain ?? 0) + (st.gift === 1 ? 5 : 0)),
   }
 }

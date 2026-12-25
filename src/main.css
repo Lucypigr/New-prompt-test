@@ -139,6 +139,32 @@ body {
 .bar + .bar span {
   font-size: 0.71rem;
 }
+#aegis {
+  position: relative;
+  height: 1rem;
+  width: 92%;
+  margin-top: 0.18rem;
+  overflow: hidden;
+  background: #0b1427ed;
+  border: 1px solid #85c9e6;
+  transform: skew(-10deg);
+}
+#aegis i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#adfff7, #297d97 55%, #35468a);
+}
+#aegis span {
+  position: absolute;
+  inset: 0;
+  color: #edffff;
+  font: bold 0.76rem/1rem Georgia;
+  text-shadow: 0 1px 2px black;
+}
+#aegis.broken {
+  border-color: #ff9166;
+  color: #ffd8ab;
+}
 #mana {
   background: linear-gradient(#80e3ff, #2479c1 45%, #1f3c84);
 }

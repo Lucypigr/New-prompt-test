@@ -4,7 +4,7 @@ import { autoOf } from './combat'
 import { activeIds } from './codex'
 import { img, effect } from './art'
 import { cost, skills } from './combat'
-import { imbue, linked, slots } from './items'
+import { imbue, linked, places } from './items'
 import type { Gear } from './gear'
 
 export function loadout(gear: Gear, buttons: HTMLButtonElement[], reset: () => void) {
@@ -37,7 +37,7 @@ export function loadout(gear: Gear, buttons: HTMLButtonElement[], reset: () => v
     gear.equipped.forEach((it, slot) => {
       if (!it) return
       it.sockets.forEach((s, i) => {
-        const base = imbue(linked(it, i), gear.equipped[0])
+        const base = imbue(linked(it, i), it.slot === 0 ? it : gear.equipped[0])
         const b = gear.context?.().apply(base) ?? base
         if (b.skill < 0 || maintained(b.skill) || !s.gem) return
         const old = gear.keys.indexOf(s.gem.id)
@@ -50,7 +50,7 @@ export function loadout(gear: Gear, buttons: HTMLButtonElement[], reset: () => v
                 ? '移自 ' + keys[old]
                 : '交換 ' + keys[old]
         list.push(
-          `<button data-source="${slot}:${i}" data-skill="${b.skill}">${img(effect(activeIds[b.skill]))}<span>${skills[b.skill].name}<small>${autoOf(b) === undefined ? '' : '自動 · '}${slots[slot]} · 第 ${s.group + 1} 組　◇${cost(b, (gear.vitals?.().hp ?? gear.stats.hp) < gear.stats.hp * 0.5, gear.stats)}</small></span><b>${badge}</b></button>`,
+          `<button data-source="${slot}:${i}" data-skill="${b.skill}">${img(effect(activeIds[b.skill]))}<span>${skills[b.skill].name}<small>${autoOf(b) === undefined ? '' : '自動 · '}${places[slot]} · 第 ${s.group + 1} 組　◇${cost(b, (gear.vitals?.().hp ?? gear.stats.hp) < gear.stats.hp * 0.5, gear.stats)}</small></span><b>${badge}</b></button>`,
         )
       })
     })

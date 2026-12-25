@@ -34,7 +34,8 @@ function category(key: string) {
   if (/^(minion|minionCrit|spirit)$/.test(key)) return '召喚'
   if (/^(hp|mp|flow|gain|regen|leech)$/.test(key)) return '生命與能量'
   if (key === 'chillWard') return '抗性'
-  if (/^(defense|armor)$/.test(key)) return '防禦'
+  if (/^(defense|armor|plateRate|evasion|evadeRate|shield|shieldRate|recharge|delayCut)$/.test(key))
+    return '防禦'
   if (/^(speed|roll|haste|stride)$/.test(key)) return '迅捷'
   if (/^(affliction|fire|cold|shock|poison|ritual)$/.test(key)) return '元素異常'
   return '秘法'
@@ -75,7 +76,13 @@ for (const [prefix, list] of [
       const chapter = chapterFor(t)
       recipes.push({
         id: prefix + i + '-' + t.tier,
-        name: rule.name + ' · ' + label + ' T' + t.tier,
+        name:
+          rule.name +
+          ' · ' +
+          label +
+          ('pair' in rule && rule.pair ? '＋' + labels[rule.pair] : '') +
+          ' T' +
+          t.tier,
         group: gear ? category(rule.key) : '藥水',
         place: rule.side + '綴 · ' + place,
         die: 2,

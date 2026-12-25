@@ -12,6 +12,18 @@ import { compatible, element, skills, supports, type Build, type Stats } from '.
 import { realm } from './realms'
 
 export const slots = ['武器', '頭盔', '護甲', '手套', '鞋', '戒指', '護符']
+export const places = ['主手', ...slots.slice(1, 5), '戒指Ⅰ', slots[6], '戒指Ⅱ', '副手']
+export const slotAt = (i: number) => (i === 7 ? 5 : i === 8 ? 0 : i)
+export function single(it?: Item | null) {
+  return !!it && it.slot === 0 && ['sword', 'axe', 'dagger', 'wand'].includes(bases[0][baseIndex(it)].attack!)
+}
+export function fitsPlace(set: (Item | null)[], it: Item, i: number) {
+  if (!places[i] || slotAt(i) !== it.slot) return false
+  if (i === 8) return single(set[0]) && single(it)
+  return i !== 0 || !set[8] || single(it)
+}
+export const locationOf = (set: (Item | null)[], it: Item) =>
+  set.includes(it) ? set.indexOf(it) : it.slot === 5 && set[5] && !set[7] ? 7 : it.slot
 export const rares = ['普通', '魔法', '稀有', '傳奇']
 export const colors = ['#dfded0', '#76caff', '#f3d273', '#ff9257']
 export const labels = {
@@ -24,7 +36,15 @@ export const labels = {
   minionCrit: '召喚物暴擊率',
   attackSpeed: '攻擊速度',
   affliction: '異常傷害',
-  defense: '防禦值',
+  defense: '護甲值',
+  plateRate: '護甲增幅',
+  evasion: '閃避值',
+  evadeRate: '閃避增幅',
+  shield: '能量護盾',
+  shieldRate: '護盾增幅',
+  recharge: '護盾恢復速度',
+  delayCut: '護盾延遲縮減',
+
   edge: '局部攻擊',
   flow: '額外每秒回能',
   gain: '額外普攻回能',
@@ -115,7 +135,7 @@ export const shapes = [
 ]
 export const shape = (it: Item) => shapes[it.slot] ?? [1, 1]
 export const flat = (k: Key) =>
-  ['hp', 'mp', 'defense', 'edge', 'gain', 'flow', 'projectiles', 'regen'].includes(k)
+  ['hp', 'mp', 'defense', 'evasion', 'shield', 'edge', 'gain', 'flow', 'projectiles', 'regen'].includes(k)
 export const integer = (k: Key) => flat(k) && k !== 'regen' && k !== 'flow'
 export const value = (k: Key, v: number) =>
   +(v * (flat(k) ? 1 : 100)).toFixed(flat(k) ? 3 : 2) + (flat(k) ? '' : '%')
@@ -352,6 +372,8 @@ export function profile(slot: number, index: number) {
           [5, 7, 9, 8, 10, 10, 14],
         ][slot][index]
       : 0
+  const dodge = slot === 4 && index === 0 ? 14 : slot === 3 && index === 1 ? 13 : 0
+  const ward = index === 1 && slot !== 3 ? 1.4 : index === 5 ? 1 : 0
   const tag =
     slot === 0
       ? ['wand', 'staff'].includes(base.attack!)
@@ -367,10 +389,19 @@ export function profile(slot: number, index: number) {
   return {
     min,
     defense,
+    // Keep original armour values on existing bases. Light and hybrid pieces
+    // earn a second defence instead of the heavier plate budget.
+    evasion: defense * (index === 3 ? 2 : index === 4 ? 1 : 0) + dodge,
+    shield: Math.round(defense * ward),
     tag,
     edge: slot === 0 ? [0, 1, 1, 2, 3, 4][grade] : 0,
     required: min >= 21 ? 5 : min >= 12 ? 3 : 1,
   }
+}
+export function protection(p: ReturnType<typeof profile>) {
+  return [p.defense && '護甲 ' + p.defense, p.evasion && '閃避 ' + p.evasion, p.shield && '護盾 ' + p.shield]
+    .filter(Boolean)
+    .join(' · ')
 }
 export function edgeOf(it: Item) {
   return it.slot === 0 && !it.legacy
@@ -632,7 +663,7 @@ export function resolve(equipped: (Item | null)[], keys: string[]): Build[] {
       if (it) {
         const i = it.sockets.findIndex((s) => s.gem?.id === id)
         if (i !== -1 && !maintained(activeIndex(it.sockets[i].gem?.gem)))
-          return imbue(linked(it, i), equipped[0])
+          return imbue(linked(it, i), it.slot === 0 ? it : equipped[0])
       }
     return { skill: -1, supports: [] }
   })
@@ -673,6 +704,13 @@ export function calculate(
     minionCrit: 0.07,
     attackSpeed: 0,
     affliction: 0,
+    plateRate: 0,
+    evasion: 0,
+    evadeRate: 0,
+    shield: 0,
+    shieldRate: 0,
+    recharge: 0,
+    delayCut: 0,
     defense: 0,
     edge: 0,
     flow: 0,
@@ -708,14 +746,15 @@ export function calculate(
   for (const it of equipped)
     if (it)
       for (const [k, n] of it.slot === 0 ? [...it.mods, ...specialization(it)] : it.mods)
-        if (Object.hasOwn(labels, k) && Number.isFinite(n)) st[k] += n
+        if (Object.hasOwn(labels, k) && Number.isFinite(n) && !(it === equipped[8] && k === 'edge'))
+          st[k] += n
   if (talents) {
     st.bonus = talents.mod
     st.rules = talents.rules
     for (const k of Object.keys(talents.mod) as Key[]) if (Object.hasOwn(labels, k)) st[k] += talents.mod[k]!
   }
   const marks = equipped.flatMap((it) => pact(it) ?? [])
-  if (marks.length) st.cores = marks.map((m) => m.id)
+  if (marks.length) st.cores = [...new Set(marks.map((m) => m.id))]
   st.hp = Math.max(1, Math.round(st.hp))
   st.mp = Math.max(1, Math.round(st.mp))
   for (const it of equipped)
@@ -746,11 +785,25 @@ export function calculate(
     st.bonus = { ...st.bonus }
     for (const k of extras) if (st[k]) st.bonus[k] = st[k]
   }
+  if (equipped[8]) {
+    st.off = bases[0][baseIndex(equipped[8])].attack
+    st.offEdge = edgeOf(equipped[8]) + (talents?.mod.edge ?? 0)
+  }
   if (equipped[0]?.slot === 0 && !equipped[0].legacy) st.edge += profile(0, baseIndex(equipped[0])).edge
   for (const it of equipped)
-    if (it && it.slot >= 1 && it.slot <= 4 && !it.legacy)
-      st.defense += profile(it.slot, baseIndex(it)).defense
+    if (it && it.slot >= 1 && it.slot <= 4 && !it.legacy) {
+      const p = profile(it.slot, baseIndex(it))
+      st.defense += p.defense
+      st.evasion += p.evasion
+      st.shield += p.shield
+    }
+  st.defense = Math.round(st.defense * (1 + st.plateRate))
+  st.evasion = Math.round(st.evasion * (1 + st.evadeRate))
+  st.shield = Math.round(st.shield * (1 + st.shieldRate))
+  st.delayCut = Math.min(0.5, st.delayCut)
+  st.recharge = Math.min(1, st.recharge)
   st.chillWard = Math.min(0.75, st.chillWard)
+  st.flatGuard = Math.min(0.55, Math.max(0, st.armor))
   st.armor = Math.min(0.55, Math.max(0, st.armor + st.defense / (st.defense + 500)))
   if (st.rules?.includes('anvil')) st.speed *= 0.75
   if (st.rules?.includes('retort')) {
@@ -759,7 +812,10 @@ export function calculate(
   }
   if (st.rules?.includes('riftblade')) st.hp = Math.max(1, Math.floor(st.hp * 0.72))
   if (st.rules?.includes('choir')) st.hp = Math.max(1, Math.floor(st.hp * 0.75))
-  if (st.rules?.includes('pyre')) st.armor *= 0.45
+  if (st.rules?.includes('pyre')) {
+    st.armor *= 0.45
+    st.flatGuard *= 0.45
+  }
   st.leech = Math.min(0.035, Math.max(0, st.leech))
   st.minionCrit = Math.min(0.65, Math.max(0, st.minionCrit))
   st.crit = Math.min(0.65, Math.max(0, st.crit))

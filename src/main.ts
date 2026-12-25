@@ -33,7 +33,7 @@ import { realm, pattern, waves } from './realms'
 import './main.css'
 import { actor, actorReady } from './actors'
 import { sound, unlock, mute } from './audio'
-import { Combat, skills, cost, compatible } from './combat'
+import { nextHand, Combat, skills, cost, compatible } from './combat'
 import { Gear } from './gear'
 import { sheet, cells, position, effect, img as artwork } from './art'
 import { loadout } from './loadout'
@@ -228,9 +228,11 @@ function clear() {
   knob.style.transform = ''
   document.querySelectorAll('#commands .on').forEach((b) => b.classList.remove('on'))
 }
-function full() {
-  hero().hp = gear.stats.hp
-  hero().mp = gear.stats.mp
+function full(st = gear.stats) {
+  combat.shield = st.shield
+  combat.shieldWait = 0
+  hero().hp = st.hp
+  hero().mp = st.mp
 }
 function nearest(x: number, y: number) {
   return Math.hypot(x - hero().x, y - hero().y)
@@ -1238,7 +1240,7 @@ function update(dt: number) {
     return
   }
   if (camp) {
-    full()
+    full(stats)
     return
   }
   danger(dt)
@@ -1498,7 +1500,7 @@ stick.onlostpointercapture = (e) => {
     }
     const directional =
       i === 0
-        ? ranged(gear.stats.weapon ?? 'sword')
+        ? ranged(nextHand(gear.stats, combat.alternate).weapon ?? 'sword')
         : ![-1, 1, 3, 6, 14, 17, 21, 23, 28].includes(gear.builds[i - 1].skill)
     const delay = e.pointerType === 'touch' && directional ? 105 : 0
     pointers.set(code, { action: i - 1, id: e.pointerId, ready: performance.now() + delay, aim: NaN })
@@ -1626,6 +1628,21 @@ function hud() {
     $(id).style.width = Math.min(100, (v / max) * 100) + '%'
     setText($(id).nextElementSibling!, Math.ceil(v) + ' / ' + Math.round(max))
   }
+  const shield = $('aegis')
+  shield.hidden = !st.shield
+  if (st.shield) {
+    const current = Math.ceil(Math.min(combat.shield, st.shield))
+    shield.classList.toggle('broken', !current)
+    ;(shield.firstElementChild as HTMLElement).style.width = (100 * current) / st.shield + '%'
+    setText(
+      shield.lastElementChild!,
+      '盾 ' +
+        current +
+        ' / ' +
+        st.shield +
+        (combat.shieldWait > 0 ? ' · ' + combat.shieldWait.toFixed(1) + 's' : ''),
+    )
+  }
   setText($('starsButton'), gear.origin < 0 ? (camp ? '選職' : '角色') : '天賦' + (gear.remaining ? '⁺' : ''))
   setText($('lv'), '' + gear.level)
   $('xp').style.width = (gear.xp / gear.next) * 100 + '%'
@@ -1710,11 +1727,14 @@ function hud() {
   }
   updatePotions(st)
   const basic = $('sword')
-  const weapon = gear.equipped[0]
+  const hand = nextHand(st, combat.alternate)
+  const weapon = gear.equipped[hand === st ? 0 : 8]
   const key = [
     weapon?.code,
     weapon?.seal,
-    st.weapon,
+    hand.weapon,
+    hand.edge,
+    st.off,
     st.haste,
     st.attackSpeed,
     st.strike,
@@ -1726,13 +1746,13 @@ function hud() {
   ].join('/')
   if (basic.dataset.weapon !== key) {
     basic.dataset.weapon = key
-    const w = attackInfo(st)
+    const w = attackInfo(hand)
     basic.dataset.label = w.name.split('·')[1].trim()[0]
     basic.querySelector('.art')!.outerHTML = artwork(weapon?.code ? artId(weapon) : w.icon)
     basic.title = w.name + ' · ' + w.style + ' · 命中回能 ' + w.gain
     basic.setAttribute('aria-label', basic.title)
   }
-  basic.classList.toggle('charged', st.weapon === 'sword' && combat.combo === 2)
+  basic.classList.toggle('charged', hand.weapon === 'sword' && combat.combo === 2)
   contextual()
   show('use', !!use)
   const current = bonusBuilds()
@@ -1931,6 +1951,10 @@ function draw(blend: number) {
   }
   drawDanger()
   glow(c, h.x, h.y - 10, 50, '#4dccfe', 0.18)
+  const attire =
+    combat.usingOff && h.mode === 'attack' && gear.equipped[8]
+      ? [gear.equipped[8], ...gear.equipped.slice(1, 5)]
+      : gear.equipped
   let silhouette: (() => void) | undefined
   combat.draw(
     c,
@@ -1938,7 +1962,7 @@ function draw(blend: number) {
       castShadow(c, x, y, k === 6 ? 23 : 12)
       shadow(c, x, y, k === 6 ? 23 : 12)
       if (region >= 0 && k >= 0 && k <= 6) foe(c, region, k, x, y, a, t, state, p, f)
-      else actor(c, k, x, y, a, t, state, p, f, gear.equipped)
+      else actor(c, k, x, y, a, t, state, p, f, attire)
       if (region < 0 && k === 6 && state !== 'dead' && depth % 4 !== 1) {
         const color = zone().hue
         for (let i = -2; i <= 2; i++) {
@@ -1954,7 +1978,7 @@ function draw(blend: number) {
         silhouette = () => {
           c.save()
           c.globalAlpha = 0.58
-          actor(c, k, x, y, a, t, state, p, false, gear.equipped)
+          actor(c, k, x, y, a, t, state, p, false, attire)
           c.restore()
         }
       }
@@ -1976,7 +2000,8 @@ function draw(blend: number) {
     c.setLineDash([4, 4])
     c.beginPath()
     c.moveTo(h.x, h.y - 10)
-    const range = Array.from(held.values()).at(-1) === -1 ? attackInfo(gear.stats).reach : 110
+    const range =
+      Array.from(held.values()).at(-1) === -1 ? attackInfo(nextHand(gear.stats, combat.alternate)).reach : 110
     c.lineTo(h.x + Math.cos(dragAim) * range, h.y - 10 + Math.sin(dragAim) * range)
     c.stroke()
   }
