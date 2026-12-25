@@ -1309,3 +1309,47 @@ html[data-radiance] #vault [data-shine] > .art,
 html[data-radiance] #vault [data-type='聖'] > .art {
   filter: drop-shadow(0 0 2px var(--tone, #ffe9a8));
 }
+
+/* Slot corners remain visible below rarity and socket overlays. */
+#vault :is(.geq, .grid) button[data-sky] {
+  position: relative;
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--tone) 24%, transparent), transparent 46%),
+    radial-gradient(ellipse at bottom, color-mix(in srgb, var(--tone) 16%, #071323), #050c18 85%);
+  border: 1px solid color-mix(in srgb, var(--tone) 66%, #142338);
+}
+#vault button[data-sky]::before {
+  content: attr(data-sky);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  font: bold clamp(10px, 1.6vmin, 16px) / 1.1 system-ui;
+  padding: 0 0.18em 0.12em;
+  background: #090e1c;
+  border: solid var(--tone);
+  border-width: 0 1px 1px 0;
+  color: var(--tone);
+  border-bottom-right-radius: 45%;
+  pointer-events: none;
+}
+#vault button[data-sky]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 26%;
+  height: 26%;
+  border: solid var(--tone);
+  border-width: 0 2px 2px 0;
+  pointer-events: none;
+}
+.skyInfo {
+  margin: 0.35em 0;
+  padding: 0.4em 0.65em;
+  border-left: 2px solid currentColor;
+  background: linear-gradient(90deg, color-mix(in srgb, currentColor 10%, #07101e), transparent);
+  line-height: 1.45;
+}
+.skyInfo small {
+  color: #c3d0dc;
+}

@@ -64,6 +64,11 @@ try {
   await verifyArtwork(p, '.grow .chain .art')
   await snap('gems')
   await p.locator('#vault .grow').first().waitFor()
+  await p.tap('[data-cmd="character"]')
+  await p.tap('[data-cmd="help:all"]')
+  await p.tap('#lexicon nav button:has-text("星器")')
+  for(const word of ['星蝕','星鑄','凝固','異境'])assert((await p.locator('#lexicon').innerText()).includes(word))
+  await snap('astral')
   assert.deepEqual(errors, [])
   console.log(await p.locator('#vitals').innerText())
 } finally {

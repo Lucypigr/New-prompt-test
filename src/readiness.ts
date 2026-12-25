@@ -11,7 +11,7 @@ export function readiness(g: Inventory) {
       .map((b, i) => {
         const info = skills[b.skill],
           on = active.includes(b)
-        return `<button data-aura="${i}" aria-pressed="${on}">${img(stoneArt(activeIds[b.skill]))}<span>${info.name} · ${reserve(b)}%<small>${info.desc}${b.skill >= 83 && b.skill <= 89 ? ' ' + value(b) + (b.skill === 86 ? '／秒' : b.skill === 88 ? ' 距離' : '%') : ''}</small></span><b>${on ? '開啟' : g.wishes.includes(b.id!) ? '暫停' : '關閉'}</b></button>`
+        return `<button data-aura="${i}" aria-pressed="${on}">${img(stoneArt(activeIds[b.skill]))}<span>${info.name} · ${reserve(b)}%<small>${info.desc}${b.skill >= 83 && b.skill <= 89 ? ' ' + value(b, g.stats.hymn) + (b.skill === 86 ? '／秒' : b.skill === 88 ? ' 距離' : '%') : ''}</small></span><b>${on ? '開啟' : g.wishes.includes(b.id!) ? '暫停' : '關閉'}</b></button>`
       })
       .join('') || '<small>將常駐或戰備寶石鑲入穿戴裝備的主孔即可開啟，不占快捷格。</small>'
   }<small>拾魂渡舟 · ${g.souls.map((i) => ['刀', '炎弓', '雷', '爪', '霜箭', '槌'][i]).join(' / ')}</small></div>`

@@ -1,3 +1,4 @@
+import { odds, chooseSky, signature, skies } from './astral'
 import { vialName, bottle, formula, validVial, vialCraft, required, type Bottle } from './brews'
 import { recipe, higher, parents, mutations } from './zenith'
 import { holy, xpNeed, trigger } from './dawn'
@@ -113,6 +114,51 @@ export function outfit(origin: number) {
   })
 }
 import { maintained, reserve, imbueAuras } from './eclipse'
+export function allocateAuras(wishes: string[], ready: Build[]) {
+  const active: Build[] = []
+  let percent = 0
+  const inactive: string[] = []
+  for (const id of wishes ?? []) {
+    const b = ready.find((t) => t.id === id)
+    if (!b) {
+      inactive.push('未穿戴或已卸下')
+      continue
+    }
+    if (active.some((t) => t.skill === b.skill)) {
+      inactive.push('同名不疊加')
+      continue
+    }
+    if (percent + reserve(b) >= 100) {
+      inactive.push('預留不足')
+      continue
+    }
+    active.push(b)
+    percent += reserve(b)
+  }
+  return { active, percent, reason: [...new Set(inactive)].join('、') }
+}
+
+export function previewStats(
+  level: number,
+  set: (Item | null)[],
+  gift: number,
+  talents: Inventory['talents'],
+  wishes: string[],
+) {
+  const st = calculate(level, set, gift, talents)
+  if (!wishes.length) return st
+  const ready = set.flatMap((it) =>
+    it
+      ? it.sockets.flatMap((s, i) => {
+          if (!s.gem || !wishes.includes(s.gem.id)) return []
+          const b = linked(it, i)
+          return maintained(b.skill) ? [{ ...imbue(b, it.slot === 0 ? it : set[0]), id: s.gem.id }] : []
+        })
+      : [],
+  )
+  const { active, percent } = allocateAuras(wishes, ready)
+  return imbueAuras(st, active, percent)
+}
 export class Inventory {
   wishes: string[] = []
   souls: number[] = [0]
@@ -122,27 +168,7 @@ export class Inventory {
     return calculate(this.level, this.equipped, this.gift, this.talents).mp
   }
   allot() {
-    const active: Build[] = []
-    let percent = 0
-    const inactive: string[] = []
-    for (const id of this.wishes ?? []) {
-      const b = this.ready.find((t) => t.id === id)
-      if (!b) {
-        inactive.push('未穿戴或已卸下')
-        continue
-      }
-      if (active.some((t) => t.skill === b.skill)) {
-        inactive.push('同名不疊加')
-        continue
-      }
-      if (percent + reserve(b) >= 100) {
-        inactive.push('預留不足')
-        continue
-      }
-      active.push(b)
-      percent += reserve(b)
-    }
-    return { active, percent, reason: [...new Set(inactive)].join('、') }
+    return allocateAuras(this.wishes, this.ready)
   }
   toggleAura(id: string) {
     if (this.wishes.includes(id)) this.wishes = this.wishes.filter((x) => x !== id)
@@ -877,6 +903,25 @@ export class Inventory {
           it.rarity <= 3,
       )
       check(Number.isInteger(it.slot) && Array.isArray(it.sockets))
+      if (it.sky !== undefined) {
+        check(
+          typeof it.sky === 'string' &&
+            Object.hasOwn(skies, it.sky) &&
+            it.slot >= 0 &&
+            it.level >= 12 &&
+            it.rarity < 3 &&
+            !it.relic &&
+            !it.seal &&
+            !it.starter &&
+            !it.legacy &&
+            !it.inherited,
+        )
+        if (it.sky === 'frozen')
+          check(
+            it.rarity > 0 && it.affixes[0] && !it.affixes[0].crafted && it.pin === signature(it.affixes[0]),
+          )
+      }
+      if (it.sky !== 'frozen') check(it.pin === undefined)
       check(it.legend === undefined || (Number.isInteger(it.legend) && legends[it.legend] && it.rarity === 3))
       check(it.relic === undefined || (Number.isInteger(it.relic) && it.relic >= 1 && it.relic <= 4))
       const mark = pact(it)
@@ -918,6 +963,7 @@ export class Inventory {
       const groups = new Set<string>()
       for (const a of it.affixes) {
         check(validAffix(it, a))
+        if (a.group === 'orbit') check(it.sky === 'eclipse' && !a.crafted && !a.old)
         check(
           [a.lo, a.value, a.hi].every(Number.isFinite) &&
             a.lo <= a.value &&
@@ -1047,6 +1093,26 @@ export class Inventory {
       this.level++
     }
     this.save()
+  }
+  special(
+    depth: number,
+    quality: number,
+    cruel = false,
+    zone = -1,
+    ranks: number[] = [],
+    random = Math.random,
+  ) {
+    const chance = odds(depth, zone, quality)
+    if (!chance || random() >= chance) return
+    const kind = chooseSky(zone, random)
+    const level = Math.max(12, lootFloor(depth, quality, cruel, zone, ranks)) + Math.floor(random() * 4)
+    const slot = Math.floor(random() * slots.length)
+    return generate(depth, quality, slot, this.builds, {
+      sky: kind,
+      level,
+      rarity: quality === 2 || random() < 0.65 ? 2 : 1,
+      random,
+    })
   }
   roll(depth: number, q: number, chest = false, cruel = false, zone = -1, ranks: number[] = []) {
     const empty = chest ? slots.map((_, i) => i).filter((i) => !this.equipped[i]) : []
@@ -1332,7 +1398,9 @@ export class Inventory {
     return this.commit()
   }
   tidy() {
-    this.bag = this.bag.filter((it) => it.slot < 0 || it.legacy || it.rarity > 1 || it.relic || !canDrop(it))
+    this.bag = this.bag.filter(
+      (it) => it.slot < 0 || it.legacy || it.sky || it.rarity > 1 || it.relic || !canDrop(it),
+    )
     return this.commit()
   }
 }

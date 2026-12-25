@@ -27,6 +27,7 @@ import { ranged, attackInfo } from './weapons'
 import { market } from './dealer'
 import { drawTraining, counter, omens } from './hall'
 import { activeIds, gemIds } from './codex'
+import { sky, badge } from './astral'
 import { artId, gem } from './items'
 import { Display } from './display'
 import { realm, pattern, waves } from './realms'
@@ -62,6 +63,7 @@ const canvas = $('view') as HTMLCanvasElement,
   c = canvas.getContext('2d', { alpha: false })!
 const map = ($('map') as HTMLCanvasElement).getContext('2d')!
 let region = -1,
+  astralRoll = rng(1),
   seed = 0,
   ranks: number[] = [],
   ticket: ReturnType<typeof gear.expedition>,
@@ -279,6 +281,13 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
     heal(35, 30)
   }
   if (elite || boss || Math.random() < 0.064) drop(x, y, boss ? 2 : elite ? 1 : 0)
+  if (!camp && !training) {
+    const prize = gear.special(depth, boss ? 2 : elite ? 1 : 0, hard, region, ranks, astralRoll)
+    if (prize) {
+      room.items.push({ x: x + (x > cx ? -14 : 14), y, item: prize })
+      say(badge(prize) + prize.name)
+    }
+  }
 }
 function drop(x: number, y: number, q: number, chest = false) {
   const item =
@@ -689,6 +698,7 @@ function start() {
 
   clear()
   seed = (Math.random() * 4294967296) >>> 0
+  astralRoll = rng(seed ^ 0x51a57)
   rooms = dungeon(seed)
   ticket = gear.expedition(region)
   combat.region = region
@@ -1081,12 +1091,12 @@ function contextual() {
   const drops = room.items.sort((a, b) => nearest(a.x, a.y) - nearest(b.x, b.y))
   const loot = drops[0]
   if (loot && nearest(loot.x, loot.y) < 48)
-    action('拾取 ' + loot.item.name, () => {
+    action('拾取 ' + badge(loot.item) + loot.item.name, () => {
       if (gear.take(loot.item)) {
         drops.splice(drops.indexOf(loot), 1)
         lootCount++
         sound('loot')
-        say('已拾取　' + loot.item.name)
+        say('已拾取　' + badge(loot.item) + loot.item.name)
       } else say('背包已滿，請整理裝備')
     })
   else if (room.cleared && room.site && nearest(cx, cy) < 55)
@@ -1908,7 +1918,20 @@ function draw(blend: number) {
   }
   const labels: { x: number; y: number }[] = []
   for (const { x, y, item } of room.items) {
-    const color = item.relic ? '#96fff1' : rarity[item.rarity]
+    const star = sky(item)
+    const color = star?.color ?? (item.relic ? '#96fff1' : rarity[item.rarity])
+    if (star) {
+      glow(c, x, y - 17, 31, color, 0.46)
+      label(c, star.glyph, x, y - 34 + Math.sin(clock * 3) * 2, color, 13)
+      c.fillStyle = color
+      for (let n = 0; n < 4; n++)
+        c.fillRect(
+          Math.round(x + 8 * Math.cos(clock * 1.7 + n * 1.57)),
+          Math.round(y - 6 + 4 * Math.sin(clock * 1.7 + n * 1.57)),
+          2,
+          2,
+        )
+    }
     if (item.relic) {
       glow(c, x, y - 15, 37, color, 0.35)
       label(c, '◆', x, y - 36 + 2 * Math.sin(clock * 3), color)
@@ -1946,7 +1969,7 @@ function draw(blend: number) {
       let ly = Math.max(y - 27, cameraY + 47)
       while (labels.some((l) => Math.abs(l.x - lx) < 88 && Math.abs(l.y - ly) < 12)) ly += 12
       labels.push({ x: lx, y: ly })
-      label(c, item.name, lx, ly, color, 9)
+      label(c, badge(item) + item.name, lx, ly, color, 9)
     }
   }
   drawDanger()

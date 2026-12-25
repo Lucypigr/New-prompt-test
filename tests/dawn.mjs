@@ -23,6 +23,7 @@ const {
   linked,
   missiles,
   cost,
+  cycle,
   directDamage,
   formula,
   xpNeed,
@@ -174,6 +175,21 @@ run(autoCrit, 1, fire, -2, sure)
 autoCrit.hurt(26, 0)
 run(autoCrit, 120, fire, -2, sure)
 assert.equal(autoCrit.meters.get('crit').casts, 0)
+// A fully capped eclipse cooldown build still requires a manual driver.
+// An automatic critical hit cannot drive the second circuit, even with Relay.
+for (const manual of [false, true]) {
+  const relay = arena()
+  const stats = { ...sure, relayTempo: 0.22, rules: ['relay'], mp: 5000 }
+  relay.hero.mp = stats.mp
+  relay.circuits = [react, { id: 'crit', skill: 0, supports: [42] }]
+  run(relay, 1, fire, -2, stats)
+  relay.hurt(26, 0)
+  run(relay, 600, fire, manual ? 0 : -2, stats)
+  const count = relay.meters.get('crit').casts
+  if (manual) assert(count > 0 && count <= 1 + 10 / cycle({ skill: 0, supports: [42] }, stats))
+  else assert.equal(count, 0)
+  assert.equal(relay.meters.get('hit').casts, 1)
+}
 const crown = arena()
 run(crown, 1, { skill: 7, supports: [71] }, 0)
 run(crown, 10, fire)

@@ -142,7 +142,8 @@ export const strength = (b: Link) =>
   (b.supports.includes(102) ? 1.3 : 1) *
   (b.supports.includes(134) ? 1.65 : b.supports.includes(119) ? 1.1 : 1) *
   (1 + b.supports.reduce((t, i) => t + ((b.ranks?.[i] ?? 1) - 1) * 0.003, 0))
-export const value = (b: Link) => +(strength(b) * definition(b.skill)[6]).toFixed(2)
+export const value = (b: Link, hymn = 0) =>
+  +(strength(b) * definition(b.skill)[6] * (b.skill >= 83 && b.skill <= 87 ? 1 + hymn : 1)).toFixed(2)
 
 import type { Build, Stats } from './combat'
 export function imbueAuras(st: Stats, active: Build[], percent: number) {
@@ -151,7 +152,7 @@ export function imbueAuras(st: Stats, active: Build[], percent: number) {
     st.auras = active
     st.mp -= Math.ceil((st.mp * percent) / 100)
     for (const b of active) {
-      const v = value(b)
+      const v = value(b, st.hymn)
       if (b.skill === 83) {
         st.strike += v / 100
       }

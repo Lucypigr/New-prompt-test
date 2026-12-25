@@ -1,3 +1,4 @@
+import { pin, immutable } from './astral'
 import { pact } from './regalia'
 import { activeIndex, supportIndex } from './codex'
 import { compatible } from './combat'
@@ -7,8 +8,7 @@ import {
   legends,
   baseIndex,
   pool as available,
-  weighted,
-  rollAffix,
+  rollNext,
   validateSockets,
   integer,
   type Item,
@@ -81,7 +81,9 @@ export function forgeReason(it: Item, n: number) {
   if (n === 15) return it.sockets.length ? '' : '請先開孔'
   if (n === 5) return it.sockets.length >= socketLimit(it) ? '已達此等級或底材的孔數上限' : ''
   if (n === 6) return join(it) ? '' : '無安全連線，請檢查主動、相容及重複輔助'
-  if (n === 0) return it.affixes.some((a) => a.lo !== a.hi) ? '' : '沒有可變數值'
+  if (it.sky === 'frozen' && (n === 12 || ([3, 4].includes(n) && it.affixes.length === 1)))
+    return '永久凝固，沒有可移除的詞綴'
+  if (n === 0) return it.affixes.some((a) => !pin(it, a) && a.lo !== a.hi) ? '' : '沒有可變數值'
   if (it.legend !== undefined || it.relic || it.rarity === 3) return '傳奇與遺物僅可調值與修改孔洞'
   if (n === 7 || n === 8) return it.rarity ? '僅適用普通裝備' : ''
   if (n === 9 || n === 10) return it.rarity !== 1 ? '僅適用魔法裝備' : ''
@@ -139,6 +141,7 @@ export function craft(it: Item, n: number): Item | undefined {
       })
   } else if (n === 0) {
     for (const a of next.affixes) {
+      if (pin(next, a)) continue
       const scale = integer(a.key) ? 1 : 1000
       const steps = Math.round((a.hi - a.lo) * scale)
       if (!steps) continue
@@ -148,8 +151,9 @@ export function craft(it: Item, n: number): Item | undefined {
         scale
     }
   } else {
-    if (n === 3) next.affixes.splice(Math.floor(Math.random() * count), 1)
-    if ([4, 10, 11, 12].includes(n)) next.affixes = []
+    const keep = immutable(next)
+    if (n === 3) next.affixes.splice(keep.length + Math.floor(Math.random() * (count - keep.length)), 1)
+    if ([4, 10, 11, 12].includes(n)) next.affixes = keep
     if (n === 7) next.rarity = 1
     if (n === 8 || n === 9) next.rarity = 2
     if (n === 12) next.rarity = 0
@@ -158,7 +162,9 @@ export function craft(it: Item, n: number): Item | undefined {
       n === 12
         ? 0
         : n === 7 || n === 10
-          ? 1 + Math.floor(Math.random() * 2)
+          ? keep.length
+            ? 2
+            : 1 + Math.floor(Math.random() * 2)
           : n === 8 || n === 11
             ? 3 + Math.floor(Math.random() * 4)
             : n === 9
@@ -178,7 +184,7 @@ export function craft(it: Item, n: number): Item | undefined {
         if ((n === 8 || n === 11 || n === 10 || n === 7) && next.affixes.length) break
         return
       }
-      next.affixes.push(rollAffix(weighted(choices), it.level))
+      next.affixes.push(rollNext(next, choices))
     }
     const suffix = next.affixes.find((a) => a.side === '後')
     next.name =
@@ -191,7 +197,11 @@ export function craft(it: Item, n: number): Item | undefined {
     ...(it.legend === undefined ? [] : legends[it.legend].mods),
     ...(it.seal ? [pact(it)!.price] : []),
   ]
-  if (JSON.stringify(next.affixes) === JSON.stringify(it.affixes) && next.rarity === it.rarity && n < 5)
+  if (
+    JSON.stringify(next.affixes) === JSON.stringify(it.affixes) &&
+    next.rarity === it.rarity &&
+    (n < 5 || [7, 8, 9, 10, 11, 12].includes(n))
+  )
     return
   return next
 }

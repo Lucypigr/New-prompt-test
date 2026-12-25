@@ -1,3 +1,5 @@
+import { sky, badge, mark } from './astral'
+import { astralInfo } from './items'
 import {
   evadeChance,
   rechargeDelay,
@@ -66,7 +68,7 @@ import {
   type Item,
   type Key,
 } from './items'
-import { Inventory, columns, capacity, canDrop, fits } from './inventory'
+import { previewStats, Inventory, columns, capacity, canDrop, fits } from './inventory'
 import './gear.css'
 import './vault.css'
 import './folio.css'
@@ -80,10 +82,12 @@ const esc = (s: string) =>
 const btn = (cmd: string, txt: string, on = false, disabled = false, extra = '') =>
   `<button data-cmd="${cmd}" class="${on ? 'glit' : ''}" ${disabled ? 'disabled' : ''} ${extra}>${txt}</button>`
 const radiance = (it?: Item | null) =>
-  it && ((it.gem !== undefined && it.gem >= 500 && it.gem <= 523) || it.rarity >= 2 || it.relic)
-    ? 'data-shine'
-    : ''
-const tone = (it: Item) => (it.relic ? '#72e8d4' : colors[it.rarity])
+  it?.sky
+    ? 'data-shine data-sky="' + sky(it)!.glyph + '"'
+    : it && ((it.gem !== undefined && it.gem >= 500 && it.gem <= 523) || it.rarity >= 2 || it.relic)
+      ? 'data-shine'
+      : ''
+const tone = (it: Item) => sky(it)?.color ?? (it.relic ? '#72e8d4' : colors[it.rarity])
 function desc(it: Item) {
   const n = it.gem!
   const info = isActive(n) ? skills[activeIndex(n)] : supports[supportIndex(n)]
@@ -157,6 +161,7 @@ export function compare(
   gift: number,
   talents: Inventory['talents'],
   apply: (b: Build) => Build = (b) => b,
+  wishes: string[] = [],
 ) {
   const targets = it.slot === 0 ? [0, 8] : it.slot === 5 ? [5, 7] : [it.slot]
   return targets
@@ -166,7 +171,7 @@ export function compare(
         return name + (place === 8 ? '雙持限長劍、匕首、戰斧與短杖' : '請先卸下副手')
       return (
         (targets.length > 1 ? name : '') +
-        previewPlace(place, it, equipped, keys, level, gift, talents, apply)
+        previewPlace(place, it, equipped, keys, level, gift, talents, apply, wishes)
       )
     })
     .join('')
@@ -180,10 +185,11 @@ function previewPlace(
   gift: number,
   talents: Inventory['talents'],
   apply: (b: Build) => Build,
+  wishes: string[],
 ) {
   const set = equipped.map((o, i) => (i === place ? it : o))
-  const before = calculate(level, equipped, gift, talents),
-    after = calculate(level, set, gift, talents)
+  const before = previewStats(level, equipped, gift, talents, wishes),
+    after = previewStats(level, set, gift, talents, wishes)
   const prev = resolve(equipped, keys),
     next = resolve(set, keys)
   const delta = (name: string, n: number, str: string) =>
@@ -213,7 +219,7 @@ function previewPlace(
         diff('單擊', hit(left, before), hit(right, after)) +
         diff('冷卻秒', cycle(left, before), cycle(right, after)) +
         diff('異常／秒', burn(left, before), burn(right, after)) +
-        ([6, 8, 17, 25].includes(a.skill)
+        ([6, 8, 17, 25, 47, 48, 49, 64, 65, 66, 73].includes(a.skill)
           ? diff(
               '間隔秒',
               attackInterval(b.skill, left.supports, before),
@@ -239,7 +245,7 @@ function previewPlace(
   return (
     (it.seal ? '<p class="gold">' + description(it) + '</p>' : '') +
     (lost?.seal ? '<p>失去 ' + description(lost) + '</p>' : '') +
-    (it.slot === 0
+    (it.slot === 0 || prior.hit !== future.hit || prior.seconds !== future.seconds
       ? '<div>' +
         (place === 8 && !before.off ? '空' : prior.name) +
         ' → ' +
@@ -284,6 +290,7 @@ function previewPlace(
     (changes + stats + unbound || '數值及快捷鍵不變') +
     (lost
       ? '<h4>原裝備 · ' +
+        badge(lost) +
         esc(lost.name) +
         '</h4>' +
         chain(lost) +
@@ -876,7 +883,7 @@ export class Gear extends Inventory {
                   : ''),
             !!it && this.tab !== 'character' && this.selected === it,
             !it,
-            `${radiance(it)} data-slot="${i}" title="${it ? esc(it.name) : name + ' · 空'}" style="--tone:${it ? tone(it) : '#768692'}"`,
+            `${radiance(it)} data-slot="${i}" title="${it ? badge(it) + esc(it.name) : name + ' · 空'}" style="--tone:${it ? tone(it) : '#768692'}"`,
           )
         })
         .join('') +
@@ -927,7 +934,7 @@ export class Gear extends Inventory {
     const totals = `<div class="meters">${meter('hp', '生命')}${meter('mp', '能量')}</div><div class="profile">${img(w.icon)}<div><strong>${w.name}</strong>　${w.style}<br><span class="metrics"><span>傷害 ${w.hit}</span><span>射程 ${w.reach}</span><span>間隔 ${w.seconds} 秒</span><span>回能 ${w.gain}</span></span></div></div>
       ${a.off ? '<p>雙持輪擊 · 普攻速度 +10%　副手 ' + attackInfo(nextHand(a, true)).name + ' · 傷害 ' + attackInfo(nextHand(a, true)).hit + ' · 間隔 ' + attackInfo(nextHand(a, true)).seconds + ' 秒</p>' : ''}
       <p>物理減傷 ${value('armor', a.armor)} · 被動閃避 ${value('armor', evadeChance(a))}（近戰／衝鋒／飛行物）<br>能量護盾 ${a.shield} · 停傷 ${+rechargeDelay(a).toFixed(2)} 秒後恢復 ${+rechargeSpeed(a).toFixed(1)}／秒</p>
-      <p>自然回能 ${+flowRate(a).toFixed(2)}／秒　普攻回能 ${w.gain}</p><div class="numbers">${group('防禦與回復', ['defense', 'armor', 'evasion', 'shield', 'plateRate', 'evadeRate', 'shieldRate', 'recharge', 'delayCut', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['chillWard', 'edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
+      <p>自然回能 ${+flowRate(a).toFixed(2)}／秒　普攻回能 ${w.gain}</p><div class="numbers">${group('防禦與回復', ['defense', 'armor', 'evasion', 'shield', 'plateRate', 'evadeRate', 'shieldRate', 'recharge', 'delayCut', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['command', 'hymn', 'relayTempo', 'fracture', 'duet', 'chillWard', 'edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
     const base = calculate(this.level, [])
     const entries = (Object.keys(labels) as Key[])
       .filter((k) => base[k])
@@ -958,7 +965,9 @@ export class Gear extends Inventory {
             '<p>' +
             places[i] +
             '　' +
+            badge(o) +
             esc(o.name) +
+            astralInfo(o) +
             weaponText(o) +
             (o.slot >= 1 && o.slot <= 4 && !o.legacy
               ? ' · ' + protection(profile(o.slot, baseIndex(o)))
@@ -1108,7 +1117,7 @@ export class Gear extends Inventory {
           img(packed(artId(it))) + (it.locked ? '<b>◆</b>' : '') + (it.slot >= 0 ? chain(it) : ''),
           it === this.selected,
           false,
-          `${radiance(it)} data-tile="${i}" data-slot-kind="${it.slot}" data-width="${w}" aria-label="${esc(it.name).replaceAll('"', '&quot;')}" style="${style}" ${shown ? '' : 'data-dim'}`,
+          `${radiance(it)} data-tile="${i}" data-slot-kind="${it.slot}" data-width="${w}" aria-label="${badge(it) + esc(it.name).replaceAll('"', '&quot;')}" style="${style}" ${shown ? '' : 'data-dim'}`,
         )
       })
       .join('')
@@ -1128,7 +1137,7 @@ export class Gear extends Inventory {
       (this.filter === 4
         ? '<div class="reserve">' +
           this.reserve
-            .map((it, i) => btn('recover:' + i, img(artId(it)) + esc(it.name) + ' · 取回'))
+            .map((it, i) => btn('recover:' + i, img(artId(it)) + badge(it) + esc(it.name) + ' · 取回'))
             .join('') +
           '</div>'
         : '<div class="grid">' + cells + tiles + '</div>') +
@@ -1152,7 +1161,7 @@ export class Gear extends Inventory {
     const affixes = it.affixes
       .map(
         (a) =>
-          `<div class="affix" data-cmd="help:item:${esc(a.name)}"><small>${a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : ''}${a.side} · T${a.tier} ${esc(a.name)}</small> ${line(a.key, a.value)}${pairText(a)}<small> 〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</small></div>`,
+          `<div class="affix" data-cmd="help:item:${esc(a.name)}"><small>${mark(it, a)}${a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : ''}${a.side} · T${a.tier} ${esc(a.name)}</small> ${line(a.key, a.value)}${pairText(a)}<small> 〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</small></div>`,
       )
       .join('')
     const spec = it.relic ? '<p class="gold">' + realm(it.relic).trait + '（同名不疊加）</p>' : ''
@@ -1160,6 +1169,7 @@ export class Gear extends Inventory {
       ? desc(it)
       : btn('help:item', '詞綴圖鑑') +
         chain(it) +
+        astralInfo(it) +
         weaponText(it) +
         (single(it)
           ? '<p>雙持普攻輪擊，速度 +10%。技能取主手攻擊力，武器內建輔助僅套用一把（副手孔用副手，其餘用主手）。</p>'
@@ -1195,6 +1205,7 @@ export class Gear extends Inventory {
                 this.gift,
                 this.talents,
                 this.context?.().apply,
+                this.wishes,
               ),
             )
           : '')
@@ -1219,15 +1230,15 @@ export class Gear extends Inventory {
       (!stone && !it.legacy && !it.starter ? btn('forge', '打造') : '') +
       btn('lock', it.locked ? '解鎖' : '保護') +
       (!worn ? btn('drop', this.warning === 'drop' ? '確認丟棄' : '丟棄', false, !canDrop(it)) : '')
-    return `<section class="detail float ${worn ? 'worn' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${stone ? esc(it.base) : (worn ? places[this.equipped.indexOf(it)] : slots[it.slot]) + (worn ? ' · 已穿戴' : btn('compare', '換裝比較'))}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · 物等 ' + it.level + ' · 需 Lv.' + needLevel(it)} · ${shape(it).join('×')}</small></div></div>${attrs}</div><nav>${actions}</nav></section>`
+    return `<section class="detail float ${worn ? 'worn' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${stone ? esc(it.base) : (worn ? places[this.equipped.indexOf(it)] : slots[it.slot]) + (worn ? ' · 已穿戴' : btn('compare', '換裝比較'))}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${badge(it) + esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · 物等 ' + it.level + ' · 需 Lv.' + needLevel(it)} · ${shape(it).join('×')}</small></div></div>${attrs}</div><nav>${actions}</nav></section>`
   }
   private smith(it: Item) {
     const n = this.die
     const reason = forgeReason(it, n) || (!this.wallet[n] ? '通貨不足，清理地城房間可取得' : '')
     return `<section class="tools">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('die:' + i, token(i) + '<span>' + seals[i][0] + '<small>持有 ' + this.wallet[i] + '</small></span>', i === n)).join('')).join('')}</section>
-    <section class="detail smith"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${esc(it.name)}</strong><small>${rares[it.rarity]} · 物等 ${it.level}　孔 ${it.sockets.length}/${socketLimit(it)}</small></div></div>
-    <div class="info">${btn('help:item', '合格池 · ' + vacancies(it))}${chain(it)}${weaponText(it)}${it.legend !== undefined ? '<div class="gold">固有 · ' + legends[it.legend].name + '（保留）</div>' : ''}
-    ${it.affixes.map((a) => '<span class="gain">' + (a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : '') + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + pairText(a) + '</span> ').join('') || '無隨機詞綴'}
+    <section class="detail smith"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${badge(it) + esc(it.name)}</strong><small>${rares[it.rarity]} · 物等 ${it.level}　孔 ${it.sockets.length}/${socketLimit(it)}</small></div></div>
+    <div class="info">${btn('help:item', '合格池 · ' + vacancies(it))}${chain(it)}${astralInfo(it)}${weaponText(it)}${it.legend !== undefined ? '<div class="gold">固有 · ' + legends[it.legend].name + '（保留）</div>' : ''}
+    ${it.affixes.map((a) => '<span class="gain">' + mark(it, a) + (a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : '') + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + pairText(a) + '</span> ').join('') || '無隨機詞綴'}
     </div><div class="terms"><p>${seals[n][2]} ${n === 6 ? previewJoin(it) : ''}</p><div class="loss">${reason || (this.warning === 'strike' ? '消耗 1 枚' + seals[n][0] + '，無法還原。' : '每次消耗 1 枚' + seals[n][0])}</div></div>
     <nav>${btn('back', this.warning ? '取消' : '返回背包')}${btn('strike', this.warning ? '確定消耗 ×1' : seals[n][1] + ' ×1', true, !!reason)}</nav></section>`
   }
@@ -1317,7 +1328,7 @@ export class Gear extends Inventory {
           reserve(b) +
           '% · ' +
           (b.skill >= 83 && b.skill <= 89
-            ? '強度 ' + auraValue(b)
+            ? '強度 ' + auraValue(b, stats.hymn)
             : '威力 ' + directDamage(b, stats).toFixed(1))
         )
       return (
@@ -1562,7 +1573,7 @@ export class Gear extends Inventory {
     return (
       catalog +
       `<div class="side">${this.equippedList()}<section class="detail grow">
-    <div class="socketHead"><div><strong style="--tone:${tone(it)}">${esc(it.name)}</strong>　${worn ? '' : '未穿戴 · '}第 ${s.group + 1} 組 ${move ? '· 預覽' : ''}</div>
+    <div class="socketHead"><div><strong style="--tone:${tone(it)}">${badge(it) + esc(it.name)}</strong>　${worn ? '' : '未穿戴 · '}第 ${s.group + 1} 組 ${move ? '· 預覽' : ''}</div>
     ${chain(sample, this.socket, true)}</div>
     <div class="info">${transfer}${details}${this.stone ? '' : effectRow}</div>
     <nav><small>${book ? '圖鑑 · 不耗寶石' : '金線同組 · ' + s.type + '孔'}</small>${actions}</nav></section></div>` +

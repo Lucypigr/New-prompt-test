@@ -169,6 +169,7 @@ export function basicDamage(
   st: {
     rules?: string[]
     armor?: number
+    duet?: number
     edge?: number
     strike?: number
     damage: number
@@ -185,7 +186,10 @@ export function basicDamage(
     (weapons[kind].power + (st.edge ?? 0)) *
     st.damage *
     (1 + (st.strike ?? 0)) *
-    (1 + (st.bonus?.basic ?? 0) + (ranged(kind) ? (st.bonus?.far ?? 0) : (st.bonus?.close ?? 0))) *
+    (1 +
+      (st.duet ?? 0) +
+      (st.bonus?.basic ?? 0) +
+      (ranged(kind) ? (st.bonus?.far ?? 0) : (st.bonus?.close ?? 0))) *
     (1 + (kind === 'dagger' ? (st.poison ?? 0) : kind === 'wand' ? (st.fire ?? 0) : 0))
   )
 }

@@ -1,6 +1,11 @@
+import { effects as skyEffects, immutable, mark, orbits, skies, hunts, inlays } from './astral'
+import { regions } from './rifts'
 import { sourceFor } from './engrave'
 import {
   paired,
+  astralInfo,
+  orbitRules,
+  inlayText,
   edgeOf,
   pairText,
   bases,
@@ -30,10 +35,11 @@ import { realm } from './realms'
 import { description } from './regalia'
 import { weapons } from './weapons'
 import { effects } from './stars'
-import type { Inventory } from './inventory'
+import { previewStats, type Inventory } from './inventory'
 import './lexicon.css'
 
 const explain: Record<Key, string> = {
+  ...skyEffects,
   edge: '加在此武器基礎攻擊。普攻與攻擊技能有效，不加法術或召喚物。',
   flow: '每秒回能基礎 11，另加此值。熔爐禁止自然回能時無效。',
   gain: '普攻命中時加在武器回能上。',
@@ -86,9 +92,10 @@ const explain: Record<Key, string> = {
 }
 const categories: Record<string, string> = {
   技能: 'field shot close stride trap arc ritual breaker hex spirit',
-  攻擊: 'strike attackSpeed crit leech edge basic close breaker impact gain',
+  攻擊: 'duet fracture strike attackSpeed crit leech edge basic close breaker impact gain',
   法術: 'magic haste mp arc flow trap',
-  召喚: 'minion minionCrit spirit hex',
+  召喚: 'command minion minionCrit spirit hex',
+  常駐與觸發: 'hymn relayTempo',
   生存: 'hp defense armor plateRate evasion evadeRate shield shieldRate recharge delayCut chillWard regen speed roll',
   元素與異常: 'fire cold shock poison affliction ritual',
 }
@@ -133,7 +140,7 @@ export function inspect(
     selected = focus ?? '',
     tab = key ? '屬性' : it ? '這件裝備' : '詞綴',
     stat = key ?? 'defense'
-  const tabs = [...(it ? ['這件裝備'] : []), '詞綴', '底材', '屬性', '說明']
+  const tabs = [...(it ? ['這件裝備'] : []), '詞綴', '底材', '屬性', '說明', '星器']
   box.onclose = () => box.remove()
   box.onkeydown = (e) => e.stopPropagation()
   function body() {
@@ -148,7 +155,7 @@ export function inspect(
     const controls = box.querySelector<HTMLElement>('.controls')!,
       area = box.querySelector('section')!
     function filters() {
-      if (tab === '屬性' || tab === '這件裝備' || tab === '說明') return
+      if (tab === '星器' || tab === '屬性' || tab === '這件裝備' || tab === '說明') return
       controls.innerHTML = `<input placeholder="搜尋名稱、屬性" type="search">${opt('部位', slots, slot)}${opt('底材', bases[slot]?.map((b) => b.name) ?? bases.flat().map((b) => b.name), index)}<input type="number" min="1" placeholder="物等" aria-label="物等" value="${level || ''}">${tab === '詞綴' ? opt('前後綴', ['前綴', '後綴'], side) + opt('流派', Object.keys(categories), build) : ''}`
       const [search, lv] = controls.querySelectorAll('input')
       search.value = query
@@ -206,15 +213,17 @@ export function inspect(
           const diff = noHeal
             ? 0
             : a[k] -
-              calculate(
+              previewStats(
                 g.level,
                 g.equipped.map((x, j) => (i === j ? null : x)),
                 g.gift,
                 g.talents,
+                g.wishes,
               )[k]
           return Math.abs(diff) > 0.00001
             ? places[i] +
                 ' · ' +
+                (o.sky ? skies[o.sky].glyph : '') +
                 o.base +
                 ' ' +
                 signed(k, diff) +
@@ -234,7 +243,7 @@ export function inspect(
       const active = r.tiers.filter((t) => !lv || t.min <= lv).at(-1)
       const next = r.tiers.find((t) => t.min > lv)
       const held = it?.affixes.find((a) => !a.old && a.name === r.name)
-      return `<h3>${r.name}　<b>${labels[r.key]}</b> <button class="attrLink" data-attr="${r.key}">來源 ›</button></h3>${r.slots.map((i) => slots[i]).join(' · ')} ${r.tag ?? ''}　${r.side}綴 ${r.weight} 權重
+      return `<h3>${r.group === 'orbit' ? '◐ 星蝕限定 · ' : ''}${r.name}　<b>${labels[r.key]}</b> <button class="attrLink" data-attr="${r.key}">來源 ›</button></h3>${r.slots.map((i) => slots[i]).join(' · ')} ${r.tag ?? ''}　${r.side}綴 ${r.weight} 權重
  <p>${r.key === 'edge' || r.key === 'defense' ? '局部' : '全域'} · ${explain[r.key]}${r.pair ? ' 複合 · 同值另加' + labels[r.pair] + '，共佔一格。' + explain[r.pair] : ''}</p>${lv ? `<b>物等 ${lv} · ${active ? '最高可出 T' + active.tier + ' (' + value(r.key, active.lo) + '–' + value(r.key, active.hi) + ')' : '未開放'}${next ? ' ／ 下一階物等 ' + next.min : ' ／ 已開放 T1'}</b>` : 'T1 為最高階，高物等仍可出低階。'}
  <table><thead><tr><th>階級</th><th>物等</th><th>範圍</th><th>權重</th></tr></thead><tbody>${[...r.tiers]
    .reverse()
@@ -243,10 +252,10 @@ export function inspect(
        `<tr class="${held?.tier === t.tier ? 'owned' : lv && t.min > lv ? 'locked' : ''}"><td>T${t.tier}${held?.tier === t.tier ? ' ◆' : ''}</td><td>${t.min}</td><td>${value(r.key, t.lo)}–${value(r.key, t.hi)}</td><td>${t.weight}</td></tr>`,
    )
    .join('')}</tbody></table>
- <small>階級旁 ◆ 代表此件持有。自然掉落先抽詞綴再抽階級，權重不等於掉率。首領首條優先匹配元素。村落工藝指定階內中值，每件限一條。${r.tiers.map((t) => 'T' + t.tier + ' ' + sourceFor(t)).join(' ／ ')}</small>
+ <small>階級旁 ◆ 代表此件持有。自然掉落先抽詞綴再抽階級，權重不等於掉率。${r.group === 'orbit' ? '限星蝕底材，不可指定刻印。優先刷螢瘴濕地、禁忌書庫、熔火戰墟。' : '村落工藝指定階內中值，每件限一條。' + r.tiers.map((t) => 'T' + t.tier + ' ' + sourceFor(t)).join(' ／ ')}</small>
  <h4>取得線索 · 點下方階級查詢</h4><div class="tracks">${r.tiers.map((t) => `<button data-track="${Math.max(baseMin, t.min)}">T${t.tier}</button>`).join('')}</div><p class="route">${routeTo(Math.max(baseMin, active?.min ?? r.min)).join('<br>')}</p>
  <small>同組互斥 · ${
-   rules
+   orbitRules
      .filter((x) => x.group === r.group && x !== r && x.slots.some((s) => r.slots.includes(s)))
      .map((x) => x.name)
      .join('、') || '不可重複'
@@ -263,7 +272,44 @@ export function inspect(
       }
       let rows: { id: string; label: string; html: () => string }[] = []
       let intro = ''
-      if (tab === '屬性') {
+      if (tab === '星器') {
+        rows.push({
+          id: 'hunt',
+          label: '✧ 刷取路線',
+          html: () =>
+            `<h3>星器 · 物等 12 起</h3>三類互斥，額外掉落。一般／精英／首領各擲一次。<p>戰役三層起　0.1% ／ 4.5% ／ 32%<br>所有異境　0.18% ／ 7.5% ／ 48%</p>戰役掉出星器時，凝固 45%、星蝕 33%、星鑄 22%。異境先以 60% 指定下列類別，其餘按戰役比例。提高改格與層數可追求更高階級。${Object.entries(
+              skies,
+            )
+              .map(
+                ([id, v]) =>
+                  `<h4 style="color:${v.color}">${v.glyph} ${v.name} · ${regions
+                    .filter((_, i) => hunts[i] === id)
+                    .map((z) => z.name)
+                    .join('、')}</h4>${v.note}`,
+              )
+              .join('')}<p>潮市深航、王座分別限售一件魔法凝固、星鑄品，通關刷新。快速清理保留星器。</p>`,
+        })
+        rows.push({
+          id: 'cast',
+          label: '✦ 星鑄固有',
+          html: () =>
+            '<h3>星鑄 · 額外固有</h3>' +
+            skies.cast.note +
+            Object.entries(inlays)
+              .map(
+                ([k, a]) =>
+                  '<h4>' +
+                  (k === '重裝' || k === '輕裝' ? k + '護甲' : k) +
+                  ' ／ ' +
+                  a.title +
+                  '</h4>' +
+                  a.mods.map(([key, n]) => labels[key] + signed(key, n)).join(' · '),
+              )
+              .join(''),
+        })
+        for (const r of orbits)
+          rows.push({ id: r.name, label: '◐ ' + r.name + ' · ' + labels[r.key], html: () => card(r, 0) })
+      } else if (tab === '屬性') {
         const stats = g.stats
         rows = (Object.keys(labels) as Key[]).map((k) => ({
           id: k,
@@ -292,6 +338,7 @@ export function inspect(
               ![
                 b.name,
                 p.tag,
+                '星鑄' + inlayText(s, i),
                 labels[b.mod[0]],
                 p.defense ? '防禦' + protection(p) : '',
                 ...(b.attack
@@ -317,7 +364,7 @@ export function inspect(
                         .map(([k, n]) => labels[k] + signed(k, n))
                         .join(' ')
                     : ''
-                }</p><button data-base="${s},${i}">查可出詞綴</button><h4>可能取得 · 非保證</h4>${routeTo(p.min).join('<br>')}<p>潮市　${stages.map((s, i) => s + ' ' + marketLevels[i]).join(' ／ ')}</p>`,
+                }</p><p>✦ 星鑄變體 · ${inlayText(s, i)}（物等 ${Math.max(p.min, 12)} 起）</p><button data-base="${s},${i}">查可出詞綴</button><h4>可能取得 · 非保證</h4>${routeTo(p.min).join('<br>')}<p>潮市　${stages.map((s, i) => s + ' ' + marketLevels[i]).join(' ／ ')}</p>`,
             })
           }),
         )
@@ -340,13 +387,13 @@ export function inspect(
                   ? 2
                   : it.rarity
           const reroll = die !== undefined && [4, 10, 11].includes(die)
-          const add = pool({ ...it, rarity, affixes: reroll ? [] : it.affixes }, idx)
-          list = eligible(it.slot, idx, it.level)
+          const add = pool({ ...it, rarity, affixes: reroll ? immutable(it) : it.affixes }, idx)
+          list = eligible(it.slot, idx, it.level, it.sky)
           if (die !== undefined && forgeReason(it, die)) add.length = 0
           const current = it.affixes
             .map(
               (a) =>
-                `<button data-attr="${a.key}" data-held="${a.old ? 'old' : a.name}">${a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : ''}${a.side} T${a.tier} ${a.name} · ${labels[a.key]}${signed(a.key, a.value)}${pairText(a)}〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</button>`,
+                `<button data-attr="${a.key}" data-held="${a.old ? 'old' : a.name}">${mark(it, a)}${a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : ''}${a.side} T${a.tier} ${a.name} · ${labels[a.key]}${signed(a.key, a.value)}${pairText(a)}〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</button>`,
             )
             .join('')
           intro = `<div class="piece">${img(artId(it))}<div>${it.base}　物等 ${it.level} · 需 Lv.${needLevel(it)} · 孔 ${it.sockets.length}/${socketLimit(it)}<br>固有 ${labels[it.mods[0][0]]}${signed(...it.mods[0])} ${p.defense ? protection(p) : ''}${
@@ -360,7 +407,7 @@ export function inspect(
                   .map(([k, n]) => labels[k] + signed(k, n))
                   .join(' ')
               : ''
-          }　${vacancies(it)}</div></div>${fixed(it)}${current}${die === undefined ? '' : `<p>${seals[die][0]} ×1 · ${forgeReason(it, die) || seals[die][2]}</p>`}<small>${locked ? '不可換詞，以下僅供查閱' : die !== undefined && ![1, 2, 4, 7, 8, 9, 10, 11].includes(die) ? '本操作不生成新詞，以下為底材合格池' : '◆ ' + (reroll ? '重抽' : '可新增') + '候選 ／ 全表為此物等重抽池，普通須先升格'}</small>`
+          }　${vacancies(it)}</div></div>${astralInfo(it)}${fixed(it)}${current}${die === undefined ? '' : `<p>${seals[die][0]} ×1 · ${forgeReason(it, die) || seals[die][2]}</p>`}<small>${locked ? '不可換詞，以下僅供查閱' : die !== undefined && ![1, 2, 4, 7, 8, 9, 10, 11].includes(die) ? '本操作不生成新詞，以下為底材合格池' : '◆ ' + (reroll ? '重抽' : '可新增') + '候選 ／ 全表為此物等重抽池，普通須先升格'}</small>`
           rows = list.map((r) => ({
             id: r.name,
             label:
@@ -375,7 +422,7 @@ export function inspect(
             html: () => card(r, lv, min),
           }))
         } else {
-          list = rules.filter(
+          list = orbitRules.filter(
             (r) =>
               (slot < 0 || r.slots.includes(slot)) &&
               (index < 0 || !r.tag || profile(slot, index).tag === r.tag) &&
@@ -386,6 +433,7 @@ export function inspect(
                 r.key === 'damage' ||
                 (!!r.pair && Object.values(categories)[build].split(' ').includes(r.pair))) &&
               (
+                (r.group === 'orbit' ? '星蝕' : '') +
                 r.name +
                 labels[r.key] +
                 (r.pair ? labels[r.pair] : '') +
@@ -395,7 +443,7 @@ export function inspect(
           )
           rows = list.map((r) => ({
             id: r.name,
-            label: r.side + ' · ' + r.name + ' ' + labels[r.key],
+            label: (r.group === 'orbit' ? '◐ ' : '') + r.side + ' · ' + r.name + ' ' + labels[r.key],
             html: () => card(r, lv, min),
           }))
         }

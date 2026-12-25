@@ -1,3 +1,4 @@
+import { effects as skyEffects, orbits, inlays, sky, signature, type Sky } from './astral'
 import { uid, weighted } from './roll'
 export { uid, weighted } from './roll'
 import { rootLink, family } from './zenith'
@@ -27,6 +28,11 @@ export const locationOf = (set: (Item | null)[], it: Item) =>
 export const rares = ['普通', '魔法', '稀有', '傳奇']
 export const colors = ['#dfded0', '#76caff', '#f3d273', '#ff9257']
 export const labels = {
+  command: '召喚攻速',
+  relayTempo: '觸發冷卻縮減',
+  hymn: '光環增幅',
+  duet: '雙持普攻增傷',
+  fracture: '異常追擊',
   hp: '生命',
   mp: '能量',
   damage: '全域傷害',
@@ -102,6 +108,8 @@ type OldRule = {
 }
 export type Socket = { type: '主' | '輔' | '通' | '聖'; group: number; gem?: Item }
 export type Item = {
+  sky?: Sky
+  pin?: string
   id: string
   slot: number
   name: string
@@ -410,18 +418,19 @@ export function edgeOf(it: Item) {
 }
 export const needLevel = (it: Item) =>
   it.inherited || it.legacy || it.starter || it.slot < 0 ? 1 : profile(it.slot, baseIndex(it)).required
-export const eligible = (slot: number, index: number, level: number) =>
-  rules.filter(
+export const orbitRules = [...rules, ...orbits]
+export const eligible = (slot: number, index: number, level: number, kind?: Sky) =>
+  (kind === 'eclipse' ? orbitRules : rules).filter(
     (r) => r.slots.includes(slot) && level >= r.min && (!r.tag || profile(slot, index).tag === r.tag),
   )
-export function pool(it: Pick<Item, 'slot' | 'level' | 'rarity' | 'affixes'>, index: number) {
-  return eligible(it.slot, index, it.level).filter(
+export function pool(it: Pick<Item, 'slot' | 'level' | 'rarity' | 'affixes' | 'sky'>, index: number) {
+  return eligible(it.slot, index, it.level, it.sky).filter(
     (r) =>
       !it.affixes.some((a) => a.group === r.group) &&
       it.affixes.filter((a) => a.side === r.side).length < [0, 1, 3, 3][it.rarity],
   )
 }
-const pairs = new Map(rules.filter((r) => r.pair).map((r) => [r.name, r.pair!]))
+const pairs = new Map(orbitRules.filter((r) => r.pair).map((r) => [r.name, r.pair!]))
 export function paired(a: Affix): Mod | undefined {
   const k = pairs.get(a.name)
   return k ? [k, a.value] : undefined
@@ -445,7 +454,7 @@ export function validAffix(it: Item, a: Affix) {
     const [lo, hi] = r.range.map((n) => (integer(a.key) ? Math.round(n * factor) : +(n * factor).toFixed(3)))
     return a.lo === lo && a.hi === hi
   }
-  const t = eligible(it.slot, baseIndex(it), it.level)
+  const t = eligible(it.slot, baseIndex(it), it.level, it.sky)
     .find(match)
     ?.tiers.find((t) => t.tier === a.tier)
   return t && it.level >= t.min && t.lo === a.lo && t.hi === a.hi
@@ -477,12 +486,67 @@ export function makeSockets(n: number, joined = 0, random = Math.random): Socket
   })
 }
 const pick = <T>(rng: () => number, arr: T[]) => arr[Math.floor(rng() * arr.length)]
+export function inlay(slot: number, index: number) {
+  return inlays[slot === 0 || slot === 2 ? profile(slot, index).tag : slots[slot]]
+}
+export const inlayText = (slot: number, index: number) => {
+  const o = inlay(slot, index)
+  return o.title + ' · ' + o.mods.map(([k, n]) => labels[k] + signed(k, n)).join(' ／ ')
+}
+export function astralInfo(it: Item) {
+  const a = sky(it)
+  if (!a) return ''
+  const line = it.sky === 'frozen' ? it.affixes[0] : it.affixes.find((x) => x.group === 'orbit')
+  const title =
+    it.sky === 'cast'
+      ? inlayText(it.slot, baseIndex(it))
+      : a.name +
+        ' · ' +
+        (line
+          ? line.name +
+            ' T' +
+            line.tier +
+            ' ' +
+            labels[line.key] +
+            signed(line.key, line.value) +
+            pairText(line)
+          : '尚無專屬詞')
+  const keys = it.sky === 'cast' ? inlay(it.slot, baseIndex(it)).mods.map(([k]) => k) : line ? [line.key] : []
+  const detail = keys
+    .map((k) => skyEffects[k as keyof typeof skyEffects])
+    .filter(Boolean)
+    .join(' ')
+  return (
+    '<div class="skyInfo" style="color:' +
+    a.color +
+    '">' +
+    a.glyph +
+    ' ' +
+    title +
+    '<br><small>' +
+    detail +
+    a.note +
+    '</small></div>'
+  )
+}
+export function rollNext(
+  it: Pick<Item, 'slot' | 'level' | 'rarity' | 'affixes' | 'sky'>,
+  choices: Rule[],
+  random = Math.random,
+) {
+  if (it.sky === 'eclipse') {
+    const rare = choices.filter((r) => r.group === 'orbit')
+    if (rare.length) choices = rare
+  }
+  return rollAffix(weighted(choices, random), it.level, random)
+}
 export function generate(
   depth: number,
   q: number,
   slot: number,
   builds: Build[],
   spec?: {
+    sky?: Sky
     base?: string
     code?: string
     seal?: string
@@ -529,6 +593,9 @@ export function generate(
     floor = profile(slot, index).min
   if (!mark && spec?.level !== undefined && rolled < floor) throw Error('物等不足')
   const level = Math.max(rolled, floor)
+  const kind = spec?.sky
+  if (kind && (level < 12 || mark || rarity === 3 || !rarity))
+    throw Error('特殊底材需物等 12 以上的魔法或稀有裝備')
   const affixes: Affix[] = []
   const elements = builds
     .filter((b) => b.skill >= 0)
@@ -544,11 +611,15 @@ export function generate(
           ? choose([3, 4, 4, 5, 6])
           : 3
   for (let i = 0; i < count; i++) {
-    let choices = pool({ slot, level, affixes, rarity }, index)
+    let choices = pool({ slot, level, affixes, rarity, sky: kind }, index)
     if (!choices.length) break
     const matching = choices.filter((a) => elements.includes(a.key))
-    if (!i && q >= 2 && matching.length) choices = matching
-    affixes.push(rollAffix(weighted(choices, random), level, random))
+    if (!kind && !i && q >= 2 && matching.length) choices = matching
+    if (!i && kind === 'frozen') {
+      // Bias the permanent line toward a high unlocked tier without exceeding item level.
+      const r = weighted(choices, random)
+      affixes.push(rollAffix({ ...r, tiers: r.tiers.filter((t) => t.min <= level).slice(-2) }, level, random))
+    } else affixes.push(rollNext({ slot, level, rarity, affixes, sky: kind }, choices, random))
   }
   const max = socketCap(base.cap, level)
   const n = Math.min(max, 1 + Math.floor(random() * max) + (q ? 1 : 0))
@@ -568,6 +639,8 @@ export function generate(
   ]
   return {
     id: uid(),
+    ...(kind ? { sky: kind } : {}),
+    ...(kind === 'frozen' ? { pin: signature(affixes[0]) } : {}),
     slot,
     name,
     code: base.code,
@@ -704,6 +777,11 @@ export function calculate(
     minionCrit: 0.07,
     attackSpeed: 0,
     affliction: 0,
+    command: 0,
+    relayTempo: 0,
+    hymn: 0,
+    duet: 0,
+    fracture: 0,
     plateRate: 0,
     evasion: 0,
     evadeRate: 0,
@@ -748,6 +826,8 @@ export function calculate(
       for (const [k, n] of it.slot === 0 ? [...it.mods, ...specialization(it)] : it.mods)
         if (Object.hasOwn(labels, k) && Number.isFinite(n) && !(it === equipped[8] && k === 'edge'))
           st[k] += n
+  for (const it of equipped)
+    if (it?.sky === 'cast') for (const [key, n] of inlay(it.slot, baseIndex(it)).mods) st[key] += n
   if (talents) {
     st.bonus = talents.mod
     st.rules = talents.rules
@@ -763,6 +843,11 @@ export function calculate(
         const pair = paired(a)
         if (pair) st[pair[0]] += pair[1]
       }
+  st.command = Math.min(0.35, st.command)
+  st.relayTempo = Math.min(0.22, st.relayTempo)
+  st.hymn = Math.min(0.4, st.hymn)
+  st.duet = equipped[8] ? Math.min(0.4, st.duet) : 0
+  st.fracture = Math.min(0.32, st.fracture)
   st.roll = Math.min(0.55, st.roll)
   const extras = [
     'flow',

@@ -36,6 +36,11 @@ export type Stats = {
   shieldRate: number
   recharge: number
   delayCut: number
+  command: number
+  relayTempo: number
+  hymn: number
+  duet: number
+  fracture: number
   defense: number
   edge: number
   flow: number
@@ -168,7 +173,11 @@ export function attackInterval(k: number, s: number[], st: Stats) {
   if (![6, 8, 17, 25, 47, 48, 49, 64, 65, 66, 73].includes(k)) return base
   const heir =
     sourceOf(k) === '召喚物' && st.cores?.includes('heir') ? Math.max(1, Math.min(1.6, st.haste)) : 1
-  return (base * (s.includes(9) ? 0.74 : 1) * (s.includes(37) ? 0.7 : 1)) / heir
+  return (
+    (base * (s.includes(9) ? 0.74 : 1) * (s.includes(37) ? 0.7 : 1)) /
+    heir /
+    (sourceOf(k) === '召喚物' ? 1 + (st.command ?? 0) : 1)
+  )
 }
 export function element(b: Build) {
   if (b.supports.includes(84)) return 3
@@ -225,7 +234,7 @@ export const flowRate = (st: Stats) =>
         0,
         11 +
           (st.bonus?.flow ?? 0) +
-          (st.auras?.filter((b) => b.skill === 86).reduce((n, b) => n + value(b), 0) ?? 0),
+          (st.auras?.filter((b) => b.skill === 86).reduce((n, b) => n + value(b, st.hymn), 0) ?? 0),
       ) * (st.rules?.includes('relay') ? 0.4 : 1)
 export const summonLimit = (s: number[], st: Stats) =>
   s.includes(131)
@@ -257,7 +266,8 @@ export const autoOf = (b: Build) => {
 }
 export const threshold = (b: Build) =>
   24 - Math.floor(shine(b, 40) / 5) - Math.floor(((b.ranks?.[40] ?? 1) - 1) / 2)
-const relayRate = (b: Build, st: Stats) => (autoOf(b) !== undefined && st.rules?.includes('relay') ? 0.55 : 1)
+const relayRate = (b: Build, st: Stats) =>
+  autoOf(b) === undefined ? 1 : (st.rules?.includes('relay') ? 0.55 : 1) * (1 - (st.relayTempo ?? 0))
 export function cycle(b: Build, st: Stats) {
   const n = autoOf(b)
   return Math.max(
@@ -1448,6 +1458,7 @@ export class Combat {
         (e.shock > 0 ? (m?.charged ?? 0) : 0) +
         (e.tox > 0 || e.hexes.has(87) ? (m?.bleed ?? 0) : 0) +
         (burning ? (m?.ash ?? 0) : 0) +
+        (burning || e.tox > 0 || e.slow > 0 || e.shock > 0 ? (st.fracture ?? 0) : 0) +
         (e.elite || e.kind === 6 ? (m?.elite ?? 0) : 0) +
         (this.starTime > 0 ? (m?.rush ?? 0) : 0) +
         (distance > 90 ? (m?.hunt ?? 0) : distance <= 45 ? (m?.guard ?? 0) : 0)

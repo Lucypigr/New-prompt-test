@@ -1,3 +1,5 @@
+import { mark, badge } from './astral'
+import { astralInfo } from './items'
 import {
   recipes,
   quote,
@@ -34,12 +36,12 @@ import { socketLimit } from './forge'
 import './workbench.css'
 
 const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-const name = (o: Material) => (isGear(o) ? esc(o.name) : vialName(o))
+const name = (o: Material) => (isGear(o) ? badge(o) + esc(o.name) : vialName(o))
 const icon = (v: Material) => img(isGear(v) ? artId(v) : sprite(v))
 function detail(o: Material) {
   if (!isGear(o)) return summary(o)
   const s = o.sockets
-  return `<b style="color:${colors[o.rarity]}">${name(o)}</b> · ${rares[o.rarity]} · 物等 ${o.level}<div>${o.affixes.map((a) => '<div class="' + (a.crafted ? 'etched' : '') + '">' + (a.crafted ? '✧ 工藝 ' : '') + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + pairText(a) + '</div>').join('') || '無隨機詞綴'}</div>
+  return `<b style="color:${colors[o.rarity]}">${name(o)}</b> · ${rares[o.rarity]} · 物等 ${o.level}${astralInfo(o)}<div>${o.affixes.map((a) => '<div class="' + (a.crafted ? 'etched' : '') + '">' + mark(o, a) + (a.crafted ? '✧ 工藝 ' : '') + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + pairText(a) + '</div>').join('') || '無隨機詞綴'}</div>
  ${socketLimit(o) ? '孔 ' + s.length + '/' + socketLimit(o) + '　' + s.map((a, j) => (j && s[j - 1].group === a.group ? '─' : ' ') + a.type + (a.gem ? '〔' + esc(a.gem.name) + '〕' : '')).join('') : '無孔'}`
 }
 function change(g: Inventory, a: Item, b: Item) {

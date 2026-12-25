@@ -48,6 +48,17 @@ export function stock(g: Inventory) {
         )
       }
   }
+  // One deterministic specimen per late trade tier, no star-eclipse stock.
+  for (const stage of [2, 3]) {
+    const random = rng(431 + g.voyage * 8191 + g.village * 3037 + g.slot * 71 + stage)
+    const item = generate(4, 1, Math.floor(random() * 7), [], {
+      level: marketLevels[stage],
+      rarity: 1,
+      sky: stage === 2 ? 'frozen' : 'cast',
+      random,
+    })
+    out.push({ id: g.voyage + '/astral/' + stage, item, stage, cost: stage === 2 ? 14 : 22 })
+  }
   return out
 }
 export function order(g: Inventory, id: string) {

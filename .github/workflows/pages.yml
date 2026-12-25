@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: node tests/combat.mjs
       - run: node tests/aegis.mjs
+      - run: node tests/astral.mjs
       - run: node tests/dawn.mjs
       - run: node tests/folio.mjs
       - run: node tests/weapons.mjs
@@ -56,6 +57,7 @@ jobs:
             sleep 1
           done
           node tests/aegis-ui.mjs
+          OUT=/tmp/astral node tests/astral-ui.mjs
           node tests/charges.mjs
           node tests/paths.mjs
           node tests/core-ui.mjs
@@ -169,6 +171,7 @@ jobs:
         with:
           name: public-game-evidence
           path: |
+            docs/evidence/astral.png
             docs/evidence/camp.png
             docs/evidence/dealer.png
             docs/evidence/cast.png

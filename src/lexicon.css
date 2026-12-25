@@ -246,3 +246,18 @@
 #lexicon button.attrLink {
   touch-action: manipulation;
 }
+#lexicon nav {
+  flex-wrap: wrap;
+}
+#lexicon nav button {
+  white-space: nowrap;
+}
+@media (max-width: 440px) {
+  #lexicon nav {
+    gap: 2px;
+  }
+  #lexicon nav button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
