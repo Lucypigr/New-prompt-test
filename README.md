@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[裝備系統 2.2｜213 件傳奇圖鑑](https://lucypigr.github.io/New-prompt-test/oaths.html) · [戰鬥錄影](https://lucypigr.github.io/New-prompt-test/oaths.mp4) · [構築、刷取路線與驗收](docs/oaths.md)。遊戲內從「潮市 → 裝備圖鑑 → 傳奇」搜尋與試演。
+
 [裝備系統 2.1｜星蝕、凝固、星鑄](docs/astral.md) · 戰役第三層及異境可掉落星器。從「背包 → 角色資訊 → 詞綴圖鑑 → 星器」查來源、階級及工藝限制。
 
 [裝備系統 2.0](docs/aegis.md) · [五套配裝實戰](https://lucypigr.github.io/New-prompt-test/aegis.mp4)

@@ -1,0 +1,73 @@
+--- a/tests/oaths-play.mjs
++++ b/tests/oaths-play.mjs
+@@ -11,10 +11,6 @@
+ try {
+   for (const [name, load, skill] of [
+     ['flight', [0, 120], 0],
+-    ['dual', [22, 15, 90, 137, 143, 119], 3],
+-    ['swarm', [24, 59, 158, 133], 99],
+-    ['venom', [45, 79, 141, 135], 4],
+-    ['ward', [50, 46, 114, 167], 9],
+   ]) {
+     const p = await browser.newPage({
+       viewport: { width: 844, height: 390 },
+@@ -73,7 +69,7 @@
+         g.keys[0] = stone.id
+         g.refresh()
+         g.verify()
+-        seed = 9450
++        seed = 2922
+         lab.begin()
+         const m = {
+           name,
+@@ -92,7 +88,7 @@
+             const h = c.hero
+             if (h.hp <= 0 || game.paused || (!pick && game.room.cleared)) break
+             const dist = (e) => Math.hypot(e.x - h.x, e.y - h.y)
+-            const loot = game.room.items.find((o) => o.item.sky)
++            const loot = game.room.items.find((o) => o.item.seal?.startsWith('oath-'))
+             if (pick && !loot) break
+             const e = pick ? loot : c.enemies.filter((e) => e.hp > 0).sort((a, b) => dist(a) - dist(b))[0]
+             const far = e && dist(e) > (summon && !pick ? 115 : 25)
+@@ -114,8 +110,8 @@
+             kills: lab.kills,
+             life: c.hero.hp,
+             damage: c.dealt,
+-            loot: game.room.items.filter((o) => o.item.sky).map((o) => o.item.name),
+-            picked: g.bag.filter((x) => x.sky).map((x) => x.name),
++            loot: game.room.items.filter((o) => o.item.seal?.startsWith('oath-')).map((o) => o.item.name),
++            picked: g.bag.filter((x) => x.seal?.startsWith('oath-')).map((x) => x.name),
+           }
+         }
+         return m
+@@ -132,11 +128,25 @@
+       )
+       .catch(() => {})
+     await p.waitForTimeout(450)
+-    await p.evaluate(() => fight(120))
+-    await p.screenshot({ path: out + '/' + name + '.png' })
+-    const result = await p.evaluate(() => fight(300))
+-    console.log(JSON.stringify(result))
+-    rows.push(result)
++    const first=await p.evaluate(()=>fight(180))
++    console.log(first)
++    assert(first.loot.length)
++    await p.screenshot({path:out+'/ground.png'})
++    const result=await p.evaluate(()=>fight(180,true))
++    console.log(result)
++    assert(result.picked.includes(first.loot[0]))
++    await p.screenshot({path:out+'/pickup.png'})
++    await p.tap('#bag')
++    await p.tap('[data-cmd="item:0"]')
++    await p.screenshot({path:out+'/find.png'})
++    await p.tap('[data-cmd="equip"]')
++    await p.reload()
++    await p.waitForSelector('#loading',{state:'hidden'})
++    const read=await p.evaluate(()=>game.gear.equipped[6]?.name)
++    assert.equal(first.loot[0],read)
++    rows.push({first,result,read,damage:first.damage})
++    await p.goto('http://127.0.0.1:5185/oaths.html')
++    await p.screenshot({path:out+'/book.png'})
+     await p.close()
+   }
+   writeFileSync(out + '/runs.json', JSON.stringify(rows, null, 2))

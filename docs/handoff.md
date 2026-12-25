@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 裝備系統 2.2
+
+基準 d9c97eb，遊戲 a689f0d。[圖鑑、實戰、效能與測試重現](oaths.md)。保留原 45 件，新增 168 件。src/myths.ts 的 index 對應 v2 seal、圖示 1280 + index、穿戴層和來源，勿改已發佈的索引。src/regalia.ts 的 archive 收錄新舊印記，seals 保留原本掉落池。調整 discover 時同步更新來源、測試及圖鑑。擴充後重跑 scripts/oathbook.mjs。
+
+技能共鳴從 items.imbue 合流，勿重複添加同源輔助。條件效果須沿用同次施放的使用紀錄，禁止衍生命中遞迴。轉換在屬性結算中去重，保留每件代價。回歸入口 tests/oaths*.mjs、tests/dawn.mjs、tests/hordes.mjs、tests/touch.mjs。追蹤緋影尾端幀時間與極端投射量，待實機確認 Safari 記憶體、長時間熱降頻。
+
 ## 裝備系統 2.1
 
 基準 0e10814，程式 dce5b71。[刷取路線、五組實戰、原始幀時間與驗收](astral.md)。src/astral.ts 定義互斥的 sky、專屬 orbits 與星鑄 inlays。星蝕共用 orbit 組，不可加入 inscriptions.ts 的普通工藝清單。凝固的第一詞有 pin 簽名，移除、重洗、調值、工藝預覽與讀檔要保留同一條，保護鎖與凝固分開。星鑄依原底材取額外固有，勿再寫入 mods。請保持原底材分類順序。v2 無 sky 視為普通裝備。

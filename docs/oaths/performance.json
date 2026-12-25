@@ -1,0 +1,1908 @@
+{
+  "matched": {
+    "4": [
+      {
+        "depth": 4,
+        "hard": true,
+        "region": -1,
+        "room": 1,
+        "level": 32,
+        "spawn": 49,
+        "elite": 7,
+        "kills": 43,
+        "taken": 48,
+        "charge": 20,
+        "drops": 11,
+        "sec": 6.98,
+        "first": 1.33,
+        "blue": 34,
+        "xp": 63,
+        "role": 4,
+        "path": [
+          "wake-4-0",
+          "wake-c-0"
+        ],
+        "links": [
+          [
+            606,
+            905,
+            513
+          ],
+          [
+            827,
+            913,
+            500
+          ],
+          [
+            820,
+            712
+          ],
+          [
+            605,
+            710
+          ],
+          [
+            626,
+            909
+          ]
+        ],
+        "max": 168,
+        "free": 114,
+        "percent": 32,
+        "peakFx": 55,
+        "peakEnemies": 25,
+        "peakShots": 243,
+        "peakGhosts": 9,
+        "pearlsBefore": 0,
+        "owned": 23,
+        "seed": 2506364936,
+        "damage": 15839,
+        "combos": 0,
+        "produced": 262,
+        "energy": 17,
+        "triggers": 0,
+        "pearls": 0,
+        "endGems": 23,
+        "minMp": 0.13333333333321207,
+        "kpm": 370,
+        "clear": false,
+        "alive": true,
+        "normals": 160,
+        "variants": 220,
+        "blooms": 19,
+        "quality": 3,
+        "lights": 14,
+        "frames": 420,
+        "fps": 58,
+        "p95": 21.9,
+        "heap": {
+          "usedSize": 8729360,
+          "totalSize": 9859072,
+          "embedderHeapUsedSize": 2812912,
+          "backingStorageSize": 5791298
+        }
+      },
+      {
+        "depth": 4,
+        "hard": true,
+        "region": -1,
+        "room": 1,
+        "level": 32,
+        "spawn": 49,
+        "elite": 7,
+        "kills": 43,
+        "taken": 48,
+        "charge": 20,
+        "drops": 11,
+        "sec": 6.98,
+        "first": 1.33,
+        "blue": 34,
+        "xp": 63,
+        "role": 4,
+        "path": [
+          "wake-4-0",
+          "wake-c-0"
+        ],
+        "links": [
+          [
+            606,
+            905,
+            513
+          ],
+          [
+            827,
+            913,
+            500
+          ],
+          [
+            820,
+            712
+          ],
+          [
+            605,
+            710
+          ],
+          [
+            626,
+            909
+          ]
+        ],
+        "max": 168,
+        "free": 114,
+        "percent": 32,
+        "peakFx": 55,
+        "peakEnemies": 25,
+        "peakShots": 243,
+        "peakGhosts": 9,
+        "pearlsBefore": 0,
+        "owned": 23,
+        "seed": 2506364936,
+        "damage": 15839,
+        "combos": 0,
+        "produced": 262,
+        "energy": 17,
+        "triggers": 0,
+        "pearls": 0,
+        "endGems": 23,
+        "minMp": 0.13333333333321207,
+        "kpm": 370,
+        "clear": false,
+        "alive": true,
+        "normals": 160,
+        "variants": 220,
+        "blooms": 19,
+        "quality": 3,
+        "lights": 14,
+        "frames": 420,
+        "fps": 59.2,
+        "p95": 21,
+        "heap": {
+          "usedSize": 9049092,
+          "totalSize": 9871360,
+          "embedderHeapUsedSize": 2805544,
+          "backingStorageSize": 5875521
+        }
+      }
+    ],
+    "3": [
+      {
+        "depth": 4,
+        "hard": true,
+        "region": -1,
+        "room": 1,
+        "level": 32,
+        "spawn": 25,
+        "elite": 3,
+        "kills": 24,
+        "taken": 23,
+        "charge": 20,
+        "drops": 6,
+        "sec": 6.98,
+        "first": 1.25,
+        "blue": 28,
+        "xp": 32,
+        "role": 3,
+        "path": [
+          "tide-4-0",
+          "tide-c-0"
+        ],
+        "links": [
+          [
+            813,
+            919,
+            500
+          ],
+          [
+            817,
+            903
+          ],
+          [
+            818,
+            907
+          ],
+          [
+            621,
+            909
+          ],
+          [
+            625,
+            716
+          ]
+        ],
+        "max": 162,
+        "free": 124,
+        "percent": 23,
+        "peakFx": 31,
+        "peakEnemies": 25,
+        "peakShots": 86,
+        "peakGhosts": 0,
+        "pearlsBefore": 0,
+        "owned": 22,
+        "seed": 2506364936,
+        "damage": 5854,
+        "combos": 0,
+        "produced": 255,
+        "energy": 10,
+        "triggers": 1,
+        "pearls": 0,
+        "endGems": 22,
+        "minMp": 5.552777777777781,
+        "kpm": 206,
+        "clear": false,
+        "alive": true,
+        "normals": 160,
+        "variants": 220,
+        "blooms": 14,
+        "quality": 3,
+        "lights": 1,
+        "frames": 420,
+        "fps": 58.6,
+        "p95": 20,
+        "heap": {
+          "usedSize": 8606596,
+          "totalSize": 9596928,
+          "embedderHeapUsedSize": 2811024,
+          "backingStorageSize": 6207285
+        }
+      },
+      {
+        "depth": 4,
+        "hard": true,
+        "region": -1,
+        "room": 1,
+        "level": 32,
+        "spawn": 25,
+        "elite": 3,
+        "kills": 24,
+        "taken": 23,
+        "charge": 20,
+        "drops": 6,
+        "sec": 6.98,
+        "first": 1.25,
+        "blue": 28,
+        "xp": 32,
+        "role": 3,
+        "path": [
+          "tide-4-0",
+          "tide-c-0"
+        ],
+        "links": [
+          [
+            813,
+            919,
+            500
+          ],
+          [
+            817,
+            903
+          ],
+          [
+            818,
+            907
+          ],
+          [
+            621,
+            909
+          ],
+          [
+            625,
+            716
+          ]
+        ],
+        "max": 162,
+        "free": 124,
+        "percent": 23,
+        "peakFx": 31,
+        "peakEnemies": 25,
+        "peakShots": 86,
+        "peakGhosts": 0,
+        "pearlsBefore": 0,
+        "owned": 22,
+        "seed": 2506364936,
+        "damage": 5854,
+        "combos": 0,
+        "produced": 255,
+        "energy": 10,
+        "triggers": 1,
+        "pearls": 0,
+        "endGems": 22,
+        "minMp": 5.552777777777781,
+        "kpm": 206,
+        "clear": false,
+        "alive": true,
+        "normals": 160,
+        "variants": 220,
+        "blooms": 14,
+        "quality": 3,
+        "lights": 1,
+        "frames": 420,
+        "fps": 59.3,
+        "p95": 19.7,
+        "heap": {
+          "usedSize": 8932640,
+          "totalSize": 9609216,
+          "embedderHeapUsedSize": 2835544,
+          "backingStorageSize": 6291508
+        }
+      }
+    ],
+    "5": [
+      {
+        "depth": 4,
+        "hard": true,
+        "region": -1,
+        "room": 1,
+        "level": 32,
+        "spawn": 49,
+        "elite": 7,
+        "kills": 46,
+        "taken": 0,
+        "charge": 20,
+        "drops": 14,
+        "sec": 6.98,
+        "first": 1.03,
+        "blue": 44,
+        "xp": 74,
+        "role": 5,
+        "path": [
+          "brand-3-0",
+          "brand-3-1",
+          "brand-3-2",
+          "brand-c-1"
+        ],
+        "links": [
+          [
+            814,
+            906,
+            514
+          ],
+          [
+            0,
+            903
+          ],
+          [
+            824,
+            726,
+            517
+          ],
+          [
+            804,
+            909
+          ],
+          [
+            620,
+            716
+          ]
+        ],
+        "max": 162,
+        "free": 126,
+        "percent": 22,
+        "peakFx": 64,
+        "peakEnemies": 25,
+        "peakShots": 9,
+        "peakGhosts": 0,
+        "pearlsBefore": 0,
+        "owned": 23,
+        "seed": 2506364936,
+        "damage": 18227,
+        "combos": 2,
+        "produced": 4,
+        "energy": 39,
+        "triggers": 0,
+        "pearls": 0,
+        "endGems": 23,
+        "minMp": 0.0361111111112038,
+        "kpm": 395,
+        "clear": false,
+        "alive": true,
+        "normals": 160,
+        "variants": 220,
+        "blooms": 18,
+        "quality": 3,
+        "lights": 14,
+        "frames": 420,
+        "fps": 57.1,
+        "p95": 23.7,
+        "heap": {
+          "usedSize": 8550752,
+          "totalSize": 9596928,
+          "embedderHeapUsedSize": 2715464,
+          "backingStorageSize": 5744616
+        }
+      },
+      {
+        "depth": 4,
+        "hard": true,
+        "region": -1,
+        "room": 1,
+        "level": 32,
+        "spawn": 49,
+        "elite": 7,
+        "kills": 46,
+        "taken": 0,
+        "charge": 20,
+        "drops": 14,
+        "sec": 6.98,
+        "first": 1.03,
+        "blue": 44,
+        "xp": 74,
+        "role": 5,
+        "path": [
+          "brand-3-0",
+          "brand-3-1",
+          "brand-3-2",
+          "brand-c-1"
+        ],
+        "links": [
+          [
+            814,
+            906,
+            514
+          ],
+          [
+            0,
+            903
+          ],
+          [
+            824,
+            726,
+            517
+          ],
+          [
+            804,
+            909
+          ],
+          [
+            620,
+            716
+          ]
+        ],
+        "max": 162,
+        "free": 126,
+        "percent": 22,
+        "peakFx": 64,
+        "peakEnemies": 25,
+        "peakShots": 9,
+        "peakGhosts": 0,
+        "pearlsBefore": 0,
+        "owned": 23,
+        "seed": 2506364936,
+        "damage": 18227,
+        "combos": 2,
+        "produced": 4,
+        "energy": 39,
+        "triggers": 0,
+        "pearls": 0,
+        "endGems": 23,
+        "minMp": 0.0361111111112038,
+        "kpm": 395,
+        "clear": false,
+        "alive": true,
+        "normals": 160,
+        "variants": 220,
+        "blooms": 18,
+        "quality": 3,
+        "lights": 14,
+        "frames": 420,
+        "fps": 57.1,
+        "p95": 23.6,
+        "heap": {
+          "usedSize": 8881344,
+          "totalSize": 9871360,
+          "embedderHeapUsedSize": 2736040,
+          "backingStorageSize": 5828845
+        }
+      }
+    ],
+    "1": [
+      {
+        "depth": 4,
+        "hard": true,
+        "region": -1,
+        "room": 1,
+        "level": 32,
+        "spawn": 25,
+        "elite": 3,
+        "kills": 24,
+        "taken": 83,
+        "charge": 20,
+        "drops": 6,
+        "sec": 6.98,
+        "first": 1.7,
+        "blue": 30,
+        "xp": 36,
+        "role": 1,
+        "path": [
+          "veil-3-0",
+          "veil-3-1",
+          "veil-3-2",
+          "veil-c-1"
+        ],
+        "links": [
+          [
+            806,
+            722,
+            514
+          ],
+          [
+            838,
+            727
+          ],
+          [
+            824,
+            726,
+            517
+          ],
+          [
+            626,
+            909
+          ],
+          [
+            628,
+            716
+          ]
+        ],
+        "max": 162,
+        "free": 121,
+        "percent": 25,
+        "peakFx": 36,
+        "peakEnemies": 25,
+        "peakShots": 17,
+        "peakGhosts": 0,
+        "pearlsBefore": 0,
+        "owned": 23,
+        "seed": 2506364936,
+        "damage": 7316,
+        "combos": 0,
+        "produced": 0,
+        "energy": 3,
+        "triggers": 0,
+        "pearls": 0,
+        "endGems": 23,
+        "minMp": 0.08888888888894542,
+        "kpm": 206,
+        "clear": false,
+        "alive": true,
+        "normals": 160,
+        "variants": 220,
+        "blooms": 19,
+        "quality": 3,
+        "lights": 14,
+        "frames": 420,
+        "fps": 59.3,
+        "p95": 17.4,
+        "heap": {
+          "usedSize": 8598396,
+          "totalSize": 9596928,
+          "embedderHeapUsedSize": 2672248,
+          "backingStorageSize": 6429072
+        }
+      },
+      {
+        "depth": 4,
+        "hard": true,
+        "region": -1,
+        "room": 1,
+        "level": 32,
+        "spawn": 25,
+        "elite": 3,
+        "kills": 24,
+        "taken": 83,
+        "charge": 20,
+        "drops": 6,
+        "sec": 6.98,
+        "first": 1.7,
+        "blue": 30,
+        "xp": 36,
+        "role": 1,
+        "path": [
+          "veil-3-0",
+          "veil-3-1",
+          "veil-3-2",
+          "veil-c-1"
+        ],
+        "links": [
+          [
+            806,
+            722,
+            514
+          ],
+          [
+            838,
+            727
+          ],
+          [
+            824,
+            726,
+            517
+          ],
+          [
+            626,
+            909
+          ],
+          [
+            628,
+            716
+          ]
+        ],
+        "max": 162,
+        "free": 121,
+        "percent": 25,
+        "peakFx": 36,
+        "peakEnemies": 25,
+        "peakShots": 17,
+        "peakGhosts": 0,
+        "pearlsBefore": 0,
+        "owned": 23,
+        "seed": 2506364936,
+        "damage": 7316,
+        "combos": 0,
+        "produced": 0,
+        "energy": 3,
+        "triggers": 0,
+        "pearls": 0,
+        "endGems": 23,
+        "minMp": 0.08888888888894542,
+        "kpm": 206,
+        "clear": false,
+        "alive": true,
+        "normals": 160,
+        "variants": 220,
+        "blooms": 19,
+        "quality": 3,
+        "lights": 14,
+        "frames": 420,
+        "fps": 57.4,
+        "p95": 22.6,
+        "heap": {
+          "usedSize": 8941876,
+          "totalSize": 9871360,
+          "embedderHeapUsedSize": 2699256,
+          "backingStorageSize": 6513298
+        }
+      }
+    ]
+  },
+  "builds": [
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 22,
+      "elite": 2,
+      "kills": 15,
+      "taken": 16,
+      "charge": 17,
+      "drops": 2,
+      "sec": 6.98,
+      "first": 0.98,
+      "blue": 17,
+      "xp": 19,
+      "gear": [
+        "破門王・鐘樓槌",
+        "唱詩班的裂口・丹砂冠",
+        "破鋒刺鰭板甲・百鍛",
+        "斷層之握・鐵釘拳套",
+        "隕星步・鉛底戰靴",
+        "三色日蝕・綠髓戒",
+        "三次叩門・風鈴墜",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          118,
+          [
+            124,
+            137,
+            61,
+            38
+          ]
+        ],
+        [
+          119,
+          [
+            121
+          ]
+        ],
+        [
+          93,
+          [
+            114,
+            61
+          ]
+        ]
+      ],
+      "role": 0,
+      "path": [
+        "bell-4-0",
+        "bell-c-0"
+      ],
+      "links": [
+        [
+          828,
+          914,
+          519
+        ],
+        [
+          829,
+          911
+        ],
+        [
+          803,
+          904
+        ],
+        [
+          624,
+          909
+        ],
+        [
+          629,
+          719
+        ]
+      ],
+      "max": 210,
+      "free": 159,
+      "percent": 24,
+      "peakFx": 28,
+      "peakEnemies": 22,
+      "peakShots": 9,
+      "peakGhosts": 0,
+      "pearlsBefore": 0,
+      "owned": 22,
+      "seed": 3603196232,
+      "damage": 13353,
+      "combos": 0,
+      "produced": 0,
+      "energy": 5,
+      "triggers": 0,
+      "pearls": 0,
+      "endGems": 22,
+      "minMp": 0.1500000000000412,
+      "kpm": 129,
+      "clear": false,
+      "alive": true,
+      "normals": 160,
+      "variants": 220,
+      "blooms": 16,
+      "quality": 3,
+      "lights": 5,
+      "frames": 420,
+      "fps": 58.3,
+      "p95": 19.1,
+      "heap": {
+        "usedSize": 9521500,
+        "totalSize": 10649600,
+        "embedderHeapUsedSize": 2682152,
+        "backingStorageSize": 6489961
+      }
+    },
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 23,
+      "elite": 3,
+      "kills": 21,
+      "taken": 91,
+      "charge": 20,
+      "drops": 4,
+      "sec": 6.98,
+      "first": 1.7,
+      "blue": 27,
+      "xp": 33,
+      "gear": [
+        "逆鱗鋸・夜蠍短刺",
+        "山不移・海蛇盔",
+        "啜露者・刺鰭板甲",
+        "失控腺體・捕鯨護腕",
+        "灰燼行宮・琥珀脛甲",
+        "碧髓雷擊・石榴石戒",
+        "凍潮哨兵・獅首墜",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          96,
+          [
+            104,
+            132,
+            25,
+            29
+          ]
+        ],
+        [
+          128,
+          [
+            109,
+            25,
+            29
+          ]
+        ],
+        [
+          114,
+          [
+            108,
+            135,
+            25,
+            29
+          ]
+        ]
+      ],
+      "role": 1,
+      "path": [
+        "veil-3-0",
+        "veil-3-1",
+        "veil-3-2",
+        "veil-c-1"
+      ],
+      "links": [
+        [
+          806,
+          722,
+          514
+        ],
+        [
+          838,
+          727
+        ],
+        [
+          824,
+          726,
+          517
+        ],
+        [
+          626,
+          909
+        ],
+        [
+          628,
+          716
+        ]
+      ],
+      "max": 202,
+      "free": 151,
+      "percent": 25,
+      "peakFx": 50,
+      "peakEnemies": 23,
+      "peakShots": 16,
+      "peakGhosts": 0,
+      "pearlsBefore": 0,
+      "owned": 23,
+      "seed": 4096530168,
+      "damage": 7044,
+      "combos": 0,
+      "produced": 0,
+      "energy": 19,
+      "triggers": 0,
+      "pearls": 0,
+      "endGems": 23,
+      "minMp": 0.37777777777773736,
+      "kpm": 181,
+      "clear": false,
+      "alive": true,
+      "normals": 160,
+      "variants": 220,
+      "blooms": 18,
+      "quality": 3,
+      "lights": 5,
+      "frames": 420,
+      "fps": 59.3,
+      "p95": 18.1,
+      "heap": {
+        "usedSize": 9573064,
+        "totalSize": 10649600,
+        "embedderHeapUsedSize": 2598872,
+        "backingStorageSize": 6160684
+      }
+    },
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 44,
+      "elite": 5,
+      "kills": 43,
+      "taken": 66,
+      "charge": 20,
+      "drops": 8,
+      "sec": 6.98,
+      "first": 1.07,
+      "blue": 36,
+      "xp": 63,
+      "gear": [
+        "破雲列星・潮痕長鋒",
+        "捕獸鬼面・掘墓面具",
+        "破鋒刺鰭板甲・百鍛",
+        "狹谷弦・鐵釘拳套",
+        "飛矢隨行・雲帆短靴",
+        "歸海潮・鹽鐵戒",
+        "金瞳機關・白鴉符",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          100,
+          [
+            120,
+            136
+          ]
+        ],
+        [
+          113,
+          [
+            122,
+            0,
+            55
+          ]
+        ],
+        [
+          116,
+          [
+            123,
+            0,
+            55
+          ]
+        ]
+      ],
+      "role": 2,
+      "path": [
+        "pine-3-0",
+        "pine-3-1",
+        "pine-3-2",
+        "pine-c-1"
+      ],
+      "links": [
+        [
+          810,
+          910,
+          518
+        ],
+        [
+          823,
+          912
+        ],
+        [
+          826,
+          913
+        ],
+        [
+          622,
+          716
+        ],
+        [
+          626,
+          909
+        ]
+      ],
+      "max": 236,
+      "free": 186,
+      "percent": 21,
+      "peakFx": 93,
+      "peakEnemies": 22,
+      "peakShots": 33,
+      "peakGhosts": 3,
+      "pearlsBefore": 0,
+      "owned": 22,
+      "seed": 3603196232,
+      "damage": 13086,
+      "combos": 0,
+      "produced": 105,
+      "energy": 35,
+      "triggers": 0,
+      "pearls": 0,
+      "endGems": 22,
+      "minMp": 0.013888888889006523,
+      "kpm": 370,
+      "clear": false,
+      "alive": true,
+      "normals": 160,
+      "variants": 220,
+      "blooms": 21,
+      "quality": 3,
+      "lights": 6,
+      "frames": 420,
+      "fps": 56.5,
+      "p95": 25.1,
+      "heap": {
+        "usedSize": 9509064,
+        "totalSize": 10387456,
+        "embedderHeapUsedSize": 2716896,
+        "backingStorageSize": 6111118
+      }
+    },
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 47,
+      "elite": 7,
+      "kills": 41,
+      "taken": 0,
+      "charge": 20,
+      "drops": 6,
+      "sec": 6.98,
+      "first": 1.32,
+      "blue": 40,
+      "xp": 57,
+      "gear": [
+        "破雲列星・潮痕長鋒",
+        "冷日之冠・掘墓面具",
+        "紫晶反照・刺鰭板甲",
+        "赤沼引信・鐵釘拳套",
+        "灰燼行宮・琥珀脛甲",
+        "歸海潮・鹽鐵戒",
+        "金瞳機關・白鴉符",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          103,
+          [
+            129,
+            70,
+            0,
+            99
+          ]
+        ],
+        [
+          107,
+          [
+            113
+          ]
+        ],
+        [
+          108,
+          [
+            117
+          ]
+        ]
+      ],
+      "role": 3,
+      "path": [
+        "tide-4-0",
+        "tide-c-0"
+      ],
+      "links": [
+        [
+          813,
+          919,
+          500
+        ],
+        [
+          817,
+          903
+        ],
+        [
+          818,
+          907
+        ],
+        [
+          621,
+          909
+        ],
+        [
+          625,
+          716
+        ]
+      ],
+      "max": 228,
+      "free": 175,
+      "percent": 23,
+      "peakFx": 126,
+      "peakEnemies": 24,
+      "peakShots": 609,
+      "peakGhosts": 0,
+      "pearlsBefore": 0,
+      "owned": 22,
+      "seed": 4096530168,
+      "damage": 11510,
+      "combos": 0,
+      "produced": 930,
+      "energy": 26,
+      "triggers": 0,
+      "pearls": 0,
+      "endGems": 22,
+      "minMp": 0.06666666666711407,
+      "kpm": 352,
+      "clear": false,
+      "alive": true,
+      "normals": 160,
+      "variants": 220,
+      "blooms": 15,
+      "quality": 3,
+      "lights": 11,
+      "frames": 420,
+      "fps": 50.2,
+      "p95": 31,
+      "heap": {
+        "usedSize": 9872260,
+        "totalSize": 10911744,
+        "embedderHeapUsedSize": 2696216,
+        "backingStorageSize": 6122853
+      }
+    },
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 44,
+      "elite": 5,
+      "kills": 40,
+      "taken": 0,
+      "charge": 20,
+      "drops": 7,
+      "sec": 6.98,
+      "first": 1.4,
+      "blue": 32,
+      "xp": 56,
+      "gear": [
+        "星潮霜棱槍・腐蝕",
+        "空心王座・北風戰盔",
+        "昏黃壁垣・焦皮大衣",
+        "提線者・捕鯨護腕",
+        "隕星步・鉛底戰靴",
+        "不眠獵犬・綠髓戒",
+        "渡魂鑿・玻璃心盒",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          66,
+          [
+            115,
+            131,
+            80,
+            94
+          ]
+        ],
+        [
+          117,
+          [
+            123,
+            70,
+            80
+          ]
+        ],
+        [
+          110,
+          [
+            94,
+            80
+          ]
+        ]
+      ],
+      "role": 4,
+      "path": [
+        "wake-4-0",
+        "wake-c-0"
+      ],
+      "links": [
+        [
+          606,
+          905,
+          513
+        ],
+        [
+          827,
+          913,
+          500
+        ],
+        [
+          820,
+          712
+        ],
+        [
+          605,
+          710
+        ],
+        [
+          626,
+          909
+        ]
+      ],
+      "max": 205,
+      "free": 137,
+      "percent": 33,
+      "peakFx": 54,
+      "peakEnemies": 23,
+      "peakShots": 244,
+      "peakGhosts": 9,
+      "pearlsBefore": 0,
+      "owned": 23,
+      "seed": 2503053246,
+      "damage": 13974,
+      "combos": 0,
+      "produced": 267,
+      "energy": 19,
+      "triggers": 0,
+      "pearls": 0,
+      "endGems": 23,
+      "minMp": 0.05123333333284563,
+      "kpm": 344,
+      "clear": false,
+      "alive": true,
+      "normals": 160,
+      "variants": 220,
+      "blooms": 18,
+      "quality": 3,
+      "lights": 14,
+      "frames": 420,
+      "fps": 59.1,
+      "p95": 21.5,
+      "heap": {
+        "usedSize": 9703888,
+        "totalSize": 10911744,
+        "embedderHeapUsedSize": 2830464,
+        "backingStorageSize": 6123385
+      }
+    },
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 48,
+      "elite": 7,
+      "kills": 48,
+      "taken": 27,
+      "charge": 20,
+      "drops": 11,
+      "sec": 6.98,
+      "first": 1,
+      "blue": 40,
+      "xp": 76,
+      "gear": [
+        "遲暮挽鐘・鐘樓槌",
+        "四方風塔・丹砂冠",
+        "祭火殮衣・焦皮大衣",
+        "手心烈蕊・沙蠶手衣",
+        "遠方鳴笛・鉛底戰靴",
+        "腐土之心・石榴石戒",
+        "雷網之眼・日蝕盤",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          104,
+          [
+            116,
+            132,
+            11,
+            36
+          ]
+        ],
+        [
+          0,
+          [
+            113,
+            11,
+            36
+          ]
+        ],
+        [
+          114,
+          [
+            108,
+            135,
+            11,
+            36
+          ]
+        ]
+      ],
+      "role": 5,
+      "path": [
+        "brand-3-0",
+        "brand-3-1",
+        "brand-3-2",
+        "brand-c-1"
+      ],
+      "links": [
+        [
+          814,
+          906,
+          514
+        ],
+        [
+          0,
+          903
+        ],
+        [
+          824,
+          726,
+          517
+        ],
+        [
+          804,
+          909
+        ],
+        [
+          620,
+          716
+        ]
+      ],
+      "max": 186,
+      "free": 145,
+      "percent": 22,
+      "peakFx": 77,
+      "peakEnemies": 24,
+      "peakShots": 9,
+      "peakGhosts": 0,
+      "pearlsBefore": 0,
+      "owned": 23,
+      "seed": 4096530168,
+      "damage": 30787,
+      "combos": 2,
+      "produced": 7,
+      "energy": 38,
+      "triggers": 0,
+      "pearls": 0,
+      "endGems": 23,
+      "minMp": 0.1555555555556083,
+      "kpm": 413,
+      "clear": false,
+      "alive": true,
+      "normals": 160,
+      "variants": 220,
+      "blooms": 17,
+      "quality": 3,
+      "lights": 11,
+      "frames": 420,
+      "fps": 59.3,
+      "p95": 19.9,
+      "heap": {
+        "usedSize": 9471864,
+        "totalSize": 10387456,
+        "embedderHeapUsedSize": 2641632,
+        "backingStorageSize": 6363798
+      }
+    },
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 48,
+      "elite": 7,
+      "kills": 26,
+      "taken": 39,
+      "charge": 20,
+      "drops": 5,
+      "sec": 6.98,
+      "first": 1.15,
+      "blue": 30,
+      "xp": 38,
+      "gear": [
+        "烏雷獠牙・破城斧",
+        "灰鷹視界・丹砂冠",
+        "紫晶反照・刺鰭板甲",
+        "赤沼引信・鐵釘拳套",
+        "漫潮舟・琥珀脛甲",
+        "歸海潮・鹽鐵戒",
+        "金瞳機關・白鴉符",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          0,
+          [
+            89,
+            0,
+            7,
+            54
+          ]
+        ],
+        [
+          2,
+          [
+            42,
+            2,
+            7,
+            89
+          ]
+        ],
+        [
+          1,
+          [
+            45,
+            7,
+            89
+          ]
+        ]
+      ],
+      "role": 3,
+      "path": [
+        "tide-4-0",
+        "tide-c-0"
+      ],
+      "links": [
+        [
+          0,
+          707,
+          8
+        ],
+        [
+          2,
+          402,
+          10
+        ],
+        [
+          1,
+          405
+        ],
+        [
+          621,
+          909
+        ],
+        [
+          625,
+          716
+        ]
+      ],
+      "max": 207,
+      "free": 159,
+      "percent": 23,
+      "peakFx": 40,
+      "peakEnemies": 25,
+      "peakShots": 13,
+      "peakGhosts": 0,
+      "pearlsBefore": 0,
+      "owned": 23,
+      "seed": 406869408,
+      "damage": 7731,
+      "combos": 0,
+      "produced": 42,
+      "energy": 18,
+      "triggers": 3,
+      "pearls": 0,
+      "endGems": 23,
+      "minMp": 8.854366666667005,
+      "kpm": 223,
+      "clear": false,
+      "alive": true,
+      "normals": 160,
+      "variants": 220,
+      "blooms": 18,
+      "quality": 3,
+      "lights": 7,
+      "frames": 420,
+      "fps": 59.7,
+      "p95": 18.4,
+      "heap": {
+        "usedSize": 9692148,
+        "totalSize": 10649600,
+        "embedderHeapUsedSize": 2761128,
+        "backingStorageSize": 6505732
+      }
+    }
+  ],
+  "movie": [
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 43,
+      "elite": 5,
+      "kills": 43,
+      "taken": 21,
+      "charge": 20,
+      "drops": 13,
+      "sec": 7.98,
+      "first": 1.33,
+      "blue": 40,
+      "xp": 63,
+      "gear": [
+        "星潮霜棱槍・腐蝕",
+        "空心王座・北風戰盔",
+        "昏黃壁垣・焦皮大衣",
+        "提線者・捕鯨護腕",
+        "隕星步・鉛底戰靴",
+        "不眠獵犬・綠髓戒",
+        "渡魂鑿・玻璃心盒",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          66,
+          [
+            115,
+            131,
+            80,
+            94
+          ]
+        ],
+        [
+          117,
+          [
+            123,
+            70,
+            80
+          ]
+        ],
+        [
+          110,
+          [
+            94,
+            80
+          ]
+        ]
+      ],
+      "role": 4,
+      "path": [
+        "wake-4-0",
+        "wake-c-0"
+      ],
+      "links": [
+        [
+          606,
+          905,
+          513
+        ],
+        [
+          827,
+          913,
+          500
+        ],
+        [
+          820,
+          712
+        ],
+        [
+          605,
+          710
+        ],
+        [
+          626,
+          909
+        ]
+      ],
+      "max": 205,
+      "free": 137,
+      "percent": 33,
+      "peakFx": 37,
+      "peakEnemies": 22,
+      "peakShots": 243,
+      "peakGhosts": 9,
+      "pearlsBefore": 0,
+      "owned": 23,
+      "seed": 2503053246,
+      "damage": 15759,
+      "combos": 0,
+      "produced": 256,
+      "energy": 66,
+      "triggers": 0,
+      "pearls": 0,
+      "endGems": 23,
+      "minMp": 1.899933333332811,
+      "kpm": 323,
+      "clear": false,
+      "alive": true
+    },
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 50,
+      "elite": 7,
+      "kills": 28,
+      "taken": 43,
+      "charge": 20,
+      "drops": 9,
+      "sec": 7.98,
+      "first": 1.37,
+      "blue": 34,
+      "xp": 40,
+      "gear": [
+        "破雲列星・潮痕長鋒",
+        "冷日之冠・掘墓面具",
+        "紫晶反照・刺鰭板甲",
+        "赤沼引信・鐵釘拳套",
+        "灰燼行宮・琥珀脛甲",
+        "歸海潮・鹽鐵戒",
+        "金瞳機關・白鴉符",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          103,
+          [
+            129,
+            70,
+            0,
+            99
+          ]
+        ],
+        [
+          107,
+          [
+            113
+          ]
+        ],
+        [
+          108,
+          [
+            117
+          ]
+        ]
+      ],
+      "role": 3,
+      "path": [
+        "tide-4-0",
+        "tide-c-0"
+      ],
+      "links": [
+        [
+          813,
+          919,
+          500
+        ],
+        [
+          817,
+          903
+        ],
+        [
+          818,
+          907
+        ],
+        [
+          621,
+          909
+        ],
+        [
+          625,
+          716
+        ]
+      ],
+      "max": 228,
+      "free": 175,
+      "percent": 23,
+      "peakFx": 59,
+      "peakEnemies": 25,
+      "peakShots": 503,
+      "peakGhosts": 0,
+      "pearlsBefore": 0,
+      "owned": 22,
+      "seed": 4096530168,
+      "damage": 7246,
+      "combos": 0,
+      "produced": 935,
+      "energy": 21,
+      "triggers": 1,
+      "pearls": 0,
+      "endGems": 22,
+      "minMp": 0.791666666666579,
+      "kpm": 211,
+      "clear": false,
+      "alive": true
+    },
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 46,
+      "elite": 5,
+      "kills": 45,
+      "taken": 66,
+      "charge": 20,
+      "drops": 4,
+      "sec": 7.98,
+      "first": 1.07,
+      "blue": 40,
+      "xp": 61,
+      "gear": [
+        "破雲列星・潮痕長鋒",
+        "捕獸鬼面・掘墓面具",
+        "破鋒刺鰭板甲・百鍛",
+        "狹谷弦・鐵釘拳套",
+        "飛矢隨行・雲帆短靴",
+        "歸海潮・鹽鐵戒",
+        "金瞳機關・白鴉符",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          100,
+          [
+            120,
+            136
+          ]
+        ],
+        [
+          113,
+          [
+            122,
+            0,
+            55
+          ]
+        ],
+        [
+          116,
+          [
+            123,
+            0,
+            55
+          ]
+        ]
+      ],
+      "role": 2,
+      "path": [
+        "pine-3-0",
+        "pine-3-1",
+        "pine-3-2",
+        "pine-c-1"
+      ],
+      "links": [
+        [
+          810,
+          910,
+          518
+        ],
+        [
+          823,
+          912
+        ],
+        [
+          826,
+          913
+        ],
+        [
+          622,
+          716
+        ],
+        [
+          626,
+          909
+        ]
+      ],
+      "max": 236,
+      "free": 186,
+      "percent": 21,
+      "peakFx": 86,
+      "peakEnemies": 23,
+      "peakShots": 39,
+      "peakGhosts": 3,
+      "pearlsBefore": 0,
+      "owned": 22,
+      "seed": 3603196232,
+      "damage": 13816,
+      "combos": 0,
+      "produced": 140,
+      "energy": 5,
+      "triggers": 0,
+      "pearls": 0,
+      "endGems": 22,
+      "minMp": 0.10555555555567508,
+      "kpm": 338,
+      "clear": false,
+      "alive": true
+    },
+    {
+      "depth": 4,
+      "hard": true,
+      "region": -1,
+      "room": 1,
+      "level": 32,
+      "spawn": 23,
+      "elite": 2,
+      "kills": 19,
+      "taken": 24,
+      "charge": 20,
+      "drops": 4,
+      "sec": 7.98,
+      "first": 1.45,
+      "blue": 23,
+      "xp": 27,
+      "gear": [
+        "破門王・鐘樓槌",
+        "唱詩班的裂口・丹砂冠",
+        "破鋒刺鰭板甲・百鍛",
+        "斷層之握・鐵釘拳套",
+        "隕星步・鉛底戰靴",
+        "三色日蝕・綠髓戒",
+        "三次叩門・風鈴墜",
+        "冬咒戒・鹽鐵戒",
+        null
+      ],
+      "builds": [
+        [
+          118,
+          [
+            124,
+            137,
+            61,
+            38
+          ]
+        ],
+        [
+          119,
+          [
+            121
+          ]
+        ],
+        [
+          93,
+          [
+            114,
+            61
+          ]
+        ]
+      ],
+      "role": 0,
+      "path": [
+        "bell-4-0",
+        "bell-c-0"
+      ],
+      "links": [
+        [
+          828,
+          914,
+          519
+        ],
+        [
+          829,
+          911
+        ],
+        [
+          803,
+          904
+        ],
+        [
+          624,
+          909
+        ],
+        [
+          629,
+          719
+        ]
+      ],
+      "max": 210,
+      "free": 159,
+      "percent": 24,
+      "peakFx": 26,
+      "peakEnemies": 23,
+      "peakShots": 9,
+      "peakGhosts": 0,
+      "pearlsBefore": 0,
+      "owned": 22,
+      "seed": 3603196232,
+      "damage": 14890,
+      "combos": 0,
+      "produced": 0,
+      "energy": 29,
+      "triggers": 0,
+      "pearls": 0,
+      "endGems": 22,
+      "minMp": 0.1500000000000128,
+      "kpm": 143,
+      "clear": false,
+      "alive": true
+    }
+  ]
+}

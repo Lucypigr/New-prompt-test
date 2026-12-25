@@ -1,0 +1,118 @@
+--- a/tests/hordes.mjs
++++ b/tests/hordes.mjs
+@@ -50,7 +50,7 @@
+ async function run([depth, hard, region, room, role = Number(process.env.ROLE ?? -1)], visual = false) {
+   await load()
+   await p.evaluate(
+-    async ([depth, hard, region, room, stress, built, legacy, role, zen, legion, oaths, relay]) => {
++    async ([depth, hard, region, room, stress, built, legacy, role, zen, legion]) => {
+       const { gear: g, combat: c } = game
+       let h
+       let seed = 7619
+@@ -82,9 +82,9 @@
+         first: 0,
+       })
+       if (g.level > 1) {
+-        const { generate } = await import('/src/items.ts')
++        const { generate, bases } = await import('/src/items.ts')
+         for (let j = 3; j < 7; j++)
+-          g.equipped[j] = generate(depth, 1, j, g.builds, { level: g.level, rarity: 2 })
++          g.equipped[j] = generate(depth, 1, j, g.builds, { level: g.level, rarity: 0,base:bases[j][2].name })
+         for (const it of g.equipped.slice(0, 3))
+           for (const o of it.sockets) if (o.gem) o.gem.level = Math.min(20, Math.ceil(g.level * 0.53))
+         g.refresh()
+@@ -118,7 +118,7 @@
+         return r
+       }
+       if (role >= 0) {
+-        const { gem, generate } = await import('/src/items.ts')
++        const { gem, generate, bases } = await import('/src/items.ts')
+         const { route, origins } = await import('/src/stars.ts')
+         const { compatible, skills } = await import('/src/combat.ts')
+         const { activeIndex, supportIndex } = await import('/src/codex.ts')
+@@ -269,31 +269,8 @@
+         g.keys = ['', '', '']
+         g.wishes = []
+         let row = 0
+-        // Optional late-game kits. Keep the original encounter and graphics settings intact.
+-        const kit = oaths
+-          ? [
+-              [14, 45, null, 72, 96, 143, 146],
+-              [12, 28, 52, 79, 115, 141, 159],
+-              [0, 39, null, 82, 117, 120, 167],
+-              [0, 44, 62, 87, 115, 120, 167],
+-              [null, 46, 59, 94, 96, 133, 158],
+-              [4, 40, 54, 83, 111, 131, 165],
+-            ][role]
+-          : []
+-        if (relay) {
+-          const { supportIds } = await import('/src/codex.ts')
+-          sets[0] = [0, supportIds[89], supportIds[0]]
+-          sets[1] = [2, supportIds[42], supportIds[2]]
+-          sets[2] = [1, supportIds[45]]
+-          kit.splice(0, 7, 3, 35, 62, 87, 105, 120, 167)
+-        }
+-        const piece = (slot, n) =>
+-          generate(depth, 1, slot, g.builds, {
+-            level: g.level,
+-            ...(n == null ? { rarity: 2 } : { seal: 'oath-' + n }),
+-          })
+         for (const [slot, list] of sets.entries()) {
+-          const it = (g.equipped[slot] = piece(slot, kit[slot]))
++          const it = (g.equipped[slot] = generate(depth, 1, slot, g.builds, { level: g.level, rarity: 0,base:bases[slot][slot ? 2 : 0].name }))
+           const k = activeIndex(list[0])
+           it.sockets = list.map((id, i) => {
+             const o = gem(id)
+@@ -305,14 +282,8 @@
+           if (/常駐|戰備/.test(skills[k].tags)) g.wishes.push(it.sockets[0].gem.id)
+           else g.keys[row++] = it.sockets[0].gem.id
+         }
+-        if (oaths) {
+-          for (const pos of [5, 6, 7])
+-            g.equipped[pos] = piece(pos === 7 ? 5 : pos, pos === 7 ? 135 : kit[pos])
+-          m.gear = g.equipped.map((it) => it?.name)
+-        }
+         g.refresh()
+         g.verify()
+-        if (oaths) m.builds = g.builds.map((b) => [b.skill, b.supports])
+         const path = route(role, [], origins[role].id + '-c-' + [0, 1, 1, 0, 0, 1][role], g.level)
+         if (!g.allocate(path)) throw Error('path')
+         m.role = role
+@@ -441,22 +412,8 @@
+       role,
+       !!process.env.ZEN,
+       !!process.env.LEGION,
+-      !!process.env.OATHS,
+-      !!process.env.RELAY,
+     ],
+   )
+-  if (process.env.OATHS) {
+-    await p.evaluate(() => {
+-      lab.draw(0)
+-      lab.hud()
+-    })
+-    await p.waitForFunction(
+-      () => performance.getEntriesByType('resource').some((x) => x.name.endsWith('oathwear.json')),
+-      undefined,
+-      { timeout: 8000 },
+-    )
+-    await p.waitForTimeout(650)
+-  }
+   let measured = {}
+   if (process.env.SHOTS) {
+     for (const n of [67, 100, 160, 235, 320]) {
+@@ -521,11 +478,9 @@
+     clear: game.room.cleared,
+     alive: game.combat.hero.hp > 0,
+   }))
+-  if (process.env.HEAP) {
+-    const dev = await p.context().newCDPSession(p)
+-    await dev.send('HeapProfiler.collectGarbage')
+-    measured.heap = await dev.send('Runtime.getHeapUsage')
+-  }
++  const dev=await p.context().newCDPSession(p)
++  await dev.send('HeapProfiler.collectGarbage')
++  measured.heap=await dev.send('Runtime.getHeapUsage')
+   Object.assign(row, measured)
+   console.log(JSON.stringify(row))
+   return row
