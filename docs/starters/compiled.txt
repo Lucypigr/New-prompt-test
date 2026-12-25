@@ -1,0 +1,6 @@
+1 旋風斬 範圍擴展 purchase, rotation, cast, reload passed
+2 毒液投射 多重投射 purchase, rotation, cast, reload passed
+3 霰刃扇 穿透 purchase, rotation, cast, reload passed
+4 雷擊 連鎖 purchase, rotation, cast, reload passed
+5 幽魂召喚 持續時間 purchase, rotation, cast, reload passed
+6 裂日審判 重複施放 purchase, rotation, cast, reload passed

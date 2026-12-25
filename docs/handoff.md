@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 新角色初始寶石
+
+bc4a556 → 68e8018，倉庫測試修正 70db2c1，戰役測試修正 39d6aee。[六職選職、戰鬥、存檔與重跑](starters.md) · [Pages](https://github.com/Lucypigr/New-prompt-test/actions/runs/51825144893)
+
+新建職業使用 src/stars.ts 的 starter 二元組。Inventory.initiate 只在新建時將一對寶石裝到武器並綁定 Q。守夜人另有火焰彈與延遲爆炸。原角選職不得重發，讀檔不可回填目錄。往後需要指定寶石的獎勵可共用 Inventory.awardGem，領取紀錄由來源負責。需要舊有三技能及散裝寶石的回歸測試使用 tests/legacy.mjs，勿在正式流程恢復免費寶石。
+
 ## 刷寶、孔連與成長
 
 81da0ff → de59674。[平衡表、實戰、舊檔與重跑方式](balance.md) · [公開站雙瀏覽器通過](https://github.com/Lucypigr/New-prompt-test/actions/runs/51819738203)
