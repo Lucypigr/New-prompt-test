@@ -30,7 +30,7 @@ import {
   type Item,
 } from './items'
 import { rules, type Rule } from './inscriptions'
-import { forgeReason, seals, socketLimit } from './forge'
+import { forgeCost, forgeReason, seals, socketLimit } from './forge'
 import { thresholds, routeTo, marketLevels, stages } from './mines'
 import { img } from './art'
 import { realm } from './realms'
@@ -268,8 +268,9 @@ export function inspect(
       if (tab === '說明') {
         area.innerHTML = `<article class="manual"><h3>從一頂頭盔開始</h3>選「詞綴」，將部位設為頭盔，清空物等並搜尋生命。守誓物等 20 才開放，點 T5 查最低可刷樓層。沉鐘盔的減傷與掘墓面具的生命是底材固有，不佔詞綴。
  <h4>找底材</h4>角色等級決定穿戴資格。物等決定可出底材、詞綴與孔數。普通保留底材和固有，魔法最多 1 前 1 後，稀有最多 3 前 3 後。傳奇固定效果另計，專屬印記 2 條，其他傳奇 3 條。舊制物品保留原值及穿戴資格。
- <h4>刷物等</h4>戰役第 1 層一般怪物等 1–4，每深入一層 +5。殘酷 +2、精英或寶箱 +1、首領或試煉遺物 +2。異境一般怪起始 3／9／15，改格每級 +1，再擲 0–3。指定傳奇至少達到底材門檻。<p>潮市進度 ＝ 戰役最高開放層 − 1 ＋ 已通關異境種類。現為第${g.stage + 1}階，通關刷新。</p>${stages.map((name, i) => name + ' · 進度 ' + thresholds[i] + ' 起 ／ 物等 ' + marketLevels[i]).join('<br>')}
- <h4>高階材料</h4>${furnaceSource} 侵蝕限物等 12 以上，28% 弱化、30% 無收益，全部結果永久封存。<h4>打造</h4>點金將普通升為稀有，增詞補空位，重鑄重抽同條數，調值只變動階內數值。消耗後無法還原，物等不變。舊制詞綴被重抽後依新表生成。T1 最高，同組不能重複。傳奇可淬質、附魔、侵蝕，遺物只適用原有通貨。營地工藝台切換高階可查配方與侵蝕結果。封存後只能更換寶石，不可再加工。<p>可點選下列通貨查看用途。</p>${seals.map(([name, , desc], i) => '<details><summary>' + name + ' · 持有 ' + g.wallet[i] + '</summary>' + desc + '</details>').join('')}</article>`
+ <h4>刷物等</h4>戰役第 1 層一般怪物等 1–4，每深入一層 +5。殘酷 +2、精英或寶箱 +1、首領或試煉遺物 +2。異境一般怪起始 3／9／15／21，改格每級 +1，再擲 0–3。指定傳奇至少達到底材門檻。<p>潮市進度 ＝ 戰役最高開放層 − 1 ＋ 已通關異境種類。現為第${g.stage + 1}階，通關刷新。</p>${stages.map((name, i) => name + ' · 進度 ' + thresholds[i] + ' 起 ／ 物等 ' + marketLevels[i]).join('<br>')}
+ <h4>孔洞與連線</h4>先看底材上限。物等 1／6／12／20 開放至 3／4／5／6 孔。六孔底材達標後，一般／精英／首領的六孔率為 1%／2%／4%。商人最多四連。五孔以上需手動回收。<p>第四、五、六孔需 2、5、12 枚開孔石。接孔依合併後的長度計價。第五層可定六孔或六連，分別消耗 20 洗孔石或 24 接孔石，另各收 36 餘燼。</p>
+ <h4>高階材料</h4>${furnaceSource} 通關三座不同異境後可兌換淵核，每批折耗至少一半估值。侵蝕限物等 12 以上，28% 弱化、30% 無收益，全部結果永久封存。<h4>打造</h4>點金將普通升為稀有，增詞補空位，重鑄重抽同條數，調值只變動階內數值。消耗後無法還原，物等不變。舊制詞綴被重抽後依新表生成。T1 最高，同組不能重複。傳奇可淬質、附魔、侵蝕，遺物只適用原有通貨。營地工藝台切換高階可查配方與侵蝕結果。封存後只能更換寶石，不可再加工。<p>可點選下列通貨查看用途。</p>${seals.map(([name, , desc], i) => '<details><summary>' + name + ' · 持有 ' + g.wallet[i] + '</summary>' + desc + '</details>').join('')}</article>`
         return
       }
       let rows: { id: string; label: string; html: () => string }[] = []
@@ -409,7 +410,7 @@ export function inspect(
                   .map(([k, n]) => labels[k] + signed(k, n))
                   .join(' ')
               : ''
-          }　${vacancies(it)}</div></div>${astralInfo(it)}${fixed(it)}${current}${die === undefined ? '' : `<p>${seals[die][0]} ×1 · ${forgeReason(it, die) || seals[die][2]}</p>`}<small>${locked ? '不可換詞，以下僅供查閱' : die !== undefined && ![1, 2, 4, 7, 8, 9, 10, 11].includes(die) ? '本操作不生成新詞，以下為底材合格池' : '◆ ' + (reroll ? '重抽' : '可新增') + '候選 ／ 全表為此物等重抽池，普通須先升格'}</small>`
+          }　${vacancies(it)}</div></div>${astralInfo(it)}${fixed(it)}${current}${die === undefined ? '' : `<p>${seals[die][0]} ×${forgeCost(it, die)} · ${forgeReason(it, die) || seals[die][2]}</p>`}<small>${locked ? '不可換詞，以下僅供查閱' : die !== undefined && ![1, 2, 4, 7, 8, 9, 10, 11].includes(die) ? '本操作不生成新詞，以下為底材合格池' : '◆ ' + (reroll ? '重抽' : '可新增') + '候選 ／ 全表為此物等重抽池，普通須先升格'}</small>`
           rows = list.map((r) => ({
             id: r.name,
             label:

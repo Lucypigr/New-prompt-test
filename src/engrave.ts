@@ -111,15 +111,26 @@ for (let n = 1; n <= 6; n++) {
   const spec = {
     group: '孔洞',
     place: '非飾品 · 無聖孔',
-    count: 1 + Number(n >= 5),
-    fee: n,
-    chapter: Math.max(1, n - 2),
+    count: [0, 1, 1, 2, 4, 9, 20][n],
+    fee: [0, 1, 2, 3, 6, 15, 36][n],
+    chapter: [0, 1, 1, 1, 2, 3, 5][n],
   }
   recipes.push({ ...spec, id: 'size' + n, size: n, name: '定孔 · ' + n + ' 孔', die: 13 })
-  if (n > 1) recipes.push({ ...spec, id: 'link' + n, link: n, name: '首 ' + n + ' 孔連線', die: 6 })
+  if (n > 1)
+    recipes.push({
+      ...spec,
+      count: [0, 1, 1, 2, 4, 10, 24][n],
+      id: 'link' + n,
+      link: n,
+      name: '首 ' + n + ' 孔連線',
+      die: 6,
+    })
   for (const type of ['主', '輔', '通'] as const)
     recipes.push({
       ...spec,
+      count: 1 + Number(n >= 5),
+      fee: n,
+      chapter: Math.max(1, n - 2),
       id: 'type' + n + type,
       hole: n - 1,
       type,

@@ -4,12 +4,14 @@ import { emptyBank, materials } from './warehouse'
 
 // Integer appraisal points per unit, in the same append-only order as materials.
 // Every exchange destroys at least one quarter of the input value, even after rounding.
-export const worth = [10, 60, 120, 40, 100, 65, 60, 55, 70, 95, 30, 125, 85, 35, 75, 40, 45, 45, 45, 180, 420]
+export const worth = [
+  10, 60, 120, 40, 100, 65, 60, 55, 70, 95, 30, 125, 85, 35, 75, 40, 45, 45, 45, 360, 1200,
+]
 export const maxBatch = 60
 export const maxLots = 999999
 export function gate(g: Inventory, id: number) {
   if (id === 2) return '改格石只由異境取得，僅能換出'
-  if (id === 20 && !Object.values(g.ledger).some((b) => b.wins)) return '首次通關異境後開放'
+  if (id === 20 && Object.values(g.ledger).filter((b) => b.wins).length < 3) return '完成三座不同異境後開放'
   if (id === 19 && g.depth < 4) return '戰役第 4 層開放'
   if ((id === 1 || id === 11 || id === 14) && g.depth < 3) return '戰役第 3 層開放'
   if ([4, 5, 6, 9, 12].includes(id) && g.depth < 2) return '戰役第 2 層開放'
@@ -22,6 +24,8 @@ export function rate(from: number, to: number) {
     ![from, to].every((i) => Number.isInteger(i) && i >= 0 && materials[i] && worth[i])
   )
     return
+  // Buying a core burns half the appraised value on every inbound route.
+  if (to === 20) return { give: Math.ceil((2 * worth[to]) / worth[from]), get: 1 }
   const give = Math.ceil((4 * worth[to]) / (3 * worth[from]))
   const get = Math.floor((3 * give * worth[from]) / (4 * worth[to]))
   return { give, get }
@@ -51,7 +55,7 @@ export function precious(o: Item) {
     o.legacy ||
     o.inherited ||
     o.sockets.some((s) => s.type === '聖') ||
-    links(o) >= 5 ||
+    o.sockets.length >= 5 ||
     o.affixes.some((a) => a.tier === 1 || a.crafted) ||
     (o.level >= 25 && o.affixes.length >= 5)
   )
@@ -63,7 +67,7 @@ export function valuation(o: Item) {
   const special =
     (o.sky ? 6 : 0) + (o.abyss !== undefined ? 4 : 0) + (o.temper || 0) + (o.chant !== undefined ? 3 : 0)
   const points = Math.min(40, o.level) + Math.floor(base / 2) + tiers + sockets + special
-  return [1, 1, 2, 4][o.rarity] + Math.floor(points / 27)
+  return [1, 1, 2, 4][o.rarity] + Math.floor(points / 36)
 }
 // One item can feed only one pattern. Prefer the rarer patterns first.
 type Match = (o: Item) => boolean

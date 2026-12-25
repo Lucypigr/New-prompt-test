@@ -207,6 +207,8 @@ for (const n of [13, 14, 15]) {
   assert.ok(g.take(it) && g.equip(it) && g.assign(it.sockets[5].gem.id, 2))
   while (g.used < 56) assert.ok(g.take(gem(8)))
   assert.ok(g.collect(n))
+  if (n === 13 || n === 14) g.wallet[n] = n === 14 ? 3 : 2
+  g.save()
   const before = [...g.verify()].sort()
   const oldRandom = Math.random
   let rolls = 0

@@ -23,7 +23,7 @@ import { edgeOf, pairText, needLevel, profile } from './items'
 import { description } from './regalia'
 import { stars, origins } from './stars'
 import { source } from './starText'
-import { families, forgeReason, seals, socketLimit, previewJoin } from './forge'
+import { families, forgeCost, forgeReason, seals, socketLimit, previewJoin } from './forge'
 import type { dressed } from './wardrobe'
 import { attackInfo, weapons } from './weapons'
 import { isActive, activeIndex, supportIndex, activeIds, gemIds, stoneArt } from './codex'
@@ -707,7 +707,7 @@ export class Gear extends Inventory {
       case 'forge':
         if (it && it.slot >= 0) {
           this.tab = 'forge'
-          this.die = seals.findIndex((_, i) => this.supplies[i] && !forgeReason(it, i))
+          this.die = seals.findIndex((_, i) => this.supplies[i] >= forgeCost(it, i) && !forgeReason(it, i))
           if (this.die === -1) this.die = 0
         }
         break
@@ -718,7 +718,7 @@ export class Gear extends Inventory {
         this.die = n
         break
       case 'strike':
-        if (it && this.supplies[this.die] && !forgeReason(it, this.die)) {
+        if (it && this.supplies[this.die] >= forgeCost(it, this.die) && !forgeReason(it, this.die)) {
           if (!confirm) this.warning = cmd
           else
             this.message = this.forge(it, this.die)
@@ -1260,13 +1260,14 @@ export class Gear extends Inventory {
   }
   private smith(it: Item) {
     const n = this.die
-    const reason = forgeReason(it, n) || (!this.supplies[n] ? '通貨不足，清理地城房間可取得' : '')
+    const cost = forgeCost(it, n)
+    const reason = forgeReason(it, n) || (this.supplies[n] < cost ? '通貨不足，清理地城房間可取得' : '')
     return `<section class="tools">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('die:' + i, token(i) + '<span>' + seals[i][0] + '<small>持有 ' + this.supplies[i] + '</small></span>', i === n)).join('')).join('')}</section>
     <section class="detail smith"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${badge(it) + esc(it.name)}</strong><small>${rares[it.rarity]} · 物等 ${it.level}　孔 ${it.sockets.length}/${socketLimit(it)}</small></div></div>
     <div class="info">${btn('help:item', '合格池 · ' + vacancies(it))}${chain(it)}${astralInfo(it)}${weaponText(it)}${it.legend !== undefined ? '<div class="gold">固有 · ' + legends[it.legend].name + '（保留）</div>' : ''}
     ${it.affixes.map((a) => '<span class="gain">' + mark(it, a) + (a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : '') + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + pairText(a) + '</span> ').join('') || '無隨機詞綴'}
-    </div><div class="terms"><p>${seals[n][2]} ${n === 6 ? previewJoin(it) : ''}</p><div class="loss">${reason || (this.warning === 'strike' ? '消耗 1 枚' + seals[n][0] + '，無法還原。' : '每次消耗 1 枚' + seals[n][0])}</div></div>
-    <nav>${btn('back', this.warning ? '取消' : '返回背包')}${btn('strike', this.warning ? '確定消耗 ×1' : seals[n][1] + ' ×1', true, !!reason)}</nav></section>`
+    </div><div class="terms"><p>${seals[n][2]} ${n === 6 ? previewJoin(it) : ''}</p><div class="loss">${reason || (this.warning === 'strike' ? '消耗 ' + cost + ' 枚' + seals[n][0] + '，無法還原。' : '每次消耗 ' + cost + ' 枚' + seals[n][0])}</div></div>
+    <nav>${btn('back', this.warning ? '取消' : '返回背包')}${btn('strike', this.warning ? '確定消耗 ×' + cost : seals[n][1] + ' ×' + cost, true, !!reason)}</nav></section>`
   }
   private displayTrial(keepScroll = false) {
     this.stop?.()

@@ -5,6 +5,8 @@ import { activeIndex, supportIndex } from './codex'
 import { compatible } from './combat'
 import {
   socketCap,
+  historicalCap,
+  socketRoll,
   bases,
   legends,
   baseIndex,
@@ -34,22 +36,37 @@ export const seals = [
   ['增詞石', '銘刻', '隨機新增一條合法詞綴。魔法上限 2，稀有上限 6。'],
   ['除詞石', '剝離', '永久移除一條隨機詞綴。稀有度不變。'],
   ['重鑄石', '重鑄', '重抽相同數量的詞綴與階級，可能失去原組合。'],
-  ['開孔石', '鑽孔', '末端增加一個獨立通用孔。保留現有寶石及連線。'],
-  ['接孔石', '接續', '連接最左側可安全合併的兩組，不改變已鑲寶石。'],
+  ['開孔石', '鑽孔', '物等 6／12／20 開放 4／5／6 孔。末端增一通孔。保留現有寶石及連線。'],
+  ['接孔石', '接續', '由左合併安全組，四／五／六連需 2／6／18 枚。'],
   ['魔化石', '魔化', '普通變魔法，隨機獲得 1–2 條詞綴。'],
   ['點金石', '點金', '普通變稀有，隨機獲得 3–6 條可用詞綴。'],
   ['升階石', '升階', '魔法變稀有，保留原詞綴並補至 3 條。'],
   ['魔洗石', '魔洗', '重抽魔法詞綴與數量，最多 1 前 1 後。'],
   ['稀洗石', '稀洗', '重抽稀有詞綴與數量，最多 3 前 3 後。'],
   ['淨化石', '淨化', '清除一般詞綴並還原普通，保留孔與寶石。'],
-  ['洗孔石', '洗孔', '重抽 1 至上限的不同孔數。移除的寶石退回暫存，解除相關快捷鍵。'],
+  ['洗孔石', '洗孔', '依普通掉落權重重抽不同孔數。移除的寶石退回暫存，解除相關快捷鍵。'],
   ['洗連石', '洗連', '重抽相鄰連線。衝突寶石退回暫存並解除相關快捷鍵。'],
   ['改孔石', '改孔', '隨機改變一孔的主、輔、通類型。衝突寶石退回暫存並解除相關快捷鍵。'],
   ['爐晶', '高階工藝', '工藝台 · 淬質、定向、合成或附魔。' + source],
   ['淵核', '深淵侵蝕', '工藝台 · 一次性封存，可能永久弱化。' + source],
 ] as const
-export const socketLimit = (it: Item) =>
-  socketCap(bases[it.slot]?.find((b) => b.name === it.base)?.cap ?? 0, it.level)
+const capacity = (it: Item) => bases[it.slot]?.find((b) => b.name === it.base)?.cap ?? 0
+export const savedLimit = (it: Item) => historicalCap(capacity(it), it.level)
+const currentLimit = (it: Item) => socketCap(capacity(it), it.level)
+export const socketLimit = (it: Item) => Math.max(it.sockets.length, currentLimit(it))
+export function forgeCost(it: Item, n: number) {
+  const size = it.sockets.length
+  if (n === 5) return [1, 1, 1, 2, 5, 12][size] ?? 1
+  if (n === 6) {
+    const result = join(it)
+    if (!result) return 1
+    const merged = result.sockets.filter((s) => s.group === result.sockets[result.index].group).length
+    return [0, 1, 1, 1, 2, 6, 18][merged]
+  }
+  if (n === 13) return size >= 5 ? 2 : 1
+  if (n === 14) return size >= 6 ? 3 : size >= 5 ? 2 : 1
+  return 1
+}
 const pool = (it: Item) => available(it, baseIndex(it))
 function join(it: Item) {
   for (let i = 1; i < it.sockets.length; i++) {
@@ -81,6 +98,7 @@ export function forgeReason(it: Item, n: number) {
   if (it.sockets.some((s) => s.type === '聖') && [13, 14, 15].includes(n)) return '聖孔受保護，可用接孔石'
   if (it.locked) return '請先解除保護'
   if ([5, 6, 13, 14, 15].includes(n) && !socketLimit(it)) return '飾品無孔，僅可打造詞綴'
+  if (n === 13 && it.sockets.length > currentLimit(it)) return '舊制超額孔受保護，無法洗孔'
   if (n === 13) return socketLimit(it) > 1 ? '' : '孔數固定'
   if (n === 14) return it.sockets.length >= 2 ? '' : '至少需要兩孔'
   if (n === 15) return it.sockets.length ? '' : '請先開孔'
@@ -114,7 +132,7 @@ export function craft(it: Item, n: number): Item | undefined {
     const pick = (n: number) => Math.floor(Math.random() * n)
     if (n === 13) {
       const cap = socketLimit(it),
-        len = 1 + ((a.length + pick(cap - 1)) % cap)
+        len = socketRoll(cap, 0, Math.random, a.length)
       a.splice(len)
       while (a.length < len) a.push({ group: (a.at(-1)?.group ?? -1) + 1, type: '通' })
     }

@@ -246,10 +246,10 @@ for (let i = 0; i < 20000; i++) {
 }
 assert.deepEqual(sample.early, [0, 0])
 for (const [key, crystals, cores] of [
-  ['room', 0.35, 0],
-  ['special', 0.7, 0],
-  ['boss', 1, 0.24],
-  ['rift', 1, 0.55],
+  ['room', 0.16, 0],
+  ['special', 0.36, 0],
+  ['boss', 1, 0.12],
+  ['rift', 1, 0.2],
 ]) {
   assert(
     Math.abs(sample[key][0] / 50000 - crystals) < 0.01 && Math.abs(sample[key][1] / 50000 - cores) < 0.01,

@@ -72,7 +72,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
     ]) => {
       const { gear: g, combat: c } = game
       let h
-      let seed = 7619
+      let seed = trial
       Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
       if (!profile23) g.level = depth === 1 ? (room === 8 ? 6 : 1) : depth * 8
       g.depth = depth
@@ -107,14 +107,17 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
         for (const it of g.equipped.slice(0, 3))
           for (const o of it.sockets) if (o.gem) o.gem.level = Math.min(20, Math.ceil(g.level * 0.53))
         g.refresh()
-        seed = 7619
+        seed = trial
       }
       m.blue = 0
       m.xp = 0
       const gain = g.gain.bind(g)
-      g.gain = (v) => {
-        m.xp += v
-        gain(v)
+      g.gain = (v, ...args) => {
+        const before = g.xp,
+          level = g.level,
+          need = g.next
+        gain(v, ...args)
+        m.xp += g.xp - before + (g.level > level ? need : 0)
       }
       const spawn = c.spawn.bind(c),
         hurt = c.hurt.bind(c),
@@ -375,6 +378,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
             performance.getEntriesByType('resource').find((e) => e.name.includes('/src/riftArt.ts')).name
           )
         ).loadLand(region)
+      m.initialFunds = [g.embers, ...g.wallet]
       lab.startRun(depth, region, hard, room)
       if (stress) {
         g.builds = stressSkills
@@ -396,6 +400,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
       }
       h = c.hero
       m.seed = game.seed
+      m.trial = trial
       let frame = 0
       window.resetClock = () => {
         frame = 0
@@ -582,6 +587,8 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
     })
   const row = await p.evaluate(() => ({
     ...m,
+    revenue: [game.gear.embers, ...game.gear.wallet].map((v, i) => v - m.initialFunds[i]),
+    equipment: game.room.items.filter((d) => d.item.slot >= 0).map((d) => d.item.rarity),
     taken: Math.round(m.taken),
     kpm: Math.round((60 * m.kills) / m.sec),
     clear: game.room.cleared,
@@ -598,7 +605,15 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
 }
 try {
   const rows = []
-  if (process.env.ROLES)
+  if (process.env.THRONES) {
+    for (const seed of [510, 1349, 7619, 40516]) {
+      process.env.TRIAL = String(seed)
+      for (let i = 0; i < 6; i++) rows.push(await run([4, true, -1, 8, i]))
+    }
+  } else if (process.env.TIMING) rows.push(await run([1, false, -1, 0], true))
+  else if (process.env.GROWTH) {
+    for (const d of [1, 2, 4]) for (const room of [0, 1, 8]) rows.push(await run([d, false, -1, room]))
+  } else if (process.env.ROLES)
     for (let i = 0; i < 6; i++)
       for (const args of [
         [4, true, -1, 1, i],

@@ -73,7 +73,9 @@ export function market(g: Inventory, leave: (gems: boolean) => void, marketName 
     '秘藏',
   ]
   const detail = (it: Item) =>
-    it.legend !== undefined ? legends[it.legend].desc + ' · 來源 一般傳奇掉落' : description(it)
+    it.legend !== undefined
+      ? legends[it.legend].desc + ' · 常見 · 一般怪 0.9%／精英 5.2%／首領 29% 為傳奇，依底材決定'
+      : description(it)
   const book = archive.map((s) => ({
     id: s.id,
     item: generate(4, 2, s.slot, [], { seal: s.id, random: () => 0.5 }),

@@ -81,6 +81,7 @@ for (let from = 0; from < materials.length; from++)
       continue
     }
     assert.ok(r.give >= 1 && r.get >= 1 && 4 * r.get * worth[to] <= 3 * r.give * worth[from])
+    if (to === 20) assert.ok(2 * r.get * worth[to] <= r.give * worth[from])
     routes++
   }
 console.log('Exchange paths', routes, 'all outputs at most 75% of inputs')
@@ -114,6 +115,8 @@ assert.equal(g.bank[2], stones - 5)
 assert.ok(g.improve(0, 0))
 assert.equal(new Inventory(db).stones, stones - 6)
 g.depth = 4
+assert.throws(() => quote(g, { ...lots, to: 20 }))
+for (const i of [1, 2]) assert.ok(g.complete(g.expedition(i)))
 trade({ ...lots, to: 20, bank: true })
 assert.equal(g.bank[20], 10001)
 assert.equal(g.wallet[17], 0)

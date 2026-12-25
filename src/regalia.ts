@@ -232,11 +232,11 @@ export function discover(zone: number, quality: number, chest: boolean, random =
   const roll = random()
   let grade = -1
   if (chest) {
-    if (roll < 0.145) grade = 1
-  } else if (zone >= 0 && quality === 2) grade = roll < 0.055 ? 3 : roll < 0.34 ? 2 : roll < 0.39 ? 0 : -1
-  else if (zone >= 0 && quality === 1) grade = roll < 0.032 ? 2 : roll < 0.04 ? 0 : -1
-  else if (quality === 2) grade = roll < 0.21 ? 1 : roll < 0.33 ? 0 : -1
-  else if (roll < (quality === 1 ? 0.014 : 0.00075)) grade = 0
+    if (roll < 0.085) grade = 1
+  } else if (zone >= 0 && quality === 2) grade = roll < 0.045 ? 3 : roll < 0.27 ? 2 : roll < 0.31 ? 0 : -1
+  else if (zone >= 0 && quality === 1) grade = roll < 0.022 ? 2 : roll < 0.03 ? 0 : -1
+  else if (quality === 2) grade = roll < 0.18 ? 1 : roll < 0.26 ? 0 : -1
+  else if (roll < (quality === 1 ? 0.012 : 0.00055)) grade = 0
   if (grade < 0) return
   const pool = grade < 2 ? pools[grade] : pools[grade].filter((s) => s.zone === province(zone))
   return pool[Math.floor(random() * pool.length)]
@@ -245,7 +245,9 @@ export const byId = new Map(archive.map((s) => [s.id, s]))
 export const pact = (it?: Item | null) => (it?.seal ? byId.get(it.seal) : undefined)
 export const sourceOf = (s: Seal) =>
   s.design
-    ? grades[routeOf(s.design.index).grade] +
+    ? ['常見', '流派核心', '稀有', '終局限定'][routeOf(s.design.index).grade] +
+      ' · ' +
+      grades[routeOf(s.design.index).grade] +
       ' · ' +
       [
         '世界掉落、潮市輪售',

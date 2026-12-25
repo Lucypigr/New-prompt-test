@@ -19,7 +19,7 @@ const ready = () => p.waitForSelector('#loading', { state: 'hidden' }),
   tap = (k) => p.tap('[data-cmd="' + k + '"]'),
   shot = async (n) => {
     await p.waitForTimeout(170)
-    await p.screenshot({ path: 'docs/silk/' + n + '.png' })
+    await p.screenshot({ path: (process.env.OUT || 'docs/silk') + '/' + n + '.png' })
   }
 try {
   await p.goto('http://127.0.0.1:5185/')
@@ -62,6 +62,8 @@ try {
     while (it.rarity !== 0)
     it.sockets = [{ type: '主', group: 0 }]
     if (!g.take(it)) throw Error('bag')
+    g.wallet[5] = 23
+    g.wallet[6] = 30
     for (let j = 7; j < 16; j++) g.collect(j)
   })
   await p.tap('#bag')
@@ -77,13 +79,26 @@ try {
   for (const i of [7, 9, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6]) {
     await tap('die:' + i)
     await tap('strike')
+    if (
+      i === 6 &&
+      (await p.evaluate(() => new Set(game.gear.bag[0].sockets.map((s) => s.group)).size === 2))
+    ) {
+      assert.match(await p.innerText('[data-cmd=strike]'), /18/)
+      await shot('last-link')
+    }
     await tap('strike')
   }
   assert.deepEqual(
     await p.evaluate(() => {
       const g = game.gear,
         it = g.bag[0]
-      return [it.rarity, it.sockets.length, new Set(it.sockets.map((s) => s.group)).size, g.wallet[5], g.wallet[6]]
+      return [
+        it.rarity,
+        it.sockets.length,
+        new Set(it.sockets.map((s) => s.group)).size,
+        g.wallet[5],
+        g.wallet[6],
+      ]
     }),
     [2, 6, 1, 2, 2],
   )

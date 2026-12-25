@@ -80,6 +80,8 @@ for (const s of seals) {
   const db = new Store(),
     g = new Inventory(db)
   g.gain(180)
+  g.wallet[5] = 21
+  g.wallet[6] = 28
   const it = generate(5, 2, s.slot, [], { seal: s.id })
   art(it)
   assert.ok(g.take(it) && g.equip(it))
@@ -136,8 +138,8 @@ assert.equal(next.embers, 10)
 next.embers = 42
 next.save()
 assert.equal(order(next, top.id), '')
-assert.equal(next.bag[0].sockets.length, 6)
-assert.equal(next.embers, 26)
+assert.equal(next.bag[0].sockets.length, 4)
+assert.equal(next.embers, 10)
 assert.equal(new Inventory(db).stage, 3)
 const funds = next.embers
 db.full = true

@@ -258,6 +258,9 @@ function heal(hp: number, mp: number) {
   hero().hp = Math.min(gear.stats.hp, hero().hp + hp)
   hero().mp = Math.min(gear.stats.mp, hero().mp + mp)
 }
+function dangerRanks() {
+  return region >= 0 ? ranks.reduce((a, b) => a + b, 0) : 0
+}
 function killed(x: number, y: number, kind: number, elite: boolean) {
   const boss = kind === 6,
     l = gear.level
@@ -289,7 +292,7 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
       if (loot) say(loot)
     }
   }
-  gear.gain(boss ? 20 : elite ? 5 : 1)
+  if (!camp && !training) gear.gain(boss ? 20 : elite ? 5 : 1, depth, hard, dangerRanks())
   if (l !== gear.level) {
     say('靈魂升階　Lv. ' + gear.level + (gear.origin >= 0 ? ' · 天賦 ' + gear.remaining + ' 點' : ''))
     sound('level')
@@ -625,7 +628,15 @@ function bounty() {
     if (gear.collect(id)) drops.push(seals[id][0])
   }
   if (!camp && !training)
-    for (const id of spoils(depth, region, room.id === 8, !!risks[room.id] || !!room.trial, furnaceRoll))
+    for (const id of spoils(
+      depth,
+      region,
+      room.id === 8,
+      !!risks[room.id] || !!room.trial,
+      furnaceRoll,
+      dangerRanks(),
+      claimed.size - 1,
+    ))
       if (gear.collect(id)) drops.push(seals[id][0])
   if (drops.length) currencyNotice = '獲得 ' + drops.join('、')
   if (claimed.size === 2) {
@@ -1047,7 +1058,9 @@ function pause() {
     (camp
       ? ''
       : (region < 0 ? titles[room.id] : zone().name) +
-        ' · ' +
+        ' · 經驗 ' +
+        gear.xpPercent(depth, hard, dangerRanks()) +
+        '% · ' +
         (gear.gift ? realm(depth).gift : '金菱祈福，紅菱試煉') +
         '\n') +
       '淨化六座廳室，再沿金色箭頭前往王座。\n' +

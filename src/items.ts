@@ -481,11 +481,27 @@ export function rollAffix(r: Rule, l: number, random = Math.random): Affix {
     value: (Math.round(lo * scale) + Math.floor(random() * (1 + Math.round((hi - lo) * scale)))) / scale,
   }
 }
-export const socketCap = (cap: number, level: number) => Math.min(cap, 3 + Math.floor((level + 1) / 3))
-export function makeSockets(n: number, joined = 0, random = Math.random): Socket[] {
+export const historicalCap = (cap: number, level: number) => Math.min(cap, 3 + Math.floor((level + 1) / 3))
+// Keep the v2 read ceiling separate from the crafting and drop progression.
+export const socketCap = (cap: number, level: number) =>
+  Math.min(cap, level >= 20 ? 6 : level >= 12 ? 5 : level >= 6 ? 4 : 3)
+const holes = [
+  [15, 30, 27, 20, 7, 1],
+  [4, 25, 31, 26, 12, 2],
+  [0, 12, 32, 32, 20, 4],
+]
+export function socketRoll(max: number, q: number, random = Math.random, exclude = 0) {
+  if (!max) return 0
+  const weights = holes[Math.min(2, q)].slice(0, max)
+  if (exclude) weights[exclude - 1] = 0
+  let draw = random() * weights.reduce((a, b) => a + b, 0)
+  for (let i = 0; i < max; i++) if ((draw -= weights[i]) < 0) return i + 1
+  return max
+}
+export function makeSockets(n: number, joined = 0, random = Math.random, quality = 0): Socket[] {
   let group = 0
   return Array.from({ length: n }, (_, i) => {
-    const start = i === 0 || (i >= joined && random() < 0.28)
+    const start = i === 0 || (i >= joined && random() >= [1, 1, 0.76, 0.58, 0.31, 0.19][i] + quality * 0.045)
     if (start && i) group++
     return { group, type: start ? (i === 0 ? '主' : '通') : random() < 0.25 ? '通' : '輔' }
   })
@@ -588,18 +604,18 @@ export function generate(
       ? 3
       : (spec?.rarity ??
         (q >= 2
-          ? r < 0.7
+          ? r < 0.29
             ? 3
             : 2
           : q === 1
-            ? r < 0.14
+            ? r < 0.052
               ? 3
-              : r < 0.72
+              : r < 0.68
                 ? 2
                 : 1
-            : r < 0.026
+            : r < 0.009
               ? 3
-              : r < 0.25
+              : r < 0.24
                 ? 2
                 : r < 0.68
                   ? 1
@@ -645,8 +661,8 @@ export function generate(
     } else affixes.push(rollNext({ slot, level, rarity, affixes, sky: kind }, choices, random))
   }
   const max = socketCap(base.cap, level)
-  const n = Math.min(max, 1 + Math.floor(random() * max) + (q ? 1 : 0))
-  const sockets = makeSockets(n, q >= 2 ? 3 : 2, random)
+  const n = socketRoll(max, q, random)
+  const sockets = makeSockets(n, q >= 2 ? 3 : 2, random, q)
   const prefix = affixes.find((a) => a.side === '前')?.name ?? ''
   const suffix = affixes.find((a) => a.side === '後')?.name
   const name = mark

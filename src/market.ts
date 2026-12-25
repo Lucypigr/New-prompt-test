@@ -22,14 +22,14 @@ export function stock(g: Inventory) {
         seal,
       })
       item.sockets = Array.from(
-        { length: Math.min(socketCap(base.cap, level), [2, 3, 4, 6][stage]) },
+        { length: Math.min(socketCap(base.cap, level), [2, 3, 4, 4][stage]) },
         (_, i) => ({
           type: i === 0 ? '主' : '通',
-          group: i < [2, 3, 4, 5][stage] ? 0 : 1,
+          group: i < [2, 3, 3, 4][stage] ? 0 : 1,
         }),
       )
       const id = [g.voyage, stage, slot, seal ?? base.code ?? index].join('/')
-      out.push({ item, cost: seal ? 24 : [2, 5, 10, 16][stage], stage, id })
+      out.push({ item, cost: seal ? 42 : [2, 6, 16, 32][stage], stage, id })
     }
     bases[0].forEach((_, i) => {
       if (profile(0, i).min <= level) put(0, i)
@@ -62,7 +62,7 @@ export function stock(g: Inventory) {
     offered.add(mark.id)
     const random = rng(90081 + g.voyage * 591 + stage * 31 + g.slot)
     const item = generate(1, 1, mark.slot, [], { level: marketLevels[stage], seal: mark.id, random })
-    out.push({ id: g.voyage + '/oath/' + stage, item, stage, cost: 18 + stage * 2 })
+    out.push({ id: g.voyage + '/oath/' + stage, item, stage, cost: 22 + stage * 9 })
   }
   // One deterministic specimen per late trade tier, no star-eclipse stock.
   for (const stage of [2, 3]) {
@@ -73,7 +73,12 @@ export function stock(g: Inventory) {
       sky: stage === 2 ? 'frozen' : 'cast',
       random,
     })
-    out.push({ id: g.voyage + '/astral/' + stage, item, stage, cost: stage === 2 ? 14 : 22 })
+    out.push({ id: g.voyage + '/astral/' + stage, item, stage, cost: stage === 2 ? 36 : 54 })
+  }
+  // Also cap independent oath and astral stock. Never sell a five-link.
+  for (const { item, stage } of out) {
+    item.sockets.splice([2, 3, 4, 4][stage])
+    if (stage === 2 && item.sockets.length === 4 && item.sockets[3].group === 0) item.sockets[3].group = 1
   }
   return out
 }

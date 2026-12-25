@@ -24,7 +24,7 @@ import { combine, legal, balance, emptyBook, regions, type Ledger, type Boon } f
 import { origins, valid, effects, points } from './stars'
 import { activeIds, supportIds } from './codex'
 import { validLayers } from './deep'
-import { socketLimit, seals, craft, forgeReason } from './forge'
+import { savedLimit, forgeCost, seals, craft, forgeReason } from './forge'
 import { isActive, activeIndex, supportIndex, gemIds } from './codex'
 import { type Build, type Stats, compatible, mismatch } from './combat'
 import {
@@ -387,11 +387,12 @@ export class Inventory {
       this.readOnly ||
       !Number.isInteger(n) ||
       !seals[n] ||
-      !this.available(3 + n) ||
+      this.available(3 + n) < forgeCost(it, n) ||
       (!this.equipped.includes(it) && !this.bag.includes(it)) ||
       forgeReason(it, n)
     )
       return false
+    const price = forgeCost(it, n)
     const next = craft(it, n)
     if (!next) return false
     const before = { ...it },
@@ -402,7 +403,7 @@ export class Inventory {
       it.sockets.flatMap((s) => (s.gem && !next.sockets.some((t) => t.gem === s.gem) ? [s.gem] : [])),
     )
     Object.assign(it, next)
-    const undo = this.charge(0, 0, [[n, 1]])
+    const undo = this.charge(0, 0, [[n, price]])
     try {
       this.verify()
       this.refresh()
@@ -606,6 +607,7 @@ export class Inventory {
   gift = 0
   level = 1
   xp = 0
+  private xpCarry = 0
   depth = 1
   equipped: (Item | null)[] = places.map(() => null)
   bag: Item[] = []
@@ -981,7 +983,7 @@ export class Inventory {
       this.refresh()
     }
   }
-  private progress(data: { level: number; depth: number; xp: number }) {
+  private progress(data: { level: number; depth: number; xp: number; xpCarry?: number }) {
     check(
       [data.level, data.depth, data.xp].every(Number.isSafeInteger) &&
         data.level > 0 &&
@@ -990,6 +992,9 @@ export class Inventory {
     )
     this.level = data.level
     this.xp = data.xp
+    const carry = data.xpCarry ?? 0
+    check(Number.isInteger(carry) && carry >= 0 && carry < 100)
+    this.xpCarry = carry
     this.depth = data.depth
   }
   private start(
@@ -1241,7 +1246,7 @@ export class Inventory {
           ...(it.legend === undefined ? [] : legends[it.legend].mods),
           ...(mark ? [mark.price] : []),
         ]
-        check(JSON.stringify(it.mods) === JSON.stringify(expected) && it.sockets.length <= socketLimit(it))
+        check(JSON.stringify(it.mods) === JSON.stringify(expected) && it.sockets.length <= savedLimit(it))
       } else if (!it.legacy) check(!it.mods.length && !it.affixes.length && it.legend === undefined)
       for (const socket of it.sockets) {
         check(['主', '輔', '通', '聖'].includes(socket.type) && Number.isInteger(socket.group))
@@ -1342,6 +1347,7 @@ export class Inventory {
             : {}),
           level,
           xp,
+          ...(this.xpCarry ? { xpCarry: this.xpCarry } : {}),
           depth,
           equipped,
           bag,
@@ -1363,7 +1369,17 @@ export class Inventory {
     this.save()
     return true
   }
-  gain(amount: number) {
+  xpPercent(depth: number, hard = false, ranks = 0) {
+    const expected = depth * 5 + 3 + Number(hard) * 3 + ranks
+    return Math.max(45, 100 - 5 * Math.max(0, this.level - expected))
+  }
+  gain(amount: number, depth?: number, hard = false, ranks = 0) {
+    if (depth !== undefined) {
+      // Persist hundredths so even single-XP kills contribute at every level.
+      const scaled = amount * this.xpPercent(depth, hard, ranks) + this.xpCarry
+      this.xpCarry = scaled % 100
+      amount = Math.floor(scaled / 100)
+    }
     this.xp += amount
     while (this.xp >= this.next) {
       this.xp -= this.next

@@ -538,10 +538,10 @@ try {
     await page.waitForSelector('#loading', { state: 'hidden' })
     const tap = (k) => page.locator('[data-cmd="' + k + '"]').click({ timeout: 4000 })
     const found = await page.evaluate(async () => {
-      const { forgeReason } = await import('/src/forge.ts')
+      const { forgeReason, forgeCost } = await import('/src/forge.ts')
       const g = game.gear
       for (const it of g.all()) {
-        const n = g.wallet.findIndex((q, i) => q && !forgeReason(it, i))
+        const n = g.wallet.findIndex((q, i) => !forgeReason(it, i) && q >= forgeCost(it, i))
         if (n >= 0 && it.slot >= 0 && (g.bag.includes(it) || g.equipped.includes(it)))
           return {
             id: it.id,
@@ -549,6 +549,7 @@ try {
             cmd: g.bag.includes(it) ? 'item:' + g.bag.indexOf(it) : 'slot:' + it.slot,
             n,
             count: g.wallet[n],
+            cost: forgeCost(it, n),
           }
       }
     })
@@ -561,7 +562,7 @@ try {
     await page.screenshot({ path: out + 'smith.png' })
     await tap('back')
     await tap('close')
-    assert.equal(await page.evaluate((n) => game.gear.wallet[n], found.n), found.count - 1)
+    assert.equal(await page.evaluate((n) => game.gear.wallet[n], found.n), found.count - found.cost)
     await page.keyboard.press('g')
     await tap('slot:0')
     await tap('socket:1')
@@ -578,8 +579,8 @@ try {
     await page.waitForFunction(() => window.testFrames.length > 0 && window.game)
     assert.ok(
       await page.evaluate(
-        ({ n, count }) =>
-          game.gear.wallet[n] === count - 1 &&
+        ({ n, count, cost }) =>
+          game.gear.wallet[n] === count - cost &&
           !game.gear.failed &&
           game.gear.verify().size > 0 &&
           game.gear.path.length === 0 &&

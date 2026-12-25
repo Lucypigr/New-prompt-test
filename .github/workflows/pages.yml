@@ -40,6 +40,7 @@ jobs:
       - run: node tests/gm.mjs
       - run: node tests/warehouse.mjs
       - run: node tests/trade.mjs
+      - run: node tests/progression.mjs
       - run: node tests/links.mjs
       - run: node tests/scaling.mjs
       - run: node tests/matrix.mjs
