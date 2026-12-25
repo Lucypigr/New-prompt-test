@@ -8,6 +8,7 @@ import { spells, runes } from './codex'
 import { realm } from './realms'
 import { Effects, colors, tau, type Pt } from './combatFx'
 export type Stats = {
+  oaths?: [number, number, number][]
   capacity?: number
   auras?: Build[]
   souls?: number[]
@@ -1610,6 +1611,138 @@ export class Combat {
             ),
           )
         const tags = skills[k]?.tags ?? ''
+        // Oaths share a cast token across projectiles, repeats and minions.
+        // Secondary hits never receive this token or a trigger driver.
+        if (st.oaths && k !== 999) {
+          for (const [id, gate, act] of st.oaths) {
+            if (z.used.has(-2000 - id)) continue
+            let match = false
+            switch (gate) {
+              case 0:
+                match = !!z.basic && !!st.off
+                break
+              case 1:
+                match = z.basic === 'hammer' || z.basic === 'axe'
+                break
+              case 2:
+                match = summon
+                break
+              case 3:
+              case 4:
+              case 5:
+              case 6:
+              case 7:
+                match = !z.basic && tags.includes(['近戰', '投射', '引導', '陷阱', '圖騰'][gate - 3])
+                break
+              case 8:
+                match = crit
+                break
+              case 9:
+                match = burning
+                break
+              case 10:
+                match = this.hero.hp < st.hp * 0.5
+                break
+              case 11:
+                match = e.curse > 0
+                break
+              case 12:
+                match = this.shield > 0
+                break
+              case 13:
+                match = st.shield > 0 && this.shield <= 0
+                break
+              case 14:
+                match = !!z.basic && !!z.dashed
+                break
+              case 15:
+                match = e.tox > 0
+                break
+              case 16:
+              case 17:
+              case 18:
+              case 19:
+                match = z.e === (gate === 19 ? 4 : gate - 16)
+                break
+              case 20:
+                match = distance <= 45
+                break
+              case 21:
+                match = distance > 90
+                break
+              case 22:
+                match = !!e.elite || e.kind === 6
+                break
+              case 23:
+                match = this.hero.mp < st.mp * 0.3
+                break
+              case 24:
+                match = !!st.auras?.length
+                break
+              case 25:
+                match = e.slow > 0
+                break
+              case 26:
+                match = e.shock > 0
+                break
+              case 27:
+                match = !z.basic && tags.includes('範圍')
+                break
+            }
+            if (!match || !once(-2000 - id)) continue
+            switch (act) {
+              case 0:
+                echo(0, 0.46, 50, 0.32)
+                break
+              case 1:
+                echo(1, 0.4, 58, 0.06)
+                break
+              case 2:
+              case 9:
+                for (let i = 0; i < (act === 2 ? 2 : 4); i++)
+                  this.shoot(
+                    point,
+                    a + (act === 2 ? (i - 0.5) * 0.84 : (i * tau) / 4),
+                    180,
+                    {
+                      k: 999,
+                      minion: summon,
+                      d: z.d * (act === 2 ? 0.32 : 0.24),
+                      e: act === 2 ? 2 : 4,
+                      r: 1,
+                      s: [],
+                    },
+                    false,
+                    true,
+                  )?.hit.add(e)
+                break
+              case 3:
+                this.blast(this.hero, 54, { k: 999, minion: summon, d: z.d * 0.55, e: 6, r: 1, s: [] }, false)
+                break
+              case 4:
+                e.exposed = Math.max(1.2, e.exposed)
+                break
+              case 5:
+                e.curse = Math.max(3, e.curse)
+                break
+              case 6:
+                this.shield = Math.min(st.shield, this.shield + 6)
+                break
+              case 7:
+                this.hero.mp = Math.min(st.mp, this.hero.mp + 4)
+                break
+              case 8:
+                this.dashCd = Math.max(0, this.dashCd - 0.24)
+                break
+              case 10:
+                e.shock = Math.max(2, e.shock)
+                break
+              case 11:
+                e.slow = Math.max(2.5, e.slow)
+                break
+            }
+          }
+        }
         if (core('streak') && z.basic && once(-53) && crit)
           this.blast(this.hero, 56, { d: z.d * 0.4, e: 3, k: 999, r: 1, s: [] }, false)
         if (core('raincall') && tags.includes('圖騰') && once(-54))

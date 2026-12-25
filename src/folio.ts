@@ -46,6 +46,7 @@ import type { actor } from './actors'
 import { img, effect } from './art'
 
 type Example = {
+  oathGate?: number
   build: Build
   stats: Stats
   title: string
@@ -136,7 +137,7 @@ export function examples(
   const make = (title: string, list: number[], base = false): Example => {
     const b = { ...(!base && !book && current?.skill === k ? current : {}), skill: k, supports: list }
     return {
-      build: base ? b : apply(imbue(b, weapon)),
+      build: base ? b : apply(imbue(b, weapon, stats.cores)),
       stats: base ? { ...calculate(1, []), weapon: 'sword' } : stats,
       title,
       condition,
@@ -645,6 +646,7 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
 export function scene(ex: Example) {
   const { build, stats, condition: c } = ex,
     k = build.skill
+  const gate = ex.oathGate
   let seed = 621
   const arena = new Combat(
     (x, y) => x > 1 && x < (c === 33 ? 180 : 239) && y > 15 && y < 99,
@@ -661,7 +663,9 @@ export function scene(ex: Example) {
   arena.reset(x, 63)
   arena.contract = ex.contract
   arena.hero.hp = stats.hp * (ex.low ? 0.4 : c === 29 ? 0.7 : 1)
-  arena.hero.mp = stats.mp
+  arena.hero.mp = gate === 23 ? stats.mp * 0.25 : stats.mp
+  if (gate === 12) arena.shield = stats.shield
+  if (gate === 13) arena.shieldWait = 3
   const auto = autoOf(build)
   if (auto !== undefined) arena.circuits = [{ ...build, id: 'trial', driver: 'hold' }]
   arena.training =
@@ -694,6 +698,12 @@ export function scene(ex: Example) {
       if (k === 81) enemy.slow = 3
       if (k === 82) enemy.shock = 3
     }
+    if (gate === 9) enemy.dot = 3
+    if (gate === 11) enemy.curse = 3
+    if (gate === 15) enemy.tox = 3
+    if (gate === 22) enemy.elite = true
+    if (gate === 25) enemy.slow = 3
+    if (gate === 26) enemy.shock = 3
     if (c === 45) enemy.shock = 3
     if (c === 46) enemy.dot = 3
     if (c === 47 || k === 56) enemy.slow = 3
@@ -757,24 +767,28 @@ export function scene(ex: Example) {
           aim: 0,
           x: rootSkill(k) === 62 && frame > 98 && frame < 135 ? 0.6 : 0,
           y: 0,
-          action: demo
-            ? rootSkill(k) !== 60 && k !== 65 && (frame === start + 12 || frame === start + 69)
-              ? 1
+          action: [0, 1, 14].includes(gate ?? -1)
+            ? frame === start
+              ? -1
               : -2
-            : [70, 75].includes(k) && frame === start + 62
-              ? 1
-              : auto === 41 && frame >= start && frame < 110
-                ? 2
-                : auto !== undefined
-                  ? [42, 43, 45].includes(auto) && frame === start
-                    ? 1
-                    : -2
-                  : cast
-                    ? 0
-                    : (c === 66 || c === 36) && frame === 2
+            : demo
+              ? rootSkill(k) !== 60 && k !== 65 && (frame === start + 12 || frame === start + 69)
+                ? 1
+                : -2
+              : [70, 75].includes(k) && frame === start + 62
+                ? 1
+                : auto === 41 && frame >= start && frame < 110
+                  ? 2
+                  : auto !== undefined
+                    ? [42, 43, 45].includes(auto) && frame === start
                       ? 1
-                      : -2,
-          dash: (auto === 44 && frame === start) || (c === 26 && frame === 2),
+                      : -2
+                    : cast
+                      ? 0
+                      : (c === 66 || c === 36) && frame === 2
+                        ? 1
+                        : -2,
+          dash: (gate === 14 && frame === 2) || (auto === 44 && frame === start) || (c === 26 && frame === 2),
         },
         trial,
         [

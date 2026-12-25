@@ -108,7 +108,7 @@ const linkNames = (b: Build) =>
     : [
         skills[b.skill].name,
         ...b.supports.map(
-          (i, j) => (b.free && j === b.supports.length - 1 ? '內建 ' : '') + supports[i].name,
+          (i, j) => (b.free && j >= b.supports.length - b.free ? '內建 ' : '') + supports[i].name,
         ),
       ].join('・')
 const summary = (b: Build, st: Inventory['stats']) =>
@@ -238,7 +238,7 @@ function previewPlace(
   const unbound = it.sockets
     .map((s, i) =>
       s.gem && isActive(s.gem.gem) && !keys.includes(s.gem.id)
-        ? '<div>可指派 ' + summary(imbue(linked(it, i), it.slot === 0 ? it : set[0]), after) + '</div>'
+        ? '<div>可指派 ' + summary(imbue(linked(it, i), it.slot === 0 ? it : set[0], set), after) + '</div>'
         : '',
     )
     .join('')
@@ -298,7 +298,7 @@ function previewPlace(
           .map((s, i) =>
             s.gem && isActive(s.gem.gem)
               ? '<div class="loss">卸下 ' +
-                summary(imbue(linked(lost, i), lost.slot === 0 ? lost : equipped[0]), before) +
+                summary(imbue(linked(lost, i), lost.slot === 0 ? lost : equipped[0], equipped), before) +
                 '</div>'
               : '',
           )
@@ -1257,7 +1257,10 @@ export class Gear extends Inventory {
     const set = worn
       ? this.equipped
       : this.equipped.map((v, i) => (i === locationOf(this.equipped, it) ? it : v))
-    const stats = worn && !book ? this.stats : calculate(this.level, set, this.gift, this.talents)
+    const stats =
+      worn && !book
+        ? this.stats
+        : previewStats(this.level, set, this.gift, this.talents, book ? [] : this.wishes)
     const active = activeIndex(id)
     const ctx = this.context?.()
     const linkedHere =
@@ -1517,7 +1520,7 @@ export class Gear extends Inventory {
     this.physical = primary < 0 ? undefined : linked(sample, primary)
     const worn = this.equipped.includes(it)
     const line = (i: number) => {
-      const b = imbue(linked(sample, i), it.slot === 0 ? it : this.equipped[0])
+      const b = imbue(linked(sample, i), it.slot === 0 ? it : this.equipped[0], this.equipped)
       const row = (move?.keys ?? this.keys).indexOf(sample.sockets[i].gem!.id)
       const issues = sample.sockets.filter(
         (o) =>

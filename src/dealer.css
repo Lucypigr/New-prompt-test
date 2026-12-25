@@ -174,3 +174,35 @@
     }
   }
 }
+#dealer .hunt {
+  display: flex;
+  gap: 3px;
+  margin: 3px 0;
+}
+#dealer .hunt input,
+#dealer .hunt select {
+  background: #0a1523;
+  border: 1px solid #46536a;
+  color: #ffe4ae;
+  min-width: 0;
+  padding: 3px;
+  font: inherit;
+}
+#dealer .hunt input {
+  flex: 1;
+  font-size: 16px;
+  width: 40%;
+}
+#dealer .hunt button {
+  flex: none;
+  color: #ffd188;
+}
+#dealer #oathStage canvas {
+  width: 100%;
+  image-rendering: pixelated;
+  background: #09111b;
+}
+#dealer summary {
+  color: #f8d592;
+  padding: 6px 0;
+}

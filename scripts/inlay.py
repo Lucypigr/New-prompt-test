@@ -1,12 +1,19 @@
 # Shares wardrobe.py pose globals and grip transforms.
 from treasury import listing
 designs=listing()
+def dye(num):
+    return ['bf8fff','ff5333','56deff','4bffad','ff59a1'][(num//24+num%24%5+num%24//5*2)%5]
 def inlay(num):
     slot,k=divmod(designs[num],5)
     rare=num>=35
     tint=['bf8fff','ff5333','56deff','4bffad','ff59a1'][k]
     base=gold if rare or k==1 else rim
     shade='973f22' if rare or k==1 else steel
+    if oaths:
+        v=num%24//5
+        tint=dye(num)
+        base=[gold,'edc093',rim,'9d8dc1',gold][v]
+        rare=True
     if slot==0:
         u,v,r=grip(k+1)
         l("242338", x+5,y-6,u,v,w=5)
@@ -37,6 +44,12 @@ def inlay(num):
                 if rare:l(tint,*at(12,j*4),*at(20,j*8),*at(17,j*3),w=2)
             o(tint,*at(16 if k==1 else 13),3 if rare else 2)
             o(snow,*at(16 if k==1 else 13,-1),1)
+        if oaths:
+            for j in [-1,1]:
+                y0=5 if k in [0,2] else 11
+                p(base,*at(y0,j*2),*at(y0+3+v,j*(8-v%3)),*at(y0-2,j*4))
+                l(tint,*at(y0,j*2),*at(y0+2+v,j*(7-v%3)))
+            o(snow,*at(y0),1)
     if slot==1:
         h=y-13
         for j in [-1,1]:
@@ -48,6 +61,10 @@ def inlay(num):
         l(base,x-7,h-4,x,h-1,x+7,h-4,w=2)
         o(tint,x+round(cx*2),h-3,2)
         o(snow,x+round(cx*2),h-4,1)
+        if oaths:
+            for j in [-1,1]:
+                l(base,x,h-3,x+j*(v+2),h-7-v,x+j*7,h-5)
+                o(tint,x+j*(v+2),h-7-v,1)
     if slot==2:
         for j in [-1,1]:
             u=x+7*j
@@ -57,6 +74,10 @@ def inlay(num):
                 l(tint,x,y+b*2,u,y-4+b*2)
             if rare or k==4:p(base,u-j*3,y-7,u+j*4,y-14,u+j*2,y-6)
         o(gold,x,y-3,3);o(tint,x,y-4,2);o(snow,x,y-5,1)
+        if oaths:
+            for j in [-1,1]:
+                p(base,x+j*6,y-7,x+j*(12+v),y-11-v,x+j*11,y-4)
+                l(tint,x+j*6,y-6,x+j*(11+v),y-10-v)
     if slot==3:
         u=x-8-round(2*sin(a))*run if not cast else x-12
         v=y-round(9*sin(pi*t))*cast
@@ -69,4 +90,7 @@ def inlay_hand(num,u,v):
     l(base,u-4,v-4,u+3,v-2,w=2)
     for j in range(1+k%3):l(base,u-3+j*2,v,u-4+j*2,v+3)
     o(['bf8fff','ff5333','56deff','4bffad','ff59a1'][k],u,v-1,1)
-    if num>=35:l(gold,u-4,v-2,u-5,v-6,u,v-2)
+    if oaths:
+        l(gold,u-4,v-2,u-6,v-4-num%24//5,u,v-2)
+        o(dye(num),u,v-1,1)
+    elif num>=35:l(gold,u-4,v-2,u-5,v-6,u,v-2)

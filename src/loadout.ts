@@ -37,7 +37,7 @@ export function loadout(gear: Gear, buttons: HTMLButtonElement[], reset: () => v
     gear.equipped.forEach((it, slot) => {
       if (!it) return
       it.sockets.forEach((s, i) => {
-        const base = imbue(linked(it, i), it.slot === 0 ? it : gear.equipped[0])
+        const base = imbue(linked(it, i), it.slot === 0 ? it : gear.equipped[0], gear.equipped)
         const b = gear.context?.().apply(base) ?? base
         if (b.skill < 0 || maintained(b.skill) || !s.gem) return
         const old = gear.keys.indexOf(s.gem.id)

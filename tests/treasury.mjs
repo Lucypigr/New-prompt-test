@@ -348,7 +348,7 @@ for (const s of seals) {
   f.embers = 90
   f.depth = 3
   f.save()
-  const mid = stock(f).filter((l) => l.item.seal)
+  const mid = stock(f).filter((l) => l.item.seal && !l.item.seal.startsWith('oath-'))
   assert.equal(mid.length, 2)
   for (const l of mid) assert.equal(order(f, l.id), '')
   assert.ok(f.bag.slice(0, 2).every((o) => o.seal))
@@ -377,4 +377,6 @@ for (const s of seals) {
   for (let i = 0; i < 10; i++) arena.cast(0, { k: 6, e: 6, r: 1, s: [], d: 12, used: new Set() })
   assert.equal(arena.ghosts.length, 3)
 }
-console.log('Overflow to reserve, progress stock, shop uniques, overlapping triggers settle and summon cap OK')
+console.log(
+  'Overflow to reserve, progress stock, shop uniques, overlapping triggers settle and summon cap OK',
+)

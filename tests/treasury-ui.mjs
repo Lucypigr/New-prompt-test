@@ -43,7 +43,7 @@ try {
   assert.ok(await p.isDisabled('#purchase'))
   await tap('[data-mode="3"]')
   await shot('index')
-  assert.equal(await p.locator('#dealer [data-lot]').count(), 32)
+  assert.equal(await p.locator('#dealer [data-lot]').count(), 213)
   await tap('[data-library="1"]')
   assert.equal(await p.locator('#dealer [data-lot]').count(), 59)
   await shot('library')

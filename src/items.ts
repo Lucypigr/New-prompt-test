@@ -1,3 +1,4 @@
+import { trades } from './myths'
 import { effects as skyEffects, orbits, inlays, sky, signature, type Sky } from './astral'
 import { uid, weighted } from './roll'
 export { uid, weighted } from './roll'
@@ -716,7 +717,30 @@ export function validateSockets(it: Item) {
   return ''
 }
 // Physical sockets stay authoritative. Built-ins never create inventory objects.
-export function imbue(b: Build, weapon: Item | null | undefined): Build {
+export function imbue(b: Build, weapon: Item | null | undefined, worn: (Item | null | string)[] = []): Build {
+  let result = originalLink(b, weapon)
+  if (b.skill < 0) return result
+  let count = 0
+  for (const item of worn) {
+    const mark = typeof item === 'string' ? byId.get(item) : pact(item)
+    const link = mark?.design?.link
+    if (
+      link === undefined ||
+      !compatible(b.skill, link) ||
+      result.supports.some((n) => rootLink(n) === rootLink(link))
+    )
+      continue
+    result = {
+      ...result,
+      supports: [...result.supports, link],
+      free: (result.free ?? 0) + 1,
+      source: [result.source, mark!.name + '・' + supports[link].name].filter(Boolean).join('、'),
+    }
+    if (++count >= 2) break
+  }
+  return result
+}
+function originalLink(b: Build, weapon: Item | null | undefined): Build {
   const effect = weapon?.legend === undefined ? undefined : legends[weapon.legend]
   if (
     effect?.innate === undefined ||
@@ -736,7 +760,7 @@ export function resolve(equipped: (Item | null)[], keys: string[]): Build[] {
       if (it) {
         const i = it.sockets.findIndex((s) => s.gem?.id === id)
         if (i !== -1 && !maintained(activeIndex(it.sockets[i].gem?.gem)))
-          return imbue(linked(it, i), it.slot === 0 ? it : equipped[0])
+          return imbue(linked(it, i), it.slot === 0 ? it : equipped[0], equipped)
       }
     return { skill: -1, supports: [] }
   })
@@ -885,6 +909,16 @@ export function calculate(
   st.defense = Math.round(st.defense * (1 + st.plateRate))
   st.evasion = Math.round(st.evasion * (1 + st.evadeRate))
   st.shield = Math.round(st.shield * (1 + st.shieldRate))
+  if (st.cores)
+    for (const id of st.cores) {
+      const d = byId.get(id)?.design
+      if (d?.trade !== undefined && (d.trade !== 11 || (equipped[5] && equipped[7]))) trades[d.trade][1](st)
+      if (d?.gate !== undefined) (st.oaths ??= []).push([d.index, d.gate, d.act!])
+    }
+  st.duet = Math.min(0.4, st.duet)
+  st.command = Math.min(0.35, st.command)
+  st.relayTempo = Math.min(0.22, st.relayTempo)
+  st.hymn = Math.min(0.4, st.hymn)
   st.delayCut = Math.min(0.5, st.delayCut)
   st.recharge = Math.min(1, st.recharge)
   st.chillWard = Math.min(0.75, st.chillWard)

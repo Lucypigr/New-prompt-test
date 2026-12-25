@@ -63,6 +63,7 @@ const canvas = $('view') as HTMLCanvasElement,
   c = canvas.getContext('2d', { alpha: false })!
 const map = ($('map') as HTMLCanvasElement).getContext('2d')!
 let region = -1,
+  oathRoll = rng(2),
   astralRoll = rng(1),
   seed = 0,
   ranks: number[] = [],
@@ -180,6 +181,8 @@ const { sip, updatePotions, showCharge } = potionHUD(
 gear.vitals = hero
 gear.meter = (id) => combat.meters.get(id)
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
+const oathPage = new Image()
+oathPage.src = './oaths.png'
 const dawnPage = new Image()
 const zenithPage = new Image()
 zenithPage.src = './zenith.png'
@@ -282,6 +285,7 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
   }
   if (elite || boss || Math.random() < 0.064) drop(x, y, boss ? 2 : elite ? 1 : 0)
   if (!camp && !training) {
+    bonusOath(x, y, boss ? 2 : elite ? 1 : 0, false)
     const prize = gear.special(depth, boss ? 2 : elite ? 1 : 0, hard, region, ranks, astralRoll)
     if (prize) {
       room.items.push({ x: x + (x > cx ? -14 : 14), y, item: prize })
@@ -289,7 +293,15 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
     }
   }
 }
+function bonusOath(x: number, y: number, q: number, chest: boolean) {
+  const item = gear.oath(depth, q, chest, hard, region, ranks, oathRoll)
+  if (!item) return
+  room.items.push({ x: x + (x > cx ? -27 : 27), y: y + 7, item })
+  sound('loot')
+  say('✧ ' + item.name)
+}
 function drop(x: number, y: number, q: number, chest = false) {
+  if (chest && !training && !camp) bonusOath(x, y, q, true)
   const item =
     q === 2 ? gear.relic(depth, hard, region, ranks) : gear.roll(depth, q, chest, hard, region, ranks)
   if (
@@ -698,6 +710,7 @@ function start() {
 
   clear()
   seed = (Math.random() * 4294967296) >>> 0
+  oathRoll = rng(seed ^ 0x57b929)
   astralRoll = rng(seed ^ 0x51a57)
   rooms = dungeon(seed)
   ticket = gear.expedition(region)
@@ -1942,15 +1955,17 @@ function draw(blend: number) {
     const id = artId(item),
       art = id % 256,
       texture =
-        id >= 1024
-          ? zenithPage
-          : id >= 768
-            ? eclipsePage
-            : id >= 512
-              ? dawnPage
-              : id >= 256
-                ? cacheArt
-                : atlas,
+        id >= 1280
+          ? oathPage
+          : id >= 1024
+            ? zenithPage
+            : id >= 768
+              ? eclipsePage
+              : id >= 512
+                ? dawnPage
+                : id >= 256
+                  ? cacheArt
+                  : atlas,
       size = texture.naturalWidth / cells
     if (size)
       c.drawImage(

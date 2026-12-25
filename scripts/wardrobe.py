@@ -182,7 +182,11 @@ def boots(n, f, z):
         l(base,f-3,z-6,f+2,z-5,f+2,z-3,f+4,z-2)
         for j in range(1+k%3):l(base,f-2,z-3-j,f-4-j,z-4-j*2)
         o(['bf8fff','ff5333','56deff','4bffad','ff59a1'][k],f,z-4,1)
-        if n>=45:l(gold,f-2,z-4,f-6,z-9,f-1,z-7)
+        if oaths:
+            v=(n-10)%24//5
+            p(rim,f-3,z-3,f-5-v,z-10,f-2,z-7)
+            o(dye(n-10),f,z-4,1)
+        elif n>=45:l(gold,f-2,z-4,f-6,z-9,f-1,z-7)
         return
     if n == 1:
         p('a24426', f - 3, z - 7, f + 2, z - 7, f + 2, z - 4, f + 4, z - 2, f + 4, z - 1, f - 2, z - 1)
@@ -594,10 +598,12 @@ def free(n):
 
 
 import sys
-inlays='--inlay' in sys.argv
+oaths='--oaths' in sys.argv
+inlays='--inlay' in sys.argv or oaths
 if inlays:
     from pathlib import Path
     exec(Path(__file__).with_name('inlay.py').read_text())
+    if oaths:designs=[(n//24)*5+n%24%5 for n in range(120)]
 silk='--silk' in sys.argv
 if silk:
     from pathlib import Path
@@ -701,7 +707,7 @@ for facing in range(-2, 3):
                 save('head' + str(n), head, n)
                 save('free' + str(n), free, n)
 print(len(unique), top + row)
-prefix='public/inlay' if inlays else 'public/silk' if silk else 'public/wardrobe'
+prefix='public/oathwear' if oaths else 'public/inlay' if inlays else 'public/silk' if silk else 'public/wardrobe'
 atlas.crop((0, 0, 1024, top + row)).save(prefix+'.png', optimize=True)
 with open(prefix+'.json', 'w') as f:
     json.dump(tracks, f, separators=(',', ':'))

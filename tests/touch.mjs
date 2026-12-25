@@ -18,7 +18,7 @@ try {
   await p.touchscreen.tap(332, 170)
   await p.waitForSelector('#dealer')
   await p.tap('#dealer [data-mode="3"]')
-  assert.equal(await p.locator('#dealer [data-lot]').count(), 32)
+  assert.equal(await p.locator('#dealer [data-lot]').count(), 213)
   await p.locator('#dealer .product .art').evaluate(async (el) => {
     const im = new Image()
     im.src = getComputedStyle(el).backgroundImage.split('"')[1]
@@ -27,6 +27,16 @@ try {
       throw Error('Merchant artwork')
   })
   await snap('dealer')
+  await p.fill('#dealer .hunt input', '歸海潮')
+  await p.tap('#dealer .hunt button')
+  assert.equal(await p.locator('#dealer [data-lot]').count(), 1)
+  await p.tap('#tryOath')
+  await p.waitForSelector('#oathStage canvas')
+  assert.match(await p.locator('#dealer .details').innerText(), /折返/)
+  assert.match(
+    await p.locator('#dealer .product .art').evaluate((el) => getComputedStyle(el).backgroundImage),
+    /oaths.png/,
+  )
   await p.tap('#leaveShop')
   await p.tap('#configure')
   await p.locator('.skill').first().tap()
@@ -67,10 +77,16 @@ try {
   await p.tap('[data-cmd="character"]')
   await p.tap('[data-cmd="help:all"]')
   await p.tap('#lexicon nav button:has-text("星器")')
-  for(const word of ['星蝕','星鑄','凝固','異境'])assert((await p.locator('#lexicon').innerText()).includes(word))
+  for (const word of ['星蝕', '星鑄', '凝固', '異境'])
+    assert((await p.locator('#lexicon').innerText()).includes(word))
   await snap('astral')
   assert.deepEqual(errors, [])
   console.log(await p.locator('#vitals').innerText())
+  await p.goto(new URL('oaths.html', p.url()).href)
+  assert.equal(await p.locator('article').count(), 213)
+  await p.fill('input', '破雲列星')
+  assert.equal(await p.locator('article:visible').count(), 1)
+  assert.deepEqual(errors, [])
 } finally {
   await b.close()
 }

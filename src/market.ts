@@ -1,5 +1,5 @@
 import { gate } from './dawn'
-import { seals } from './regalia'
+import { itinerant, seals } from './regalia'
 import { marketLevels } from './mines'
 import { profile, bases, generate, socketCap, gem, type Item } from './items'
 import { rng } from './rifts'
@@ -47,6 +47,22 @@ export function stock(g: Inventory) {
           mark.id,
         )
       }
+  }
+  const offered = new Set<string>()
+  for (const stage of [1, 2, 3]) {
+    const pool = itinerant.filter(
+      (s) =>
+        !offered.has(s.id) &&
+        profile(
+          s.slot,
+          bases[s.slot].findIndex((b) => b.code === s.base),
+        ).min <= marketLevels[stage],
+    )
+    const mark = pool[(g.voyage + stage - 1 + g.slot * 7) % pool.length]
+    offered.add(mark.id)
+    const random = rng(90081 + g.voyage * 591 + stage * 31 + g.slot)
+    const item = generate(1, 1, mark.slot, [], { level: marketLevels[stage], seal: mark.id, random })
+    out.push({ id: g.voyage + '/oath/' + stage, item, stage, cost: 18 + stage * 2 })
   }
   // One deterministic specimen per late trade tier, no star-eclipse stock.
   for (const stage of [2, 3]) {

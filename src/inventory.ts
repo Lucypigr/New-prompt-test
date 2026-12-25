@@ -4,7 +4,7 @@ import { recipe, higher, parents, mutations } from './zenith'
 import { holy, xpNeed, trigger } from './dawn'
 import { upgradeGem, linked, imbue } from './items'
 import { thresholds, lootFloor } from './mines'
-import { pact, prize } from './regalia'
+import { discover, pact, prize } from './regalia'
 import { combine, legal, balance, emptyBook, regions, type Ledger, type Boon } from './rifts'
 import { origins, valid, effects, points } from './stars'
 import { activeIds, supportIds } from './codex'
@@ -152,7 +152,7 @@ export function previewStats(
       ? it.sockets.flatMap((s, i) => {
           if (!s.gem || !wishes.includes(s.gem.id)) return []
           const b = linked(it, i)
-          return maintained(b.skill) ? [{ ...imbue(b, it.slot === 0 ? it : set[0]), id: s.gem.id }] : []
+          return maintained(b.skill) ? [{ ...imbue(b, it.slot === 0 ? it : set[0], set), id: s.gem.id }] : []
         })
       : [],
   )
@@ -1026,7 +1026,7 @@ export class Inventory {
             const b = linked(it, i)
             if (!maintained(b.skill)) return []
             if (this.keys.includes(s.gem!.id)) this.keys = this.keys.map((id) => (id === s.gem!.id ? '' : id))
-            return [{ ...imbue(b, it.slot === 0 ? it : this.equipped[0]), id: s.gem!.id }]
+            return [{ ...imbue(b, it.slot === 0 ? it : this.equipped[0], this.equipped), id: s.gem!.id }]
           })
         : [],
     )
@@ -1036,7 +1036,9 @@ export class Inventory {
         ? it.sockets.flatMap((s, i) => {
             if (!isActive(s.gem?.gem)) return []
             const b = linked(it, i)
-            return b.supports.some(trigger) ? [imbue(b, it.slot === 0 ? it : this.equipped[0])] : []
+            return b.supports.some(trigger)
+              ? [imbue(b, it.slot === 0 ? it : this.equipped[0], this.equipped)]
+              : []
           })
         : [],
     )
@@ -1093,6 +1095,23 @@ export class Inventory {
       this.level++
     }
     this.save()
+  }
+  oath(
+    depth: number,
+    quality: number,
+    chest = false,
+    hard = false,
+    zone = -1,
+    ranks: number[] = [],
+    random = Math.random,
+  ) {
+    const s = discover(zone, quality, chest, random)
+    if (s)
+      return generate(depth, quality, s.slot, this.builds, {
+        seal: s.id,
+        level: lootFloor(depth, quality, hard, zone, ranks) + Math.floor(random() * 4),
+        random,
+      })
   }
   special(
     depth: number,

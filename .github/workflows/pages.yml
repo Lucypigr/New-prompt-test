@@ -29,6 +29,7 @@ jobs:
       - run: node tests/combat.mjs
       - run: node tests/aegis.mjs
       - run: node tests/astral.mjs
+      - run: node tests/oaths.mjs
       - run: node tests/dawn.mjs
       - run: node tests/folio.mjs
       - run: node tests/weapons.mjs
@@ -58,6 +59,7 @@ jobs:
           done
           node tests/aegis-ui.mjs
           OUT=/tmp/astral node tests/astral-ui.mjs
+          OUT=/tmp/oaths node tests/oaths-ui.mjs
           node tests/charges.mjs
           node tests/paths.mjs
           node tests/core-ui.mjs
@@ -162,7 +164,7 @@ jobs:
           cmp public/turn.mp4 /tmp/turn.mp4
           curl -fsSL --retry 3 "${GAME_URL%/}/stars.mp4" -o /tmp/stars.mp4
           cmp public/stars.mp4 /tmp/stars.mp4
-          for asset in town0.webp town1.webp town2.webp town3.webp expansion.mp4 residents.png villages.mp4 regions.png denizens.png scatter.png boons.png rifts.mp4 silk.png silk.json mint.png silk.mp4 dealer.png treasury.png inlay.png inlay.json treasury.mp4 links.mp4 inscriptions.mp4 drops.mp4 hordes.mp4 barrage.mp4 eclipse.png eclipse.mp4 rites.mp4 zenith.png zenith.mp4 lapidary.mp4 light-{chapel,throne,regions,town0,town1,town2,town3}.webp radiance.mp4 aegis.mp4 lighting.html; do
+          for asset in town0.webp town1.webp town2.webp town3.webp expansion.mp4 residents.png villages.mp4 regions.png denizens.png scatter.png boons.png rifts.mp4 silk.png silk.json mint.png silk.mp4 dealer.png treasury.png inlay.png inlay.json treasury.mp4 links.mp4 inscriptions.mp4 drops.mp4 hordes.mp4 barrage.mp4 eclipse.png eclipse.mp4 rites.mp4 zenith.png zenith.mp4 lapidary.mp4 light-{chapel,throne,regions,town0,town1,town2,town3}.webp radiance.mp4 aegis.mp4 oaths.html oaths.png oathwear.json oathwear.png oaths.mp4 lighting.html; do
             curl -fsSL --retry 3 "${GAME_URL%/}/$asset" -o "/tmp/$asset"
             cmp "public/$asset" "/tmp/$asset"
           done

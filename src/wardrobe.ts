@@ -55,6 +55,22 @@ export function sparkle(c: CanvasRenderingContext2D, id: number, t: number) {
   }
   c.restore()
 }
+// Only request the extra tracks on first wear. Use the matching base until decoded.
+let oathAtlas: HTMLImageElement | undefined
+let oathTracks: Record<string, number[]> | undefined
+function requestOaths() {
+  if (oathAtlas) return
+  oathAtlas = new Image()
+  oathAtlas.src = './oathwear.png'
+  Promise.all([fetch('./oathwear.json').then((r) => r.json()), oathAtlas.decode()])
+    .then(([data]) => {
+      oathTracks = data
+      last = ''
+    })
+    .catch(() => {
+      console.warn('傳奇圖層未載入，保留底材')
+    })
+}
 const inlay = new Image()
 inlay.src = './inlay.png'
 let trim: Record<string, number[]>
@@ -94,9 +110,12 @@ ctx.imageSmoothingEnabled = false
 // Six integers per crop: atlas x/y, width/height, destination x/y.
 let last = ''
 function paint(track: string, index: number) {
-  const a = tracks[track] ?? layers[track] ?? trim[track]
+  const custom = track.startsWith('i') && +track.slice(1) >= 1024
+  const a = custom
+    ? oathTracks!['i' + (+track.slice(1) - 1024)]
+    : (tracks[track] ?? layers[track] ?? trim[track])
   ctx.drawImage(
-    tracks[track] ? atlas : layers[track] ? silk : inlay,
+    custom ? oathAtlas! : tracks[track] ? atlas : layers[track] ? silk : inlay,
     a[index],
     a[index + 1],
     a[index + 2],
@@ -132,7 +151,16 @@ export function dressed(
     armor = variant(gear, 2),
     hands = variant(gear, 3),
     boots = variant(gear, 4)
-  const pieces = gear?.slice(0, 5).map((it) => (it?.code ? artId(it) - 256 : -1)) ?? []
+  const pieces =
+    gear?.slice(0, 5).map((it) => {
+      if (!it?.code) return -1
+      const piece = artId(it) - 256
+      if (piece >= 1024 && !oathTracks) {
+        requestOaths()
+        return bases[it.slot][baseIndex(it)].art! - 256
+      }
+      return piece
+    }) ?? []
   function over(slot: number) {
     if (!(pieces[slot] >= 0)) return false
     paint('i' + pieces[slot], index)
@@ -145,13 +173,14 @@ export function dressed(
   const rear = sector < 0
   const wield = () => {
     if (!over(0)) paint('weapon' + weapon, index)
-    const gauntlet = trim['hand' + pieces[3]]
+    const custom = pieces[3] >= 1024
+    const gauntlet = custom ? oathTracks!['hand' + (pieces[3] - 1024)] : trim['hand' + pieces[3]]
     if (gauntlet && pose !== 6) {
       const anchor = tracks['grip' + weapon + '0']
       const x = anchor[index + 4] + Math.floor(anchor[index + 2] / 2)
       const y = anchor[index + 5] + Math.floor(anchor[index + 3] / 2)
       ctx.drawImage(
-        inlay,
+        custom ? oathAtlas! : inlay,
         gauntlet[0],
         gauntlet[1],
         gauntlet[2],
