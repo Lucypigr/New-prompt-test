@@ -48,7 +48,7 @@ const catalog = (o: Item) =>
   ]
     .join(' ')
     .toLowerCase()
-function currency(i: number) {
+export function currency(i: number) {
   if (i >= 19) return crystal(i - 3) || img(54)
   if (i >= 3) return `<i class="mint" style="background-position:${((i - 3) * 100) / 15}% center"></i>`
   const [a, b, path] = [

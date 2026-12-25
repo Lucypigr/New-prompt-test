@@ -1,0 +1,288 @@
+#tradeHall::backdrop {
+  background: #030812dc;
+}
+#tradeHall {
+  --line: #655337;
+  --cold: #8de4e4;
+  color: #eadcc0;
+  background: radial-gradient(ellipse at 14% 0, #263947, #0c1927 52%, #08111c);
+  border: 1px solid #c59c5e;
+  box-shadow:
+    0 0 0 3px #030912,
+    inset 0 0 40px #02061288;
+  box-sizing: border-box;
+  width: min(920px, calc(100vw - 14px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  height: min(820px, calc(100dvh - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  padding: clamp(5px, 1.5vmin, 14px);
+  font: clamp(13px, 2vmin, 17px)/1.36 system-ui;
+  touch-action: manipulation;
+}
+#tradeHall[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 5px;
+}
+#tradeHall * {
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #887142 #0c1724;
+}
+#tradeHall header,
+#tradeHall nav,
+#tradeHall label,
+#tradeHall .unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#tradeHall header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+#tradeHall canvas {
+  height: 52px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 4px black);
+}
+#tradeHall strong {
+  font:
+    bold 1.23em Georgia,
+    serif;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  margin-right: auto;
+}
+#tradeHall small {
+  display: block;
+  font: normal max(0.85em, 12px)/1.32 system-ui;
+  color: #a9c5d6;
+  letter-spacing: 0;
+}
+#tradeHall main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 8px;
+}
+#tradeHall :is(button, select, input) {
+  background: linear-gradient(#233c4c, #101e2b);
+  border: 1px solid #3e5563;
+  border-radius: 3px;
+  color: inherit;
+  font: inherit;
+  padding: 5px 9px;
+  min-height: 36px;
+  touch-action: manipulation;
+}
+#tradeHall button:disabled {
+  opacity: 0.52;
+}
+#tradeHall :is(input, select) {
+  background: #071321;
+  user-select: auto;
+  flex: 1;
+}
+#tradeHall input {
+  font-size: 16px;
+  width: 50px;
+}
+#tradeHall input[type='checkbox'] {
+  flex: none;
+  accent-color: #e7ba75;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+}
+#tradeHall button.prime,
+#tradeHall button:enabled:active {
+  border-color: var(--gold);
+  background: linear-gradient(#24525a, #112831);
+  color: #ffe3a8;
+  box-shadow: inset 0 -2px #b89251;
+}
+#tradeHall :is(.supply, .confirm, aside) {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#tradeHall nav {
+  justify-content: space-between;
+}
+#tradeHall :is(nav, label, aside > button) {
+  flex: none;
+}
+#tradeHall .filters select:first-child {
+  flex: 1.4;
+}
+#tradeHall :is(#trList, #trReview, #trBill, .book) {
+  overflow: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+#tradeHall #trList,
+#tradeHall #trReview {
+  background: #040d19b3;
+  border: 1px solid #374150;
+}
+#tradeHall #trReview > b {
+  display: block;
+  padding: 7px;
+  color: #ffc688;
+}
+#tradeHall .lot,
+#tradeHall .coins button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e7d5b5;
+  text-align: left;
+  min-height: 53px;
+  width: 100%;
+  background: linear-gradient(90deg, #192c3c, #0b1725);
+  border: none;
+  border-bottom: 1px solid #294050;
+  border-radius: 0;
+  touch-action: pan-y;
+}
+#tradeHall .lot b {
+  color: var(--rarity);
+  font-weight: 500;
+}
+#tradeHall .lot em {
+  margin-left: auto;
+  color: #ffd18c;
+  flex: none;
+  font-style: normal;
+}
+#tradeHall .lot.marked {
+  background: linear-gradient(90deg, #25525d, #112637);
+  box-shadow: inset 3px 0 #91f7ff;
+}
+#tradeHall :is(.art, svg, .mint) {
+  display: inline-block;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  vertical-align: middle;
+}
+#tradeHall .art {
+  background-color: #080d17;
+  box-shadow: inset 0 -2px var(--rarity);
+}
+#tradeHall .mint {
+  background: url('/mint.png') no-repeat;
+  background-size: 1600% 100%;
+  image-rendering: pixelated;
+}
+#tradeHall .coins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  grid-auto-rows: minmax(55px, auto);
+  align-content: start;
+  gap: 2px;
+}
+#tradeHall .coins span,
+#tradeHall .unit {
+  overflow-wrap: anywhere;
+}
+#tradeHall aside {
+  background: #080f1bb3;
+  border: 1px solid var(--line);
+  padding: 8px;
+}
+#tradeHall aside b,
+#tradeHall .book b,
+#tradeHall h3 {
+  color: var(--gold);
+}
+#tradeHall output {
+  text-align: center;
+  color: #9adcdb;
+  font-size: max(12px, 0.9em);
+  max-height: 3em;
+  overflow: auto;
+}
+#tradeHall .bonus {
+  color: var(--cold);
+}
+#tradeHall .risk {
+  color: #ffa781;
+}
+#tradeHall p {
+  margin: 0.5em 0;
+}
+#tradeHall .book {
+  grid-column: 1/-1;
+  padding: 0 1em;
+}
+#tradeHall .book p {
+  border-bottom: 1px solid var(--line);
+  padding: 0.4em 0;
+}
+#tradeHall .unit {
+  color: #ffe1a4;
+  font-weight: 600;
+  margin: 3px 0;
+}
+#tradeHall .unit :is(.mint, svg) {
+  width: 26px;
+  height: 26px;
+}
+@media (max-height: 440px), (max-width: 650px) {
+  #tradeHall :is(button, select, input) {
+    padding: 3px 5px;
+    min-height: 31px;
+  }
+  #tradeHall canvas {
+    height: 38px;
+  }
+  #tradeHall aside {
+    padding: 5px;
+  }
+  #tradeHall main {
+    gap: 5px;
+  }
+  #tradeHall nav {
+    gap: 3px;
+  }
+  #tradeHall .lot {
+    min-height: 47px;
+  }
+  #tradeHall .coins button {
+    padding: 3px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #tradeHall main {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+  #tradeHall .book {
+    grid-row: 1/-1;
+  }
+  #tradeHall aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto;
+  }
+  #tradeHall #trBill {
+    grid-column: 1/-1;
+  }
+  #tradeHall header > small {
+    max-width: 7em;
+  }
+  #tradeHall .coins {
+    grid-template-columns: 1fr 1fr;
+  }
+  #tradeHall .coins button {
+    gap: 3px;
+  }
+  #tradeHall .lot em {
+    max-width: 6em;
+  }
+}

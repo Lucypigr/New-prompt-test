@@ -44,6 +44,10 @@ try {
       await ready()
     }
     const map = JSON.parse(readFileSync('src/town' + i + '.json'))
+    for (const [x, y] of JSON.parse(readFileSync('src/tradePosts.json'))[i]) {
+      map.posts.push([x, y])
+      map.blocks.push([x - 20, y - 10, 40, 12])
+    }
     const walk = async (x, y) => {
       const path = route(await pos(), x, y, map)
       await p.evaluate((path) => {
@@ -59,27 +63,40 @@ try {
       assert(Math.hypot(x - u, y - v) < 6, 'target ' + [x, y] + ' reached ' + [u, v])
     }
     await shot('square' + i)
-    for (const j of [4, 5, 0, 1, 3, 6, 2]) {
+    for (const j of [4, 5, 0, 1, 3, 6, 7, 8, 2]) {
       const [x, y] = map.posts[j]
       await walk(x, y + 24)
+      if (j >= 7) await shot('trader' + i + '-' + j)
       console.log('village', i, 'service', j, await pos())
       await p.keyboard.press('f')
       await tick()
       await p.waitForSelector(
-        ['#counter', '#stronghold', '#camp', '#dialog:not([hidden])', '#enter', '#dealer', '#bench'][j],
+        [
+          '#counter',
+          '#stronghold',
+          '#camp',
+          '#dialog:not([hidden])',
+          '#enter',
+          '#dealer',
+          '#bench',
+          '#tradeHall',
+          '#tradeHall',
+        ][j],
       )
       if (j === 2) await p.keyboard.press('Enter')
       else
         await p.tap(
-          j === 1
-            ? '#stronghold [data-op=close]'
-            : j === 5
-              ? '#leaveShop'
-              : j === 6
-                ? '#shutBench'
-                : '#options button:last-child',
+          j >= 7
+            ? '#tradeHall [data-job=exit]'
+            : j === 1
+              ? '#stronghold [data-op=close]'
+              : j === 5
+                ? '#leaveShop'
+                : j === 6
+                  ? '#shutBench'
+                  : '#options button:last-child',
         )
-      if (j === 1) assert.equal(await p.evaluate(() => game.paused), false)
+      if (j === 1 || j >= 7) assert.equal(await p.evaluate(() => game.paused), false)
       await tick()
     }
     for (const [x, y, name] of [

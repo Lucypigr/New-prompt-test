@@ -1,3 +1,4 @@
+import { trading } from './trading'
 import { stronghold } from './stronghold'
 import { land, province, navigation } from './frontier'
 import {
@@ -415,13 +416,15 @@ function guide() {
         say(gear.restock() ? '紅藍藥水與藥囊已補滿' : '無法儲存補給')
       },
     ],
+    ['裝備回收商', () => station(7)],
+    ['通貨兌換商', () => station(8)],
     ['返回', () => {}],
   ])
   $('options').firstElementChild!.id = 'guideStone'
   stations.forEach(({ x, y }, j) => {
     const dx = x - hero().x,
       dy = y - hero().y
-    const b = $('options').children[j] as HTMLButtonElement
+    const b = $('options').children[j >= 7 ? j + 2 : j] as HTMLButtonElement
     b.textContent =
       (Math.hypot(dx, dy) < 41 ? '◆' : '→↘↓↙←↖↑↗'[(Math.round((Math.atan2(dy, dx) * 4) / Math.PI) + 8) % 8]) +
       ' ' +
@@ -455,6 +458,16 @@ function travel() {
   })
 }
 function station(i: number) {
+  if (i === 7 || i === 8) {
+    clear()
+    paused = true
+    show('ui', false)
+    sound('click')
+    return trading(gear, i === 8, () => {
+      paused = false
+      clear()
+    })
+  }
   if (i === 6) {
     clear()
     paused = true
@@ -1475,7 +1488,7 @@ function hold(id: string, action: number) {
 }
 window.addEventListener('pointerdown', unlock, { passive: true })
 window.addEventListener('keydown', (e) => {
-  if ($('gmPanel') || $('stronghold')) return
+  if ($('gmPanel') || $('stronghold') || $('tradeHall')) return
   if ($('auraTray')) return
   if (!$('loading').hidden || $('phials') || $('bench')) return
   if ($('salon')) {

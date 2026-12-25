@@ -3,6 +3,8 @@ import forest from './town1.json'
 import kiln from './town2.json'
 import stars from './town3.json'
 import wharf from './town0.json'
+import { drawStall } from './traders'
+import tradePosts from './tradePosts.json'
 import { glow, label } from './world'
 
 export const towns = [
@@ -35,12 +37,16 @@ export const towns = [
     goods: '夜市',
   },
 ]
-export const stops = wharf.posts.map(([x, y], j) => ({
+export const stops = [...wharf.posts, ...tradePosts[0]].map(([x, y], j) => ({
   x,
   y,
-  name: ['晶石', '倉庫', '試煉', '紀錄', '遠征', '潮市', '工藝台'][j],
+  name: ['晶石', '倉庫', '試煉', '紀錄', '遠征', '潮市', '工藝台', '回收商', '兌換商'][j],
 }))
-const maps = [wharf, forest, kiln, stars]
+const maps = [wharf, forest, kiln, stars].map((map, i) => ({
+  ...map,
+  posts: [...map.posts, ...tradePosts[i]],
+  blocks: [...map.blocks, ...tradePosts[i].map(([x, y]) => [x - 20, y - 10, 40, 12])],
+}))
 const resident = new Image()
 resident.src = './residents.png'
 export const folkReady = resident.decode()
@@ -232,6 +238,10 @@ export class Village {
         c.fillStyle = ['', '#a4bf6599', '#ff983a99', '#a8deff99'][i]
         c.fillRect(Math.round(a + Math.sin(t + j) * 5), Math.round(b), i === 1 ? 3 : 1, 2)
       }
+    for (const j of [7, 8]) {
+      const { x: u, y: v } = stops[j]
+      if (visible(u, v)) drawStall(c, t, i, j === 8, u, v, this.near === j)
+    }
     const folk = [
       [0, -21, 3, 0],
       [5, 0, 4, 1],

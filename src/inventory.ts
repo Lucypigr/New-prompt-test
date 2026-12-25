@@ -194,11 +194,12 @@ export class Inventory {
   }
   // Only entitlements and credit persist. No credentials or active GM session.
   grants = { stones: 0, gemLevel: 0, quality: 0, bases: false, legends: false }
+  trade = { version: 0, stones: 0, discoveries: 0 }
   ledger: Ledger = {}
   boons: Boon[] = []
   private ticket?: { index: number }
   get stones() {
-    return balance(this.ledger) + this.grants.stones
+    return balance(this.ledger) + this.grants.stones - this.trade.stones
   }
   book(i: number) {
     return this.ledger[regions[i].id] ?? emptyBook()
@@ -214,9 +215,9 @@ export class Inventory {
       entry.ranks[branch]++
     }
     const next = { ...before, [regions[index].id]: entry }
-    if (!legal(next, this.grants.stones)) return false
+    if (!legal(next, this.grants.stones - this.trade.stones)) return false
     const banked = this.bank[2],
-      total = balance(next) + this.grants.stones
+      total = balance(next) + this.grants.stones - this.trade.stones
     if (!this.atCamp && total < banked) return false
     this.bank[2] = Math.min(total, banked)
     this.ledger = next
@@ -825,8 +826,16 @@ export class Inventory {
           )
           this.grants = { stones, gemLevel, quality, bases, legends }
         }
+        if (data.trade !== undefined) {
+          const { version, stones, discoveries } = data.trade
+          check(
+            [version, stones, discoveries].every((n) => Number.isSafeInteger(n) && n >= 0) &&
+              discoveries < 32,
+          )
+          this.trade = { version, stones, discoveries }
+        }
         if (data.rifts !== undefined) {
-          check(legal(data.rifts, this.grants.stones))
+          check(legal(data.rifts, this.grants.stones - this.trade.stones))
           this.ledger = data.rifts
         }
         this.progress(data)
@@ -1290,6 +1299,7 @@ export class Inventory {
   }
   private validateFunds() {
     const held = this.carried
+    check(Number.isSafeInteger(this.trade.version))
     check(
       this.bank.every(
         (v, i) => Number.isSafeInteger(v) && v >= 0 && held[i] >= 0 && Number.isSafeInteger(held[i] + v),
@@ -1321,6 +1331,7 @@ export class Inventory {
             satchel: this.satchel,
           },
           ...(this.sold.length || this.clears ? { market: { clears: this.clears, sold: this.sold } } : {}),
+          ...(this.trade.version ? { trade: this.trade } : {}),
           ...(this.migration ? { silkNotice: this.migration } : {}),
           ...(Object.values(this.grants).some(Boolean) ? { grants: this.grants } : {}),
           ...(Object.keys(this.ledger).length ? { rifts: this.ledger } : {}),
