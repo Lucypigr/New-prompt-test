@@ -1,0 +1,4 @@
+Warehouse live: all funds banked, page purchased from bank, deposit, rotation, search, reload, withdraw verified
+Touch passed: elite drop 星幕游隼靴・瞬凝 pickup, camp, transfer, withdraw, purchase, page, sort, move, four villages, search, recovery, crystal crafting and reload
+{"mode":"full","heapMiB":10.05,"bytes":490360,"pageMs":[27.100000001490116,53.599999994039536],"saveMs":[0.19999999552965164,0.4000000059604645],"frameMs":[1,3.2000000029802322],"damage":3814.940543700031}
+status=0

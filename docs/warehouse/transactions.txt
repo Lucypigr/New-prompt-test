@@ -1,0 +1,3 @@
+V2 migration 621 intact, 576 cells, pending 49
+Full 4320, 2160 rare rings + 2160 gems, snapshot bytes 499747 manifest 15851 uncompressed items 1997696
+Pass: funds, rifts, crafting, migration, isolation, stale tabs, failed writes, corruption, full bag and full warehouse

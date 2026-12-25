@@ -1,5 +1,13 @@
 # 永墜深淵 · 交接
 
+## 永久倉庫與村莊通貨
+
+基準 1054019，倉庫 ba78910，返回移動修正 d1334e2。[玩家操作、存檔格式、畫面與量測](warehouse.md) · [正式站](https://lucypigr.github.io/New-prompt-test/) · [Pages 與公開站驗證](https://github.com/Lucypigr/New-prompt-test/actions/runs/51810187117)。
+
+四村共用同一角色的 4 至 30 頁，12×12 格，庫存通貨獨立計數。新收入進隨身，村內扣款用 Inventory.available 與 charge，失敗呼叫還原函式。改格石沿用異境帳本。請保留 forge.seals 順序。大型 v2 存檔依 pageRefs 讀取對應的 .page. 資料，匯出時需一併保存。倉頁內物品或鑲嵌內容變更時使用 PackedPages.changed 清除該頁快取。
+
+已比對舊版實際產生的 628 件、30 頁滿倉 4,320 件、寫入失敗回復及四村跨頁操作。Chromium 與行動 WebKit 為模擬，未經 iPhone 真機驗收。
+
 ## GM Mode · 本機角色測試
 
 由 ffe734a 延續至 dd7d1ec。[發放、樣本、存檔與實測截圖](gm.md) · [Pages 部署及驗收](https://github.com/Lucypigr/New-prompt-test/actions/runs/51806105928)。五項工作通過，含正式站 Chrome 和行動 WebKit 的隱藏入口及錯誤密碼檢查。正確解鎖、領取、穿戴、鑲嵌、淬質及重載以本機建置版驗證，尚未實機測試。此為本機便利鎖，僅操作目前角色，關閉不會回收物品。v2 存檔相容。
