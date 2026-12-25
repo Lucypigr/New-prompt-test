@@ -37,6 +37,8 @@ try {
   await p.evaluate(async () => {
     const { grant, sample, frames } = await import('/src/gmData.ts')
     const g = game.gear
+    const { gem } = await import('/src/items.ts')
+    if (!g.take(gem(7))) throw Error('missing warehouse sample')
     g.depth = 4
     grant(g, { currency: 100 })
     for (const i of [0, 7, 17, 24, 32, 40, 47, 50])
@@ -72,11 +74,7 @@ try {
   await p.fill('#whName', '深淵收藏')
   await p.locator('input[name=tone]').nth(3).check()
   await op('apply')
-  await p
-    .locator('#whBag button')
-    .filter({ has: p.locator('ins') })
-    .last()
-    .tap()
+  await p.locator('#whBag').getByRole('button', { name: '奧術射線', exact: true }).tap()
   await op('store')
   await op('quick')
   for (let i = 0; i < 7; i++) await p.locator('#whBag button').first().tap()
