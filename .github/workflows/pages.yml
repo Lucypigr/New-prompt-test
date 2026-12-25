@@ -163,6 +163,11 @@ jobs:
           done
           node tests/touch.mjs
           node tests/light-check.mjs
+          node tests/atlas-live.mjs
+          for file in public/lands/* public/voyages/* public/atlas.html public/voyages.mp4; do
+            curl -fsSL --retry 3 "${GAME_URL%/}/${file#public/}" -o /tmp/abyss-atlas-live
+            cmp "$file" /tmp/abyss-atlas-live
+          done
           curl -fsSL --retry 3 "${GAME_URL%/}/turn.mp4" -o /tmp/turn.mp4
           cmp public/turn.mp4 /tmp/turn.mp4
           curl -fsSL --retry 3 "${GAME_URL%/}/stars.mp4" -o /tmp/stars.mp4
@@ -202,7 +207,9 @@ jobs:
       - name: Test public URL in mobile WebKit
         env:
           GAME_URL: ${{ needs.deploy.outputs.url }}
-        run: node tests/webkit.mjs
+        run: |
+          node tests/webkit.mjs
+          IOS=1 node tests/atlas-live.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: webkit-evidence

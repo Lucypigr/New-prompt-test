@@ -1,3 +1,4 @@
+import { land, salvo } from './frontier'
 import { maintained, facets, value } from './eclipse'
 import { Doses, type Bottle } from './brews'
 import { sockets, trigger, triggerCD } from './dawn'
@@ -799,6 +800,7 @@ export class Combat {
   }
 
   region = -1
+  route?: (x: number, y: number, hx: number, hy: number) => number
   private guard?: { z: Cast; left: number }
   private shelter = 0
   contract = -1
@@ -1309,8 +1311,9 @@ export class Combat {
     if (this.walk(e.x, e.y + y, r)) e.y += y
   }
   private line(p: Pt, a: number, d: number) {
-    for (let i = 4; i <= d; i += 4)
-      if (!this.walk(p.x + Math.cos(a) * i, p.y + Math.sin(a) * i, 2)) return i - 4
+    const dx = Math.cos(a),
+      dy = Math.sin(a)
+    for (let i = 4; i <= d; i += 4) if (!this.walk(p.x + dx * i, p.y + dy * i, 2)) return i - 4
     return d
   }
   hazard(x: number, y: number, level: number) {
@@ -3348,10 +3351,21 @@ export class Combat {
   }
   // The barrel count and angular spacing drive both warning strips and live projectiles.
   private spokes(e: Unit) {
+    const z = land(this.region)
+    if (z) return z.fan + e.phase * 2
     return this.region === 4 ? 8 : [7, 8, 9, 6, 8, 10, 12, 8][this.region] + e.phase * 2
   }
   private volley(e: Unit) {
-    const count = (this.region === 6 ? 2 : this.region === 7 ? 3 : 1) + (e.elite ? 2 : 0)
+    const count =
+      (land(this.region)?.pattern === 'cannon'
+        ? 3
+        : land(this.region)?.pattern === 'prism'
+          ? 2
+          : this.region === 6
+            ? 2
+            : this.region === 7
+              ? 3
+              : 1) + (e.elite ? 2 : 0)
     return Array.from({ length: count }, (_, j) => e.a + (j - (count - 1) / 2) * 0.21)
   }
   private enemy(e: Unit, dt: number) {
@@ -3362,7 +3376,11 @@ export class Combat {
       phase = k === 6 ? (e.hp < e.maxHp * 0.33 ? 2 : e.hp < e.maxHp * 0.66 ? 1 : 0) : 0
     if (k === 6 && phase > e.phase) {
       e.phase = phase
-      if (this.region === 6 || (this.region < 0 && e.level % 4 === 0)) {
+      if (
+        this.region === 6 ||
+        ['mirror', 'orbit', 'void'].includes(land(this.region)?.pattern) ||
+        (this.region < 0 && e.level % 4 === 0)
+      ) {
         // Blink across the central seal before winding up. Keep the destination in sight.
         const x = h.x < 312 ? Math.min(464, h.x + 136) : Math.max(160, h.x - 136)
         const y = h.y < 194 ? 228 : 160
@@ -3381,7 +3399,17 @@ export class Combat {
       this.fx.put('ring', e.x, e.y, 0, 51, 8, 0.88)
       this.fx.burst(e.x, e.y - 19, 8, 22)
       // Split the player's attention between the king and his ranged escort.
-      if (this.region === 0) {
+      const z = land(this.region)
+      if (z) {
+        const members = [...new Set(z.pack)]
+        const swarm = ['bloom', 'sting', 'web', 'tail'].includes(z.pattern)
+        const artillery = ['broadside', 'cannon', 'trident'].includes(z.pattern)
+        for (const side of [-1, 1]) {
+          const escort = artillery && members.includes(1) ? 1 : members[(phase + (side > 0 ? 1 : 0)) % 3]
+          this.escort(escort, 312 + side * (artillery ? 185 : 145), phase === 1 ? 132 : 259, e.level)
+          if (swarm && phase === 2) this.escort(members[0], 312 + side * 115, 139, e.level)
+        }
+      } else if (this.region === 0) {
         for (let j = 0; j < phase * 2; j++) this.escort(3, 312 + (j % 2 ? 155 : -155), j < 2 ? 135 : 255, 1)
       } else if ([1, 2, 3, 7].includes(this.region)) {
         for (const side of [-1, 1])
@@ -3457,13 +3485,22 @@ export class Combat {
       e.wait =
         (k === 6 ? 1.55 - phase * 0.24 - this.pressure * 0.75 : k === 1 || k === 4 ? 2 : 1.22) +
         this.random() * 0.4
+      const domain = land(this.region)
+      if (k === 6 && domain) {
+        if (domain.pattern === 'hands' && e.cycle === 2) e.wait += 0.68
+        if (domain.pattern === 'horns' && e.cycle === 1) e.wait = 0.72
+        if (domain.pattern === 'sting' && e.cycle === 1) e.wait = 0.92
+        if (domain.pattern === 'tail' && e.cycle === 1) e.wait = 0.85
+        if (domain.pattern === 'web' && e.cycle === 0 && this.enemies.length < 6)
+          this.escort(3, 312 + (e.patternStep % 2 ? 165 : -165), 146, e.level)
+      }
       if (k === 1) {
         for (const angle of this.volley(e))
           this.shoot(e, angle, 94, { e: 8, d: damage, k: 8, s: [], r: 1 }, true)
       } else if (k === 4 || (k === 6 && e.cycle % 3 === 0)) {
         const r = k === 6 ? 54 : 32
         this.fx.put('ice', e.tx, e.ty, 0, r, 8, 0.41)
-        if (this.region === 3)
+        if (this.region === 3 || land(this.region)?.kin === 3)
           for (const t of this.enemies) {
             if (t !== e && t.hp > 0 && dist(t, e) < 94 && t.hp < t.maxHp) {
               t.hp = Math.min(t.maxHp, t.hp + 5)
@@ -3471,7 +3508,7 @@ export class Combat {
             }
           }
         if (Math.hypot(h.x - e.tx, h.y - e.ty) < r) {
-          const pull = this.region === 5 && this.inv <= 0
+          const pull = (this.region === 5 || land(this.region)?.kin === 5) && this.inv <= 0
           this.hurt(damage, e.a, true, true)
           if (pull) {
             h.vx = (e.x - h.x) * 3
@@ -3489,7 +3526,30 @@ export class Combat {
             h.vx = (e.x - h.x) * 2
             h.vy = (e.y - h.y) * 2
           }
-          this.shootRadial(e, this.spokes(e), damage * 0.66, e.a)
+          const z = land(this.region)
+          if (z) {
+            const count = this.spokes(e)
+            for (let j = 0; j < count; j++)
+              this.shoot(
+                e,
+                e.a + salvo(this.region, j, count, e.patternStep),
+                (z.pattern === 'sting'
+                  ? 111
+                  : z.pattern === 'void'
+                    ? 55
+                    : z.pattern === 'hands'
+                      ? j % 2
+                        ? 56
+                        : 100
+                      : z.pattern === 'prism'
+                        ? 91
+                        : 73) +
+                  (j % 3) * 9 +
+                  phase * 3,
+                { k: 8, d: damage * 0.66, e: 8, s: [], r: 1 },
+                true,
+              )
+          } else this.shootRadial(e, this.spokes(e), damage * 0.66, e.a)
         } else this.shootRadial(e, e.level % 4 === 0 ? 10 + phase * 2 : 12 + phase * 4, damage * 0.73, e.a)
         this.fx.put('boom', e.x, e.y, 0, 55, 8, 0.54)
         if (d < 55) this.hurt(damage, e.a, false, true)
@@ -3521,9 +3581,12 @@ export class Combat {
     }
     e.mode = 'idle'
     e.a = a
-    if (d < range[k] && e.wait <= 0 && this.line(e, a, d) >= d - 5) {
+    const blocked = (this.route || d <= range[k]) && this.line(e, a, d) < d - 5
+    if (d < range[k] && e.wait <= 0 && !blocked) {
       if (k === 6 && this.region >= 0) {
-        const pattern = ['1021', '0112', '2201', '0020', '1121', '2020', '0201', '1002'][this.region]
+        const pattern =
+          land(this.region)?.cycle ??
+          ['1021', '0112', '2201', '0020', '1121', '2020', '0201', '1002'][this.region]
         e.cycle = +pattern[e.patternStep++ % pattern.length]
       } else e.cycle++
       e.tx = h.x
@@ -3534,8 +3597,7 @@ export class Combat {
     }
     const pace =
       (this.contract === 2 ? 1.25 : 1) * [32, 23, 37, 53, 24, 22, 31][k] * (1 + 0.05 * (e.level - 1))
-    let toward =
-      d > range[k] * 0.86 || this.line(e, a, d) < d - 5 ? 1 : (k === 1 || k === 4) && d < 79 ? -1 : 0
+    let toward = d > range[k] * 0.86 || blocked ? 1 : (k === 1 || k === 4) && d < 79 ? -1 : 0
     let x = Math.cos(a) * toward,
       y = Math.sin(a) * toward
     const side = e.id % 2 ? 1 : -1
@@ -3559,6 +3621,11 @@ export class Combat {
     if (d < 16) {
       x -= Math.cos(a)
       y -= Math.sin(a)
+    }
+    if (this.route && toward > 0 && blocked) {
+      const aim = this.route(e.x, e.y, h.x, h.y)
+      x = Math.cos(aim)
+      y = Math.sin(aim)
     }
     const mag = Math.max(1, Math.hypot(x, y)),
       X = e.x,
@@ -4316,7 +4383,7 @@ export class Combat {
           c.globalAlpha = 0.72
           c.beginPath()
           for (let j = 0; j < count; j++) {
-            const a = e.a + (j * tau) / count
+            const a = e.a + salvo(this.region, j, count, e.patternStep)
             c.moveTo(R * Math.cos(a), R * Math.sin(a))
             c.lineTo((R + 17) * Math.cos(a), (R + 17) * Math.sin(a))
           }

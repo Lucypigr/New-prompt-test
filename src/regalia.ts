@@ -1,3 +1,4 @@
+import { province } from './frontier'
 import { designs, acts, gates, trades, penalties, grades, routeOf } from './myths'
 import { supports } from './combat'
 import type { Item, Mod } from './items'
@@ -237,7 +238,7 @@ export function discover(zone: number, quality: number, chest: boolean, random =
   else if (quality === 2) grade = roll < 0.21 ? 1 : roll < 0.33 ? 0 : -1
   else if (roll < (quality === 1 ? 0.014 : 0.00075)) grade = 0
   if (grade < 0) return
-  const pool = grade < 2 ? pools[grade] : pools[grade].filter((s) => s.zone === zone)
+  const pool = grade < 2 ? pools[grade] : pools[grade].filter((s) => s.zone === province(zone))
   return pool[Math.floor(random() * pool.length)]
 }
 export const byId = new Map(archive.map((s) => [s.id, s]))
@@ -261,6 +262,6 @@ export const description = (it?: Item | null) => {
 }
 export function prize(region: number, depth: number, random = Math.random) {
   const zone = region < 0 ? -1 - ((depth - 1) % 4) : region
-  const pool = seals.filter((s) => s.zone === zone)
+  const pool = seals.filter((s) => s.zone === province(zone))
   return random() < 0.32 ? pool[Math.floor(random() * pool.length)] : undefined
 }

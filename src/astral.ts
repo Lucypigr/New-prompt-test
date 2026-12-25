@@ -1,3 +1,4 @@
+import { province } from './frontier'
 import type { Item, Mod, Key, Affix } from './items'
 import { row, type Rule } from './inscriptions'
 
@@ -30,7 +31,7 @@ export const hunts = ['frozen', 'cast', 'frozen', 'eclipse', 'frozen', 'cast', '
 export const odds = (depth: number, zone: number, quality: number) =>
   zone >= 0 ? [0.0018, 0.075, 0.48][quality] : depth >= 3 ? [0.001, 0.045, 0.32][quality] : 0
 export function chooseSky(zone: number, random: () => number): Sky {
-  if (zone >= 0 && random() < 0.6) return hunts[zone]
+  if (zone >= 0 && random() < 0.6) return hunts[province(zone)]
   const n = random()
   return n < 0.45 ? 'frozen' : n < 0.78 ? 'eclipse' : 'cast'
 }

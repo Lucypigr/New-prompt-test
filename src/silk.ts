@@ -1,3 +1,4 @@
+import { province } from './frontier'
 // Permanent IDs, indexed to the two art tracks for each entry.
 export const suits = [
   { id: 'regent', name: '曦輪金翎', zone: 1, hue: '#ffce60', text: '金羽逐層展開，赤絨長袍綴以日輪。' },
@@ -17,7 +18,9 @@ export const pairs = [
 ]
 export const prefix = 'abyssfall.silk.v1.'
 export function poolFor(region: number, depth: number) {
-  return suits.filter((s) => (region < 0 ? pairs[(depth - 1) % 4].includes(s.zone) : s.zone === region))
+  return suits.filter((s) =>
+    region < 0 ? pairs[(depth - 1) % 4].includes(s.zone) : s.zone === province(region),
+  )
 }
 export function rollLook(region: number, depth: number, random = Math.random) {
   const pool = poolFor(region, depth)

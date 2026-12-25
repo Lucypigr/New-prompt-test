@@ -18,6 +18,19 @@ export function formation(
       const a = Math.atan2(y - hero.y, x - hero.x)
       points.push({ x, y, d, group: Math.floor((((a - angle + Math.PI * 4) % (Math.PI * 2)) * 4) / Math.PI) })
     }
+  for (let j = 0; j < 900 && points.length < count; j++) {
+    const x = 80 + random() * 460,
+      y = 111 + random() * 187,
+      d = Math.hypot(x - hero.x, y - hero.y)
+    if (
+      d < 108 ||
+      (touch && x > 422 && y > 214) ||
+      !walk(x, y) ||
+      points.some((p) => Math.hypot(x - p.x, y - p.y) < 18)
+    )
+      continue
+    points.push({ x, y, d, group: j % 8 })
+  }
   const groups = Array.from({ length: 8 }, (_, i) =>
     points.filter((p) => p.group === i).sort((a, b) => a.d - b.d),
   )

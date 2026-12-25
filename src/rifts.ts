@@ -1,3 +1,4 @@
+import { land, outlands, expeditionRooms, carve, obstructed } from './frontier'
 import type { Room } from './world'
 import type { Bonus } from './stars'
 import { compatible, skills, type Build } from './combat'
@@ -120,6 +121,7 @@ export const regions: Region[] = [
     gems: [104, 112, 222, 102],
     prize: '火雨與爆破',
   },
+  ...outlands,
 ]
 export function rng(seed: number) {
   return () => {
@@ -171,8 +173,10 @@ export function roomRisk(random: () => number, r: ReturnType<typeof rates>) {
 export function configure(rooms: Room[], index: number, seed: number, ranks: number[]) {
   const random = rng(seed ^ 0x2bd192a),
     odds = rates(ranks)
+  if (land(index)) expeditionRooms(rooms, index, random)
   return rooms.map((room) => {
     room.region = index
+    if (land(index)) carve(room, index, random)
     const risk = [1, 4, 6, 7].includes(room.id) ? roomRisk(random, odds) : 0
     const props: Room['props'] = []
     if (room.id !== 8) {
@@ -186,8 +190,17 @@ export function configure(rooms: Room[], index: number, seed: number, ranks: num
           side * (row === 2 ? 106 : layout === 0 ? 130 : layout === 1 ? 78 + row * 64 : 98 + random() * 54)
         const y =
           194 + (row === 2 ? -33 : (row === 0 ? -1 : 1) * (layout === 0 ? 48 : 62)) + random() * 12 - 6
-        if (props.every((p) => Math.hypot(x - p.x, y - p.y) > 50))
+        if (!obstructed(room, x, y, 34) && props.every((p) => Math.hypot(x - p.x, y - p.y) > 50))
           props.push({ x: Math.round(x), y: Math.round(y), k: Math.floor(random() * 3), r: 11, size: 39 })
+      }
+    }
+    if (land(index) && room.id !== 8) {
+      const size = 2 + (room.group % 3)
+      for (let j = 0; j < 40 && props.length < size; j++) {
+        const x = Math.round(312 + (random() < 0.5 ? -1 : 1) * (51 + random() * 157))
+        const y = Math.round(194 + (random() < 0.5 ? -1 : 1) * (41 + random() * 34))
+        if (obstructed(room, x, y, 32) || props.some((p) => Math.hypot(p.x - x, p.y - y) < 59)) continue
+        props.push({ x, y, k: Math.floor(random() * 3), r: 11, size: 39 })
       }
     }
     room.props = props
@@ -213,6 +226,98 @@ export function traps(index: number, x: number, y: number, round: number, stage:
   const put = (dx: number, dy: number, delay = 0, duration = 1.18) =>
     marks.push({ x: x + dx, y: y + dy, delay, left: duration, duration })
   const n = stage + 1
+  const z = land(index)
+  if (z) {
+    if (z.pattern === 'bough') {
+      for (let j = 0; j < 4 + stage; j++)
+        for (const side of [-1, 1]) put(side * (j * 28 + 14), Math.sin(round) * j * 31, j * 0.29)
+    } else if (z.pattern === 'broadside') {
+      for (const s of [-1, 1]) for (let j = -n; j <= n; j++) put(j * 50, s * 74, 0.18 * (n + j))
+      put(0, 0, 1.1)
+    } else if (z.pattern !== 'cross') {
+      const axis = round * (0.31 + (index % 4) * 0.22)
+      const ray = (a: number, r: number, delay: number) => put(Math.cos(a) * r, Math.sin(a) * r, delay, 1.27)
+      switch (z.pattern) {
+        case 'trident':
+        case 'feather':
+        case 'prism': {
+          const count = z.pattern === 'prism' ? 6 : 3
+          for (let j = 0; j < count; j++)
+            for (let k = 1; k <= n + 1; k++)
+              ray(
+                axis + (j * 2 * Math.PI) / count + (z.pattern === 'feather' ? k * 0.26 : 0),
+                k * 48,
+                (z.pattern === 'trident' ? n + 1 - k : k) * 0.24,
+              )
+          break
+        }
+        case 'mirror':
+        case 'hands':
+        case 'bolt':
+        case 'tail':
+          for (let j = -n - 2; j <= n + 2; j++) {
+            const delay = (j + n + 2) * 0.2
+            if (z.pattern === 'mirror') {
+              put(j * 42, j * 24, delay)
+              if (j) put(-j * 42, j * 24, delay)
+            }
+            if (z.pattern === 'hands') {
+              ray(axis, j * 45, delay)
+              if (j) ray(axis + Math.PI / 2, j * 41, 1 + delay)
+            }
+            if (z.pattern === 'bolt') put(j * 43, j % 2 ? 42 : 0, delay)
+            if (z.pattern === 'tail') put(j * 44, Math.sin(j) * 29, delay)
+          }
+          break
+        case 'wings':
+        case 'tongs':
+        case 'horns':
+        case 'cannon':
+          for (let j = 0; j < n + 3; j++)
+            for (const s of [-1, 1]) {
+              if (z.pattern === 'cannon') put((round % 2 ? 1 : -1) * (125 - j * 52), s * 36, j * 0.36)
+              else if (z.pattern === 'horns') put(s * (28 + 14 * j), j * 39 - 72, j * 0.16)
+              else
+                ray(
+                  axis + s * (z.pattern === 'tongs' ? 1.25 - 0.19 * j : 0.65 + 0.23 * j),
+                  z.pattern === 'tongs' ? 148 - j * 25 : 42 + j * 21,
+                  j * 0.33,
+                )
+            }
+          break
+        case 'web':
+        case 'bloom':
+        case 'pinwheel':
+        case 'sting': {
+          const count = { web: 8, bloom: 5, pinwheel: 4, sting: 3 }[z.pattern]
+          for (let j = 0; j < count; j++)
+            for (let k = 0; k < 2 + (stage === 2 ? 1 : 0); k++)
+              ray(
+                axis +
+                  (z.pattern === 'sting' ? (j - 1) * 0.48 : (j * 2 * Math.PI) / count) +
+                  (z.pattern === 'pinwheel' ? k * 0.56 : 0),
+                47 + k * 51,
+                k * 0.5,
+              )
+          if (z.pattern === 'bloom' || z.pattern === 'sting') put(0, 0, 1)
+          break
+        }
+        default:
+          for (let j = 0; j < 7 + stage * 2; j++) {
+            if (z.pattern === 'halo') ray(axis + j * 0.49, 74, j * 0.07)
+            if (z.pattern === 'scythe') ray(axis + j * 0.31, 91, j * 0.16)
+            if (z.pattern === 'orbit') ray(axis + j * 0.8, 44 + (j % 3) * 29, j * 0.29)
+            if (z.pattern === 'void') ray(axis - j * 1.2, (11 - j) * 11, j * 0.21)
+          }
+      }
+    } else {
+      for (let j = -n - 1; j <= n + 1; j++) {
+        put(j * 51, 0, 0.14 * Math.abs(j))
+        if (j) put(0, j * 53, 0.95)
+      }
+    }
+    return marks
+  }
   switch (index) {
     case 1:
       for (const s of [-1, 1]) for (let j = -n; j <= n; j++) put(s * 74, j * 55, 0.16 * Math.abs(j))
@@ -300,7 +405,12 @@ export const common: Boon[] = [
     mod: { guard: 0.12 },
     rule: 'bell',
   },
-  { name: '血櫻', origin: 1, desc: '中毒或流血增傷 20%，玩家暴擊倍率 +25%', mod: { bleed: 0.2, impact: 0.25 } },
+  {
+    name: '血櫻',
+    origin: 1,
+    desc: '中毒或流血增傷 20%，玩家暴擊倍率 +25%',
+    mod: { bleed: 0.2, impact: 0.25 },
+  },
   {
     name: '鷹隼',
     origin: 2,
@@ -341,6 +451,37 @@ export const native: Boon[] = [
   { name: '浪返', desc: '相容技能範圍擴展 40%，閃避冷卻縮減 10%', mod: { roll: 0.1 }, support: 4 },
   { name: '禁頁', desc: '相容技能暴擊觸發雷弧，玩家暴擊率 +5%', mod: { crit: 0.05 }, support: 7 },
   { name: '引信', desc: '相容技能首擊埋火雷，火焰增傷 18%', mod: { fire: 0.18 }, support: 34 },
+  ...outlands.map((o) => {
+    const label: Record<string, string> = {
+      regen: '每秒回血',
+      speed: '移速',
+      fire: '火焰',
+      armor: '減傷',
+      roll: '閃避冷卻縮減',
+      cold: '冰冷',
+      crit: '暴擊率',
+      curse: '詛咒增幅',
+      basic: '普攻',
+      spirit: '召喚與圖騰',
+      spell: '技能傷害',
+      shot: '投射技能',
+      field: '範圍技能',
+      poison: '毒素',
+      impact: '暴擊倍率',
+      gain: '普攻回能',
+      flow: '每秒回能',
+      trap: '陷阱',
+      arc: '射線與引導',
+      close: '近戰',
+      rot: '異常傷害',
+      far: '遠程普攻',
+    }
+    return {
+      name: o.boon,
+      desc: label[o.key] + ' +' + (o.bonus >= 1 ? o.bonus : Math.round(o.bonus * 100) + '%'),
+      mod: { [o.key]: o.bonus },
+    }
+  }),
 ]
 export function drawBoons(
   index: number,

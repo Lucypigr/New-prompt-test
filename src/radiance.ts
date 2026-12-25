@@ -1,3 +1,4 @@
+import { outlands } from './frontier'
 // World-space lighting. No game RNG, damage or save state is used.
 import type { Room } from './world'
 import type { Combat } from './combat'
@@ -98,6 +99,7 @@ const climates: [string, string, number][] = [
   ['#4abfff', '#69ffeb', -0.36],
   ['#de8fff', '#678aff', 0.42],
   ['#ff8137', '#ff3625', -0.58],
+  ...outlands.map((o, j) => [o.hue, o.colors[4], j % 2 ? 0.48 : -0.51] as [string, string, number]),
 ]
 export const biome = (r: Room, d: number) => (r.region === undefined ? 4 + ((d - 1) % 4) : 8 + r.region)
 const canvas = (w: number, h = w) => {

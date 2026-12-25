@@ -1,6 +1,20 @@
-import { relight, shadeBase, floorDetail } from './radiance'
+import { land } from './frontier'
+import { quality, relight, shadeBase, floorDetail } from './radiance'
 import { regions } from './rifts'
 import type { Room, Prop } from './world'
+let current: HTMLImageElement | undefined
+export async function loadLand(i: number) {
+  const z = land(i)
+  if (!z) {
+    current = undefined
+    return
+  }
+  const tile = new Image()
+  tile.src = './lands/' + z.id + '.webp'
+  await tile.decode()
+  if (tile.width !== 624 || tile.height !== 1296) throw Error('Incomplete map')
+  current = tile
+}
 const sheets = ['regions', 'denizens', 'scatter'].map((n) => {
   const i = new Image()
   i.src = './' + n + '.png'
@@ -8,7 +22,8 @@ const sheets = ['regions', 'denizens', 'scatter'].map((n) => {
 })
 export const riftReady = Promise.all(sheets.map((i) => i.decode()))
 export function weather(c: CanvasRenderingContext2D, i: number, t: number) {
-  const col = regions[i].hue
+  const col = regions[i].hue,
+    z = land(i)
   c.save()
   c.fillStyle = col
   for (let j = 0; j < 34; j++) {
@@ -17,7 +32,15 @@ export function weather(c: CanvasRenderingContext2D, i: number, t: number) {
     let x = ((j * 197) % 490) + 67 + Math.cos(a) * 6,
       y = 300 - v * 186
     c.globalAlpha = 0.18 + 0.4 * Math.sin(v * Math.PI)
-    if (i === 0 || i === 5) {
+    if (z && ['tide', 'flagstone', 'plank'].includes(z.art[1])) {
+      c.fillRect(Math.floor(x + Math.sin(a) * 9), Math.floor(116 + ((j * 79) % 183)), (j % 8) + 2, 1)
+    } else if (z && ['ice', 'glade', 'moss', 'cloud', 'field'].includes(z.art[1])) {
+      c.fillRect(Math.floor(x + Math.cos(a) * 13), Math.floor(99 + v * 206), (j % 3) + 1, 2)
+    } else if (z && ['void', 'cosmos', 'glass'].includes(z.art[1])) {
+      c.globalAlpha = 0.25 + 0.22 * Math.cos(a * 3)
+      c.fillRect(Math.floor(x) - 2, Math.floor(y), 5, 1)
+      c.fillRect(Math.floor(x), Math.floor(y) - 2, 1, 5)
+    } else if (i === 0 || i === 5) {
       y = i === 0 ? 145 + (j % 2) * 113 + v * 9 : 144 + (j % 2) * 103 + Math.sin(x / 27) * 9
       c.fillRect(Math.round(x + v * 20), Math.round(y), 2 + (j % 6), 1)
     } else if (i === 4) c.fillRect(Math.round(x), Math.round(99 + v * 213), 2, 3)
@@ -32,12 +55,33 @@ export function weather(c: CanvasRenderingContext2D, i: number, t: number) {
   c.restore()
 }
 export function scatter(c: CanvasRenderingContext2D, i: number, p: Prop) {
+  if (current && land(i)) return c.drawImage(current, 384 + p.k * 80, 736, 80, 80, p.x - 40, p.y - 66, 80, 80)
   c.drawImage(sheets[2], p.k * 80, i * 80, 80, 80, p.x - 40, p.y - 66, 80, 80)
 }
 export function floorArt(c: CanvasRenderingContext2D, r: Room) {
   const i = r.region!
-  c.drawImage(sheets[0], 0, i * 416, 624, 416, 0, 0, 624, 416)
-  floorDetail(c, r)
+  if (land(i) && current) {
+    c.drawImage(current, 0, 0, 624, 416, 0, 0, 624, 416)
+    if (quality) {
+      c.save()
+      c.globalCompositeOperation = 'hard-light'
+      c.globalAlpha = 0.65
+      c.drawImage(current, 0, 880, 624, 416, 0, 0, 624, 416)
+      c.restore()
+    }
+    for (const { x, y, w, h } of r.cuts || []) {
+      const u = (x + r.group) % 181
+      c.fillStyle = '#03061688'
+      c.fillRect(x - 3, y - 2, w + 6, h + 6)
+      c.drawImage(current, u, 736, w, h, x, y, w, h)
+      c.drawImage(current, u, 832, w, 9, x, y, w, 9)
+      c.drawImage(current, u, 841, w, 9, x, y + h - 9, w, 9)
+      for (const a of [x, x + w - 5]) c.drawImage(current, u, 851, 5, 24, a, y + 6, 5, h - 12)
+    }
+  } else {
+    c.drawImage(sheets[0], 0, i * 416, 624, 416, 0, 0, 624, 416)
+    floorDetail(c, r)
+  }
   shadeBase(c, r, 1)
   if (r.id === 8) {
     c.save()
@@ -71,18 +115,27 @@ export function foe(
   p: number,
   flash: boolean,
 ) {
-  const row = i * 4 + types[i].indexOf(k)
-  const f = state === 'wind' ? 4 : state === 'attack' ? 5 : Math.floor(t * (state === 'run' ? 11 : 5)) % 4
+  const custom = current && land(i),
+    sheet = custom ? current! : sheets[1],
+    sy = (custom ? 416 : i * 320) + types[i].indexOf(k) * 80
+  const f =
+    custom && (state === 'dead' || state === 'hurt' || (flash && state !== 'wind' && state !== 'attack'))
+      ? 6
+      : state === 'wind'
+        ? 4
+        : state === 'attack'
+          ? 5
+          : Math.floor(t * (state === 'run' ? 11 : 5)) % 4
   c.save()
   c.imageSmoothingEnabled = false
   c.translate(Math.round(x), Math.round(y))
   if (Math.cos(a) < 0) c.scale(-1, 1)
   if (state === 'dead') c.rotate(1.45 * p)
-  c.drawImage(sheets[1], f * 80, row * 80, 80, 80, -40, -66, 80, 80)
-  relight(c, sheets[1], f * 80, row * 80, 80, 66, x, y, Math.cos(a) < 0)
+  c.drawImage(sheet, f * 80, sy, 80, 80, -40, -66, 80, 80)
+  relight(c, sheet, f * 80, sy, 80, 66, x, y, Math.cos(a) < 0)
   if (flash) {
     c.globalCompositeOperation = 'lighter'
-    c.drawImage(sheets[1], f * 80, row * 80, 80, 80, -40, -66, 80, 80)
+    c.drawImage(sheet, f * 80, sy, 80, 80, -40, -66, 80, 80)
   }
   c.restore()
 }

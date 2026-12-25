@@ -38,7 +38,7 @@ try {
     await page.waitForTimeout(420)
     await step(4)
     await rifts(page)
-    await tap('[data-rift="7"]')
+    await tap('[data-rift="29"]')
     await page.waitForTimeout(180)
     const view = await page.evaluate(() =>
       [...document.querySelectorAll('#riftPanel article,#riftPanel header,#riftPanel footer')].map((el) => [
@@ -55,8 +55,10 @@ try {
     await step(2)
   }
   await rifts(page)
-  await tap('[data-rift="7"]')
+  await tap('[data-rift="29"]')
   await tap('#embark')
+  await page.waitForFunction(() => game.region === 29)
+  assert.ok(await page.evaluate(() => game.rooms.length >= 10 && game.rooms.some((r) => r.sanctum)))
   await step(405)
   assert.equal(await page.locator('#dialog h1').innerText(), '魂歸聖堂')
   const before = await page.evaluate(() => game.seed)
@@ -72,7 +74,7 @@ try {
       game.region,
       game.combat.hero.hp > 0,
     ]),
-    [0, 1, 0, 7, true],
+    [0, 1, 0, 29, true],
   )
   await step(410)
   await page.locator('#options button').last().tap()

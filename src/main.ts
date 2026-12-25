@@ -1,3 +1,4 @@
+import { land, province, navigation } from './frontier'
 import {
   syncLightUI,
   choice,
@@ -15,7 +16,7 @@ import { Village, towns, stops as stations, nearestStop, canWalk, folkReady } fr
 import { autoOf, bloodCost, threshold } from './combat'
 import { gate, holy } from './dawn'
 import { potionHUD } from './phials'
-import { foe, scatter, riftReady } from './riftArt'
+import { loadLand, foe, scatter, riftReady } from './riftArt'
 import { rng, regions, configure, rates, traps, bonusLoot, drawBoons, common, native } from './rifts'
 import { panel } from './riftUI'
 import { atlas as openAtlas } from './atlas'
@@ -101,10 +102,17 @@ const zone = () => (region < 0 ? realm(depth) : regions[region])
 function waveCount() {
   return room.trial || hunt === -1 ? 1 : region >= 0 ? (room.id === 3 ? 2 : 1) : waves(depth, room.id)
 }
+let omenPhase = 0
 function danger(dt: number) {
   if ((region < 0 && depth % 4 === 1) || room.cleared || !combat.enemies.length) {
     marks.length = 0
     return
+  }
+  const king = room.id === 8 && land(region) ? combat.enemies.find((e) => e.kind === 6) : undefined
+  if (king && king.phase > omenPhase) {
+    omenPhase = king.phase
+    // Lock the local hazard to each phase, without overlapping a previous wave.
+    if (!marks.length) hazardWait = 0
   }
   if ((hazardWait -= dt) <= 0) {
     const h = hero()
@@ -630,6 +638,8 @@ function bounty() {
 function base(initial = false) {
   record(won ? '通關' : dead ? '陣亡' : '撤離')
   region = combat.region = -1
+  combat.route = undefined
+  void loadLand(-1)
   gear.expedition(-1)
   training = hard = false
   traits = []
@@ -689,7 +699,21 @@ function openRifts() {
   clear()
   paused = true
   show('ui', false)
-  panel(gear, (i) => {
+  panel(gear, async (i) => {
+    if (land(i)) {
+      show('loading', true)
+      try {
+        await loadLand(i)
+      } catch {
+        menu('航路中斷', '無法讀取' + regions[i].name + '，請檢查連線。', [
+          ['返回航圖', openRifts],
+          ['回村', base],
+        ])
+        return
+      } finally {
+        show('loading', false)
+      }
+    }
     paused = false
     clear()
     if (i >= 0) {
@@ -741,10 +765,12 @@ function start() {
 }
 function enter(id: number, from: number) {
   hunt = id === 3 && !rooms[id].cleared ? 4 : 0
+  omenPhase = 0
   round = id
   hazardWait = 3
   marks.length = 0
   room = rooms[id]
+  combat.route = land(region) && id !== 8 ? navigation((x, y) => walk(room, x, y, 8, true)) : undefined
   room.seen = true
   wave = 0
   notice = 0
@@ -758,6 +784,7 @@ function enter(id: number, from: number) {
   if (hunt) say('懸賞 · 前四殺擊敗精英，阻止援軍')
   if (id === 0) say(zone().intro)
   if (region >= 0 && id === 7 && !room.cleared) say('王座前庭 · 清場取得賜福')
+  if (room.sanctum) say(land(region).event + ' · 清場後前往中央')
   if (room.site)
     say(room.site === 'trial' ? '血色試煉 · 可選挑戰換取遺物' : realm(depth).site + ' · 清場後可祈福')
   if (id === 8) say(zone().boss + ' · ' + zone().tip)
@@ -824,7 +851,8 @@ function spawnWave() {
     )
   }
 }
-const cleared = () => rooms.filter((r) => r.cleared && r.id < 8).length
+const cleared = () => rooms.filter((r) => r.cleared && r.id !== 8).length
+const required = () => Math.max(6, Math.ceil((rooms.length - 1) * 0.65))
 function bossSpoils() {
   const note = gear.harvest(depth, region, hard, ranks, true)
   if (note) gear.save()
@@ -877,7 +905,8 @@ function finish() {
       (trialLeft > 0 ? '試煉速勝 · 遺物與額外裝備' : '試煉完成 · 遺物已降臨') +
         (region < 0 ? ' · 拓印 ' + gear.rubbings + '/3' : ''),
     )
-  } else if (room.site) say('前往中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site))
+  } else if (room.sanctum) say('中央 · ' + land(region).event)
+  else if (room.site) say('前往中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site))
   else say(room.chest ? '封印解除　·　寶箱已解鎖' : '封印解除　·　沿青光前進')
   if (blessing) {
     const pool = drawBoons(
@@ -908,7 +937,8 @@ function finish() {
     )
     pool.forEach((b, j) => {
       const icon = document.createElement('i')
-      icon.style.backgroundPosition = -32 * [...common, ...native].indexOf(b) + 'px 0'
+      icon.style.backgroundPosition =
+        -32 * (common.includes(b) ? common.indexOf(b) : common.length + province(native.indexOf(b))) + 'px 0'
       $('options').children[j].prepend(icon)
     })
   }
@@ -1034,7 +1064,7 @@ function path() {
     seen = new Set([room.id])
   while (queue.length) {
     const { n, d } = queue.shift()!
-    if (cleared() >= 6 ? n === 8 : !rooms[n].cleared && n !== 8) return d
+    if (cleared() >= required() ? n === 8 : !rooms[n].cleared && n !== 8) return d
     rooms[n].exits.forEach((a, i) => {
       if (a >= 0 && !seen.has(a)) {
         seen.add(a)
@@ -1045,6 +1075,68 @@ function path() {
   return -1
 }
 let use: undefined | (() => void)
+function sanctuary() {
+  const z = land(region),
+    blessing = native[region]
+  const consume = () => {
+    room.sanctum = false
+    sound('chest')
+  }
+  const gift = z.gems[room.group % z.gems.length]
+  const choices: [string, () => void][] = []
+  const rite: Record<string, [string, () => void]> = {
+    grove: ['飲露 · 補滿生命與能量', () => heal(gear.stats.hp, gear.stats.mp)],
+    maze: ['發掘 · 取得一件裝備', () => drop(cx, cy, 1, true)],
+    ward: [
+      '委託 · 挑戰限時精英',
+      () => {
+        room.site = 'trial'
+        room.chest = false
+        visit()
+      },
+    ],
+    delta: ['打撈 · 取得工藝通貨', () => coin(true)],
+    span: [
+      '重燃 · 恢復生命並取得通貨',
+      () => {
+        heal(48, 12)
+        coin()
+      },
+    ],
+    ring: [
+      '共鳴 · 獲得另一枚寶石',
+      () => room.items.push({ x: cx, y: cy, item: gem(z.gems[(room.group + 1) % z.gems.length]) }),
+    ],
+  }
+  const [name, offer] = rite[z.layout]
+  choices.push([
+    name,
+    () => {
+      consume()
+      offer()
+    },
+  ])
+
+  if (!gear.boons.includes(blessing))
+    choices.push([
+      blessing.name + ' · ' + blessing.desc,
+      () => {
+        consume()
+        gear.boons.push(blessing)
+      },
+    ])
+  choices.push(
+    [
+      gem(gift).name + ' · 主題寶石',
+      () => {
+        consume()
+        room.items.push({ x: cx, y: cy, item: gem(gift) })
+      },
+    ],
+    ['稍後決定', () => {}],
+  )
+  menu(z.event, z.name + ' · 只能領取一次，賜福持續至本次探索結束。', choices)
+}
 function visit() {
   const trial = room.site === 'trial',
     r = realm(depth)
@@ -1107,6 +1199,7 @@ function contextual() {
     if (j >= 0) action(stations[j].name, () => station(j))
     return
   }
+  if (room.cleared && room.sanctum && nearest(cx, cy) < 40) return action(land(region).event, sanctuary)
   const drops = room.items.sort((a, b) => nearest(a.x, a.y) - nearest(b.x, b.y))
   const loot = drops[0]
   if (loot && nearest(loot.x, loot.y) < 48)
@@ -1288,8 +1381,8 @@ function update(dt: number) {
     const d = h.x < 48 ? 3 : h.x > 576 ? 1 : h.y < 74 ? 0 : h.y > 342 ? 2 : -1
     if (d >= 0 && room.exits[d] >= 0) {
       const next = room.exits[d]
-      if (next === 8 && cleared() < 6) {
-        say('王座封鎖　·　還需淨化 ' + (6 - cleared()) + ' 座廳室')
+      if (next === 8 && cleared() < required()) {
+        say('王座封鎖　·　還需淨化 ' + (required() - cleared()) + ' 座廳室')
         h.x -= dirs[d][0] * 45
         h.y -= dirs[d][1] * 45
       } else enter(next, (d + 2) % 4)
@@ -1580,7 +1673,7 @@ document.onvisibilitychange = () => {
 let mapRoom: Room | undefined,
   mapState = ''
 function minimap() {
-  const state = String(room.cleared) + room.site
+  const state = String(room.cleared) + room.site + room.sanctum
   if (mapRoom === room && mapState === state) return
   mapRoom = room
   mapState = state
@@ -1622,8 +1715,8 @@ function minimap() {
       map.fillStyle = '#d487ff'
       map.fillRect(x - 2, y - 2, 4, 4)
     }
-    if (r.site) {
-      map.fillStyle = r.site === 'trial' ? '#ff525e' : '#ffca42'
+    if (r.site || r.sanctum) {
+      map.fillStyle = r.sanctum ? zone().hue : r.site === 'trial' ? '#ff525e' : '#ffca42'
       map.save()
       map.translate(x, y)
       map.rotate(0.785)
@@ -1692,7 +1785,7 @@ function hud() {
       ? '試煉場'
       : towns[village.index].name + '<small>第 ' + (village.index + 1) + ' 章</small>'
     : region >= 0
-      ? zone().name + '<small>異 境 · ' + cleared() + ' / 8</small>'
+      ? zone().name + '<small>異 境 · ' + cleared() + ' / ' + (rooms.length - 1) + '</small>'
       : '第 ' +
         depth +
         ' 層<small>' +
@@ -1745,13 +1838,20 @@ function hud() {
             ? '試煉 · ' + Math.ceil(trialLeft) + ' 秒 · 餘敵 ' + combat.enemies.length
             : won
               ? '王座已破　·　收集戰利品'
-              : room.cleared && room.site
-                ? '中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site)
-                : room.cleared
-                  ? cleared() >= 6
-                    ? '前往王座'
-                    : '淨化 ' + cleared() + ' / 6　·　循金光前進'
-                  : '第 ' + Math.max(1, wave) + ' / ' + waveCount() + ' 波　·　餘敵 ' + combat.enemies.length,
+              : room.cleared && room.sanctum
+                ? '中央 · ' + land(region).event
+                : room.cleared && room.site
+                  ? '中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site)
+                  : room.cleared
+                    ? cleared() >= required()
+                      ? '前往王座'
+                      : '淨化 ' + cleared() + ' / ' + required() + '　·　循金光前進'
+                    : '第 ' +
+                      Math.max(1, wave) +
+                      ' / ' +
+                      waveCount() +
+                      ' 波　·　餘敵 ' +
+                      combat.enemies.length,
     )
   }
   updatePotions(st)
@@ -1924,12 +2024,12 @@ function draw(blend: number) {
         trial ? '#ff9481' : '#ffdc75',
       )
     }
-    if (room.site) {
+    if (room.site || room.sanctum) {
       const trial = room.site === 'trial',
         color = trial ? '#ff6153' : zone().hue
       prop(c, trial ? 11 : 8, cx, cy, 52)
       glow(c, cx, cy - 24, 44, color, 0.44 + 0.1 * Math.sin(clock * 4))
-      label(c, trial ? '血色試煉' : realm(depth).site, cx, cy - 56, color)
+      label(c, room.sanctum ? land(region).event : trial ? '血色試煉' : realm(depth).site, cx, cy - 56, color)
     } else if (room.chest) {
       prop(c, 4, cx, cy, 36)
       glow(c, cx, cy - 14, 34, '#ffb835', 0.27)
@@ -2005,7 +2105,8 @@ function draw(blend: number) {
     (k, x, y, a, t, state, p, f) => {
       castShadow(c, x, y, k === 6 ? 23 : 12)
       shadow(c, x, y, k === 6 ? 23 : 12)
-      if (region >= 0 && k >= 0 && k <= 6) foe(c, region, k, x, y, a, t, state, p, f)
+      if (region >= 0 && (k === 6 || regions[region].pack.includes(k)))
+        foe(c, region, k, x, y, a, t, state, p, f)
       else actor(c, k, x, y, a, t, state, p, f, attire)
       if (region < 0 && k === 6 && state !== 'dead' && depth % 4 !== 1) {
         const color = zone().hue

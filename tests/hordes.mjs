@@ -23,7 +23,7 @@ await p.route('**/src/main.ts*', async (route) => {
     response,
     body:
       (await response.text()) +
-      '\nwindow.lab={base,startRun(d,r,b,id){depth=d;region=r;hard=b;start();if(id)enter(id,-1)},update,draw,hud,drive(i,roll){held.set(555,i);dash=roll},get count(){return kills}}',
+      '\nwindow.lab={base,openRifts,clear,steer(x,y){stickX=x;stickY=y},startRun(d,r,b,id){depth=d;region=r;hard=b;start();if(id)enter(id,-1)},update,draw,hud,drive(i,roll){held.set(555,i);dash=roll},get count(){return kills}}',
   })
 })
 await p.addInitScript(
@@ -369,6 +369,12 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
       const priorGems = new Set(g.jewels.map((o) => o.id))
       m.pearlsBefore = g.pearls
       m.owned = g.jewels.length
+      if (region >= 8)
+        await (
+          await import(
+            performance.getEntriesByType('resource').find((e) => e.name.includes('/src/riftArt.ts')).name
+          )
+        ).loadLand(region)
       lab.startRun(depth, region, hard, room)
       if (stress) {
         g.builds = stressSkills
@@ -504,6 +510,9 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
       { timeout: 8000 },
     )
     await p.waitForTimeout(650)
+  }
+  if (process.env.FRONTIER) {
+    return (await import('./frontier.mjs')).tour(p, out)
   }
   if (process.env.FARM) {
     const { journey } = await import('./journey.mjs')

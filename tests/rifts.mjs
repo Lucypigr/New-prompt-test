@@ -5,7 +5,7 @@ global.Image = class {
 }
 const compiled = await build({
   stdin: {
-    contents: ['rifts', 'world', 'inventory', 'combat', 'codex']
+    contents: ['rifts', 'world', 'inventory', 'combat', 'codex', 'frontier', 'encounters']
       .map((n) => "export * from './src/" + n + "'")
       .join(';'),
     resolveDir: process.cwd(),
@@ -15,6 +15,10 @@ const compiled = await build({
   write: false,
 })
 const {
+  land,
+  formation,
+  province,
+  salvo,
   Inventory,
   regions,
   rng,
@@ -32,7 +36,9 @@ const {
   native,
   compatible,
   Combat,
-} = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
+} = await import(
+  'data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64')
+)
 class Store extends Map {
   getItem(k) {
     return this.get(k) ?? null
@@ -74,6 +80,9 @@ assert.equal(new Inventory(db, 0).stones, 2)
 assert.ok(!legal({ drain: { wins: 1, ranks: [0, -1, 0, 0] } }))
 assert.ok(!legal({ drain: { wins: 0, ranks: [3, 0, 0, 0] } }))
 assert.equal(regions.length, native.length)
+assert.equal(regions.length, 30)
+assert.equal(new Set(regions.map((r) => r.id)).size, 30)
+assert.equal(new Set(regions.map((r) => r.boss)).size, 30)
 const first = new Set()
 for (let i = 0; i < regions.length; i++) {
   const r = regions[i]
@@ -98,6 +107,58 @@ for (let i = 0; i < regions.length; i++) {
       if (opts[0].rule) rules.push(opts[0].rule)
     }
   }
+  const z = land(i)
+  if (z) {
+    assert.ok(regions[province(i)] && province(i) < 8)
+    assert.match(z.cycle, /^[012]+$/)
+    assert.ok(!native[i].desc.includes('undefined'))
+    for (let phase = 0; phase <= 2; phase++) {
+      const n = z.fan + phase * 2
+      for (let j = 0; j < n; j++) assert.ok(Number.isFinite(salvo(i, j, n, phase)))
+      for (let round = 0; round < 5; round++) {
+        const marks = traps(i, 312, 194, round, phase)
+        assert.ok(
+          marks.length && marks.every((m) => Number.isFinite(m.x + m.y) && m.delay >= 0 && m.duration > 0.8),
+        )
+      }
+    }
+  }
+  const routes = new Set()
+  for (let s = 1; s <= 24; s++) {
+    const rooms = dungeon(s)
+    configure(rooms, i, s, [0, 0, 2, 3])
+    routes.add(rooms.map((r) => r.exits.join(',')).join('/'))
+    for (const r of rooms) {
+      if (r.id === 8) continue
+      const valid = (x, y) => walk(r, x, y, 11, true)
+      const hero = { x: 312, y: 194 }
+      const points = formation(25, hero, valid, rng(s), true)
+      assert.equal(points.length, 25)
+      if (!z) continue
+      // Flood a 6px lattice at player radius. Verify each full-density spawn can reach the altar.
+      const W = 81,
+        H = 35,
+        seen = new Uint8Array(W * H),
+        queue = [40 + 15 * W]
+      seen[queue[0]] = 1
+      for (const cell of queue) {
+        for (const delta of [-1, 1, -W, W]) {
+          const v = cell + delta
+          if (seen[v] !== 0 || Math.abs((v % W) - (cell % W)) > 1) continue
+          if (walk(r, 72 + (v % W) * 6, 104 + Math.floor(v / W) * 6, 6, true)) {
+            seen[v] = 1
+            queue.push(v)
+          }
+        }
+      }
+      for (const { x, y } of points)
+        assert.ok(
+          seen[Math.round((x - 72) / 6) + Math.round((y - 104) / 6) * W],
+          JSON.stringify({ i, s, id: r.id, x, y }),
+        )
+    }
+  }
+  assert.ok(routes.size >= 4)
   // Force only the phase threshold. Exercise the game's own wind-up, movement and cooldown paths.
   const c = new Combat(
     () => true,
@@ -111,15 +172,18 @@ for (let i = 0; i < regions.length; i++) {
   const king = c.enemies[0]
   for (const phase of [1, 2]) {
     king.hp = king.maxHp * (phase === 1 ? 0.6 : 0.3)
+    // Impact freeze skips AI. Check the first simulated tick, including after a point-blank hit.
+    let stepped = false
     for (let t = 0; t < 80; t++) {
       c.update(1 / 60, { x: 0, y: 0, action: -2, aim: 0, dash: false }, g.stats, g.builds)
-      if (t === 0) {
-        assert.equal(king.phase, phase)
+      if (!stepped && !c.frozen) {
+        stepped = true
+        assert.equal(king.phase, phase, JSON.stringify([i, king.hp, c.hero.hp, king.mode, king.phase, phase]))
         assert.equal(king.mode, 'wind')
         assert.ok(king.timer > 0.95)
       }
     }
-    assert.ok(king.mode !== 'wind')
+    assert.ok(stepped && king.mode !== 'wind')
     assert.ok(traps(i, 300, 195, 1, phase).every((m) => m.duration > 0.8 && m.delay >= 0))
   }
 }
@@ -158,7 +222,19 @@ for (const rank of [
           assert.ok(walk(r, 312 + x * 262, 194 + y * (y < 0 ? 120 : 150), 8, false))
         }
     }
-    assert.equal(seen.size, 9)
+    assert.equal(seen.size, rooms.length)
+    if (i < 8) assert.equal(rooms.length, 9)
+    else {
+      assert.ok(rooms.length >= 10 && rooms.length <= 16)
+      assert.equal(rooms.filter((r) => r.sanctum).length, 1)
+      for (const r of rooms)
+        for (const t of r.cuts || []) {
+          assert.ok(!walk(r, t.x + t.w / 2, t.y + t.h / 2, 8, true))
+          assert.ok(
+            Math.abs(t.x + t.w / 2 - 312) > t.w / 2 + 11 && Math.abs(t.y + t.h / 2 - 194) > t.h / 2 + 11,
+          )
+        }
+    }
     for (let j = 0; j < 4; j++) {
       const prize = bonusLoot(i, rank, true, false, random)
       assert.ok(regions[i].gems.includes(prize.gem))
@@ -172,5 +248,5 @@ for (const rank of [
   actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 0.008))
 }
 console.log(
-  'save isolation, stale/repeated/aborted runs, quota rollback, 8 phase changes x2, 96000 maps and 384000 pairs of elite + boss drops passed',
+  'save isolation, stale/repeated/aborted runs, quota rollback, 30 phase changes x2, 96000 maps and 384000 pairs of elite + boss drops passed',
 )

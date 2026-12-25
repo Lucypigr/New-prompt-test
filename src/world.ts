@@ -1,3 +1,4 @@
+import { obstructed, type Cut } from './frontier'
 import { quality, dressRoom, loadFloors, shadeBase, floorDetail } from './radiance'
 import { floorArt, weather } from './riftArt'
 import { regions } from './rifts'
@@ -35,6 +36,8 @@ export const rarity = ['#dfdace', '#6cdbff', '#ffdc70', '#ffa467']
 export type Drop = { x: number; y: number; item: Item }
 export type Prop = { x: number; y: number; k: number; size: number; r: number }
 export type Room = {
+  cuts?: Cut[]
+  sanctum?: boolean
   region?: number
   x: number
   y: number
@@ -118,7 +121,15 @@ export function dungeon(seed: number) {
   return rooms
 }
 export function walk(room: Room, x: number, y: number, r: number, locked: boolean) {
-  if (room.props.some((p) => p.r && Math.hypot(p.x - x, p.y - y) < p.r + r)) return false
+  if (room.cuts && obstructed(room, x, y, r)) return false
+  for (const p of room.props) {
+    if (!p.r) continue
+    const dx = p.x - x,
+      reach = p.r + r
+    if (Math.abs(dx) >= reach) continue
+    const dy = p.y - y
+    if (dx * dx + dy * dy < reach * reach) return false
+  }
   if (x > 64 + r && x < 558 - r && y > 96 + r && y < 315 - r) return true
   if (locked) return false
   const d = x < 64 + r ? 3 : x > 558 - r ? 1 : y < 96 + r ? 0 : 2

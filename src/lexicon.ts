@@ -1,3 +1,4 @@
+import { province } from './frontier'
 import { source as furnaceSource } from './deep'
 import { effects as skyEffects, immutable, mark, orbits, skies, hunts, inlays } from './astral'
 import { regions } from './rifts'
@@ -284,7 +285,7 @@ export function inspect(
               .map(
                 ([id, v]) =>
                   `<h4 style="color:${v.color}">${v.glyph} ${v.name} · ${regions
-                    .filter((_, i) => hunts[i] === id)
+                    .filter((_, i) => hunts[province(i)] === id)
                     .map((z) => z.name)
                     .join('、')}</h4>${v.note}`,
               )
