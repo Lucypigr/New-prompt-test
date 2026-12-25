@@ -1,0 +1,906 @@
+{
+  "seed": 4729,
+  "base": [
+    {
+      "level": 1,
+      "q": 0,
+      "n": 10000,
+      "sockets": [
+        0,
+        2169,
+        4139,
+        3692,
+        0,
+        0,
+        0
+      ],
+      "chain": [
+        0,
+        2169,
+        5002,
+        2829,
+        0,
+        0,
+        0
+      ],
+      "rarity": [
+        3203,
+        4323,
+        2373,
+        101
+      ]
+    },
+    {
+      "level": 8,
+      "q": 0,
+      "n": 10000,
+      "sockets": [
+        0,
+        1650,
+        3289,
+        2901,
+        2160,
+        0,
+        0
+      ],
+      "chain": [
+        0,
+        1650,
+        4542,
+        2863,
+        945,
+        0,
+        0
+      ],
+      "rarity": [
+        3108,
+        4392,
+        2410,
+        90
+      ]
+    },
+    {
+      "level": 12,
+      "q": 0,
+      "n": 10000,
+      "sockets": [
+        0,
+        1508,
+        3056,
+        2711,
+        2017,
+        708,
+        0
+      ],
+      "chain": [
+        0,
+        1508,
+        4316,
+        2941,
+        1135,
+        100,
+        0
+      ],
+      "rarity": [
+        3194,
+        4429,
+        2295,
+        82
+      ]
+    },
+    {
+      "level": 24,
+      "q": 0,
+      "n": 100000,
+      "sockets": [
+        0,
+        14904,
+        29923,
+        26885,
+        20353,
+        6936,
+        999
+      ],
+      "chain": [
+        0,
+        14904,
+        42824,
+        29770,
+        11399,
+        1082,
+        21
+      ],
+      "rarity": [
+        31870,
+        44089,
+        23156,
+        885
+      ]
+    },
+    {
+      "level": 24,
+      "q": 1,
+      "n": 100000,
+      "sockets": [
+        0,
+        3950,
+        24974,
+        31087,
+        25916,
+        12008,
+        2065
+      ],
+      "chain": [
+        0,
+        3950,
+        37973,
+        37765,
+        17786,
+        2447,
+        79
+      ],
+      "rarity": [
+        0,
+        31840,
+        62948,
+        5212
+      ]
+    },
+    {
+      "level": 24,
+      "q": 2,
+      "n": 100000,
+      "sockets": [
+        0,
+        0,
+        12104,
+        32033,
+        31955,
+        19902,
+        4006
+      ],
+      "chain": [
+        0,
+        0,
+        12104,
+        50484,
+        30946,
+        6174,
+        292
+      ],
+      "rarity": [
+        0,
+        0,
+        71140,
+        28860
+      ]
+    }
+  ],
+  "economy": [
+    {
+      "depth": 1,
+      "runs": 500,
+      "clearCash": 15,
+      "kills": 120.942,
+      "seals": 18.792,
+      "sealPoints": 1218.47,
+      "open": 1.858,
+      "oaths": 0.622,
+      "join": 1.972,
+      "named": 0.33,
+      "equipment": 19.848,
+      "magic": 6.682,
+      "rare": 9.358,
+      "white": 2.264,
+      "legend": 1.544,
+      "recycledJoin": 0,
+      "bulk": 17.6,
+      "cash": 26.254,
+      "bulkPoints": 360.3
+    },
+    {
+      "depth": 2,
+      "runs": 500,
+      "clearCash": 15,
+      "kills": 220.974,
+      "seals": 22.728,
+      "sealPoints": 1450.29,
+      "crystals": 2.85,
+      "join": 2.23,
+      "oaths": 0.73,
+      "open": 2.404,
+      "named": 0.322,
+      "equipment": 31.026,
+      "rare": 13.878,
+      "magic": 11.008,
+      "white": 4.186,
+      "legend": 1.954,
+      "recycledJoin": 1.04,
+      "bulk": 28.348,
+      "cash": 41.502,
+      "bulkPoints": 684.36
+    },
+    {
+      "depth": 4,
+      "runs": 500,
+      "clearCash": 15,
+      "kills": 298.004,
+      "seals": 25.58,
+      "sealPoints": 1634.3,
+      "join": 2.6,
+      "sky": 1.284,
+      "crystals": 2.794,
+      "open": 2.628,
+      "equipment": 40.162,
+      "magic": 14.308,
+      "legend": 2.248,
+      "white": 5.764,
+      "rare": 17.842,
+      "recycledJoin": 1.32,
+      "bulk": 34.6,
+      "cash": 52.814,
+      "bulkPoints": 1004.86,
+      "oaths": 0.814,
+      "named": 0.344,
+      "cores": 0.132
+    },
+    {
+      "depth": 8,
+      "runs": 500,
+      "clearCash": 15,
+      "kills": 298.158,
+      "seals": 25.554,
+      "sealPoints": 1633.55,
+      "join": 2.492,
+      "sky": 1.364,
+      "crystals": 2.798,
+      "open": 2.576,
+      "equipment": 40.196,
+      "magic": 14.138,
+      "legend": 2.412,
+      "white": 5.726,
+      "rare": 17.92,
+      "recycledJoin": 0.768,
+      "bulk": 24.016,
+      "cash": 54.68,
+      "bulkPoints": 838.54,
+      "oaths": 0.838,
+      "named": 0.28,
+      "cores": 0.12
+    }
+  ],
+  "rifts": [
+    {
+      "i": 0,
+      "level": 1,
+      "danger": 0,
+      "crystal": 6789,
+      "core": 691,
+      "first": 208
+    },
+    {
+      "i": 0,
+      "level": 1,
+      "danger": 5,
+      "crystal": 10373,
+      "core": 1217,
+      "first": 733
+    },
+    {
+      "i": 1,
+      "level": 2,
+      "danger": 0,
+      "crystal": 7643,
+      "core": 821,
+      "first": 336
+    },
+    {
+      "i": 1,
+      "level": 2,
+      "danger": 5,
+      "crystal": 11201,
+      "core": 1326,
+      "first": 842
+    },
+    {
+      "i": 2,
+      "level": 1,
+      "danger": 0,
+      "crystal": 6789,
+      "core": 691,
+      "first": 208
+    },
+    {
+      "i": 2,
+      "level": 1,
+      "danger": 5,
+      "crystal": 10373,
+      "core": 1217,
+      "first": 733
+    },
+    {
+      "i": 3,
+      "level": 1,
+      "danger": 0,
+      "crystal": 6789,
+      "core": 691,
+      "first": 208
+    },
+    {
+      "i": 3,
+      "level": 1,
+      "danger": 5,
+      "crystal": 10373,
+      "core": 1217,
+      "first": 733
+    },
+    {
+      "i": 4,
+      "level": 2,
+      "danger": 0,
+      "crystal": 7643,
+      "core": 821,
+      "first": 336
+    },
+    {
+      "i": 4,
+      "level": 2,
+      "danger": 5,
+      "crystal": 11201,
+      "core": 1326,
+      "first": 842
+    },
+    {
+      "i": 5,
+      "level": 2,
+      "danger": 0,
+      "crystal": 7643,
+      "core": 821,
+      "first": 336
+    },
+    {
+      "i": 5,
+      "level": 2,
+      "danger": 5,
+      "crystal": 11201,
+      "core": 1326,
+      "first": 842
+    },
+    {
+      "i": 6,
+      "level": 2,
+      "danger": 0,
+      "crystal": 7643,
+      "core": 821,
+      "first": 336
+    },
+    {
+      "i": 6,
+      "level": 2,
+      "danger": 5,
+      "crystal": 11201,
+      "core": 1326,
+      "first": 842
+    },
+    {
+      "i": 7,
+      "level": 3,
+      "danger": 0,
+      "crystal": 8403,
+      "core": 940,
+      "first": 447
+    },
+    {
+      "i": 7,
+      "level": 3,
+      "danger": 5,
+      "crystal": 12015,
+      "core": 1445,
+      "first": 965
+    },
+    {
+      "i": 8,
+      "level": 2,
+      "danger": 0,
+      "crystal": 7643,
+      "core": 821,
+      "first": 336
+    },
+    {
+      "i": 8,
+      "level": 2,
+      "danger": 5,
+      "crystal": 11201,
+      "core": 1326,
+      "first": 842
+    },
+    {
+      "i": 9,
+      "level": 3,
+      "danger": 0,
+      "crystal": 8403,
+      "core": 940,
+      "first": 447
+    },
+    {
+      "i": 9,
+      "level": 3,
+      "danger": 5,
+      "crystal": 12015,
+      "core": 1445,
+      "first": 965
+    },
+    {
+      "i": 10,
+      "level": 2,
+      "danger": 0,
+      "crystal": 7643,
+      "core": 821,
+      "first": 336
+    },
+    {
+      "i": 10,
+      "level": 2,
+      "danger": 5,
+      "crystal": 11201,
+      "core": 1326,
+      "first": 842
+    },
+    {
+      "i": 11,
+      "level": 3,
+      "danger": 0,
+      "crystal": 8403,
+      "core": 940,
+      "first": 447
+    },
+    {
+      "i": 11,
+      "level": 3,
+      "danger": 5,
+      "crystal": 12015,
+      "core": 1445,
+      "first": 965
+    },
+    {
+      "i": 12,
+      "level": 2,
+      "danger": 0,
+      "crystal": 7643,
+      "core": 821,
+      "first": 336
+    },
+    {
+      "i": 12,
+      "level": 2,
+      "danger": 5,
+      "crystal": 11201,
+      "core": 1326,
+      "first": 842
+    },
+    {
+      "i": 13,
+      "level": 4,
+      "danger": 0,
+      "crystal": 9259,
+      "core": 1043,
+      "first": 566
+    },
+    {
+      "i": 13,
+      "level": 4,
+      "danger": 5,
+      "crystal": 12883,
+      "core": 1540,
+      "first": 1094
+    },
+    {
+      "i": 14,
+      "level": 3,
+      "danger": 0,
+      "crystal": 8403,
+      "core": 940,
+      "first": 447
+    },
+    {
+      "i": 14,
+      "level": 3,
+      "danger": 5,
+      "crystal": 12015,
+      "core": 1445,
+      "first": 965
+    },
+    {
+      "i": 15,
+      "level": 4,
+      "danger": 0,
+      "crystal": 9259,
+      "core": 1043,
+      "first": 566
+    },
+    {
+      "i": 15,
+      "level": 4,
+      "danger": 5,
+      "crystal": 12883,
+      "core": 1540,
+      "first": 1094
+    },
+    {
+      "i": 16,
+      "level": 2,
+      "danger": 0,
+      "crystal": 7643,
+      "core": 821,
+      "first": 336
+    },
+    {
+      "i": 16,
+      "level": 2,
+      "danger": 5,
+      "crystal": 11201,
+      "core": 1326,
+      "first": 842
+    },
+    {
+      "i": 17,
+      "level": 3,
+      "danger": 0,
+      "crystal": 8403,
+      "core": 940,
+      "first": 447
+    },
+    {
+      "i": 17,
+      "level": 3,
+      "danger": 5,
+      "crystal": 12015,
+      "core": 1445,
+      "first": 965
+    },
+    {
+      "i": 18,
+      "level": 4,
+      "danger": 0,
+      "crystal": 9259,
+      "core": 1043,
+      "first": 566
+    },
+    {
+      "i": 18,
+      "level": 4,
+      "danger": 5,
+      "crystal": 12883,
+      "core": 1540,
+      "first": 1094
+    },
+    {
+      "i": 19,
+      "level": 2,
+      "danger": 0,
+      "crystal": 7643,
+      "core": 821,
+      "first": 336
+    },
+    {
+      "i": 19,
+      "level": 2,
+      "danger": 5,
+      "crystal": 11201,
+      "core": 1326,
+      "first": 842
+    },
+    {
+      "i": 20,
+      "level": 3,
+      "danger": 0,
+      "crystal": 8403,
+      "core": 940,
+      "first": 447
+    },
+    {
+      "i": 20,
+      "level": 3,
+      "danger": 5,
+      "crystal": 12015,
+      "core": 1445,
+      "first": 965
+    },
+    {
+      "i": 21,
+      "level": 3,
+      "danger": 0,
+      "crystal": 8403,
+      "core": 940,
+      "first": 447
+    },
+    {
+      "i": 21,
+      "level": 3,
+      "danger": 5,
+      "crystal": 12015,
+      "core": 1445,
+      "first": 965
+    },
+    {
+      "i": 22,
+      "level": 4,
+      "danger": 0,
+      "crystal": 9259,
+      "core": 1043,
+      "first": 566
+    },
+    {
+      "i": 22,
+      "level": 4,
+      "danger": 5,
+      "crystal": 12883,
+      "core": 1540,
+      "first": 1094
+    },
+    {
+      "i": 23,
+      "level": 2,
+      "danger": 0,
+      "crystal": 7643,
+      "core": 821,
+      "first": 336
+    },
+    {
+      "i": 23,
+      "level": 2,
+      "danger": 5,
+      "crystal": 11201,
+      "core": 1326,
+      "first": 842
+    },
+    {
+      "i": 24,
+      "level": 4,
+      "danger": 0,
+      "crystal": 9259,
+      "core": 1043,
+      "first": 566
+    },
+    {
+      "i": 24,
+      "level": 4,
+      "danger": 5,
+      "crystal": 12883,
+      "core": 1540,
+      "first": 1094
+    },
+    {
+      "i": 25,
+      "level": 3,
+      "danger": 0,
+      "crystal": 8403,
+      "core": 940,
+      "first": 447
+    },
+    {
+      "i": 25,
+      "level": 3,
+      "danger": 5,
+      "crystal": 12015,
+      "core": 1445,
+      "first": 965
+    },
+    {
+      "i": 26,
+      "level": 4,
+      "danger": 0,
+      "crystal": 9259,
+      "core": 1043,
+      "first": 566
+    },
+    {
+      "i": 26,
+      "level": 4,
+      "danger": 5,
+      "crystal": 12883,
+      "core": 1540,
+      "first": 1094
+    },
+    {
+      "i": 27,
+      "level": 3,
+      "danger": 0,
+      "crystal": 8403,
+      "core": 940,
+      "first": 447
+    },
+    {
+      "i": 27,
+      "level": 3,
+      "danger": 5,
+      "crystal": 12015,
+      "core": 1445,
+      "first": 965
+    },
+    {
+      "i": 28,
+      "level": 3,
+      "danger": 0,
+      "crystal": 8403,
+      "core": 940,
+      "first": 447
+    },
+    {
+      "i": 28,
+      "level": 3,
+      "danger": 5,
+      "crystal": 12015,
+      "core": 1445,
+      "first": 965
+    },
+    {
+      "i": 29,
+      "level": 4,
+      "danger": 0,
+      "crystal": 9259,
+      "core": 1043,
+      "first": 566
+    },
+    {
+      "i": 29,
+      "level": 4,
+      "danger": 5,
+      "crystal": 12883,
+      "core": 1540,
+      "first": 1094
+    }
+  ],
+  "market": [
+    {
+      "stage": 0,
+      "max": 2,
+      "linked": 2,
+      "prices": [
+        2
+      ]
+    },
+    {
+      "stage": 1,
+      "max": 3,
+      "linked": 3,
+      "prices": [
+        6,
+        31
+      ]
+    },
+    {
+      "stage": 2,
+      "max": 4,
+      "linked": 3,
+      "prices": [
+        16,
+        42,
+        40,
+        36
+      ]
+    },
+    {
+      "stage": 3,
+      "max": 4,
+      "linked": 4,
+      "prices": [
+        32,
+        49,
+        54
+      ]
+    }
+  ],
+  "costs": [
+    [
+      "size1",
+      1,
+      1,
+      1
+    ],
+    [
+      "size2",
+      1,
+      2,
+      1
+    ],
+    [
+      "link2",
+      1,
+      2,
+      1
+    ],
+    [
+      "size3",
+      2,
+      3,
+      1
+    ],
+    [
+      "link3",
+      2,
+      3,
+      1
+    ],
+    [
+      "size4",
+      4,
+      6,
+      2
+    ],
+    [
+      "link4",
+      4,
+      6,
+      2
+    ],
+    [
+      "size5",
+      9,
+      15,
+      3
+    ],
+    [
+      "link5",
+      10,
+      15,
+      3
+    ],
+    [
+      "size6",
+      20,
+      36,
+      5
+    ],
+    [
+      "link6",
+      24,
+      36,
+      5
+    ]
+  ],
+  "exchange": [
+    [
+      8,
+      {
+        "give": 10,
+        "get": 1
+      }
+    ],
+    [
+      9,
+      {
+        "give": 13,
+        "get": 1
+      }
+    ],
+    [
+      16,
+      {
+        "give": 6,
+        "get": 1
+      }
+    ],
+    [
+      17,
+      {
+        "give": 6,
+        "get": 1
+      }
+    ],
+    [
+      19,
+      {
+        "give": 48,
+        "get": 1
+      }
+    ],
+    [
+      20,
+      {
+        "give": 240,
+        "get": 1
+      }
+    ]
+  ]
+}

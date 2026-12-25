@@ -1,0 +1,84 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 627,
+  "region": -1,
+  "world": 930133605,
+  "cycle": true,
+  "origin": -1,
+  "path": [],
+  "initial": 0,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 142.9,
+      "hp": 166,
+      "lvl": 7,
+      "deaths": 0,
+      "loots": 31,
+      "gear": 7,
+      "slashes": 102,
+      "casts": 184,
+      "dashes": 28,
+      "msg": "\n第 1 層　·　擊殺 140　·　歷時 2 分 22 秒\n新深度與裝備已儲存。"
+    },
+    {
+      "floor": 2,
+      "secs": 176.7,
+      "hp": 90,
+      "lvl": 12,
+      "deaths": 0,
+      "loots": 88,
+      "gear": 12,
+      "slashes": 205,
+      "casts": 426,
+      "dashes": 63,
+      "msg": "藥囊 · 潮汐壺\n第 2 層　·　擊殺 275　·　歷時 2 分 56 秒\n新深度與裝備已儲存。"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "shrine"
+    ],
+    [
+      1,
+      "trial"
+    ],
+    [
+      2,
+      "shrine"
+    ],
+    [
+      2,
+      "trial"
+    ]
+  ],
+  "elapsed": 320,
+  "visited": 21,
+  "deaths": 0,
+  "loots": 88,
+  "gemDrops": [
+    210,
+    223,
+    112,
+    210,
+    201,
+    224,
+    223,
+    14,
+    116,
+    308,
+    400,
+    4,
+    608,
+    13,
+    309,
+    606,
+    104,
+    224,
+    400,
+    215
+  ],
+  "gear": 12,
+  "depth": 3
+}

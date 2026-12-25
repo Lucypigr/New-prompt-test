@@ -1,0 +1,2 @@
+Legacy socket identity, merge cost, bank, shop, deterministic 21/28, reloaded XP: [ 20, 20, 16, 9, 9 ]
+{ idle: 11, one: 14.8167, many: 14.8167 }

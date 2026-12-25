@@ -1,0 +1,35 @@
+300000 boss rolls {"bloodwell":4034,"aftershock":3991,"weaver":3971,"squall":3988,"undertow":4026,"piercer":4006,"pilgrim":4068,"streak":3937,"sepsis":2682,"molt":2649,"venombank":2638,"anchor":2710,"quake":2649,"fault":2620,"heir":2697,"mourn":2608,"gravehand":2752,"snare":2662,"lantern":2638,"carapace":2669,"thaw":2683,"vapour":2767,"snowdrift":2673,"briar":2615,"reservoir":2650,"shard":2709,"relay":2713,"raincall":2714,"echo":2695,"conduct":2627,"charcoal":2596,"wildfire":2704}
+35 bases, 32 legendary seals, 67 sprites, forging, reload, preview, 4 tiers, stale/duplicate/full/quota purchases OK
+quake damage 10.00→33.20, knock 0.01→-0.13
+wildfire spread 0.00→2.00
+reservoir hp 33.00→37.80, mp 30.18→25.38
+thaw root -0.02→0.80
+streak damage 19.50→42.90
+raincall shots 0.00→4.00, pierce 0.00→0.00
+venombank cap 14.00→25.00
+undertow knock 58.00→-30.20
+mourn damage 12.80→31.63, knock 0.01→-0.11
+charcoal burn 1.00→3.00
+heir wait 0.64→0.43
+molt curse -0.02→2.00
+bloodwell hp 80.00→76.00, mp 20.37→25.37
+snowdrift damage 0.00→54.00, dash 0.88→1.06, knock 0.00→28.70
+echo damage 10.00→40.00, mp 49.07→43.07, knock 0.01→-0.13
+briar damage 0.00→43.20, knock 0.00→35.00
+fault exposed -0.02→0.65
+weaver cd 1.00→0.84
+shard shots 0.00→2.00, pierce 0.00→0.00
+gravehand curse -0.02→3.00
+relay damage 17.50→27.34
+anchor mp 30.18→36.18, vx 99.00→0.00
+squall damage 10.00→25.00, knock 0.01→-0.13
+snare damage 10.00→36.00, knock 0.01→-2.78
+pilgrim hp 80.00→85.00, mp 30.37→21.37
+carapace inv 0.46→0.72
+piercer pierce 0.00→2.00
+vapour damage 10.00→19.50
+sepsis tox 3.00→4.00
+conduct burn 0.00→2.00, spread 0.00→2.00
+aftershock damage 10.00→19.20
+lantern damage 10.00→35.50
+Overflow to reserve, progress stock, shop uniques, overlapping triggers settle and summon cap OK

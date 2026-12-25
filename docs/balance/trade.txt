@@ -1,0 +1,7 @@
+Exchange paths 400 all outputs at most 75% of inputs
+Lock, socket, equipped, 5 special cases, mixed storage, replay, stale, quota, 4320 to 4260, isolation passed
+{"depth":1,"drops":1200,"safe":1180,"meanEmbers":16.07,"meanPoints":244.7,"naturalMaterialPoints":477.65,"nonLossStock":0}
+{"depth":2,"drops":1200,"safe":1165,"meanEmbers":16.14,"meanPoints":260,"naturalMaterialPoints":485.8,"nonLossStock":0}
+{"depth":4,"drops":1200,"safe":1145,"meanEmbers":16.38,"meanPoints":293.35,"naturalMaterialPoints":473.15,"nonLossStock":0}
+{"depth":8,"drops":1200,"safe":836,"meanEmbers":18.45,"meanPoints":252.5,"naturalMaterialPoints":477.15,"nonLossStock":0}
+Market samples 50400 minimum losses including each recipe [ 320, 485, 200, 150, 20 ]

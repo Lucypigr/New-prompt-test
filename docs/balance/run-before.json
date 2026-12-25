@@ -1,0 +1,79 @@
+{
+  "mode": "Chromium, synthetic keyboard and pointer, 83.333 ms simulated per frame, muted, save reloaded. Counts are cumulative input attempts, not successful casts.",
+  "seed": 627,
+  "region": -1,
+  "world": 2670585806,
+  "cycle": true,
+  "origin": -1,
+  "path": [],
+  "initial": 0,
+  "reports": [
+    {
+      "floor": 1,
+      "secs": 127,
+      "hp": 112,
+      "lvl": 6,
+      "deaths": 0,
+      "loots": 33,
+      "gear": 7,
+      "slashes": 92,
+      "casts": 166,
+      "dashes": 18,
+      "msg": "◆ 歸途餘香 · 已入袋 · 藥囊 · 赤露瓶\n第 1 層　·　擊殺 134　·　歷時 2 分 6 秒\n新深度與裝備已儲存。"
+    },
+    {
+      "floor": 2,
+      "secs": 163.6,
+      "hp": 53,
+      "lvl": 11,
+      "deaths": 0,
+      "loots": 81,
+      "gear": 12,
+      "slashes": 202,
+      "casts": 366,
+      "dashes": 51,
+      "msg": "藥囊 · 潮汐壺\n第 2 層　·　擊殺 229　·　歷時 2 分 43 秒\n新深度與裝備已儲存。"
+    }
+  ],
+  "encounters": [
+    [
+      1,
+      "shrine"
+    ],
+    [
+      1,
+      "trial"
+    ],
+    [
+      2,
+      "trial"
+    ],
+    [
+      2,
+      "shrine"
+    ]
+  ],
+  "elapsed": 291,
+  "visited": 22,
+  "deaths": 0,
+  "loots": 81,
+  "gemDrops": [
+    1,
+    12,
+    106,
+    115,
+    211,
+    18,
+    12,
+    200,
+    225,
+    211,
+    5,
+    102,
+    218,
+    208,
+    121
+  ],
+  "gear": 12,
+  "depth": 3
+}

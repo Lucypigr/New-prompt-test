@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 刷寶、孔連與成長
+
+81da0ff → de59674。[平衡表、實戰、舊檔與重跑方式](balance.md) · [公開站雙瀏覽器通過](https://github.com/Lucypigr/New-prompt-test/actions/runs/51819738203)
+
+src/items.ts 的 historicalCap 僅供舊檔驗證，勿改用新掉落上限。調整孔連時同步看 forgeCost、engrave、market 與 trade。經驗小數存在 v2 選填 xpCarry。換入淵核需三座不同異境勝利，所有換入路徑至少折耗一半估值。追蹤第四階四連底材集中投入六連的實際趟數、火焰與觸發流派的首領時間差。尚缺 iPhone 真機長時間數據。
+
 ## 回收商與兌換商
 
 68489c6 → 4c27115 新增兩種攤位及交易，efa2bc7 修正工藝台關閉後立即移動。[畫面、經濟、存檔、回歸與量測](trade.md) · [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51814041397)

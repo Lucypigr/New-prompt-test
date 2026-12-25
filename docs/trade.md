@@ -1,5 +1,7 @@
 # 回收商與兌換商
 
+> 本文記錄舊版。de59674 起的回收保護、商店、孔連及淵核兌換請見[平衡紀錄](balance.md)。
+
 由 68489c6 延續至 [4c27115](https://github.com/Lucypigr/New-prompt-test/commit/4c27115) · [遊戲](https://lucypigr.github.io/New-prompt-test/) · [GitHub Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51814041397)
 
 首輪 [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51813543809) 在鹿蕨寨關閉刻印工藝台後，移動輸入早於原生 close 事件，角色留在原地。[efa2bc7](https://github.com/Lucypigr/New-prompt-test/commit/efa2bc7) 讓返回按鈕同步解除暫停，並在走訪腳本加入立即斷言。

@@ -1,0 +1,1 @@
+81da0ff: worn iLvl 8 natural six-link with Q binding, 230 stored astral items including 58 corrupted, locks, balances, IDs, stats and pages unchanged across two reads and saves.

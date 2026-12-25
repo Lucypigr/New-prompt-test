@@ -1,0 +1,2931 @@
+[
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 0,
+    "charge": 20,
+    "drops": 5,
+    "sec": 8.25,
+    "first": 2.12,
+    "blue": 21,
+    "xp": 25,
+    "role": 0,
+    "path": [
+      "bell-4-0",
+      "bell-c-0"
+    ],
+    "links": [
+      [
+        829,
+        911,
+        519
+      ],
+      [
+        828,
+        914
+      ],
+      [
+        612,
+        904
+      ],
+      [
+        624,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 162,
+    "free": 121,
+    "percent": 25,
+    "peakFx": 19,
+    "peakEnemies": 4,
+    "peakShots": 54,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 2811166767,
+    "trial": 510,
+    "damage": 13937,
+    "combos": 0,
+    "produced": 8,
+    "energy": 38,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 22,
+    "minMp": 0.10891111111128282,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      1,
+      2,
+      3
+    ],
+    "kpm": 44,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 29,
+    "charge": 20,
+    "drops": 5,
+    "sec": 8.15,
+    "first": 2.42,
+    "blue": 21,
+    "xp": 25,
+    "role": 1,
+    "path": [
+      "veil-3-0",
+      "veil-3-1",
+      "veil-3-2",
+      "veil-c-1"
+    ],
+    "links": [
+      [
+        807,
+        706,
+        506
+      ],
+      [
+        839,
+        727
+      ],
+      [
+        825,
+        726,
+        517
+      ],
+      [
+        626,
+        909
+      ],
+      [
+        624,
+        716
+      ]
+    ],
+    "max": 162,
+    "free": 121,
+    "percent": 25,
+    "peakFx": 22,
+    "peakEnemies": 4,
+    "peakShots": 45,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 2811166767,
+    "trial": 510,
+    "damage": 15134,
+    "combos": 0,
+    "produced": 40,
+    "energy": 41,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 0.25586666666671576,
+    "qualityDrops": [
+      [
+        1,
+        5
+      ]
+    ],
+    "loot": [],
+    "revenue": [
+      6,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      3,
+      2,
+      2,
+      2
+    ],
+    "kpm": 44,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 28,
+    "charge": 20,
+    "drops": 5,
+    "sec": 6.8,
+    "first": 1.9,
+    "blue": 21,
+    "xp": 25,
+    "role": 2,
+    "path": [
+      "pine-3-0",
+      "pine-3-1",
+      "pine-3-2",
+      "pine-c-1"
+    ],
+    "links": [
+      [
+        811,
+        910,
+        518
+      ],
+      [
+        822,
+        912
+      ],
+      [
+        826,
+        913
+      ],
+      [
+        623,
+        716
+      ],
+      [
+        626,
+        909
+      ]
+    ],
+    "max": 162,
+    "free": 121,
+    "percent": 25,
+    "peakFx": 30,
+    "peakEnemies": 3,
+    "peakShots": 31,
+    "peakGhosts": 1,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 2811166767,
+    "trial": 510,
+    "damage": 14205,
+    "combos": 0,
+    "produced": 13,
+    "energy": 47,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 22,
+    "minMp": 0.009633333333098903,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      2,
+      2,
+      3
+    ],
+    "kpm": 53,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 157,
+    "charge": 21,
+    "drops": 5,
+    "sec": 16.33,
+    "first": 1.97,
+    "blue": 21,
+    "xp": 25,
+    "role": 3,
+    "path": [
+      "tide-4-0",
+      "tide-c-0"
+    ],
+    "links": [
+      [
+        818,
+        908,
+        506
+      ],
+      [
+        817,
+        903
+      ],
+      [
+        831,
+        907
+      ],
+      [
+        621,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 162,
+    "free": 127,
+    "percent": 21,
+    "peakFx": 26,
+    "peakEnemies": 3,
+    "peakShots": 40,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 2811166767,
+    "trial": 510,
+    "damage": 12667,
+    "combos": 0,
+    "produced": 93,
+    "energy": 39,
+    "triggers": 1,
+    "pearls": 1,
+    "endGems": 22,
+    "minMp": 0.03710000000017999,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "equipment": [
+      1,
+      1,
+      2,
+      1
+    ],
+    "kpm": 22,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 0,
+    "charge": 20,
+    "drops": 6,
+    "sec": 5.23,
+    "first": 2.08,
+    "blue": 21,
+    "xp": 25,
+    "role": 4,
+    "path": [
+      "wake-4-0",
+      "wake-c-0"
+    ],
+    "links": [
+      [
+        808,
+        710,
+        523
+      ],
+      [
+        821,
+        905
+      ],
+      [
+        826,
+        913,
+        500
+      ],
+      [
+        605,
+        710
+      ],
+      [
+        627,
+        909
+      ]
+    ],
+    "max": 168,
+    "free": 112,
+    "percent": 33,
+    "peakFx": 25,
+    "peakEnemies": 4,
+    "peakShots": 40,
+    "peakGhosts": 6,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 2811166767,
+    "trial": 510,
+    "damage": 14979,
+    "combos": 0,
+    "produced": 21,
+    "energy": 73,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 0.14432777777791017,
+    "qualityDrops": [
+      [
+        109,
+        8
+      ]
+    ],
+    "loot": [],
+    "revenue": [
+      6,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      2,
+      1,
+      2
+    ],
+    "kpm": 69,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 0,
+    "charge": 20,
+    "drops": 6,
+    "sec": 3.5,
+    "first": 1,
+    "blue": 21,
+    "xp": 25,
+    "role": 5,
+    "path": [
+      "brand-3-0",
+      "brand-3-1",
+      "brand-3-2",
+      "brand-c-1"
+    ],
+    "links": [
+      [
+        801,
+        908,
+        515
+      ],
+      [
+        825,
+        726,
+        517
+      ],
+      [
+        603,
+        705
+      ],
+      [
+        804,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 162,
+    "free": 124,
+    "percent": 23,
+    "peakFx": 22,
+    "peakEnemies": 5,
+    "peakShots": 29,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 2811166767,
+    "trial": 510,
+    "damage": 13962,
+    "combos": 0,
+    "produced": 3,
+    "energy": 108,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 0.07138333333330138,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      1,
+      1,
+      2,
+      3
+    ],
+    "kpm": 103,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 0,
+    "charge": 20,
+    "drops": 8,
+    "sec": 6.28,
+    "first": 2.22,
+    "blue": 21,
+    "xp": 25,
+    "role": 0,
+    "path": [
+      "bell-4-0",
+      "bell-c-0"
+    ],
+    "links": [
+      [
+        829,
+        911,
+        519
+      ],
+      [
+        828,
+        914
+      ],
+      [
+        612,
+        904
+      ],
+      [
+        624,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 189,
+    "free": 141,
+    "percent": 25,
+    "peakFx": 23,
+    "peakEnemies": 4,
+    "peakShots": 49,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 1914652890,
+    "trial": 1349,
+    "damage": 14428,
+    "combos": 0,
+    "produced": 16,
+    "energy": 39,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 22,
+    "minMp": 0.377400000000101,
+    "qualityDrops": [
+      [
+        702,
+        6
+      ]
+    ],
+    "loot": [],
+    "revenue": [
+      6,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      1,
+      1,
+      2,
+      3,
+      2,
+      2
+    ],
+    "kpm": 57,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 65,
+    "charge": 20,
+    "drops": 8,
+    "sec": 9.67,
+    "first": 2.35,
+    "blue": 21,
+    "xp": 25,
+    "role": 1,
+    "path": [
+      "veil-3-0",
+      "veil-3-1",
+      "veil-3-2",
+      "veil-c-1"
+    ],
+    "links": [
+      [
+        807,
+        706,
+        506
+      ],
+      [
+        839,
+        727
+      ],
+      [
+        825,
+        726,
+        517
+      ],
+      [
+        626,
+        909
+      ],
+      [
+        624,
+        716
+      ]
+    ],
+    "max": 189,
+    "free": 141,
+    "percent": 25,
+    "peakFx": 17,
+    "peakEnemies": 4,
+    "peakShots": 44,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 1914652890,
+    "trial": 1349,
+    "damage": 14209,
+    "combos": 0,
+    "produced": 69,
+    "energy": 43,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 0.23740000000031358,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      2
+    ],
+    "kpm": 37,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 85,
+    "charge": 20,
+    "drops": 7,
+    "sec": 9.68,
+    "first": 1.97,
+    "blue": 21,
+    "xp": 25,
+    "role": 2,
+    "path": [
+      "pine-3-0",
+      "pine-3-1",
+      "pine-3-2",
+      "pine-c-1"
+    ],
+    "links": [
+      [
+        811,
+        910,
+        518
+      ],
+      [
+        822,
+        912
+      ],
+      [
+        826,
+        913
+      ],
+      [
+        623,
+        716
+      ],
+      [
+        626,
+        909
+      ]
+    ],
+    "max": 189,
+    "free": 141,
+    "percent": 25,
+    "peakFx": 33,
+    "peakEnemies": 3,
+    "peakShots": 45,
+    "peakGhosts": 1,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 1914652890,
+    "trial": 1349,
+    "damage": 12510,
+    "combos": 0,
+    "produced": 33,
+    "energy": 51,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 0.05660000000045784,
+    "qualityDrops": [],
+    "loot": [
+      [
+        820,
+        11
+      ]
+    ],
+    "revenue": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      2,
+      1,
+      2,
+      2,
+      2
+    ],
+    "kpm": 37,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 50,
+    "charge": 20,
+    "drops": 6,
+    "sec": 8.63,
+    "first": 2.03,
+    "blue": 21,
+    "xp": 25,
+    "role": 3,
+    "path": [
+      "tide-4-0",
+      "tide-c-0"
+    ],
+    "links": [
+      [
+        818,
+        908,
+        506
+      ],
+      [
+        817,
+        903
+      ],
+      [
+        831,
+        907
+      ],
+      [
+        621,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 189,
+    "free": 149,
+    "percent": 21,
+    "peakFx": 26,
+    "peakEnemies": 3,
+    "peakShots": 47,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 1914652890,
+    "trial": 1349,
+    "damage": 12706,
+    "combos": 0,
+    "produced": 80,
+    "energy": 48,
+    "triggers": 2,
+    "pearls": 1,
+    "endGems": 22,
+    "minMp": 0.2261555555552519,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      2,
+      1,
+      2,
+      3
+    ],
+    "kpm": 42,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 0,
+    "charge": 20,
+    "drops": 6,
+    "sec": 4.38,
+    "first": 1.6,
+    "blue": 21,
+    "xp": 25,
+    "role": 4,
+    "path": [
+      "wake-4-0",
+      "wake-c-0"
+    ],
+    "links": [
+      [
+        808,
+        710,
+        523
+      ],
+      [
+        821,
+        905
+      ],
+      [
+        826,
+        913,
+        500
+      ],
+      [
+        605,
+        710
+      ],
+      [
+        627,
+        909
+      ]
+    ],
+    "max": 195,
+    "free": 130,
+    "percent": 33,
+    "peakFx": 28,
+    "peakEnemies": 3,
+    "peakShots": 38,
+    "peakGhosts": 6,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 1914652890,
+    "trial": 1349,
+    "damage": 14161,
+    "combos": 0,
+    "produced": 33,
+    "energy": 39,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 0.04774444444449699,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      1,
+      1,
+      1,
+      2,
+      2
+    ],
+    "kpm": 82,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 18,
+    "charge": 20,
+    "drops": 7,
+    "sec": 5.73,
+    "first": 1,
+    "blue": 21,
+    "xp": 25,
+    "role": 5,
+    "path": [
+      "brand-3-0",
+      "brand-3-1",
+      "brand-3-2",
+      "brand-c-1"
+    ],
+    "links": [
+      [
+        801,
+        908,
+        515
+      ],
+      [
+        825,
+        726,
+        517
+      ],
+      [
+        603,
+        705
+      ],
+      [
+        804,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 189,
+    "free": 145,
+    "percent": 23,
+    "peakFx": 21,
+    "peakEnemies": 3,
+    "peakShots": 52,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 1914652890,
+    "trial": 1349,
+    "damage": 13377,
+    "combos": 0,
+    "produced": 10,
+    "energy": 120,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 0.004577777777910796,
+    "qualityDrops": [
+      [
+        209,
+        3
+      ]
+    ],
+    "loot": [],
+    "revenue": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      1,
+      2,
+      1,
+      2,
+      3
+    ],
+    "kpm": 63,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 0,
+    "charge": 20,
+    "drops": 6,
+    "sec": 8.05,
+    "first": 2.82,
+    "blue": 21,
+    "xp": 25,
+    "role": 0,
+    "path": [
+      "bell-4-0",
+      "bell-c-0"
+    ],
+    "links": [
+      [
+        829,
+        911,
+        519
+      ],
+      [
+        828,
+        914
+      ],
+      [
+        612,
+        904
+      ],
+      [
+        624,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 202,
+    "free": 151,
+    "percent": 25,
+    "peakFx": 23,
+    "peakEnemies": 6,
+    "peakShots": 33,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 3603196232,
+    "trial": 7619,
+    "damage": 13309,
+    "combos": 0,
+    "produced": 8,
+    "energy": 39,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 22,
+    "minMp": 0.30123333333300195,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      3,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "kpm": 45,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 24,
+    "charge": 20,
+    "drops": 6,
+    "sec": 6.48,
+    "first": 2.5,
+    "blue": 21,
+    "xp": 25,
+    "role": 1,
+    "path": [
+      "veil-3-0",
+      "veil-3-1",
+      "veil-3-2",
+      "veil-c-1"
+    ],
+    "links": [
+      [
+        807,
+        706,
+        506
+      ],
+      [
+        839,
+        727
+      ],
+      [
+        825,
+        726,
+        517
+      ],
+      [
+        626,
+        909
+      ],
+      [
+        624,
+        716
+      ]
+    ],
+    "max": 202,
+    "free": 151,
+    "percent": 25,
+    "peakFx": 23,
+    "peakEnemies": 4,
+    "peakShots": 50,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 3603196232,
+    "trial": 7619,
+    "damage": 13776,
+    "combos": 0,
+    "produced": 32,
+    "energy": 72,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 24,
+    "minMp": 0.059933333333543004,
+    "qualityDrops": [],
+    "loot": [
+      [
+        803,
+        11
+      ]
+    ],
+    "revenue": [
+      6,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "kpm": 56,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 20,
+    "charge": 20,
+    "drops": 6,
+    "sec": 6.83,
+    "first": 1.98,
+    "blue": 21,
+    "xp": 25,
+    "role": 2,
+    "path": [
+      "pine-3-0",
+      "pine-3-1",
+      "pine-3-2",
+      "pine-c-1"
+    ],
+    "links": [
+      [
+        811,
+        910,
+        518
+      ],
+      [
+        822,
+        912
+      ],
+      [
+        826,
+        913
+      ],
+      [
+        623,
+        716
+      ],
+      [
+        626,
+        909
+      ]
+    ],
+    "max": 202,
+    "free": 151,
+    "percent": 25,
+    "peakFx": 30,
+    "peakEnemies": 3,
+    "peakShots": 42,
+    "peakGhosts": 1,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 3603196232,
+    "trial": 7619,
+    "damage": 13238,
+    "combos": 0,
+    "produced": 15,
+    "energy": 92,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 0.12406666666696253,
+    "qualityDrops": [
+      [
+        107,
+        3
+      ]
+    ],
+    "loot": [
+      [
+        808,
+        6
+      ]
+    ],
+    "revenue": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      2,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      1,
+      2,
+      2,
+      2,
+      3
+    ],
+    "kpm": 53,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 120,
+    "charge": 20,
+    "drops": 6,
+    "sec": 13.67,
+    "first": 1.67,
+    "blue": 21,
+    "xp": 25,
+    "role": 3,
+    "path": [
+      "tide-4-0",
+      "tide-c-0"
+    ],
+    "links": [
+      [
+        818,
+        908,
+        506
+      ],
+      [
+        817,
+        903
+      ],
+      [
+        831,
+        907
+      ],
+      [
+        621,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 202,
+    "free": 159,
+    "percent": 21,
+    "peakFx": 25,
+    "peakEnemies": 3,
+    "peakShots": 40,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 3603196232,
+    "trial": 7619,
+    "damage": 12436,
+    "combos": 0,
+    "produced": 82,
+    "energy": 43,
+    "triggers": 2,
+    "pearls": 1,
+    "endGems": 22,
+    "minMp": 0.008033333333258952,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      0,
+      0,
+      1,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "kpm": 26,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 0,
+    "charge": 20,
+    "drops": 5,
+    "sec": 5.48,
+    "first": 2.22,
+    "blue": 21,
+    "xp": 25,
+    "role": 4,
+    "path": [
+      "wake-4-0",
+      "wake-c-0"
+    ],
+    "links": [
+      [
+        808,
+        710,
+        523
+      ],
+      [
+        821,
+        905
+      ],
+      [
+        826,
+        913,
+        500
+      ],
+      [
+        605,
+        710
+      ],
+      [
+        627,
+        909
+      ]
+    ],
+    "max": 208,
+    "free": 139,
+    "percent": 33,
+    "peakFx": 27,
+    "peakEnemies": 4,
+    "peakShots": 36,
+    "peakGhosts": 6,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 3603196232,
+    "trial": 7619,
+    "damage": 14023,
+    "combos": 0,
+    "produced": 31,
+    "energy": 62,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 0.20280000000005316,
+    "qualityDrops": [
+      [
+        703,
+        8
+      ]
+    ],
+    "loot": [],
+    "revenue": [
+      6,
+      0,
+      1,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "kpm": 66,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 4,
+    "elite": 2,
+    "kills": 4,
+    "taken": 0,
+    "charge": 17,
+    "drops": 5,
+    "sec": 2.13,
+    "first": 1,
+    "blue": 17,
+    "xp": 21,
+    "role": 5,
+    "path": [
+      "brand-3-0",
+      "brand-3-1",
+      "brand-3-2",
+      "brand-c-1"
+    ],
+    "links": [
+      [
+        801,
+        908,
+        515
+      ],
+      [
+        825,
+        726,
+        517
+      ],
+      [
+        603,
+        705
+      ],
+      [
+        804,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 202,
+    "free": 155,
+    "percent": 23,
+    "peakFx": 18,
+    "peakEnemies": 3,
+    "peakShots": 10,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 3603196232,
+    "trial": 7619,
+    "damage": 14032,
+    "combos": 0,
+    "produced": 3,
+    "energy": 78,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 20.36579999999995,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      1,
+      2,
+      1
+    ],
+    "kpm": 113,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 66,
+    "charge": 20,
+    "drops": 7,
+    "sec": 11.42,
+    "first": 2.32,
+    "blue": 21,
+    "xp": 25,
+    "role": 0,
+    "path": [
+      "bell-4-0",
+      "bell-c-0"
+    ],
+    "links": [
+      [
+        829,
+        911,
+        519
+      ],
+      [
+        828,
+        914
+      ],
+      [
+        612,
+        904
+      ],
+      [
+        624,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 181,
+    "free": 135,
+    "percent": 25,
+    "peakFx": 21,
+    "peakEnemies": 4,
+    "peakShots": 32,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 4215081718,
+    "trial": 40516,
+    "damage": 15329,
+    "combos": 0,
+    "produced": 24,
+    "energy": 43,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 22,
+    "minMp": 0.2291666666669201,
+    "qualityDrops": [
+      [
+        204,
+        6
+      ]
+    ],
+    "loot": [],
+    "revenue": [
+      6,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      1,
+      2,
+      1
+    ],
+    "kpm": 32,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 61,
+    "charge": 20,
+    "drops": 8,
+    "sec": 10.75,
+    "first": 2.2,
+    "blue": 21,
+    "xp": 25,
+    "role": 1,
+    "path": [
+      "veil-3-0",
+      "veil-3-1",
+      "veil-3-2",
+      "veil-c-1"
+    ],
+    "links": [
+      [
+        807,
+        706,
+        506
+      ],
+      [
+        839,
+        727
+      ],
+      [
+        825,
+        726,
+        517
+      ],
+      [
+        626,
+        909
+      ],
+      [
+        624,
+        716
+      ]
+    ],
+    "max": 181,
+    "free": 135,
+    "percent": 25,
+    "peakFx": 16,
+    "peakEnemies": 4,
+    "peakShots": 52,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 4215081718,
+    "trial": 40516,
+    "damage": 12455,
+    "combos": 0,
+    "produced": 64,
+    "energy": 48,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 24,
+    "minMp": 0.1333333333335922,
+    "qualityDrops": [
+      [
+        221,
+        5
+      ]
+    ],
+    "loot": [
+      [
+        820,
+        14
+      ]
+    ],
+    "revenue": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      2
+    ],
+    "kpm": 33,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 26,
+    "charge": 20,
+    "drops": 6,
+    "sec": 6.82,
+    "first": 2,
+    "blue": 21,
+    "xp": 25,
+    "role": 2,
+    "path": [
+      "pine-3-0",
+      "pine-3-1",
+      "pine-3-2",
+      "pine-c-1"
+    ],
+    "links": [
+      [
+        811,
+        910,
+        518
+      ],
+      [
+        822,
+        912
+      ],
+      [
+        826,
+        913
+      ],
+      [
+        623,
+        716
+      ],
+      [
+        626,
+        909
+      ]
+    ],
+    "max": 181,
+    "free": 135,
+    "percent": 25,
+    "peakFx": 44,
+    "peakEnemies": 3,
+    "peakShots": 44,
+    "peakGhosts": 1,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 4215081718,
+    "trial": 40516,
+    "damage": 13400,
+    "combos": 0,
+    "produced": 28,
+    "energy": 51,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 22,
+    "minMp": 0.12500000000008527,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      1,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "kpm": 53,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 222,
+    "charge": 21,
+    "drops": 6,
+    "sec": 18.88,
+    "first": 1.98,
+    "blue": 21,
+    "xp": 25,
+    "role": 3,
+    "path": [
+      "tide-4-0",
+      "tide-c-0"
+    ],
+    "links": [
+      [
+        818,
+        908,
+        506
+      ],
+      [
+        817,
+        903
+      ],
+      [
+        831,
+        907
+      ],
+      [
+        621,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 181,
+    "free": 142,
+    "percent": 21,
+    "peakFx": 29,
+    "peakEnemies": 3,
+    "peakShots": 33,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 22,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 4215081718,
+    "trial": 40516,
+    "damage": 13420,
+    "combos": 0,
+    "produced": 101,
+    "energy": 39,
+    "triggers": 1,
+    "pearls": 1,
+    "endGems": 22,
+    "minMp": 0.02861111111121062,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      1,
+      2,
+      3
+    ],
+    "kpm": 19,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 23,
+    "charge": 20,
+    "drops": 7,
+    "sec": 5.33,
+    "first": 1.6,
+    "blue": 21,
+    "xp": 25,
+    "role": 4,
+    "path": [
+      "wake-4-0",
+      "wake-c-0"
+    ],
+    "links": [
+      [
+        808,
+        710,
+        523
+      ],
+      [
+        821,
+        905
+      ],
+      [
+        826,
+        913,
+        500
+      ],
+      [
+        605,
+        710
+      ],
+      [
+        627,
+        909
+      ]
+    ],
+    "max": 187,
+    "free": 125,
+    "percent": 33,
+    "peakFx": 31,
+    "peakEnemies": 3,
+    "peakShots": 44,
+    "peakGhosts": 6,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 4215081718,
+    "trial": 40516,
+    "damage": 15594,
+    "combos": 0,
+    "produced": 48,
+    "energy": 38,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 3.552713678800501e-14,
+    "qualityDrops": [
+      [
+        421,
+        4
+      ],
+      [
+        618,
+        3
+      ]
+    ],
+    "loot": [],
+    "revenue": [
+      6,
+      1,
+      0,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      1,
+      2,
+      0,
+      1,
+      2
+    ],
+    "kpm": 68,
+    "clear": true,
+    "alive": true
+  },
+  {
+    "depth": 4,
+    "hard": true,
+    "region": -1,
+    "room": 8,
+    "level": 32,
+    "spawn": 6,
+    "elite": 3,
+    "kills": 6,
+    "taken": 22,
+    "charge": 20,
+    "drops": 5,
+    "sec": 5.32,
+    "first": 1,
+    "blue": 21,
+    "xp": 25,
+    "role": 5,
+    "path": [
+      "brand-3-0",
+      "brand-3-1",
+      "brand-3-2",
+      "brand-c-1"
+    ],
+    "links": [
+      [
+        801,
+        908,
+        515
+      ],
+      [
+        825,
+        726,
+        517
+      ],
+      [
+        603,
+        705
+      ],
+      [
+        804,
+        909
+      ],
+      [
+        626,
+        716
+      ]
+    ],
+    "max": 181,
+    "free": 139,
+    "percent": 23,
+    "peakFx": 24,
+    "peakEnemies": 5,
+    "peakShots": 32,
+    "peakGhosts": 0,
+    "pearlsBefore": 0,
+    "owned": 23,
+    "initialFunds": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seed": 4215081718,
+    "trial": 40516,
+    "damage": 12993,
+    "combos": 0,
+    "produced": 12,
+    "energy": 81,
+    "triggers": 0,
+    "pearls": 1,
+    "endGems": 23,
+    "minMp": 0.2502777777783791,
+    "qualityDrops": [],
+    "loot": [],
+    "revenue": [
+      6,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "equipment": [
+      2,
+      2,
+      1,
+      2
+    ],
+    "kpm": 68,
+    "clear": true,
+    "alive": true
+  }
+]
