@@ -1,5 +1,9 @@
 # 永墜深淵 · 交接
 
+## GM Mode · 本機角色測試
+
+由 ffe734a 延續至 dd7d1ec。[發放、樣本、存檔與實測截圖](gm.md) · [Pages 部署及驗收](https://github.com/Lucypigr/New-prompt-test/actions/runs/51806105928)。五項工作通過，含正式站 Chrome 和行動 WebKit 的隱藏入口及錯誤密碼檢查。正確解鎖、領取、穿戴、鑲嵌、淬質及重載以本機建置版驗證，尚未實機測試。此為本機便利鎖，僅操作目前角色，關閉不會回收物品。v2 存檔相容。
+
 ## 異境航圖 · 30 座
 
 由 7257851 延續至 4c71fa2。[重建、通關測試與效能限制](frontier.md) · [遊戲圖鑑](https://lucypigr.github.io/New-prompt-test/atlas.html) · [發布紀錄](https://github.com/Lucypigr/New-prompt-test/actions/runs/51784869594)。
