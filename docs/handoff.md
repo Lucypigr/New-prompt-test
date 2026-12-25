@@ -1,5 +1,13 @@
 # 永墜深淵 · 交接
 
+## 四章戰役與漸進探索
+
+b0a9f4c → 5458aa2 → 4b9fb16。[26 關對照、四章錄影、實測與重跑](campaign.md) · [Pages 與線上驗證](https://github.com/Lucypigr/New-prompt-test/actions/runs/51836328797)
+
+主線順序由 `scripts/campaign.py` 的 spec 產出到 `src/campaign.json`，`src/campaign.ts` 分章、生成與尋路。勿直接重排已發布的關卡索引。未來若在章內插入關卡，須遷移 v2 的 `road.wins` 連續通關數。保留 `depth` 作為經濟與村莊解鎖階段，5 以上沿用深層循環。王座仍為房間 8，其他房間可超過 8。房間的 region 決定視覺，副本的 region 決定異境資格，兩者不能混用。
+
+三輪遊戲驗收涵蓋標準逐關回村、直向殘酷全程、標準連續進第五層。更新地形後重跑 `node tests/campaign.mjs` 及 `node tests/campaign-doors.mjs`，改戰鬥後重跑 `tests/campaign-play.mjs`。瀏覽器觸控模擬與 WebKit 不等同實體 iPhone。後續要補真機長時表現與不同流派的完整難度曲線。
+
 ## 新角色初始寶石
 
 bc4a556 → 68e8018，倉庫測試修正 70db2c1，戰役測試修正 39d6aee。[六職選職、戰鬥、存檔與重跑](starters.md) · [Pages](https://github.com/Lucypigr/New-prompt-test/actions/runs/51825144893)
