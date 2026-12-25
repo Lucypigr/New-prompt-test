@@ -79,6 +79,7 @@ try {
                 ? '#shutBench'
                 : '#options button:last-child',
         )
+      if (j === 1) assert.equal(await p.evaluate(() => game.paused), false)
       await tick()
     }
     for (const [x, y, name] of [

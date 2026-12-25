@@ -218,7 +218,7 @@ export function stronghold(g: Inventory, done: () => void) {
       if (quick) return exchange(o, g.bag.includes(o))
       selected = selected === o ? undefined : o
     } else if (k === 'close') {
-      root.close()
+      finish()
       return
     } else if (k === 'money' || k === 'items') {
       bank = k === 'money'
@@ -269,10 +269,15 @@ export function stronghold(g: Inventory, done: () => void) {
     }
     draw()
   }
-  root.onclose = () => {
+  // The native close event runs on a later animation frame. Release the
+  // paused world synchronously so the very next movement input is accepted.
+  function finish() {
+    root.onclose = null
+    if (root.open) root.close()
     root.remove()
     done()
   }
+  root.onclose = finish
   draw()
   root.showModal()
 }
