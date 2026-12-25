@@ -1,0 +1,708 @@
+{
+  "log": [
+    {
+      "seed": 2503053246,
+      "zone": -1,
+      "room": 1,
+      "steps": 769,
+      "picked": [
+        {
+          "kind": "donor",
+          "slot": 5,
+          "name": "荊毒鹽鐵戒・連擊",
+          "level": 21,
+          "pos": 11
+        },
+        {
+          "kind": "donor",
+          "slot": 0,
+          "name": "淬刃鐘樓槌・凝光",
+          "level": 21,
+          "pos": 12
+        },
+        {
+          "kind": "plain",
+          "slot": 5,
+          "name": "鹽鐵戒",
+          "level": 19,
+          "pos": 13
+        },
+        {
+          "kind": "donor",
+          "slot": 6,
+          "name": "雷鳴殉道聖印・流風",
+          "level": 22,
+          "pos": 14
+        }
+      ],
+      "clear": true,
+      "kills": 65,
+      "wallet": [
+        0,
+        0
+      ],
+      "embers": 2
+    },
+    {
+      "seed": 1173247299,
+      "zone": -1,
+      "room": 1,
+      "steps": 794,
+      "picked": [
+        {
+          "kind": "legend",
+          "slot": 2,
+          "name": "血誓・雪貂裘",
+          "level": 20,
+          "pos": 16
+        },
+        {
+          "kind": "frozen",
+          "slot": 3,
+          "name": "赤燼獵影腕甲・百鍛",
+          "level": 22,
+          "pos": 18
+        }
+      ],
+      "clear": true,
+      "kills": 71,
+      "wallet": [
+        1,
+        0
+      ],
+      "embers": 6
+    },
+    {
+      "seed": 1886176675,
+      "zone": 0,
+      "room": 8,
+      "steps": 157,
+      "picked": [],
+      "clear": true,
+      "kills": 6,
+      "wallet": [
+        2,
+        1
+      ],
+      "embers": 12
+    },
+    {
+      "seed": 1464386958,
+      "zone": 0,
+      "room": 1,
+      "steps": 147,
+      "picked": [],
+      "clear": true,
+      "kills": 17,
+      "wallet": [
+        3,
+        1
+      ],
+      "embers": 14
+    },
+    {
+      "seed": 3895796238,
+      "zone": 0,
+      "room": 1,
+      "steps": 145,
+      "picked": [],
+      "clear": true,
+      "kills": 18,
+      "wallet": [
+        4,
+        1
+      ],
+      "embers": 16
+    },
+    {
+      "seed": 3052157229,
+      "zone": -1,
+      "room": 1,
+      "steps": 797,
+      "picked": [],
+      "clear": true,
+      "kills": 74,
+      "wallet": [
+        4,
+        1
+      ],
+      "embers": 20
+    },
+    {
+      "seed": 2817911582,
+      "zone": 0,
+      "room": 8,
+      "steps": 139,
+      "picked": [
+        {
+          "kind": "oath",
+          "slot": 5,
+          "name": "獄冬・雷紋戒",
+          "level": 21,
+          "pos": 15
+        },
+        {
+          "kind": "cast",
+          "slot": 4,
+          "name": "襯鋼游隼靴・無蹤",
+          "level": 15,
+          "pos": 21
+        }
+      ],
+      "clear": true,
+      "kills": 8,
+      "wallet": [
+        5,
+        2
+      ],
+      "embers": 26
+    },
+    {
+      "seed": 1972774293,
+      "zone": 0,
+      "room": 1,
+      "steps": 188,
+      "picked": [],
+      "clear": true,
+      "kills": 18,
+      "wallet": [
+        6,
+        2
+      ],
+      "embers": 28
+    },
+    {
+      "seed": 1953726638,
+      "zone": 0,
+      "room": 1,
+      "steps": 172,
+      "picked": [
+        {
+          "kind": "eclipse",
+          "slot": 6,
+          "name": "獅首墜・獵群",
+          "level": 12,
+          "pos": 23
+        }
+      ],
+      "clear": true,
+      "kills": 18,
+      "wallet": [
+        7,
+        2
+      ],
+      "embers": 32
+    },
+    {
+      "seed": 160267745,
+      "zone": -1,
+      "room": 1,
+      "steps": 709,
+      "picked": [],
+      "clear": true,
+      "kills": 74,
+      "wallet": [
+        8,
+        2
+      ],
+      "embers": 36
+    },
+    {
+      "seed": 3672357203,
+      "zone": 0,
+      "room": 8,
+      "steps": 152,
+      "picked": [],
+      "clear": true,
+      "kills": 6,
+      "wallet": [
+        9,
+        2
+      ],
+      "embers": 42
+    },
+    {
+      "seed": 1886649406,
+      "zone": 0,
+      "room": 1,
+      "steps": 175,
+      "picked": [],
+      "clear": true,
+      "kills": 18,
+      "wallet": [
+        10,
+        2
+      ],
+      "embers": 46
+    },
+    {
+      "seed": 3915632384,
+      "zone": 0,
+      "room": 1,
+      "steps": 176,
+      "picked": [],
+      "clear": true,
+      "kills": 17,
+      "wallet": [
+        11,
+        2
+      ],
+      "embers": 48
+    },
+    {
+      "seed": 3659907273,
+      "zone": -1,
+      "room": 1,
+      "steps": 762,
+      "picked": [],
+      "clear": true,
+      "kills": 72,
+      "wallet": [
+        12,
+        2
+      ],
+      "embers": 52
+    },
+    {
+      "seed": 3206240048,
+      "zone": 0,
+      "room": 8,
+      "steps": 160,
+      "picked": [],
+      "clear": true,
+      "kills": 8,
+      "wallet": [
+        13,
+        2
+      ],
+      "embers": 58
+    },
+    {
+      "seed": 4101065689,
+      "zone": 0,
+      "room": 1,
+      "steps": 169,
+      "picked": [],
+      "clear": true,
+      "kills": 19,
+      "wallet": [
+        14,
+        2
+      ],
+      "embers": 62
+    },
+    {
+      "seed": 1897082713,
+      "zone": 0,
+      "room": 1,
+      "steps": 161,
+      "picked": [],
+      "clear": true,
+      "kills": 18,
+      "wallet": [
+        15,
+        2
+      ],
+      "embers": 66
+    },
+    {
+      "seed": 4056933874,
+      "zone": -1,
+      "room": 1,
+      "steps": 814,
+      "picked": [],
+      "clear": true,
+      "kills": 67,
+      "wallet": [
+        15,
+        2
+      ],
+      "embers": 68
+    },
+    {
+      "seed": 22474668,
+      "zone": 0,
+      "room": 8,
+      "steps": 143,
+      "picked": [],
+      "clear": true,
+      "kills": 8,
+      "wallet": [
+        16,
+        3
+      ],
+      "embers": 74
+    },
+    {
+      "seed": 2968794063,
+      "zone": 0,
+      "room": 1,
+      "steps": 176,
+      "picked": [],
+      "clear": true,
+      "kills": 19,
+      "wallet": [
+        17,
+        3
+      ],
+      "embers": 78
+    },
+    {
+      "seed": 2484843435,
+      "zone": 0,
+      "room": 1,
+      "steps": 181,
+      "picked": [],
+      "clear": true,
+      "kills": 19,
+      "wallet": [
+        18,
+        3
+      ],
+      "embers": 80
+    },
+    {
+      "seed": 2491255768,
+      "zone": -1,
+      "room": 1,
+      "steps": 703,
+      "picked": [],
+      "clear": true,
+      "kills": 70,
+      "wallet": [
+        19,
+        3
+      ],
+      "embers": 84
+    },
+    {
+      "seed": 1945462538,
+      "zone": 0,
+      "room": 8,
+      "steps": 151,
+      "picked": [],
+      "clear": true,
+      "kills": 8,
+      "wallet": [
+        20,
+        4
+      ],
+      "embers": 90
+    },
+    {
+      "seed": 4240534191,
+      "zone": 0,
+      "room": 1,
+      "steps": 157,
+      "picked": [],
+      "clear": true,
+      "kills": 17,
+      "wallet": [
+        21,
+        4
+      ],
+      "embers": 92
+    },
+    {
+      "seed": 3268508240,
+      "zone": 0,
+      "room": 1,
+      "steps": 157,
+      "picked": [],
+      "clear": true,
+      "kills": 17,
+      "wallet": [
+        22,
+        4
+      ],
+      "embers": 96
+    },
+    {
+      "seed": 3223024790,
+      "zone": -1,
+      "room": 1,
+      "steps": 712,
+      "picked": [],
+      "clear": true,
+      "kills": 73,
+      "wallet": [
+        22,
+        4
+      ],
+      "embers": 100
+    },
+    {
+      "seed": 1382831747,
+      "zone": 0,
+      "room": 8,
+      "steps": 97,
+      "picked": [],
+      "clear": true,
+      "kills": 2,
+      "wallet": [
+        23,
+        4
+      ],
+      "embers": 106
+    },
+    {
+      "seed": 774136996,
+      "zone": 0,
+      "room": 1,
+      "steps": 222,
+      "picked": [],
+      "clear": true,
+      "kills": 18,
+      "wallet": [
+        24,
+        4
+      ],
+      "embers": 110
+    },
+    {
+      "seed": 3765163561,
+      "zone": 0,
+      "room": 1,
+      "steps": 179,
+      "picked": [],
+      "clear": true,
+      "kills": 17,
+      "wallet": [
+        25,
+        4
+      ],
+      "embers": 112
+    },
+    {
+      "seed": 402013990,
+      "zone": -1,
+      "room": 1,
+      "steps": 763,
+      "picked": [],
+      "clear": true,
+      "kills": 66,
+      "wallet": [
+        26,
+        4
+      ],
+      "embers": 114
+    },
+    {
+      "seed": 804984139,
+      "zone": 0,
+      "room": 8,
+      "steps": 156,
+      "picked": [],
+      "clear": true,
+      "kills": 8,
+      "wallet": [
+        27,
+        5
+      ],
+      "embers": 120
+    },
+    {
+      "seed": 2584499562,
+      "zone": 0,
+      "room": 1,
+      "steps": 181,
+      "picked": [],
+      "clear": true,
+      "kills": 18,
+      "wallet": [
+        28,
+        5
+      ],
+      "embers": 122
+    },
+    {
+      "seed": 2744531636,
+      "zone": 0,
+      "room": 1,
+      "steps": 171,
+      "picked": [],
+      "clear": true,
+      "kills": 17,
+      "wallet": [
+        29,
+        5
+      ],
+      "embers": 124
+    },
+    {
+      "seed": 2819642245,
+      "zone": -1,
+      "room": 1,
+      "steps": 733,
+      "picked": [],
+      "clear": true,
+      "kills": 73,
+      "wallet": [
+        29,
+        5
+      ],
+      "embers": 128
+    },
+    {
+      "seed": 2949067471,
+      "zone": 0,
+      "room": 8,
+      "steps": 115,
+      "picked": [],
+      "clear": true,
+      "kills": 2,
+      "wallet": [
+        30,
+        6
+      ],
+      "embers": 134
+    },
+    {
+      "seed": 3193087868,
+      "zone": 0,
+      "room": 1,
+      "steps": 147,
+      "picked": [],
+      "clear": true,
+      "kills": 19,
+      "wallet": [
+        31,
+        6
+      ],
+      "embers": 136
+    }
+  ],
+  "owned": [
+    {
+      "kind": "donor",
+      "slot": 5,
+      "name": "荊毒鹽鐵戒・連擊",
+      "level": 21,
+      "pos": 11
+    },
+    {
+      "kind": "donor",
+      "slot": 0,
+      "name": "淬刃鐘樓槌・凝光",
+      "level": 21,
+      "pos": 12
+    },
+    {
+      "kind": "plain",
+      "slot": 5,
+      "name": "鹽鐵戒",
+      "level": 19,
+      "pos": 13
+    },
+    {
+      "kind": "donor",
+      "slot": 6,
+      "name": "雷鳴殉道聖印・流風",
+      "level": 22,
+      "pos": 14
+    },
+    {
+      "kind": "legend",
+      "slot": 2,
+      "name": "血誓・雪貂裘",
+      "level": 20,
+      "pos": 16
+    },
+    {
+      "kind": "frozen",
+      "slot": 3,
+      "name": "赤燼獵影腕甲・百鍛",
+      "level": 22,
+      "pos": 18
+    },
+    {
+      "kind": "oath",
+      "slot": 5,
+      "name": "獄冬・雷紋戒",
+      "level": 21,
+      "pos": 15
+    },
+    {
+      "kind": "cast",
+      "slot": 4,
+      "name": "襯鋼游隼靴・無蹤",
+      "level": 15,
+      "pos": 21
+    },
+    {
+      "kind": "eclipse",
+      "slot": 6,
+      "name": "獅首墜・獵群",
+      "level": 12,
+      "pos": 23
+    }
+  ],
+  "bag": [
+    [
+      "換骨之舌・海蛇盔",
+      35
+    ],
+    [
+      "千針毒囊・夜蠍短刺",
+      26
+    ],
+    [
+      "獅首墜・獵群",
+      23
+    ],
+    [
+      "襯鋼游隼靴・無蹤",
+      21
+    ],
+    [
+      "獄冬・雷紋戒",
+      15
+    ],
+    [
+      "赤燼獵影腕甲・百鍛",
+      18
+    ],
+    [
+      "血誓・雪貂裘",
+      16
+    ],
+    [
+      "雷鳴殉道聖印・流風",
+      14
+    ],
+    [
+      "鹽鐵戒",
+      13
+    ],
+    [
+      "淬刃鐘樓槌・凝光",
+      12
+    ],
+    [
+      "荊毒鹽鐵戒・連擊",
+      11
+    ]
+  ],
+  "failed": false,
+  "materials": [
+    18,
+    5,
+    20,
+    6,
+    14,
+    16,
+    17,
+    6,
+    7,
+    10,
+    9,
+    6,
+    5,
+    7,
+    10,
+    13,
+    31,
+    6
+  ],
+  "embers": 136
+}

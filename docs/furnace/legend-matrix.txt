@@ -1,0 +1,1 @@
+213 × 9 = 1917 temper, enchant, seal, equip, reload and identity checks passed

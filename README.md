@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[裝備系統 2.3｜工藝圖鑑與侵蝕機率](https://lucypigr.github.io/New-prompt-test/furnace.html) · [加工前後實戰](https://lucypigr.github.io/New-prompt-test/furnace.mp4) · [實物案例與驗收](docs/furnace.md)。營地選「村誌 → 刻印工藝台 → 高階工藝」。合成銷毀副材，深淵侵蝕永久封存。
+
 [裝備系統 2.2｜213 件傳奇圖鑑](https://lucypigr.github.io/New-prompt-test/oaths.html) · [戰鬥錄影](https://lucypigr.github.io/New-prompt-test/oaths.mp4) · [構築、刷取路線與驗收](docs/oaths.md)。遊戲內從「潮市 → 裝備圖鑑 → 傳奇」搜尋與試演。
 
 [裝備系統 2.1｜星蝕、凝固、星鑄](docs/astral.md) · 戰役第三層及異境可掉落星器。從「背包 → 角色資訊 → 詞綴圖鑑 → 星器」查來源、階級及工藝限制。

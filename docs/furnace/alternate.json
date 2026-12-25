@@ -1,0 +1,2773 @@
+{
+  "log": [
+    {
+      "gear": [
+        {
+          "name": "鹽鐵戒",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [],
+          "rarity": 0
+        },
+        {
+          "name": "赤燼獵影腕甲・百鍛",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.201
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "百鍛",
+              "key": "plateRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 4,
+              "lo": 0.06,
+              "hi": 0.09,
+              "value": 0.071
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1
+        },
+        {
+          "name": "襯鋼游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "襯鋼",
+              "key": "defense",
+              "group": "plate",
+              "side": "前",
+              "tier": 3,
+              "lo": 7,
+              "hi": 9,
+              "value": 9
+            },
+            {
+              "name": "織血",
+              "key": "hp",
+              "group": "vital",
+              "side": "前",
+              "tier": 4,
+              "lo": 11,
+              "hi": 14,
+              "value": 12
+            },
+            {
+              "name": "遠泉",
+              "key": "mp",
+              "group": "reserve",
+              "side": "後",
+              "tier": 5,
+              "lo": 9,
+              "hi": 12,
+              "value": 9
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        10,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        31,
+        6
+      ],
+      "embers": 136
+    },
+    {
+      "label": "union",
+      "row": "後 連擊 T5 攻擊速度+4.3%\n耗盡 荊毒鹽鐵戒・連擊 · 新增一詞",
+      "gear": [
+        {
+          "name": "鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            }
+          ],
+          "rarity": 1
+        },
+        {
+          "name": "赤燼獵影腕甲・百鍛",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.201
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "百鍛",
+              "key": "plateRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 4,
+              "lo": 0.06,
+              "hi": 0.09,
+              "value": 0.071
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1
+        },
+        {
+          "name": "襯鋼游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "襯鋼",
+              "key": "defense",
+              "group": "plate",
+              "side": "前",
+              "tier": 3,
+              "lo": 7,
+              "hi": 9,
+              "value": 9
+            },
+            {
+              "name": "織血",
+              "key": "hp",
+              "group": "vital",
+              "side": "前",
+              "tier": 4,
+              "lo": 11,
+              "hi": 14,
+              "value": 12
+            },
+            {
+              "name": "遠泉",
+              "key": "mp",
+              "group": "reserve",
+              "side": "後",
+              "tier": 5,
+              "lo": 9,
+              "hi": 12,
+              "value": 9
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        10,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        26,
+        6
+      ],
+      "embers": 126
+    },
+    {
+      "label": "focus",
+      "row": "元素 · 5 詞\n赤燼、凝霜、雷鳴、秘文、霧虹",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            }
+          ],
+          "rarity": 1
+        },
+        {
+          "name": "赤燼獵影腕甲・百鍛",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.201
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "百鍛",
+              "key": "plateRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 4,
+              "lo": 0.06,
+              "hi": 0.09,
+              "value": 0.071
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1
+        },
+        {
+          "name": "襯鋼游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "襯鋼",
+              "key": "defense",
+              "group": "plate",
+              "side": "前",
+              "tier": 3,
+              "lo": 7,
+              "hi": 9,
+              "value": 9
+            },
+            {
+              "name": "織血",
+              "key": "hp",
+              "group": "vital",
+              "side": "前",
+              "tier": 4,
+              "lo": 11,
+              "hi": 14,
+              "value": 12
+            },
+            {
+              "name": "遠泉",
+              "key": "mp",
+              "group": "reserve",
+              "side": "後",
+              "tier": 5,
+              "lo": 9,
+              "hi": 12,
+              "value": 9
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        10,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        24,
+        6
+      ],
+      "embers": 122
+    },
+    {
+      "label": "polish",
+      "row": "淬質 1 / 4\n累計 玩家暴擊率+0.5%",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            },
+            {
+              "name": "銳刃",
+              "key": "damage",
+              "group": "force",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.066,
+              "hi": 0.08,
+              "value": 0.072
+            }
+          ],
+          "rarity": 2,
+          "temper": 1
+        },
+        {
+          "name": "赤燼獵影腕甲・百鍛",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.201
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "百鍛",
+              "key": "plateRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 4,
+              "lo": 0.06,
+              "hi": 0.09,
+              "value": 0.071
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1
+        },
+        {
+          "name": "襯鋼游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "襯鋼",
+              "key": "defense",
+              "group": "plate",
+              "side": "前",
+              "tier": 3,
+              "lo": 7,
+              "hi": 9,
+              "value": 9
+            },
+            {
+              "name": "織血",
+              "key": "hp",
+              "group": "vital",
+              "side": "前",
+              "tier": 4,
+              "lo": 11,
+              "hi": 14,
+              "value": 12
+            },
+            {
+              "name": "遠泉",
+              "key": "mp",
+              "group": "reserve",
+              "side": "後",
+              "tier": 5,
+              "lo": 9,
+              "hi": 12,
+              "value": 9
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        9,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        23,
+        6
+      ],
+      "embers": 120
+    },
+    {
+      "label": "chant",
+      "row": "燈語\n召喚攻速+5.5% · 召喚物暴擊率+2.5%",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            },
+            {
+              "name": "銳刃",
+              "key": "damage",
+              "group": "force",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.066,
+              "hi": 0.08,
+              "value": 0.072
+            }
+          ],
+          "rarity": 2,
+          "temper": 1,
+          "chant": 2
+        },
+        {
+          "name": "赤燼獵影腕甲・百鍛",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.201
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "百鍛",
+              "key": "plateRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 4,
+              "lo": 0.06,
+              "hi": 0.09,
+              "value": 0.071
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1
+        },
+        {
+          "name": "襯鋼游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "襯鋼",
+              "key": "defense",
+              "group": "plate",
+              "side": "前",
+              "tier": 3,
+              "lo": 7,
+              "hi": 9,
+              "value": 9
+            },
+            {
+              "name": "織血",
+              "key": "hp",
+              "group": "vital",
+              "side": "前",
+              "tier": 4,
+              "lo": 11,
+              "hi": 14,
+              "value": 12
+            },
+            {
+              "name": "遠泉",
+              "key": "mp",
+              "group": "reserve",
+              "side": "後",
+              "tier": 5,
+              "lo": 9,
+              "hi": 12,
+              "value": 9
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        9,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        20,
+        6
+      ],
+      "embers": 114
+    },
+    {
+      "label": "risk",
+      "row": "深淵侵蝕\n一次機會 · 28% 弱化，30% 無收益",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            },
+            {
+              "name": "銳刃",
+              "key": "damage",
+              "group": "force",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.066,
+              "hi": 0.08,
+              "value": 0.072
+            }
+          ],
+          "rarity": 2,
+          "temper": 1,
+          "chant": 2,
+          "abyss": 2
+        },
+        {
+          "name": "赤燼獵影腕甲・百鍛",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.201
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "百鍛",
+              "key": "plateRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 4,
+              "lo": 0.06,
+              "hi": 0.09,
+              "value": 0.071
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1
+        },
+        {
+          "name": "襯鋼游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "襯鋼",
+              "key": "defense",
+              "group": "plate",
+              "side": "前",
+              "tier": 3,
+              "lo": 7,
+              "hi": 9,
+              "value": 9
+            },
+            {
+              "name": "織血",
+              "key": "hp",
+              "group": "vital",
+              "side": "前",
+              "tier": 4,
+              "lo": 11,
+              "hi": 14,
+              "value": 12
+            },
+            {
+              "name": "遠泉",
+              "key": "mp",
+              "group": "reserve",
+              "side": "後",
+              "tier": 5,
+              "lo": 9,
+              "hi": 12,
+              "value": 9
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        9,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        20,
+        5
+      ],
+      "embers": 102
+    },
+    {
+      "label": "guard",
+      "row": "保護前綴\n保留 赤燼、破鋒、星幕 · 重抽 1 條",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            },
+            {
+              "name": "銳刃",
+              "key": "damage",
+              "group": "force",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.066,
+              "hi": 0.08,
+              "value": 0.072
+            }
+          ],
+          "rarity": 2,
+          "temper": 1,
+          "chant": 2,
+          "abyss": 2
+        },
+        {
+          "name": "赤燼獵影腕甲・無蹤",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.201
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.105
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1
+        },
+        {
+          "name": "襯鋼游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "襯鋼",
+              "key": "defense",
+              "group": "plate",
+              "side": "前",
+              "tier": 3,
+              "lo": 7,
+              "hi": 9,
+              "value": 9
+            },
+            {
+              "name": "織血",
+              "key": "hp",
+              "group": "vital",
+              "side": "前",
+              "tier": 4,
+              "lo": 11,
+              "hi": 14,
+              "value": 12
+            },
+            {
+              "name": "遠泉",
+              "key": "mp",
+              "group": "reserve",
+              "side": "後",
+              "tier": 5,
+              "lo": 9,
+              "hi": 12,
+              "value": 9
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        9,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        17,
+        5
+      ],
+      "embers": 97
+    },
+    {
+      "label": "hone",
+      "row": "前 破鋒 T2 攻擊傷害+20.1%\n升至 +21.6%",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            },
+            {
+              "name": "銳刃",
+              "key": "damage",
+              "group": "force",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.066,
+              "hi": 0.08,
+              "value": 0.072
+            }
+          ],
+          "rarity": 2,
+          "temper": 1,
+          "chant": 2,
+          "abyss": 2
+        },
+        {
+          "name": "赤燼獵影腕甲・無蹤",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.216
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.105
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1
+        },
+        {
+          "name": "襯鋼游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "襯鋼",
+              "key": "defense",
+              "group": "plate",
+              "side": "前",
+              "tier": 3,
+              "lo": 7,
+              "hi": 9,
+              "value": 9
+            },
+            {
+              "name": "織血",
+              "key": "hp",
+              "group": "vital",
+              "side": "前",
+              "tier": 4,
+              "lo": 11,
+              "hi": 14,
+              "value": 12
+            },
+            {
+              "name": "遠泉",
+              "key": "mp",
+              "group": "reserve",
+              "side": "後",
+              "tier": 5,
+              "lo": 9,
+              "hi": 12,
+              "value": 9
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        9,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        16,
+        5
+      ],
+      "embers": 94
+    },
+    {
+      "label": "orbit",
+      "row": "近戰 · 1 詞\n破鋒",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            },
+            {
+              "name": "銳刃",
+              "key": "damage",
+              "group": "force",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.066,
+              "hi": 0.08,
+              "value": 0.072
+            }
+          ],
+          "rarity": 2,
+          "temper": 1,
+          "chant": 2,
+          "abyss": 2
+        },
+        {
+          "name": "赤燼獵影腕甲・無蹤",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.216
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.105
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "破鋒獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 4,
+              "lo": 0.131,
+              "hi": 0.16,
+              "value": 0.156
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1
+        },
+        {
+          "name": "襯鋼游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "襯鋼",
+              "key": "defense",
+              "group": "plate",
+              "side": "前",
+              "tier": 3,
+              "lo": 7,
+              "hi": 9,
+              "value": 9
+            },
+            {
+              "name": "織血",
+              "key": "hp",
+              "group": "vital",
+              "side": "前",
+              "tier": 4,
+              "lo": 11,
+              "hi": 14,
+              "value": 12
+            },
+            {
+              "name": "遠泉",
+              "key": "mp",
+              "group": "reserve",
+              "side": "後",
+              "tier": 5,
+              "lo": 9,
+              "hi": 12,
+              "value": 9
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        9,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        14,
+        5
+      ],
+      "embers": 90
+    },
+    {
+      "label": "spirit",
+      "row": "燈語\n召喚攻速+5.5% · 召喚物暴擊率+2.5%",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            },
+            {
+              "name": "銳刃",
+              "key": "damage",
+              "group": "force",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.066,
+              "hi": 0.08,
+              "value": 0.072
+            }
+          ],
+          "rarity": 2,
+          "temper": 1,
+          "chant": 2,
+          "abyss": 2
+        },
+        {
+          "name": "赤燼獵影腕甲・無蹤",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.216
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.105
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "破鋒獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 4,
+              "lo": 0.131,
+              "hi": 0.16,
+              "value": 0.156
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1,
+          "chant": 2
+        },
+        {
+          "name": "襯鋼游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "襯鋼",
+              "key": "defense",
+              "group": "plate",
+              "side": "前",
+              "tier": 3,
+              "lo": 7,
+              "hi": 9,
+              "value": 9
+            },
+            {
+              "name": "織血",
+              "key": "hp",
+              "group": "vital",
+              "side": "前",
+              "tier": 4,
+              "lo": 11,
+              "hi": 14,
+              "value": 12
+            },
+            {
+              "name": "遠泉",
+              "key": "mp",
+              "group": "reserve",
+              "side": "後",
+              "tier": 5,
+              "lo": 9,
+              "hi": 12,
+              "value": 9
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        9,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        11,
+        5
+      ],
+      "embers": 84
+    },
+    {
+      "label": "preserve",
+      "row": "留 後 無蹤 T3 閃避增幅+11.8%\n保留 無蹤 · 重抽 3 條",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            },
+            {
+              "name": "銳刃",
+              "key": "damage",
+              "group": "force",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.066,
+              "hi": 0.08,
+              "value": 0.072
+            }
+          ],
+          "rarity": 2,
+          "temper": 1,
+          "chant": 2,
+          "abyss": 2
+        },
+        {
+          "name": "赤燼獵影腕甲・無蹤",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.216
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.105
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "破鋒獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 4,
+              "lo": 0.131,
+              "hi": 0.16,
+              "value": 0.156
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1,
+          "chant": 2
+        },
+        {
+          "name": "掠風游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "掠風",
+              "key": "evasion",
+              "group": "veil",
+              "side": "前",
+              "tier": 4,
+              "lo": 8,
+              "hi": 12,
+              "value": 11
+            },
+            {
+              "name": "流風",
+              "key": "haste",
+              "group": "tempo",
+              "side": "後",
+              "tier": 4,
+              "lo": 0.031,
+              "hi": 0.042,
+              "value": 0.032
+            },
+            {
+              "name": "埋伏",
+              "key": "trap",
+              "group": "style",
+              "side": "前",
+              "tier": 5,
+              "lo": 0.11,
+              "hi": 0.15,
+              "value": 0.135
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        9,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        8,
+        5
+      ],
+      "embers": 79
+    },
+    {
+      "label": "tier",
+      "row": "前 掠風 T4 閃避值+11\nT3 · +13 ～ +17 · 物等 12",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            },
+            {
+              "name": "銳刃",
+              "key": "damage",
+              "group": "force",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.066,
+              "hi": 0.08,
+              "value": 0.072
+            }
+          ],
+          "rarity": 2,
+          "temper": 1,
+          "chant": 2,
+          "abyss": 2
+        },
+        {
+          "name": "赤燼獵影腕甲・無蹤",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.216
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.105
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "破鋒獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 4,
+              "lo": 0.131,
+              "hi": 0.16,
+              "value": 0.156
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1,
+          "chant": 2
+        },
+        {
+          "name": "掠風游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "掠風",
+              "key": "evasion",
+              "group": "veil",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 13
+            },
+            {
+              "name": "流風",
+              "key": "haste",
+              "group": "tempo",
+              "side": "後",
+              "tier": 4,
+              "lo": 0.031,
+              "hi": 0.042,
+              "value": 0.032
+            },
+            {
+              "name": "埋伏",
+              "key": "trap",
+              "group": "style",
+              "side": "前",
+              "tier": 5,
+              "lo": 0.11,
+              "hi": 0.15,
+              "value": 0.135
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        9,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        4,
+        5
+      ],
+      "embers": 70
+    },
+    {
+      "label": "legend",
+      "row": "深淵侵蝕\n一次機會 · 28% 弱化，30% 無收益",
+      "gear": [
+        {
+          "name": "秘文鹽鐵戒・連擊",
+          "base": "鹽鐵戒",
+          "level": 19,
+          "affixes": [
+            {
+              "name": "連擊",
+              "key": "attackSpeed",
+              "group": "tempo",
+              "side": "後",
+              "tier": 5,
+              "lo": 0.04,
+              "hi": 0.06,
+              "value": 0.043
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.07,
+              "hi": 0.11,
+              "value": 0.079
+            },
+            {
+              "name": "銳刃",
+              "key": "damage",
+              "group": "force",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.066,
+              "hi": 0.08,
+              "value": 0.072
+            }
+          ],
+          "rarity": 2,
+          "temper": 1,
+          "chant": 2,
+          "abyss": 2
+        },
+        {
+          "name": "赤燼獵影腕甲・無蹤",
+          "base": "獵影腕甲",
+          "level": 22,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.25,
+              "hi": 0.28,
+              "value": 0.255
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 2,
+              "lo": 0.191,
+              "hi": 0.23,
+              "value": 0.216
+            },
+            {
+              "name": "星幕",
+              "key": "shield",
+              "group": "shell",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 17
+            },
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.105
+            }
+          ],
+          "sky": "frozen",
+          "pin": "赤燼/2/0.255",
+          "rarity": 2
+        },
+        {
+          "name": "破鋒獅首墜・獵群",
+          "base": "獅首墜",
+          "level": 12,
+          "affixes": [
+            {
+              "name": "獵群",
+              "key": "command",
+              "group": "orbit",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.131,
+              "hi": 0.174,
+              "value": 0.152
+            },
+            {
+              "name": "破鋒",
+              "key": "strike",
+              "group": "specialty",
+              "side": "前",
+              "tier": 4,
+              "lo": 0.131,
+              "hi": 0.16,
+              "value": 0.156
+            }
+          ],
+          "sky": "eclipse",
+          "rarity": 1,
+          "chant": 2
+        },
+        {
+          "name": "掠風游隼靴・無蹤",
+          "base": "游隼靴",
+          "level": 15,
+          "affixes": [
+            {
+              "name": "無蹤",
+              "key": "evadeRate",
+              "group": "foundation",
+              "side": "後",
+              "tier": 3,
+              "lo": 0.1,
+              "hi": 0.14,
+              "value": 0.118
+            },
+            {
+              "name": "掠風",
+              "key": "evasion",
+              "group": "veil",
+              "side": "前",
+              "tier": 3,
+              "lo": 13,
+              "hi": 17,
+              "value": 13
+            },
+            {
+              "name": "流風",
+              "key": "haste",
+              "group": "tempo",
+              "side": "後",
+              "tier": 4,
+              "lo": 0.031,
+              "hi": 0.042,
+              "value": 0.032
+            },
+            {
+              "name": "埋伏",
+              "key": "trap",
+              "group": "style",
+              "side": "前",
+              "tier": 5,
+              "lo": 0.11,
+              "hi": 0.15,
+              "value": 0.135
+            }
+          ],
+          "sky": "cast",
+          "rarity": 2
+        },
+        {
+          "name": "獄冬・雷紋戒",
+          "base": "雷紋戒",
+          "level": 21,
+          "affixes": [
+            {
+              "name": "赤燼",
+              "key": "fire",
+              "group": "element",
+              "side": "前",
+              "tier": 6,
+              "lo": 0.08,
+              "hi": 0.12,
+              "value": 0.101
+            },
+            {
+              "name": "秘文",
+              "key": "magic",
+              "group": "specialty",
+              "side": "前",
+              "tier": 3,
+              "lo": 0.171,
+              "hi": 0.2,
+              "value": 0.198
+            }
+          ],
+          "rarity": 3,
+          "abyss": 0
+        }
+      ],
+      "stock": [
+        18,
+        5,
+        20,
+        6,
+        14,
+        16,
+        17,
+        6,
+        7,
+        9,
+        9,
+        6,
+        5,
+        7,
+        10,
+        13,
+        4,
+        4
+      ],
+      "embers": 58
+    }
+  ],
+  "read": [
+    "秘文鹽鐵戒・連擊",
+    "赤燼獵影腕甲・無蹤",
+    "破鋒獅首墜・獵群",
+    "掠風游隼靴・無蹤",
+    "獄冬・雷紋戒"
+  ]
+}

@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 裝備系統 2.3
+
+基準 44105e8，遊戲 6712d1c。[工藝圖鑑、實物紀錄、八組戰鬥與效能](furnace.md)。src/deep.ts 的淬質 temper、附魔 chant、侵蝕 abyss 是 v2 選填欄位。兩個效果索引只能往後追加。索引 0 也是有效狀態，務必用 abyss !== undefined 判斷封存。屬性由 items.calculate 派生，絕不寫入 mods。新錢包索引 16 爐晶、17 淵核，讀取相容舊 7 與 16 格。清房獎勵使用獨立亂數，沿用 claimed 去重。調整掉率請同步更新材料說明、圖鑑與測試。
+
+src/furnace.ts 產生合法配方與提交時的重新驗證。保護當次有效，永久凝固固定首條。侵蝕不碰孔洞與快捷鍵，封存攔截一般通貨、刻印、聖孔及高階工藝。合成只用無寶石的行囊副材。失敗回滾須刪除首次新增的欄位並還原原物件參照。介面在 workbench.ts，圖鑑以 node scripts/furnace.mjs 重建，錄影見 scripts/furnace-reel.sh。測試入口 tests/furnace*.mjs、journey.mjs、hordes.mjs、dawn.mjs、touch.mjs。實體 iPhone 的手感、熱降頻與長時間記憶體仍待驗證。
+
 ## 裝備系統 2.2
 
 基準 d9c97eb，遊戲 a689f0d。[圖鑑、實戰、效能與測試重現](oaths.md)。保留原 45 件，新增 168 件。src/myths.ts 的 index 對應 v2 seal、圖示 1280 + index、穿戴層和來源，勿改已發佈的索引。src/regalia.ts 的 archive 收錄新舊印記，seals 保留原本掉落池。調整 discover 時同步更新來源、測試及圖鑑。擴充後重跑 scripts/oathbook.mjs。
