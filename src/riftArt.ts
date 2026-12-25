@@ -15,7 +15,7 @@ export async function loadLand(i: number, key?: string) {
   const path = key ? 'campaign/' + key : 'lands/' + z.id
   if (loaded === path) return
   const tile = new Image()
-  tile.src = './' + path + '.webp' + (key ? '?court=2' : '')
+  tile.src = './' + path + '.webp' + (key ? '?court=3' : '')
   await tile.decode()
   if (tile.width !== (key ? 1200 : 624) || tile.height !== 1296) throw Error('Incomplete map')
   loaded = path

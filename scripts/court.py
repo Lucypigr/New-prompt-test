@@ -123,6 +123,8 @@ def joint_parts(unit, name):
     Y, X = np.mgrid[:H, :W]
     x = X / W
     y = Y / H
+    if name == "wyrm":
+        return [(unit, (W // 2, H // 2), "coil", 0)]
     if name in ("wheel", "orrery", "eye", "pod"):
         return [(unit, (W // 2, H // 2), "orb", 0)]
     if name in wing:
@@ -145,16 +147,15 @@ def joint_parts(unit, name):
         nonlocal used
         img = unit.copy()
         alpha = np.asarray(unit.getchannel("A"))
-        # Extend the body artwork under the joint, sampling nearest cloth or armor.
+        # Keep the original texture in the seam underpaint, behind every moving limb.
         visible = mask & ~used
         if kind == "body":
-            distance, uv = distance_transform_edt(~(visible & (alpha > 120)), return_indices=True)
-            skin = np.array(unit)[tuple(uv)]
+            distance = distance_transform_edt(~(visible & (alpha > 120)))
             patch = (distance <= max(3, W * 0.105)) & (alpha > 120) & ~visible
             rgba = np.array(unit)
-            rgba[patch, :3] = skin[patch, :3] * 0.64
-            img = Image.fromarray(rgba)
-            visible |= patch
+            rgba[patch, :3] = rgba[patch, :3] * 0.64
+            rgba[~patch] = 0
+            parts.append((Image.fromarray(rgba), (W // 2, H // 2), "lining", 0))
         img.putalpha(ink(alpha * visible))
         used |= mask
         if img.getbbox():
@@ -192,13 +193,22 @@ def sprite(unit, name, boss):
         dy = round(bob + 4 * load - 2 * strike + 2 * hurt - 4 * floaty)
         canvas = Image.new("RGBA", (128, 128))
         for image, (u, v), kind, side in sorted(
-            parts, key=lambda z: ["wing", "leg", "body", "arm", "orb"].index(z[2])
+            parts, key=lambda z: ["lining", "wing", "leg", "body", "arm", "orb", "coil"].index(z[2])
         ):
             angle = 0
             ax = ay = 0
+            if kind == "coil":
+                # Bend the entire neck continuously. The bottom coil stays planted.
+                image = Image.new("RGBA", canvas.size)
+                for row in range(h):
+                    neck = 1 - row / h
+                    wave = sin((phase if run else f * 0.7) + neck * 4)
+                    offset = neck * (wave * (4 if run else 2) + 9 * strike - 6 * load)
+                    image.paste(unit.crop((0, row, w, row + 1)), (16 + round(offset), row))
+                ax = -16
             if kind == "orb":
                 angle = f * 60 if run and name == "wheel" else 19 * load - 15 * strike + sin(f) * 5
-            if f == 1 and kind == "body":
+            if f == 1 and kind in ("body", "lining"):
                 ay = -1
             if kind == "wing":
                 angle = side * (sin(f * pi / 3) * 16 - 22 * load + 26 * strike + death * 55)
