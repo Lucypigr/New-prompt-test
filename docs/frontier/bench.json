@@ -1,0 +1,162 @@
+[
+  {
+    "commit": "7257851",
+    "frames": 249,
+    "region": 7,
+    "room": 1,
+    "fps": 59.3,
+    "p95": 17.9,
+    "peakEnemies": 24,
+    "peakGhosts": 9,
+    "peakShots": 14,
+    "produced": 6,
+    "quality": 3,
+    "heap": {
+      "usedSize": 9207768,
+      "totalSize": 10395648,
+      "embedderHeapUsedSize": 2763592,
+      "backingStorageSize": 5106711
+    },
+    "seed": 2503053246
+  },
+  {
+    "commit": "4c71fa2",
+    "frames": 249,
+    "region": 7,
+    "room": 1,
+    "fps": 59.9,
+    "p95": 17.3,
+    "peakEnemies": 24,
+    "peakGhosts": 9,
+    "peakShots": 14,
+    "produced": 6,
+    "quality": 3,
+    "heap": {
+      "usedSize": 9575368,
+      "totalSize": 10407936,
+      "embedderHeapUsedSize": 2764832,
+      "backingStorageSize": 5369758
+    },
+    "seed": 2503053246
+  },
+  {
+    "commit": "4c71fa2",
+    "frames": 293,
+    "region": 9,
+    "room": 1,
+    "fps": 59.9,
+    "p95": 17.2,
+    "peakEnemies": 19,
+    "peakGhosts": 9,
+    "peakShots": 125,
+    "produced": 131,
+    "quality": 3,
+    "heap": {
+      "usedSize": 9767572,
+      "totalSize": 10932224,
+      "embedderHeapUsedSize": 2763016,
+      "backingStorageSize": 5450987
+    },
+    "seed": 2503053246
+  },
+  {
+    "commit": "4c71fa2",
+    "frames": 418,
+    "region": 29,
+    "room": 8,
+    "fps": 59.1,
+    "p95": 18.1,
+    "peakEnemies": 4,
+    "peakGhosts": 9,
+    "peakShots": 138,
+    "produced": 240,
+    "quality": 3,
+    "heap": {
+      "usedSize": 9864200,
+      "totalSize": 10932224,
+      "embedderHeapUsedSize": 2971752,
+      "backingStorageSize": 6517690
+    },
+    "seed": 2503053246
+  },
+  {
+    "commit": "7257851",
+    "frames": 420,
+    "region": -1,
+    "room": 1,
+    "fps": 52.3,
+    "p95": 27.9,
+    "peakEnemies": 24,
+    "peakGhosts": 0,
+    "peakShots": 609,
+    "produced": 930,
+    "quality": 3,
+    "heap": {
+      "usedSize": 9812816,
+      "totalSize": 10395648,
+      "embedderHeapUsedSize": 2680576,
+      "backingStorageSize": 6221573
+    },
+    "seed": 4096530168
+  },
+  {
+    "commit": "4c71fa2",
+    "frames": 420,
+    "region": -1,
+    "room": 1,
+    "fps": 52.9,
+    "p95": 28.7,
+    "peakEnemies": 24,
+    "peakGhosts": 0,
+    "peakShots": 609,
+    "produced": 930,
+    "quality": 3,
+    "heap": {
+      "usedSize": 10144880,
+      "totalSize": 10932224,
+      "embedderHeapUsedSize": 2685520,
+      "backingStorageSize": 6327300
+    },
+    "seed": 4096530168
+  },
+  {
+    "commit": "4c71fa2",
+    "frames": 355,
+    "region": 25,
+    "room": 1,
+    "fps": 56.3,
+    "p95": 24.5,
+    "peakEnemies": 19,
+    "peakGhosts": 0,
+    "peakShots": 480,
+    "produced": 815,
+    "quality": 3,
+    "heap": {
+      "usedSize": 9939284,
+      "totalSize": 10670080,
+      "embedderHeapUsedSize": 2746880,
+      "backingStorageSize": 5225570
+    },
+    "seed": 4096530168
+  },
+  {
+    "commit": "4c71fa2",
+    "frames": 420,
+    "region": 18,
+    "room": 8,
+    "fps": 58.6,
+    "p95": 19.8,
+    "peakEnemies": 3,
+    "peakGhosts": 0,
+    "peakShots": 25,
+    "produced": 50,
+    "quality": 3,
+    "heap": {
+      "usedSize": 9728652,
+      "totalSize": 10932224,
+      "embedderHeapUsedSize": 2429504,
+      "backingStorageSize": 5104447
+    },
+    "seed": 4096530168
+  }
+]

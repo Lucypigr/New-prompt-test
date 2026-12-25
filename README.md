@@ -1,5 +1,9 @@
 # ABYSSFALL《永墜深淵》
 
+[30 座異境與怪物圖鑑](https://lucypigr.github.io/New-prompt-test/atlas.html) · [實戰錄影](https://lucypigr.github.io/New-prompt-test/voyages.mp4) · [生成規則、通關與效能紀錄](docs/frontier.md)
+
+在村落傳送門選「異境」。保留初代八座，另有 22 座種子地圖，包含林間岔路、街區、曲廊、分流、橋帶與環道。
+
 [裝備系統 2.3｜工藝圖鑑與侵蝕機率](https://lucypigr.github.io/New-prompt-test/furnace.html) · [加工前後實戰](https://lucypigr.github.io/New-prompt-test/furnace.mp4) · [實物案例與驗收](docs/furnace.md)。營地選「村誌 → 刻印工藝台 → 高階工藝」。合成銷毀副材，深淵侵蝕永久封存。
 
 [裝備系統 2.2｜213 件傳奇圖鑑](https://lucypigr.github.io/New-prompt-test/oaths.html) · [戰鬥錄影](https://lucypigr.github.io/New-prompt-test/oaths.mp4) · [構築、刷取路線與驗收](docs/oaths.md)。遊戲內從「潮市 → 裝備圖鑑 → 傳奇」搜尋與試演。

@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 異境航圖 · 30 座
+
+由 7257851 延續至 4c71fa2。[重建、通關測試與效能限制](frontier.md) · [遊戲圖鑑](https://lucypigr.github.io/New-prompt-test/atlas.html) · [發布紀錄](https://github.com/Lucypigr/New-prompt-test/actions/runs/51784869594)。
+
+新增區域資料見 src/frontier.json。地區順序、字串 id 和事件房號是相容性契約。擴充時同步測試配方、分支、獎勵、航圖、boss 預警及資產解碼。從遊戲進入會先等待 loadLand，開發測試若直接啟動新區也需要等候它。遊戲只持有當區地圖，勿在主頁預載整份圖鑑。
+
 ## 裝備系統 2.3
 
 基準 44105e8，遊戲 6712d1c。[工藝圖鑑、實物紀錄、八組戰鬥與效能](furnace.md)。src/deep.ts 的淬質 temper、附魔 chant、侵蝕 abyss 是 v2 選填欄位。兩個效果索引只能往後追加。索引 0 也是有效狀態，務必用 abyss !== undefined 判斷封存。屬性由 items.calculate 派生，絕不寫入 mods。新錢包索引 16 爐晶、17 淵核，讀取相容舊 7 與 16 格。清房獎勵使用獨立亂數，沿用 claimed 去重。調整掉率請同步更新材料說明、圖鑑與測試。
