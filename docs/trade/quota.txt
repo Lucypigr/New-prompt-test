@@ -1,0 +1,3 @@
+{"kind":"salvage","error":"QuotaExceededError","filled":5202739,"message":"寫入失敗，物品及通貨已還原","failed":true,"saved":true,"restored":true}
+{"kind":"exchange","error":"QuotaExceededError","filled":5162787,"message":"寫入失敗，物品及通貨已還原","failed":true,"saved":true,"restored":true}
+status=0

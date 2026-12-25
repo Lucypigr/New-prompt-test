@@ -1,0 +1,2 @@
+68489c6 v2 migration: 250 stored items, all balances, gear, bindings and pages preserved. Confirmed legendary double-click removed one item. Three stones exchanged once. Reload retained 249 stored items and version 2.
+status=0

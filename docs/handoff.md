@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 回收商與兌換商
+
+68489c6 → 4c27115 新增兩種攤位及交易，efa2bc7 修正工藝台關閉後立即移動。[畫面、經濟、存檔、回歸與量測](trade.md) · [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51814041397)
+
+交易規則在 src/trade.ts，通貨依 materials 的固定順序索引。增添材料時同步調整 worth、gate 與兌換測試。v2 選填 trade 保存交易流水號、已消耗改格石與手記進度。改格石不可換入，讀檔及異境升級都須扣除已消耗量。已鎖定、穿戴中及含寶石的物品禁止回收。以 tests/trade.mjs、trade-ui.mjs、trade-live.mjs 及 paths.mjs 檢查交易與四村操作。
+
 ## 永久倉庫與村莊通貨
 
 基準 1054019，倉庫 ba78910，返回移動修正 d1334e2。[玩家操作、存檔格式、畫面與量測](warehouse.md) · [正式站](https://lucypigr.github.io/New-prompt-test/) · [Pages 與公開站驗證](https://github.com/Lucypigr/New-prompt-test/actions/runs/51810187117)。
