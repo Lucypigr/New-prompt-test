@@ -37,7 +37,7 @@ export type Origin = {
   role: string
   color: string
   kit: number[]
-  gems: number[][]
+  starter: readonly [skill: number, support: number]
   base: Bonus
 }
 export const origins: Origin[] = [
@@ -47,11 +47,7 @@ export const origins: Origin[] = [
     role: '重裝錘擊 · 迎擊反攻',
     color: '#ffb962',
     kit: [4, 0, 0],
-    gems: [
-      [24, 4, 9],
-      [3, 8, 7],
-      [5, 5, 10],
-    ],
+    starter: [3, 4],
     base: { hp: 12 },
   },
   {
@@ -60,11 +56,7 @@ export const origins: Origin[] = [
     role: '匕首伏擊 · 施毒收割',
     color: '#ff8388',
     kit: [2, 1, 0],
-    gems: [
-      [23, 4, 9],
-      [4, 0, 8],
-      [10, 7, 4],
-    ],
+    starter: [4, 0],
     base: { speed: 0.07, crit: 0.02 },
   },
   {
@@ -73,11 +65,7 @@ export const origins: Origin[] = [
     role: '長弓游擊 · 陷阱控場',
     color: '#87e7ac',
     kit: [6, 0, 1],
-    gems: [
-      [16, 1, 7],
-      [9, 4, 8],
-      [26, 0, 9],
-    ],
+    starter: [16, 1],
     base: { far: 0.09 },
   },
   {
@@ -86,11 +74,7 @@ export const origins: Origin[] = [
     role: '元素輪轉 · 冰雷連鎖',
     color: '#80dafa',
     kit: [1, 1, 1],
-    gems: [
-      [2, 2, 7],
-      [1, 4, 8],
-      [0, 0, 11],
-    ],
+    starter: [2, 2],
     base: { flow: 2 },
   },
   {
@@ -99,24 +83,16 @@ export const origins: Origin[] = [
     role: '幽魂圍獵 · 喪鐘詛咒',
     color: '#bc96ff',
     kit: [9, 0, 1],
-    gems: [
-      [6, 8, 9],
-      [15, 4, 8],
-      [28, 5, 7],
-    ],
+    starter: [6, 8],
     base: { spirit: 0.09, mp: 6 },
   },
   {
     id: 'brand',
     name: '燭誓者',
-    role: '長劍近身 · 聖火護體',
+    role: '長劍近身 · 聖火審判',
     color: '#ff9864',
     kit: [0, 1, 0],
-    gems: [
-      [10, 4, 7],
-      [14, 8, 9],
-      [7, 5, 2],
-    ],
+    starter: [18, 5],
     base: { fire: 0.08, close: 0.04 },
   },
 ]

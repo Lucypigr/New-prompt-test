@@ -80,11 +80,6 @@ export function first(bag: Item[], it: Item) {
   for (let p = 0; p < capacity; p++) if (fits(bag, it, p)) return p
   return -1
 }
-const original: Build[] = [
-  { skill: 0, supports: [0, 11] },
-  { skill: 1, supports: [4, 10] },
-  { skill: 2, supports: [2, 7] },
-]
 const oldBases = ['斷刃', '鐵盔', '鎖甲', '護手', '旅靴', '指環', '聖印']
 function legacy(it: Item): Item {
   return { ...it, id: uid(), base: oldBases[it.slot], affixes: [], legacy: true, pos: -1, sockets: [] }
@@ -309,21 +304,28 @@ export class Inventory {
     if (this.failed) this.path = old
     return !this.failed
   }
-  private initiate(i: number) {
+  private initiate(i = -1) {
     this.origin = i
-    this.equipped = outfit(i)
-    for (const it of this.equipped) if (it) it.starter = true
-    const owned = new Set<number>()
-    origins[i].gems.forEach(([skill, ...supports], j) => {
-      const it = this.equipped[[0, 2, 1][j]]!
-      it.sockets = [activeIds[skill], ...supports.map((s) => supportIds[s])].map((n, k) => {
-        owned.add(n)
-        const g = gem(n)
-        if (!k) this.keys[j] = g.id
-        return { type: k ? '輔' : '主', group: 0, gem: g }
-      })
-    })
-    for (let n = 0; n < 20; n++) if (!owned.has(n)) this.store(gem(n))
+    if (i >= 0) {
+      this.equipped = outfit(i)
+      for (const it of this.equipped) if (it) it.starter = true
+    } else {
+      for (const slot of [0, 1, 2]) this.equipped[slot] = frame(slot)
+    }
+    // Preserve the three linked starter frames for later drops. Only Q is occupied.
+    const [skill, support] = origins[i]?.starter ?? [0, 11]
+    check(compatible(skill, support))
+    for (const slot of [0, 1, 2]) {
+      this.equipped[slot]!.sockets = [
+        { type: '主', group: 0 },
+        { type: '輔', group: 0 },
+        { type: '輔', group: 0 },
+      ]
+    }
+    const sockets = this.equipped[0]!.sockets
+    sockets[0].gem = gem(activeIds[skill])
+    sockets[1].gem = gem(supportIds[support])
+    this.keys = [sockets[0].gem.id, '', '']
   }
 
   migration = ''
@@ -613,6 +615,13 @@ export class Inventory {
   bag: Item[] = []
   reserve: Item[] = []
   keys = ['', '', '']
+  // A reward source supplies a permanent gem ID and commits its own progress with the item.
+  private awardGem(id: number, quality = 0) {
+    const item = gem(id)
+    item.quality = quality
+    this.store(item)
+    return item
+  }
   harvest(depth: number, zone: number, cruel: boolean, ranks: number[], boss: boolean, rng = Math.random) {
     if (this.readOnly || this.failed) return ''
     const notes: string[] = []
@@ -621,17 +630,16 @@ export class Inventory {
       this.pearls++
       notes.push('珠砂 +1')
       if (rng() < 0.06) {
-        const o = gem(500 + Math.floor(rng() * 24))
-        o.quality = 1 + Math.floor(rng() * 12)
-        this.store(o)
+        const o = this.awardGem(500 + Math.floor(rng() * 24), 1 + Math.floor(rng() * 12))
         notes.push('✧ 聖潔 · ' + o.name)
       }
     }
     if (boss && high && rng() < 0.2) {
       const list = rng() < 0.23 ? higher : mutations
-      const o = gem((list === higher ? 900 : 800) + Math.floor(rng() * list.length))
-      o.quality = 3 + Math.floor(rng() * 13)
-      this.store(o)
+      const o = this.awardGem(
+        (list === higher ? 900 : 800) + Math.floor(rng() * list.length),
+        3 + Math.floor(rng() * 13),
+      )
       notes.push(o.name + ' · 品質 ' + o.quality + '%')
     }
     if (rng() < (boss ? 0.55 : 0.14)) {
@@ -646,8 +654,7 @@ export class Inventory {
   }
   exchange(id: number) {
     if (!holy(id) || this.failed || this.readOnly || this.dust < 12) return false
-    const o = gem(id)
-    this.store(o)
+    const o = this.awardGem(id)
     const undo = this.charge(0, 12)
     this.save()
     if (this.failed) {
@@ -919,7 +926,8 @@ export class Inventory {
         if (create >= 0) this.initiate(create)
         else {
           const old = this.storage.getItem(oldKey)
-          this.start(old === null ? null : JSON.parse(old))
+          if (old === null) this.initiate()
+          else this.importLegacy(JSON.parse(old))
         }
       }
       for (const o of this.jewels) o.quality ??= 0
@@ -979,7 +987,7 @@ export class Inventory {
       this.reserve = []
       this.keys = ['', '', '']
       this.equipped = places.map(() => null)
-      this.start(null)
+      this.initiate()
       this.refresh()
     }
   }
@@ -997,7 +1005,7 @@ export class Inventory {
     this.xpCarry = carry
     this.depth = data.depth
   }
-  private start(
+  private importLegacy(
     data: {
       level: number
       depth: number
@@ -1005,32 +1013,25 @@ export class Inventory {
       equipped: (Item | null)[]
       bag: Item[]
       builds: Build[]
-    } | null,
+    },
   ) {
-    const owned = new Set<number>()
-    if (data) {
-      this.progress(data)
-      this.village = (this.depth - 1) % 4
-      check(data.equipped.length === 7 && data.builds.length === 3 && Array.isArray(data.bag))
-      this.equipped = data.equipped.map((it) => (it ? legacy(it) : null)).concat([null, null])
-      for (const o of data.bag) this.store(legacy(o))
-    }
-    const grant = (n: number) => {
-      owned.add(n)
-      return gem(n)
-    }
-    for (const [i, b] of (data?.builds ?? original).entries()) {
+    this.progress(data)
+    this.village = (this.depth - 1) % 4
+    check(data.equipped.length === 7 && data.builds.length === 3 && Array.isArray(data.bag))
+    this.equipped = data.equipped.map((it) => (it ? legacy(it) : null)).concat([null, null])
+    for (const o of data.bag) this.store(legacy(o))
+    for (const [i, b] of data.builds.entries()) {
       check(b.skill >= 0 && b.skill < 8 && b.supports.length <= 2)
       const slot = [0, 2, 1][i],
         it = (this.equipped[slot] ??= frame(slot))
-      const main = grant(b.skill)
+      const main = gem(b.skill)
       this.keys[i] = main.id
       it.sockets = [
         { type: '主', group: 0, gem: main },
         ...[0, 1].map((j) => ({
           type: '輔' as const,
           group: 0,
-          gem: b.supports[j] === undefined ? undefined : grant(8 + b.supports[j]),
+          gem: b.supports[j] === undefined ? undefined : gem(8 + b.supports[j]),
         })),
       ]
     }
@@ -1039,8 +1040,6 @@ export class Inventory {
         it.sockets = [{ type: '主', group: 0 }]
         if (it.slot !== 5) it.sockets.push({ type: '輔', group: 0 })
       }
-    // The original catalogue was available at camp. Grant the remaining designs once.
-    for (let n = 0; n < 20; n++) if (!owned.has(n)) this.store(gem(n))
   }
   get jewels() {
     return this.all().flatMap((o) =>

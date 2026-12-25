@@ -23,12 +23,12 @@ await p.route('**/src/main.ts*', async (route) => {
     response,
     body:
       (await response.text()) +
-      '\nwindow.lab={base,openRifts,clear,steer(x,y){stickX=x;stickY=y},startRun(d,r,b,id){depth=d;region=r;hard=b;start();if(id)enter(id,-1)},update,draw,hud,drive(i,roll){held.set(555,i);dash=roll},get count(){return kills}}',
+      '\nwindow.lab={enter,base,openRifts,clear,steer(x,y){stickX=x;stickY=y},startRun(d,r,b,id){depth=d;region=r;hard=b;start();if(id)enter(id,-1)},update,draw,hud,drive(i,roll){held.set(555,i);dash=roll},get count(){return kills}}',
   })
 })
 await p.addInitScript(
   ([q, saved]) => {
-    localStorage.clear()
+    if (!sessionStorage.starter) localStorage.clear()
     if (saved) for (const [k, v] of Object.entries(saved)) localStorage.setItem(k, v)
     if (q) localStorage.setItem('abyss.light.1', q)
     const raf = window.requestAnimationFrame.bind(window)
@@ -52,7 +52,18 @@ async function load() {
     }, process.env.LIGHT)
 }
 async function run([depth, hard, region, room, role = Number(process.env.ROLE ?? -1)], visual = false) {
-  await load()
+  if (process.env.STARTERS) {
+    if (!room) await load()
+    await p.tap('#starsButton')
+    await p.tap('#roster')
+    await p.tap('[data-class="' + room + '"]')
+    await p.evaluate(() => (sessionStorage.starter = '1'))
+    await p.screenshot({ path: out + '/class-' + room + '.png' })
+    await p.tap('#newHero')
+    await p.waitForFunction((i) => window.game?.gear.origin === i, room)
+    await p.waitForSelector('#loading', { state: 'hidden' })
+    room = 0
+  } else await load()
   await p.evaluate(
     async ([
       depth,
@@ -76,7 +87,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
       Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
       if (!profile23) g.level = depth === 1 ? (room === 8 ? 6 : 1) : depth * 8
       g.depth = depth
-      g.belt.forEach((b) => (b.charges = 10))
+      if (!sessionStorage.starter) g.belt.forEach((b) => (b.charges = 10))
       if (region >= 0) g.ledger.siege = { wins: 12, ranks: [0, 3, 0, 2] }
       if (stress) {
         window.stressSkills = [
@@ -444,7 +455,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
                   ? [0, 1, 2].filter((i) => g.builds[i].skill >= 0)
                   : stress
                     ? [0, 1]
-                    : [2, 1, 0]
+                    : [2, 1, 0].filter((i) => g.builds[i].skill >= 0)
         ).find((i) => c.cds[i] <= 0 && h.mp >= 24)
         lab.drive(
           target ? (skill ?? -1) : -2,
@@ -516,6 +527,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
     )
     await p.waitForTimeout(650)
   }
+  if (process.env.STARTERS) return (await import('./starters.mjs')).adventure(p)
   if (process.env.FRONTIER) {
     return (await import('./frontier.mjs')).tour(p, out)
   }
@@ -605,7 +617,9 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
 }
 try {
   const rows = []
-  if (process.env.THRONES) {
+  if (process.env.STARTERS) {
+    for (let i = 0; i < 6; i++) rows.push(await run([1, false, -1, i]))
+  } else if (process.env.THRONES) {
     for (const seed of [510, 1349, 7619, 40516]) {
       process.env.TRIAL = String(seed)
       for (let i = 0; i < 6; i++) rows.push(await run([4, true, -1, 8, i]))

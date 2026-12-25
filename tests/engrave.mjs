@@ -219,7 +219,7 @@ console.log(
   const cost = g.wallet[13]
   assert.match(work(g, v, 'size1'), /空格/)
   assert.equal(g.wallet[13], cost)
-  g.bag.pop()
+  g.bag.splice(g.bag.findIndex((o) => o.gem === 4), 1)
   assert.equal(work(g, v, 'size1'), '')
   const back = new Inventory(db).bag.find((o) => o.id === stone.id)
   assert.equal(back.level, 4)

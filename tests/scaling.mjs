@@ -174,7 +174,7 @@ for (const [i, o] of origins.entries()) {
   for (let n = 0; n < 14; n++) g.gain(g.next)
   const end = sample()
   assert.ok(
-    end.every((d, k) => d > start[k]),
+    end[0] > start[0] && end.slice(1).every((d) => d === 0),
     o.name,
   )
   const load = new Inventory(db, i + 1)

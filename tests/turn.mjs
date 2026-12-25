@@ -1,3 +1,4 @@
+import { priorHero } from './legacy.mjs'
 import { campaign } from './visit.mjs'
 import { chromium, webkit, devices } from 'playwright'
 import assert from 'node:assert/strict'
@@ -91,6 +92,7 @@ try {
         game.cleared,
       ]),
     )
+  await priorHero(p)
   await p.goto('http://127.0.0.1:5185')
   await ready()
   await p.tap('#pause')

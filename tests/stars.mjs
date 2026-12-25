@@ -1,9 +1,10 @@
+import { prior as oldSave } from './legacy.mjs'
 import { build } from 'esbuild'
 import assert from 'node:assert/strict'
 const compiled = await build({
   stdin: {
     contents:
-      "export * from './src/combat';export * from './src/inventory';export * from './src/items';export * from './src/stars'",
+      "export * from './src/combat';export * from './src/inventory';export * from './src/items';export * from './src/stars';export { makeGem } from './src/market'",
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -14,6 +15,7 @@ const {
   Combat,
   Inventory,
   origins,
+  makeGem,
   route,
   stars,
   points,
@@ -71,17 +73,30 @@ assert.deepEqual(play(g.stats, -1), before)
 assert.equal(stars.size, 198)
 const keys = new Set()
 for (const [i, o] of origins.entries()) {
-  const game = new Inventory(new Store(), 1, i)
+  const slots = new Store()
+  const watcher = new Inventory(slots)
+  assert.equal(watcher.jewels.length, 2)
+  assert.ok(watcher.select(1, i))
+  const game = new Inventory(slots)
   assert.ok(!game.failed)
   game.verify()
-  assert.ok(
-    game.builds.every(
-      (b, j) =>
-        b.skill === o.gems[j][0] &&
-        b.supports.length === 2 &&
-        b.supports.every((n) => compatible(b.skill, n)),
-    ),
-  )
+  const [skill, support] = o.starter
+  assert.deepEqual(game.builds.map((b) => b.skill), [skill, -1, -1])
+  assert.deepEqual(game.builds[0].supports, [support])
+  assert.ok(compatible(skill, support))
+  assert.equal(game.jewels.length, 2)
+  assert.equal(game.bag.length + game.reserve.length, 0)
+  assert.deepEqual(game.keys, [game.equipped[0].sockets[0].gem.id, '', ''])
+  assert.equal(game.origin, i)
+  const ids = game.jewels.map((o) => o.id)
+  assert.equal(new Set(ids).size, 2)
+  assert.ok(!game.adopt(i) && !game.select(1, i))
+  assert.ok(game.select(0) && new Inventory(slots).select(1))
+  const reloaded = new Inventory(slots)
+  assert.deepEqual(reloaded.jewels.map((o) => o.id), ids)
+  assert.deepEqual(reloaded.keys, game.keys)
+  assert.equal(makeGem(reloaded, 1), '')
+  assert.equal(new Inventory(slots).jewels.length, 3)
   assert.equal(game.remaining, 2)
   assert.ok(!game.allocate([o.id + '-4-0']))
   assert.ok(!game.allocate([o.id + '-0-0', o.id + '-0-0']))
@@ -260,16 +275,17 @@ console.log(JSON.stringify(comparison))
 assert.ok(comparison[1].postDashLoss < comparison[0].postDashLoss * 0.51 && comparison[2].root > 0)
 assert.ok(comparison[3].path.some((s) => s.startsWith('veil')))
 assert.equal(comparison[4].energy % 21, 0)
-const migration = new Store(),
+const migration = new Store([['abyssfall.gear.v2', oldSave]]),
   v2 = new Inventory(migration)
 v2.gain(1488)
-v2.deposit(v2.bag[0])
+assert.equal(v2.jewels.length, 20)
+assert.ok(v2.deposit(v2.bag[0]))
 v2.collect(3)
 v2.depth = 4
 v2.save()
 const prior = migration.get('abyssfall.gear.v2')
 const fresh = new Inventory(migration)
-assert.equal(migration.get('abyssfall.gear.v2.before-stars'), prior)
+assert.equal(migration.get('abyssfall.gear.v2.before-stars'), oldSave)
 assert.ok(fresh.adopt(4) && !fresh.adopt(2))
 const snap = JSON.parse(migration.get('abyssfall.gear.v2'))
 delete snap.path

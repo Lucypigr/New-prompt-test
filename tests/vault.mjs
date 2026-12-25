@@ -1,3 +1,4 @@
+import { priorHero } from './legacy.mjs'
 import { chromium, devices, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 const ios = !!process.env.IOS
@@ -34,6 +35,7 @@ try {
     p.setDefaultTimeout(ios ? 15000 : 6000)
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
+    await priorHero(p)
     await p.goto('http://127.0.0.1:5185')
     await p.waitForSelector('#loading', { state: 'hidden' })
     const shot = async (k) => {

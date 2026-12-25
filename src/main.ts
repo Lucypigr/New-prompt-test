@@ -1073,6 +1073,9 @@ function pause() {
       (touch
         ? '左側移動，右側拖曳瞄準。點按自動選敵。'
         : '左鍵普攻　Q E R 技能　F 拾取　I 背包　C 角色　G 寶石') +
+      (gear.keys[0] && !gear.keys[1] && !gear.keys[2]
+        ? '\n首格 Q 可長按施放。拾取主動寶石後，鑲嵌並用滑桿指派至空格。'
+        : '') +
       '\n角色、裝備與解鎖層數自動儲存。回村會重置本層。',
     [
       ['繼續', () => {}],
@@ -1465,7 +1468,7 @@ const knob = $('stick').firstElementChild as HTMLElement
 const keyActions: Record<string, number> = { KeyQ: 0, KeyE: 1, KeyR: 2, Digit1: 0, Digit2: 1, Digit3: 2 }
 function hold(id: string, action: number) {
   if (action >= 0 && gear.builds[action].skill < 0) {
-    say('空格 · 點技能列旁的滑桿指派技能')
+    say('空格 · 先鑲嵌主動寶石，再點技能列旁的滑桿指派')
     return
   }
   if (action >= 0 && autoOf(gear.builds[action]) !== undefined) {

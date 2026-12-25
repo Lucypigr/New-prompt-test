@@ -6,7 +6,7 @@ import { origins, stars, effects, route, valid, type Star } from './stars'
 import { describe, source } from './starText'
 import { calculate, artId } from './items'
 import { flowRate, skills, supports, directDamage } from './combat'
-import { stoneArt, activeIds } from './codex'
+import { stoneArt, activeIds, supportIds } from './codex'
 import { img, packed } from './art'
 import { attackInfo } from './weapons'
 import { dressed } from './wardrobe'
@@ -71,6 +71,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
     stop()
     main.className = 'roster'
     const o = origins[selected],
+      [skill, support] = o.starter,
       kit = outfit(selected),
       initial = calculate(1, kit),
       w = attackInfo(initial),
@@ -84,20 +85,23 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
    .map((u) => img(packed(artId(u!))))
    .join('')}${kit[0]!.name}</div>
  <small>${w.style} · 命中回能 ${w.gain}<br>${kit[1]!.name} · ${kit[2]!.name}</small>
- ${o.gems.map(([k, ...a]) => `<div class="weave">${img(stoneArt(activeIds[k]))}${skills[k].name}<small>${a.map((n) => supports[n].name).join(' · ')}</small></div>`).join('')}
+ <h3>新角色 · 首格 Q 已連線</h3>
+ <div class="weave">${img(stoneArt(activeIds[skill]))}${skills[skill].name} ＋ ${img(stoneArt(supportIds[support]))}${supports[support].name}</div>
+ <p>${skills[skill].desc}${supports[support].desc}</p>
+
+ ${
+   camp
+     ? `<button id="newHero" ${empty < 0 ? 'disabled' : ''}>${empty < 0 ? '已滿' : '建立新角色 · ' + o.name}</button>
+ ${g.origin < 0 ? '<button id="adopt">原角選職 · 保留原裝與寶石</button>' : ''}
+ <h3>本機角色 · 倉庫與進度各自獨立</h3>${list.map((s, i) => (s ? `<button data-slot="${i}" ${i === g.slot ? 'disabled' : ''}>${i === g.slot ? '◆ ' : ''}${i || '原'}　${s}</button>` : '')).join('')}`
+     : '回村落後可建立和切換角色'
+ }
  <h3>核心方向 · 五路可兼修</h3>${[...stars.values()]
    .filter((s) => s.owner === selected && s.rule)
    .map((s) => {
      return '<p>' + s.name + '　' + source(s) + '</p>'
    })
-   .join('')}
- ${
-   camp
-     ? `<button id="newHero" ${empty < 0 ? 'disabled' : ''}>${empty < 0 ? '已滿' : '建立新角色 · ' + o.name}</button>
- ${g.origin < 0 ? '<button id="adopt">原角選職 · 保留現有物品</button>' : ''}
- <h3>本機角色 · 倉庫與進度各自獨立</h3>${list.map((s, i) => (s ? `<button data-slot="${i}" ${i === g.slot ? 'disabled' : ''}>${i === g.slot ? '◆ ' : ''}${i || '原'}　${s}</button>` : '')).join('')}`
-     : '回村落後可建立和切換角色'
- }</aside>`
+   .join('')}</aside>`
     el.querySelectorAll<HTMLElement>('[data-class]').forEach(
       (b, i) =>
         (b.onclick = () => {

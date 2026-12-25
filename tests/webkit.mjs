@@ -1,3 +1,4 @@
+import { priorHero } from './legacy.mjs'
 import { campaign } from './visit.mjs'
 import { verifyArtwork } from './artwork.mjs'
 import { webkit, devices } from 'playwright'
@@ -13,6 +14,7 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.setDefaultTimeout(18000)
+  await priorHero(page)
   await page.goto(process.env.GAME_URL || 'http://localhost:5185/')
   await page.waitForSelector('#loading', { state: 'hidden' })
   // Wait for this release, including when the Pages edge still has the old index.

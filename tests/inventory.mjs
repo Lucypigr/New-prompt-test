@@ -1,3 +1,4 @@
+import { prior } from './legacy.mjs'
 import assert from 'node:assert/strict'
 import { build } from 'esbuild'
 const compiled = await build({
@@ -68,6 +69,7 @@ assert.deepEqual(
   [m.level, m.xp, m.depth, m.builds, m.equipped[0].mods, m.stats.relics],
   [12, 7, 4, old.builds, old.equipped[0].mods, 4],
 )
+assert.equal(m.jewels.length, 8)
 assert.ok(m.reserve.length >= 40)
 for (const o of old.bag) assert.deepEqual(m.all().find((a) => a.name === o.name).mods, o.mods)
 assert.deepEqual(ids(new Inventory(db)), ids(m))
@@ -87,7 +89,7 @@ for (const corrupt of [
   temp.save()
   assert.equal(bad.get(key), corrupt)
 }
-const storage = new Store(),
+const storage = new Store([[key, prior]]),
   g = new Inventory(storage)
 const weapon = g.equipped[0],
   stone = g.bag[0]
@@ -117,7 +119,7 @@ assert.deepEqual(
 )
 assert.ok(g.sort())
 assert.deepEqual(ids(g), full)
-const h = new Inventory(new Store())
+const h = new Inventory(new Store([[key, prior]]))
 const seen = new Set(),
   counts = new Set(),
   rarities = new Set()

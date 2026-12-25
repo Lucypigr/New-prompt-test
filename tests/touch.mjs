@@ -1,3 +1,4 @@
+import { priorHero } from './legacy.mjs'
 import { campaign } from './visit.mjs'
 import { verifyArtwork } from './artwork.mjs'
 import assert from 'node:assert/strict'
@@ -11,6 +12,7 @@ try {
   const errors = []
   p.on('pageerror', (e) => errors.push(e.message))
   const snap = (name) => p.screenshot({ path: 'docs/evidence/' + name + '.png' })
+  await priorHero(p)
   await p.goto(process.env.GAME_URL || 'http://localhost:5185/')
   await p.waitForSelector('#loading', { state: 'hidden', timeout: 12000 })
   await p.waitForTimeout(400)

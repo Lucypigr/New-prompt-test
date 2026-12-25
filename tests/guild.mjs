@@ -39,7 +39,7 @@ for (const n of gemIds) {
   const s = supportIds.indexOf(n),
     k = s === -1 ? activeIds.indexOf(n) : activeIds.findIndex((_, i) => compatible(i, s))
   assert.ok(k >= 0)
-  assert.ok(g.extract(w, 1) && g.extract(w, 2))
+  assert.ok(g.extract(w, 1) && !w.sockets[2].gem)
   const main = gem(activeIds[k])
   assert.ok(g.take(main) && g.insert(w, 0, main))
   if (s >= 0) {

@@ -147,6 +147,7 @@ assert.ok(execute(g, req(spare), ticket1.stamp, true))
 const socketed = add(gear(0, 2, { sockets: [{ type: '主', group: 0 }] }))
 socketed.sockets[0].gem = gem(0)
 const original = JSON.stringify(socketed)
+assert.ok(g.take(gem(1)))
 for (const invalid of [
   spare,
   socketed,

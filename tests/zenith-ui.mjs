@@ -12,6 +12,7 @@ try {
     original.level = 20
     original.quality = 19
     g.take(gem(0))
+    g.take(gem(8))
     g.save()
   })
   const pause = (ms) => p.waitForTimeout(process.env.REELS ? ms : 80)
