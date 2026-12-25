@@ -134,7 +134,7 @@ export const emptyBook = (): RecordBook => ({ wins: 0, ranks: [0, 0, 0, 0] })
 export type Ledger = Record<string, RecordBook>
 export const spent = (b: RecordBook) => b.ranks.reduce((a, n) => a + (n * (n + 1)) / 2, 0)
 export const balance = (data: Ledger) => Object.values(data).reduce((a, b) => a + b.wins - spent(b), 0)
-export function legal(data: Ledger) {
+export function legal(data: Ledger, credit = 0) {
   return (
     !!data &&
     typeof data === 'object' &&
@@ -151,7 +151,7 @@ export function legal(data: Ledger) {
         v.ranks.every((n) => Number.isInteger(n) && n >= 0 && n <= 3) &&
         v.ranks.reduce((a, b) => a + b, 0) <= 5,
     ) &&
-    balance(data) >= 0
+    balance(data) + credit >= 0
   )
 }
 export function rates([vault, hunt, gem, boss]: number[]) {

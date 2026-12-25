@@ -1,0 +1,240 @@
+#gmPanel {
+  color: #f5e8ca;
+  background: radial-gradient(ellipse at top left, #173344, #091523 66%);
+  border: 1px solid #9f8254;
+  box-shadow: 0 14px 52px #000b;
+  padding: clamp(6px, 1.5vmin, 18px);
+  font: clamp(13px, 2vmin, 17px) / 1.45 system-ui;
+  width: min(920px, 90vw);
+  height: min(610px, 88dvh);
+  max-width: calc(100vw - 20px);
+  max-height: calc(100dvh - 20px);
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+#gmPanel::backdrop {
+  background: #030711c9;
+}
+#gmPanel[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0.4em;
+}
+#gmPanel:has(form) {
+  display: block;
+  width: min(380px, 90vw);
+  height: fit-content;
+  text-align: center;
+  padding: 1em;
+}
+#gmPanel [hidden] {
+  display: none !important;
+}
+#gmPanel * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#gmPanel :is(header, nav, .tools, .pager, label, #gmLinks) {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+#gmPanel header strong {
+  color: var(--gold);
+  font: bold 1.3em Georgia;
+  letter-spacing: 0.05em;
+}
+#gmPanel header small:last-of-type {
+  margin-right: auto;
+}
+#gmPanel small {
+  display: block;
+  color: #acbfcd;
+  font-size: 0.9em;
+}
+#gmPanel button,
+#gmPanel select,
+#gmPanel input {
+  border: 1px solid #526673;
+  background: #101f2b;
+  color: inherit;
+  font: inherit;
+  min-height: 34px;
+  padding: 0.38em 0.6em;
+  border-radius: 3px;
+  touch-action: manipulation;
+}
+#gmPanel :is(input, select) {
+  font-size: 16px;
+  user-select: text;
+  -webkit-user-select: text;
+  color: #bcfaf3;
+  max-width: 100%;
+}
+#gmPanel button {
+  cursor: pointer;
+  background: linear-gradient(#21394a, #10212e);
+}
+#gmPanel button:active,
+#gmPanel button.on,
+#gmPanel .supply button,
+#gmPanel #gmTake,
+#gmPanel #gmLogin {
+  background: linear-gradient(#225258, #103238);
+  border-color: #8acebf;
+  color: #c0fff3;
+}
+#gmPanel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#gmPanel nav button {
+  flex: 1;
+}
+#gmPanel :is(h2, h3) {
+  color: var(--gold);
+  margin: 0.2em 0 0.5em;
+  letter-spacing: 0.12em;
+}
+#gmPanel p {
+  margin: 0.3em 0 0.7em;
+}
+#gmPanel main {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+#gmPanel footer {
+  border-top: 1px solid #a3824f70;
+  color: #91e7dc;
+  padding-top: 0.4em;
+}
+#gmPanel #gmNote.warn {
+  color: #ffa489;
+}
+#gmPanel form button {
+  margin: 0.4em;
+  width: 38%;
+}
+#gmPanel form input {
+  width: 86%;
+}
+#gmPanel .supply,
+#gmPanel .craft,
+#gmList {
+  display: grid;
+  gap: 0.6em;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#gmPanel .supply > div,
+#gmPanel .craft section {
+  padding: 0.9em;
+  background: #07111db5;
+  border-top: 2px solid #ac854e;
+}
+#gmPanel .supply button {
+  width: 100%;
+  margin: 0.6em 0;
+}
+#gmPanel label {
+  justify-content: space-between;
+  white-space: nowrap;
+  gap: 0.45em;
+  margin: 0.22em 0;
+  color: #c2d7dc;
+}
+#gmPanel label :is(input, select) {
+  width: 64%;
+}
+#gmPanel .tools {
+  flex-wrap: wrap;
+  margin: 0 0 0.5em;
+}
+#gmPanel .tools input[type='search'] {
+  width: 9em;
+  flex: 1 1 8em;
+}
+#gmPanel .tools label :is(input, select) {
+  width: auto;
+}
+#gmPanel .tools input[type='number'] {
+  width: 4em;
+}
+#gmPanel .art {
+  width: 2.7em;
+  height: 2.7em;
+}
+#gmList button {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#gmPanel .pager {
+  margin-top: 0.65em;
+  justify-content: center;
+  gap: 1em;
+}
+#gmPanel .craft {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#gmLinks {
+  gap: 0 !important;
+  justify-content: center;
+  margin: 0.6em 0;
+}
+#gmLinks button {
+  padding: 0;
+  width: 10%;
+  border-radius: 50%;
+}
+#gmLinks button.join {
+  background: none;
+  color: var(--gold);
+  border: none;
+  width: 8%;
+}
+#gmPreview {
+  line-height: 1.7;
+  color: #b4d8ea;
+}
+#gmPreview b {
+  color: #efd595;
+  margin-left: 0.5em;
+}
+@media (max-width: 700px) {
+  #gmPanel {
+    width: 95vw;
+    height: 94dvh;
+  }
+  #gmPanel header small:first-of-type {
+    display: none;
+  }
+  #gmPanel .supply > div,
+  #gmPanel .craft section {
+    padding: 0.5em;
+  }
+  #gmList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 500px) {
+  #gmPanel .supply,
+  #gmPanel .craft {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #gmPanel header strong {
+    font-size: 1.1em;
+  }
+  #gmPanel button {
+    padding: 0.3em;
+  }
+  #gmPanel .tools label {
+    flex: auto;
+  }
+  #gmList button {
+    gap: 0.2em;
+  }
+}

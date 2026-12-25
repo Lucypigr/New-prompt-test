@@ -177,11 +177,13 @@ export class Inventory {
     this.auraNote = ''
     this.save()
   }
+  // Only entitlements and credit persist. No credentials or active GM session.
+  grants = { stones: 0, gemLevel: 0, quality: 0, bases: false, legends: false }
   ledger: Ledger = {}
   boons: Boon[] = []
   private ticket?: { index: number }
   get stones() {
-    return balance(this.ledger)
+    return balance(this.ledger) + this.grants.stones
   }
   book(i: number) {
     return this.ledger[regions[i].id] ?? emptyBook()
@@ -197,7 +199,7 @@ export class Inventory {
       entry.ranks[branch]++
     }
     const next = { ...before, [regions[index].id]: entry }
-    if (!legal(next)) return false
+    if (!legal(next, this.grants.stones)) return false
     this.ledger = next
     this.save()
     if (this.failed) this.ledger = before
@@ -602,8 +604,21 @@ export class Inventory {
           this.satchel = d.satchel
           this.belt = d.belt
         }
+        if (data.grants !== undefined) {
+          const { stones, gemLevel, quality, bases, legends } = data.grants
+          check(
+            Number.isSafeInteger(stones) &&
+              stones >= 0 &&
+              stones <= 1e12 &&
+              [0, 1, 25].includes(gemLevel) &&
+              [0, 20].includes(quality) &&
+              typeof bases === 'boolean' &&
+              typeof legends === 'boolean',
+          )
+          this.grants = { stones, gemLevel, quality, bases, legends }
+        }
         if (data.rifts !== undefined) {
-          check(legal(data.rifts))
+          check(legal(data.rifts, this.grants.stones))
           this.ledger = data.rifts
         }
         this.progress(data)
@@ -1069,6 +1084,7 @@ export class Inventory {
         },
         ...(this.sold.length || this.clears ? { market: { clears: this.clears, sold: this.sold } } : {}),
         ...(this.migration ? { silkNotice: this.migration } : {}),
+        ...(Object.values(this.grants).some(Boolean) ? { grants: this.grants } : {}),
         ...(Object.keys(this.ledger).length ? { rifts: this.ledger } : {}),
         ...(this.origin >= 0 ? { origin: origins[this.origin].id, path: this.path } : {}),
         ...(this.wallet.some(Boolean) ? { wallet: this.wallet } : {}),

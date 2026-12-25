@@ -950,13 +950,44 @@ function expire() {
   offered = bargain = combat.contract = -1
   gear.gift = 0
 }
+let gmSlot = -1
+async function developer() {
+  const current = gear.slot
+  clear()
+  paused = true
+  show('dialog', false)
+  show('ui', false)
+  try {
+    const { showGM } = await import('./gm')
+    if (gear.slot !== current) return
+    gmSlot = (await showGM(gear, gmSlot === current)) ? current : -1
+  } catch {
+    say('無法開啟，請檢查連線')
+  } finally {
+    paused = false
+    clear()
+    pause()
+  }
+}
 function menu(title: string, info: string, choices: [string, () => void][]) {
   $('counter')?.remove()
   clear()
   paused = true
   show('ui', false)
   show('dialog', true)
-  $('dialog').querySelector('h1')!.textContent = title
+  const heading = $('dialog').querySelector('h1')!
+  heading.textContent = title
+  let taps = 0,
+    last = 0
+  heading.onclick =
+    title === '版面設定'
+      ? () => {
+          const now = performance.now()
+          taps = now - last > 1300 ? 1 : taps + 1
+          last = now
+          if (taps === 5) void developer()
+        }
+      : null
   $('dialog').querySelector('p')!.textContent = info
   $('dialog').querySelector('article')!.scrollTop = 0
   $('options').classList.toggle('boons', title === '異境賜福')
@@ -1048,6 +1079,7 @@ function pause() {
             ['返回', pause],
           ]),
       ],
+      ...(gmSlot === gear.slot ? [['GM Mode', developer] as [string, () => void]] : []),
       ['回村', base],
     ],
   )
@@ -1435,6 +1467,7 @@ function hold(id: string, action: number) {
 }
 window.addEventListener('pointerdown', unlock, { passive: true })
 window.addEventListener('keydown', (e) => {
+  if ($('gmPanel')) return
   if ($('auraTray')) return
   if (!$('loading').hidden || $('phials') || $('bench')) return
   if ($('salon')) {
