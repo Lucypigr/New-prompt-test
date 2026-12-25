@@ -15,9 +15,9 @@ export async function loadLand(i: number, key?: string) {
   const path = key ? 'campaign/' + key : 'lands/' + z.id
   if (loaded === path) return
   const tile = new Image()
-  tile.src = './' + path + '.webp'
+  tile.src = './' + path + '.webp' + (key ? '?court=2' : '')
   await tile.decode()
-  if (tile.width !== 624 || tile.height !== 1296) throw Error('Incomplete map')
+  if (tile.width !== (key ? 1200 : 624) || tile.height !== 1296) throw Error('Incomplete map')
   loaded = path
   current = tile
 }
@@ -75,21 +75,41 @@ export function floorArt(c: CanvasRenderingContext2D, r: Room) {
       c.drawImage(current, 0, 880, 624, 416, 0, 0, 624, 416)
       c.restore()
     }
+    if (r.artwork) {
+      if (r.id === 8) c.drawImage(current, 0, 416, 284, 184, 170, 102, 284, 184)
+      else if (r.site || r.beacon) {
+        c.save()
+        c.globalAlpha = 0.5
+        c.drawImage(current, 0, 416, 284, 184, 239, 147, 146, 94)
+        c.restore()
+      }
+    }
     for (const { x, y, w, h } of r.cuts || []) {
       const u = (x + r.group) % 181
       c.fillStyle = '#03061688'
       c.fillRect(x - 3, y - 2, w + 6, h + 6)
+      if (r.artwork) {
+        const shade = c.createLinearGradient(x, y + h, x, y + h + 13)
+        shade.addColorStop(0, '#020314da')
+        shade.addColorStop(1, '#02031400')
+        c.fillStyle = shade
+        c.fillRect(x - 2, y + h, w + 5, 13)
+      }
       c.drawImage(current, u, 736, w, h, x, y, w, h)
       c.drawImage(current, u, 832, w, 9, x, y, w, 9)
       c.drawImage(current, u, 841, w, 9, x, y + h - 9, w, 9)
       for (const a of [x, x + w - 5]) c.drawImage(current, u, 851, 5, 24, a, y + 6, 5, h - 12)
+      if (r.artwork && w > 43)
+        for (const a of [x, x + w - 18]) {
+          c.drawImage(current, 370, 416, 18, 21, a, y - 9, 18, 21)
+        }
     }
   } else {
     c.drawImage(sheets[0], 0, i * 416, 624, 416, 0, 0, 624, 416)
     floorDetail(c, r)
   }
   shadeBase(c, r, 1)
-  if (r.id === 8) {
+  if (r.id === 8 && !r.artwork) {
     c.save()
     c.translate(312, 194)
     c.scale(1, 0.69)
@@ -120,7 +140,45 @@ export function foe(
   state: string,
   p: number,
   flash: boolean,
+  elite = false,
 ) {
+  if (current?.width === 1200 && loaded.startsWith('campaign/') && land(i)) {
+    const rig = types[i].indexOf(k)
+    const phase = Math.max(0, Math.min(2, Math.floor((p || 0) * 3)))
+    const frame =
+      state === 'dead'
+        ? 15 + phase
+        : state === 'hurt'
+          ? 14
+          : state === 'wind'
+            ? 8 + phase
+            : state === 'attack'
+              ? 11 + phase
+              : flash
+                ? 14
+                : state === 'run'
+                  ? 2 + (Math.floor(t * 12) % 6)
+                  : Math.floor(t * 3) % 2
+    const sx = 624 + (frame % 6) * 96,
+      sy = (rig * 3 + Math.floor(frame / 6)) * 96
+    c.save()
+    c.imageSmoothingEnabled = false
+    c.translate(Math.round(x), Math.round(y))
+    const mirror = Math.cos(a) < 0
+    if (mirror) c.scale(-1, 1)
+    if (elite && k !== 6 && state !== 'dead') {
+      c.drawImage(current, 300, 416, 54, 45, -32, -52 + (frame === 1 ? -1 : 0), 54, 45)
+    }
+    c.drawImage(current, sx, sy, 96, 96, -48, -76, 96, 96)
+    relight(c, current, sx, sy, 96, 76, x, y, mirror)
+    if (flash) {
+      c.globalCompositeOperation = 'lighter'
+      c.globalAlpha *= 0.54
+      c.drawImage(current, sx, sy, 96, 96, -48, -76, 96, 96)
+    }
+    c.restore()
+    return
+  }
   const custom = current && land(i),
     sheet = custom ? current! : sheets[1],
     sy = (custom ? 416 : i * 320) + types[i].indexOf(k) * 80

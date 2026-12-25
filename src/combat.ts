@@ -4227,6 +4227,7 @@ export class Combat {
       state: string,
       progress: number,
       flash: boolean,
+      elite: boolean,
     ) => void,
     blend = 0,
   ) {
@@ -4336,7 +4337,7 @@ export class Combat {
       c.save()
       c.translate(aim ? e.tx : e.x, aim ? e.ty : e.y)
       c.fillStyle = '#fd3648'
-      c.strokeStyle = '#ff6257'
+      c.strokeStyle = this.chapter ? '#ff8471' : '#ff6257'
       c.lineWidth = 1
       if (charge || k === 1) {
         for (const angle of k === 1 ? this.volley(e) : [e.a]) {
@@ -4346,6 +4347,14 @@ export class Combat {
           c.rotate(angle)
           c.globalAlpha = 0.21
           c.fillRect(0, -w, len, w * 2)
+          if (this.chapter) {
+            c.globalAlpha = 0.7
+            c.strokeStyle = '#27091c'
+            c.lineWidth = 3
+            c.strokeRect(0, -w, len, w * 2)
+            c.lineWidth = 1
+            c.strokeStyle = charge ? '#ffa570' : '#ff6555'
+          }
           c.globalAlpha = 0.84
           c.strokeRect(0, -w, len, w * 2)
           c.fillRect(0, -1, len * u, 2)
@@ -4380,6 +4389,14 @@ export class Combat {
           } else c.arc(0, 0, radius, 0, tau)
         }
         region(R)
+        if (this.chapter) {
+          c.globalAlpha = 0.68
+          c.lineWidth = 3
+          c.strokeStyle = '#290720'
+          c.stroke()
+          c.lineWidth = 1
+          c.strokeStyle = '#ff986a'
+        }
         c.globalAlpha = 0.16
         c.fill()
         c.globalAlpha = 0.96
@@ -4451,6 +4468,7 @@ export class Combat {
           e === this.hero && mode === 'attack' && this.casting ? 'cast' : mode,
           p,
           mode !== 'dead' && e.flash > 0.043,
+          !!e.elite,
         )
       c.globalAlpha = 1
       if (e.hexes.size)
@@ -4467,7 +4485,20 @@ export class Combat {
       if (e.kind >= 0 && e.kind <= 6 && e.hp > 0) {
         const w = e.kind === 6 ? 62 : e.elite ? 34 : 20,
           x = e.x + dx - w / 2,
-          y = e.y + dy - (e.kind === 6 ? 66 : e.kind === 5 ? 42 : 36)
+          y =
+            e.y +
+            dy -
+            (this.chapter
+              ? e.kind === 6
+                ? 74
+                : e.elite
+                  ? 57
+                  : 49
+              : e.kind === 6
+                ? 66
+                : e.kind === 5
+                  ? 42
+                  : 36)
         if (e.hp < e.maxHp || e.elite || e.kind === 6) {
           c.fillStyle = '#110e1d'
           c.fillRect(x - 1, y - 1, w + 2, 4)

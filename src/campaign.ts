@@ -71,6 +71,7 @@ export function expedition(s: Stage, random: () => number) {
       cleared: false,
       seen: false,
       region: s.family,
+      artwork: s.key,
       chest: id !== 8 && (id === 2 || id === 5 || random() < 0.23),
       group: Math.floor(random() * 6),
     }

@@ -36,6 +36,7 @@ export const rarity = ['#dfdace', '#6cdbff', '#ffdc70', '#ffa467']
 export type Drop = { x: number; y: number; item: Item }
 export type Prop = { x: number; y: number; k: number; size: number; r: number }
 export type Room = {
+  artwork?: string
   beacon?: boolean
   secured?: boolean
   cuts?: Cut[]

@@ -31,7 +31,7 @@ try {
             `
      const rawStart=start;let entered=0,loadMs=0;start=function(){if(!entered)entered=performance.now();rawStart();if(!camp)loadMs=performance.now()-entered};window.lab={get loadMs(){return loadMs},station,prepare(){
        gear.level=40;gear.depth=depth=4;
-       ${old ? '' : 'gear.wonStages=25;selected=25;'}
+       ${old && !process.env.COMPARE_ROAD ? '' : 'gear.wonStages=25;selected=25;'}
        gear.refresh()
      },launch(){start()},get camp(){return camp},drive(i){held.set(333,i)}}
    `,
@@ -48,7 +48,7 @@ try {
       )
       await p.waitForFunction(() => window.lab && window.game && document.querySelector('#loading').hidden)
       await p.evaluate(() => lab.prepare())
-      if (!old) {
+      if (!old || process.env.COMPARE_ROAD) {
         await p.evaluate(() => lab.station(4))
         await p.tap('[data-stage="25"]')
         await p.screenshot({ path: out + '/map' + width + '.png' })
@@ -56,7 +56,7 @@ try {
       } else await p.evaluate(() => lab.launch())
       await p.waitForFunction(() => !lab.camp)
       const rooms = await p.evaluate(() => game.rooms.length)
-      assert.equal(rooms, old ? 9 : 20)
+      assert.equal(rooms, old && !process.env.COMPARE_ROAD ? 9 : 20)
       if (width === 568) {
         await p.close()
         continue

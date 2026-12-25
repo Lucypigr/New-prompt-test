@@ -884,7 +884,7 @@ function enter(id: number, from: number) {
   if (room.sanctum) say(land(region).event + ' · 清場後前往中央')
   if (room.site)
     say(room.site === 'trial' ? '血色試煉 · 可選挑戰換取遺物' : realm(depth).site + ' · 清場後可祈福')
-  if (id === 8) say(zone().boss + ' · ' + zone().tip)
+  if (id === 8 && !stage) say(zone().boss + ' · ' + zone().tip)
 }
 function spawnWave() {
   wave++
@@ -1957,7 +1957,7 @@ function hud() {
     ? '.4'
     : '1'
   $('map').style.opacity = h.y > 235 ? '.42' : '.92'
-  $('title').style.opacity = !camp && h.y > 252 ? '.3' : '1'
+  $('title').style.opacity = stage && room.id === 8 && !won ? '0' : !camp && h.y > 252 ? '.3' : '1'
   const title = camp
     ? training
       ? '試煉場'
@@ -2003,6 +2003,7 @@ function hud() {
       setText($('bossHp'), zone().boss + '　·　' + ['巡狩', '甦醒', '焚天'][boss.phase])
     }
     show('bossHp', !!boss)
+    $('bossHp').classList.toggle('campaign', !!stage)
     setText(
       $('objective'),
       boss
@@ -2287,13 +2288,13 @@ function draw(blend: number) {
   let silhouette: (() => void) | undefined
   combat.draw(
     c,
-    (k, x, y, a, t, state, p, f) => {
+    (k, x, y, a, t, state, p, f, elite) => {
       castShadow(c, x, y, k === 6 ? 23 : 12)
       shadow(c, x, y, k === 6 ? 23 : 12)
       if (terrain() >= 0 && (k === 6 || zone().pack.includes(k)))
-        foe(c, terrain(), k, x, y, a, t, state, p, f)
+        foe(c, terrain(), k, x, y, a, t, state, p, f, elite)
       else actor(c, k, x, y, a, t, state, p, f, attire)
-      if (region < 0 && k === 6 && state !== 'dead' && depth % 4 !== 1) {
+      if (!stage && region < 0 && k === 6 && state !== 'dead' && depth % 4 !== 1) {
         const color = zone().hue
         for (let i = -2; i <= 2; i++) {
           const u = x + i * 10,

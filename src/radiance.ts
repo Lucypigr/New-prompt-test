@@ -245,6 +245,13 @@ export function dressTown(
   c.drawImage(im, 0, 0)
   c.restore()
 }
+// Campaign walls put the two key lights on either side of the portcullis.
+function sconces(key: string) {
+  if (['grotto', 'canal', 'pine', 'hold', 'spring', 'chain', 'winter'].includes(key)) return '#66dcff'
+  if (['silk', 'mirror', 'orbit', 'moon'].includes(key)) return '#bb91ff'
+  if (['abyss', 'shaft', 'forge'].includes(key)) return '#ff5427'
+  return '#ffb358'
+}
 export function dressRoom(c: C, r: Room, d: number) {
   if (!quality) return
   const i = biome(r, d),
@@ -254,7 +261,7 @@ export function dressRoom(c: C, r: Room, d: number) {
   c.imageSmoothingEnabled = true
   c.fillStyle = '#04082054'
   c.fillRect(0, 0, 624, 416)
-  for (const y of [66, 352]) pool(c, 312, y, 610, 63, '#010314', 0.79)
+  for (const y of [66, 352]) pool(c, 312, y, 610, 63, '#010314', r.artwork && y === 66 ? 0.38 : 0.79)
   for (const x of [44, 580]) pool(c, x, 208, 60, 352, '#010314', 0.72)
 
   c.globalCompositeOperation = 'screen'
@@ -262,6 +269,9 @@ export function dressRoom(c: C, r: Room, d: number) {
     const y = x === 312 ? 194 : 133
     pool(c, x, y, x === 312 ? 165 : 125, 111, sky, x === 312 ? 0.14 : 0.09)
     shafts(c, x - 131 * slope, y - 179, 296, sky, slope, x === 312 ? 0.36 : 0.22)
+  }
+  if (r.artwork) {
+    for (const x of [268, 356]) lamp(c, x, 65, 57, sconces(r.artwork), 0.58)
   }
   if (r.region === undefined) {
     for (const x of [59, 565]) {
@@ -317,6 +327,10 @@ export function illuminate(
       if (x > left - 60 && x < left + w + 60 && y > top - 60 && y < top + h + 60)
         anchors.push({ x, y, r: 67, col: '#ff963c', p: 0.37, rank: 0 })
   } else {
+    if (room.artwork)
+      for (const x of [268, 356]) {
+        anchors.push({ x, y: 65, r: 95, col: sconces(room.artwork), p: 0.52, rank: 0 })
+      }
     for (const a of room.props)
       if (a.r && a.k === 2)
         anchors.push({

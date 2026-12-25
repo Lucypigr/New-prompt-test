@@ -577,3 +577,8 @@ body {
 #dialog #counter div button {
   touch-action: pan-y;
 }
+
+:root:not([data-tall]) #bossHp.campaign {
+  top: 1.05rem;
+  width: min(19rem, 31vw);
+}
