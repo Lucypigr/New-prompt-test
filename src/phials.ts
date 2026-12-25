@@ -73,7 +73,7 @@ export function phials(g: Inventory, shop = false, close = () => {}, kind = 0) {
     const btn = (k: string, t: string) =>
       `<button data-do="${k}">${confirm === k ? '確認 · ' : ''}${t}</button>`
     const buy = shop && stock
-    el.innerHTML = `<header>煉金藥囊　◇${g.embers}　珠砂 ${g.pearls} ${btn('close', '返回 ×')}</header>
+    el.innerHTML = `<header>煉金藥囊　◇${g.funds}　珠砂 ${g.dust} ${btn('close', '返回 ×')}</header>
  <main><nav>${(shop ? offer : []).concat(owned).map(row).join('')}</nav>
  <article><output>${note}</output>${summary(b)}
  <p>${chargeRule}</p>
@@ -85,7 +85,7 @@ export function phials(g: Inventory, shop = false, close = () => {}, kind = 0) {
        seals
          .slice(0, 13)
          .map(([name, , desc], i) =>
-           [5, 6].includes(i) ? '' : '<p>' + btn('craft' + i, name + ' ×' + g.wallet[i]) + desc + '</p>',
+           [5, 6].includes(i) ? '' : '<p>' + btn('craft' + i, name + ' ×' + g.supplies[i]) + desc + '</p>',
          )
          .join('') +
        '</details>'
@@ -135,14 +135,14 @@ export function phials(g: Inventory, shop = false, close = () => {}, kind = 0) {
       return
     }
     confirm = ''
-    if (k === 'buy' && shop && offer.includes(b) && g.embers >= 4) {
-      g.embers -= 4
+    if (k === 'buy' && shop && offer.includes(b) && g.funds >= 4) {
+      const undo = g.charge(4)
       selected = fullBottle(b.kind, b.level)
       g.satchel.push(selected)
       g.save()
       if (g.failed) {
         g.satchel.pop()
-        g.embers += 4
+        undo()
         selected = b
       }
     } else if (k === 'discard' && !b.locked && g.satchel.includes(b)) {

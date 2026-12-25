@@ -66,10 +66,19 @@ try {
       await p.keyboard.press('f')
       await tick()
       await p.waitForSelector(
-        ['#counter', '#counter', '#camp', '#dialog:not([hidden])', '#enter', '#dealer', '#bench'][j],
+        ['#counter', '#stronghold', '#camp', '#dialog:not([hidden])', '#enter', '#dealer', '#bench'][j],
       )
       if (j === 2) await p.keyboard.press('Enter')
-      else await p.tap(j === 5 ? '#leaveShop' : j === 6 ? '#shutBench' : '#options button:last-child')
+      else
+        await p.tap(
+          j === 1
+            ? '#stronghold [data-op=close]'
+            : j === 5
+              ? '#leaveShop'
+              : j === 6
+                ? '#shutBench'
+                : '#options button:last-child',
+        )
       await tick()
     }
     for (const [x, y, name] of [

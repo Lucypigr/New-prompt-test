@@ -328,11 +328,19 @@ export class Gear extends Inventory {
   private category = 'socket'
   meter?: (id: string) => { cd: number; hurt: number; casts: number; spent: number; why: string } | undefined
   vitals?: () => { hp: number; mp: number }
+  private gemPage = 0
+  private largeShelf?: (terms: string[]) => string
   private search() {
     const input = this.panel.querySelector<HTMLInputElement>('.finder input')
     if (!input) return
     this.query = input.value
     const terms = this.query.toLocaleLowerCase().trim().split(/\s+/)
+    if (this.largeShelf) {
+      const grid = this.panel.querySelector<HTMLElement>('.glist')!
+      grid.innerHTML = this.largeShelf(terms)
+      grid.dispatchEvent(new Event('scroll'))
+      return
+    }
     let count = 0
     this.panel.querySelectorAll<HTMLButtonElement>('.glist button').forEach((el) => {
       const text = el.dataset.search!.toLocaleLowerCase()
@@ -357,6 +365,7 @@ export class Gear extends Inventory {
     this.mode = 1
     this.place = ''
     this.query = ''
+    this.gemPage = 0
     this.category = 'socket'
   }
 
@@ -636,6 +645,7 @@ export class Gear extends Inventory {
       case 'levelGem': {
         const o = this.stone ?? it?.sockets[this.socket]?.gem
         if (!this.failed && !this.readOnly && o && upgradeGem(o)) {
+          this.packedPages.changed(o)
           this.refresh()
           this.save()
           this.message = o.name + ' Lv.' + o.level
@@ -683,6 +693,10 @@ export class Gear extends Inventory {
         this.chosen = n
         this.message = '請選要使用' + seals[n][0] + '的裝備'
         break
+      case 'depositAll':
+        this.purse = true
+        this.message = this.transfer() ? '隨身通貨已全部入庫' : '未存入'
+        break
       case 'wallet':
         this.purse = !this.purse
         this.selected = undefined
@@ -693,7 +707,7 @@ export class Gear extends Inventory {
       case 'forge':
         if (it && it.slot >= 0) {
           this.tab = 'forge'
-          this.die = seals.findIndex((_, i) => this.wallet[i] && !forgeReason(it, i))
+          this.die = seals.findIndex((_, i) => this.supplies[i] && !forgeReason(it, i))
           if (this.die === -1) this.die = 0
         }
         break
@@ -704,11 +718,11 @@ export class Gear extends Inventory {
         this.die = n
         break
       case 'strike':
-        if (it && this.wallet[this.die] && !forgeReason(it, this.die)) {
+        if (it && this.supplies[this.die] && !forgeReason(it, this.die)) {
           if (!confirm) this.warning = cmd
           else
             this.message = this.forge(it, this.die)
-              ? seals[this.die][1] + '完成　' + this.returns
+              ? seals[this.die][1] + '完成 · 餘 ' + this.supplies[this.die] + '　' + this.returns
               : '未變更，通貨已保留'
         }
         break
@@ -722,7 +736,13 @@ export class Gear extends Inventory {
       case 'gear':
       case 'gems':
         return this.open(action)
+      case 'gpage':
+        this.gemPage = n
+        this.search()
+        this.panel.querySelector('.glist')!.scrollTop = 0
+        return
       case 'category':
+        this.gemPage = 0
         this.category = id
         this.stone = undefined
         break
@@ -764,7 +784,7 @@ export class Gear extends Inventory {
         } else this.selected = undefined
         break
       case 'recover':
-        if (this.recover(this.reserve[n])) {
+        if (this.recover(this.pending[n])) {
           this.selected = this.bag[0]
           this.filter = 0
         } else this.message = '請先騰出空格'
@@ -772,6 +792,7 @@ export class Gear extends Inventory {
       case 'lock':
         if (it) {
           it.locked = !it.locked
+          this.packedPages.changed(it)
           this.save()
         }
         break
@@ -899,14 +920,14 @@ export class Gear extends Inventory {
     const w = attackInfo(this.stats)
     const center =
       this.tab === 'gear'
-        ? btn('wallet', '製裝通貨　' + this.wallet.reduce((a, b) => a + b, 0))
+        ? btn('wallet', '製裝通貨　' + this.supplies.reduce((a, b) => a + b, 0))
         : btn('gear', '返回行囊')
     return `<section class="portrait paper"><div class="stage"><canvas width="76" height="64" aria-label="目前穿戴外觀"></canvas></div>
     <div class="title"><strong>${origins[this.origin]?.name ?? '守 夜 人'}</strong><small>Lv. ${this.level}　${w.name}</small></div>
     ${this.equippedList()}<div class="foot">${center}</div></section>`
   }
   private walletView() {
-    return `<section class="float purse"><h3>製裝通貨　·　餘燼 ${this.embers}　◆ ${this.stones}${btn('dismiss', '×')}</h3><div class="info">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('choose:' + i, token(i) + '<span>' + seals[i][0] + '</span><b>× ' + this.wallet[i] + '</b>')).join('')).join('')}<strong>營地工藝台 · 高階</strong>${[16, 17].map((i) => '<span>' + crystal(i) + seals[i][0] + ' × ' + this.wallet[i] + '</span>').join('')}</div><small>點通貨，再選裝備預覽。確認才扣除。</small></section>`
+    return `<section class="float purse"><h3>製裝通貨　·　餘燼 ${this.funds}　◆ ${this.available(2)}${btn('dismiss', '×')}</h3><div class="info">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('choose:' + i, token(i) + '<span>' + seals[i][0] + '</span><b>× ' + this.supplies[i] + '</b>')).join('')).join('')}<strong>營地工藝台 · 高階</strong>${[16, 17].map((i) => '<span>' + crystal(i) + seals[i][0] + ' × ' + this.supplies[i] + '</span>').join('')}</div><small>${this.atCamp ? btn('depositAll', '一鍵存入全部通貨', false, !this.carried.some(Boolean)) + ' 可用含倉庫' : '點通貨，再選裝備預覽。確認才扣除。'}</small></section>`
   }
   private character() {
     const ctx = this.context?.(),
@@ -1021,7 +1042,7 @@ export class Gear extends Inventory {
         ? '<h4>生效中的自動連線</h4>' + this.circuits.map((b) => '<p>' + this.skillText(b) + '</p>').join('')
         : '') +
       '<h4>藥囊 · 珠砂 ' +
-      this.pearls +
+      this.dust +
       '</h4>' +
       this.belt.map((b) => '<p>' + vialInfo(b) + '</p>').join('') +
       '<p>' +
@@ -1109,7 +1130,7 @@ export class Gear extends Inventory {
       '裝備',
       '寶石',
       '保護',
-      ...(this.reserve.length ? ['暫存 ' + this.reserve.length] : []),
+      ...(this.pending.length ? ['暫存 ' + this.pending.length] : []),
     ]
     const controls = filters.map((f, i) => btn('filter:' + i, f, this.filter === i)).join('')
     const tiles = list
@@ -1141,7 +1162,7 @@ export class Gear extends Inventory {
       '</nav>' +
       (this.filter === 4
         ? '<div class="reserve">' +
-          this.reserve
+          this.pending
             .map((it, i) => btn('recover:' + i, img(artId(it)) + badge(it) + esc(it.name) + ' · 取回'))
             .join('') +
           '</div>'
@@ -1239,8 +1260,8 @@ export class Gear extends Inventory {
   }
   private smith(it: Item) {
     const n = this.die
-    const reason = forgeReason(it, n) || (!this.wallet[n] ? '通貨不足，清理地城房間可取得' : '')
-    return `<section class="tools">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('die:' + i, token(i) + '<span>' + seals[i][0] + '<small>持有 ' + this.wallet[i] + '</small></span>', i === n)).join('')).join('')}</section>
+    const reason = forgeReason(it, n) || (!this.supplies[n] ? '通貨不足，清理地城房間可取得' : '')
+    return `<section class="tools">${families.map((ids, k) => '<strong>' + sections[k] + '</strong>' + ids.map((i) => btn('die:' + i, token(i) + '<span>' + seals[i][0] + '<small>持有 ' + this.supplies[i] + '</small></span>', i === n)).join('')).join('')}</section>
     <section class="detail smith"><div class="identity" style="--tone:${tone(it)}">${img(artId(it))}<div><strong>${badge(it) + esc(it.name)}</strong><small>${rares[it.rarity]} · 物等 ${it.level}　孔 ${it.sockets.length}/${socketLimit(it)}</small></div></div>
     <div class="info">${btn('help:item', '合格池 · ' + vacancies(it))}${chain(it)}${astralInfo(it)}${weaponText(it)}${it.legend !== undefined ? '<div class="gold">固有 · ' + legends[it.legend].name + '（保留）</div>' : ''}
     ${it.affixes.map((a) => '<span class="gain">' + mark(it, a) + (a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : '') + a.side + ' T' + a.tier + ' ' + a.name + ' ' + labels[a.key] + signed(a.key, a.value) + pairText(a) + '</span> ').join('') || '無隨機詞綴'}
@@ -1437,7 +1458,7 @@ export class Gear extends Inventory {
       )
       .sort((a, b) => a.o.gem! - b.o.gem!)
     const book = this.category === 'book'
-    const shelf = book
+    const bookRows = book
       ? gemIds
           .map((id) => {
             const data = isActive(id) ? skills[activeIndex(id)] : supports[supportIndex(id)]
@@ -1467,42 +1488,84 @@ export class Gear extends Inventory {
             )
           })
           .join('')
-      : list
-          .map(({ o, label, place }, j) => {
-            const id = o.gem!,
-              active = isActive(id)
-            const cmd =
-              this.bag.includes(o) && (!j || list[j - 1].o.gem !== id)
-                ? 'gem:' + id
-                : 'owned:' + encodeURIComponent(o.id)
-            const plan = it && s ? this.plan(it, this.socket, o, entries) : '請選擇孔洞'
-            const reason = typeof plan === 'string' ? plan : ''
-            const text = active
-              ? '主動 ' + skills[activeIndex(id)].tags
-              : '輔助 ' + supports[supportIndex(id)].tags
-            const info = active ? skills[activeIndex(id)] : supports[supportIndex(id)]
-            return btn(
-              cmd,
-              img(artId(o)) +
-                '<span>' +
-                esc(o.name) +
-                ' · ' +
-                o.level +
-                ((o.xp ?? 0) >= xpNeed(o.level) && o.level < 20 ? ' ↑' : '') +
-                '<small>' +
-                esc(label) +
-                (reason ? '<br>' + esc(reason) : '') +
-                '</small></span>',
-              this.stone === o,
-              !!reason,
-              'data-place="' +
-                place +
-                '" data-search="' +
-                esc(label + ' ' + info.name + ' ' + text + ' ' + info.desc) +
-                '"',
-            )
-          })
-          .join('')
+      : ''
+    const row = ({ o, label, place }: (typeof list)[number], j: number) => {
+      const id = o.gem!,
+        active = isActive(id)
+      const cmd =
+        this.bag.includes(o) && (!j || list[j - 1].o.gem !== id)
+          ? 'gem:' + id
+          : 'owned:' + encodeURIComponent(o.id)
+      const plan = it && s ? this.plan(it, this.socket, o, [list[j]]) : '請選擇孔洞'
+      const reason = typeof plan === 'string' ? plan : ''
+      const text = active ? '主動 ' + skills[activeIndex(id)].tags : '輔助 ' + supports[supportIndex(id)].tags
+      const info = active ? skills[activeIndex(id)] : supports[supportIndex(id)]
+      return btn(
+        cmd,
+        img(artId(o)) +
+          '<span>' +
+          esc(o.name) +
+          ' · ' +
+          o.level +
+          ((o.xp ?? 0) >= xpNeed(o.level) && o.level < 20 ? ' ↑' : '') +
+          '<small>' +
+          esc(label) +
+          (reason ? '<br>' + esc(reason) : '') +
+          '</small></span>',
+        this.stone === o,
+        !!reason,
+        'data-place="' +
+          place +
+          '" data-search="' +
+          esc(label + ' ' + info.name + ' ' + text + ' ' + info.desc) +
+          '"',
+      )
+    }
+    if (!book && list.length > 120) {
+      this.largeShelf = (terms) => {
+        const batch = 64
+        const filtered: number[] = []
+        for (const [j, entry] of list.entries()) {
+          if (this.place && entry.place !== this.place) continue
+          const id = entry.o.gem!,
+            active = isActive(id)
+          const info = active ? skills[activeIndex(id)] : supports[supportIndex(id)]
+          const str = [entry.label, info.name, active ? '主動' : '輔助', info.tags, info.desc]
+            .join(' ')
+            .toLocaleLowerCase()
+          if (!terms.every((t) => str.includes(t))) continue
+          if (
+            this.category === 'fit' &&
+            (!it || !s || typeof this.plan(it, this.socket, entry.o, [entry]) === 'string')
+          )
+            continue
+          filtered.push(j)
+        }
+        const pages = Math.ceil(filtered.length / batch)
+        if (!pages) return '<p class="emptyList">沒有符合的寶石</p>'
+        const i = (this.gemPage = Math.max(0, Math.min(this.gemPage, pages - 1)))
+        const controls =
+          pages === 1
+            ? ''
+            : '<div style="grid-column:1/-1;text-align:center">' +
+              btn('gpage:' + (i - 1), '上一頁', false, i === 0) +
+              ' ' +
+              (i + 1) +
+              ' / ' +
+              pages +
+              ' ' +
+              btn('gpage:' + (i + 1), '下一頁', false, i + 1 === pages) +
+              '</div>'
+        return (
+          controls +
+          filtered
+            .slice(i * batch, i * batch + batch)
+            .map((j) => row(list[j], j))
+            .join('')
+        )
+      }
+    }
+    const shelf = book ? bookRows : this.largeShelf ? '' : list.map(row).join('')
     const catalog = `<section class="catalog"><div class="finder"><div class="findRow">${book ? '<select aria-label="圖鑑分類"><option value="">全部</option><option>主動</option><option>輔助</option><option>常駐</option><option>戰備</option><option>聖潔</option><option>變異</option><option>覺醒</option></select>' : '<select aria-label="寶石來源"><option value="">來源</option><option>穿戴</option><option>行囊</option>' + (this.atCamp ? '<option>倉庫</option>' : '') + '</select>'}<input type="search" autocomplete="off" placeholder="搜尋名稱、標籤或效果" aria-label="搜尋寶石"></div><nav>${tabs.map(([id, name]) => btn('category:' + id, name, this.category === id)).join('')}</nav></div><div class="glist">${shelf}<p class="emptyList">沒有符合的寶石，請更換搜尋或分類。</p></div></section>`
     const stage = '<section class="showcase"></section>'
     if (!it || !s)
@@ -1593,6 +1656,7 @@ export class Gear extends Inventory {
     this.stop = this.physical = undefined
     const p = this.panel
     const scroll = p.querySelector('.tools')?.scrollTop
+    this.largeShelf = undefined
     const old = p.querySelector('.glist')?.scrollTop ?? 0
     const content =
       this.tab === 'forge' && this.selected
@@ -1653,11 +1717,15 @@ export class Gear extends Inventory {
         select.onchange = () => {
           if (this.category === 'book') this.bookFilter = select.value
           else this.place = select.value
+          this.gemPage = 0
           this.search()
         }
       }
       input.value = this.query
-      input.oninput = () => this.search()
+      input.oninput = () => {
+        this.gemPage = 0
+        this.search()
+      }
       input.onkeydown = (e) => {
         if (e.key === 'Enter' && !e.isComposing) input.blur()
       }

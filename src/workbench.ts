@@ -126,7 +126,7 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
  <details><summary>規則與來源</summary>每件一條工藝，佔正常前後綴槽。普通裝備或藥水會升魔法。替換僅移除舊工藝，另收 2 餘燼。原有洗詞通貨仍可洗掉工藝。通關前章解鎖下一章配方。T1 另須完成三次戰役試煉房或打倒第四章首領。聖孔專用珠砂。改孔退回寶石需背包空格。</details>`
     $('.preview').scrollTop = 0
     $('footer').innerHTML =
-      `<output>${note || reason || q?.error || (!r ? '請選擇物品與工藝' : '')}</output>${q ? '<small>持有／消耗　' + q.price + '</small>' : ''}<button id="stamp" ${!q || q.error ? 'disabled' : ''}>${note ? '重新選擇工藝' : '預備刻印'}</button>`
+      `<output>${note || reason || q?.error || (!r ? '請選擇物品與工藝' : '')}</output>${q ? '<small>可用含倉庫／消耗　' + q.price + '</small>' : ''}<button id="stamp" ${!q || q.error ? 'disabled' : ''}>${note ? '重新選擇工藝' : '預備刻印'}</button>`
   }
   function advancedView(note: string, keep: boolean) {
     const top = keep ? list.scrollTop : 0
@@ -162,11 +162,11 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
     ${fixed && isGear(v) ? '<h4>成品預覽</h4>' + detail(fixed) + '<p class="etched">試穿變化 · ' + (change(g, v, fixed) || '未改變面板值') + '</p>' : ''}`
     $('.preview').innerHTML =
       `${note ? '<h4 class="etched">' + esc(note) + '</h4>' : ''}${note ? target + info : info + target}
-    <details><summary>工藝圖鑑 · 材料來源</summary>${source}<p>${crystal(16)}爐晶 ${g.wallet[16]}　${crystal(17)}淵核 ${g.wallet[17]}</p>${paths.map(([a, b]) => '<p><b>' + a + '</b> · ' + b + '</p>').join('')}
+    <details><summary>工藝圖鑑 · 材料來源</summary>${source}<p>${crystal(16)}爐晶 ${g.supplies[16]}　${crystal(17)}淵核 ${g.supplies[17]}</p>${paths.map(([a, b]) => '<p><b>' + a + '</b> · ' + b + '</p>').join('')}
     先淬質或定向，升格後再留印、合成。附魔獨立佔一格。凝固首詞永久保留，星蝕專屬只能轉至星蝕。副材必須無寶石且未上鎖。傳奇限淬質、附魔、侵蝕。初始、舊式與遺物不適用。</details>`
     $('.preview').scrollTop = 0
     $('footer').innerHTML =
-      `<output>${esc(note ? '' : why || (!r ? empty : ''))}</output>${r ? '<small>' + crystal(r.cost[0][0]) + '持有／消耗 · ' + price(g, r) + '</small>' : ''}
+      `<output>${esc(note ? '' : why || (!r ? empty : ''))}</output>${r ? '<small>' + crystal(r.cost[0][0]) + '可用含倉庫／消耗 · ' + price(g, r) + '</small>' : ''}
     ${ordered && (stage || donor) ? '<label class="pit"><input id="accept" type="checkbox">' + (stage ? '了解永久封存與弱化風險' : '確定銷毀上述副材') + '</label>' : ''}
     <div class="confirm">${ordered ? '<button id="abort">取消</button>' : ''}<button id="execute" ${!r || why || (ordered && (stage || donor)) ? 'disabled' : ''}>${ordered ? '確認消耗 · ' + title : '預備' + title}</button></div>`
     if (el.querySelector('#accept'))
@@ -234,10 +234,10 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
           paths.map(([t], i) => '<option value="' + i + '">' + t + '</option>').join('') +
           '</select><small>' +
           crystal(16) +
-          g.wallet[16] +
+          g.supplies[16] +
           ' ' +
           crystal(17) +
-          g.wallet[17] +
+          g.supplies[17] +
           '</small>'
         list.before(nav)
         const select = nav.querySelector('select')!
@@ -265,11 +265,17 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
         const accepted = el.querySelector<HTMLInputElement>('#accept')
         if ((path === 8 || path === 6) && !accepted?.checked) return
         btn.disabled = true
+        const receipt = g.receipt()
         const err = fire(g, v, which, ack)
         rows = [...materials(g), ...g.belt, ...g.satchel]
-        $('.schools small').innerHTML = crystal(16) + g.wallet[16] + ' ' + crystal(17) + g.wallet[17]
+        $('.schools small').innerHTML = crystal(16) + g.supplies[16] + ' ' + crystal(17) + g.supplies[17]
         return render(
-          err || '完成 · ' + paths[path][0] + (v.abyss !== undefined ? ' · ' + depths[v.abyss].name : ''),
+          err ||
+            '完成 · ' +
+              paths[path][0] +
+              (v.abyss !== undefined ? ' · ' + depths[v.abyss].name : '') +
+              ' · ' +
+              receipt(),
           true,
         )
       }
@@ -296,10 +302,11 @@ export function workshop(g: Inventory, smith: string, back: () => void) {
         return
       }
       btn.disabled = true
-      const title = chosen.name,
+      const receipt = g.receipt(),
+        title = chosen.name,
         err = engrave(g, v, chosen.id, key)
       key = ''
-      render(err || '完成 · ' + title, true)
+      render(err || '完成 · ' + title + ' · ' + receipt(), true)
     }
   }
   el.onclose = () => {

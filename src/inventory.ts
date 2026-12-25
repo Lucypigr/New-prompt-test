@@ -1,3 +1,18 @@
+import {
+  PackedPages,
+  colors,
+  address,
+  grid,
+  pageOf,
+  cellOf,
+  emptyBank,
+  limit,
+  pageInfo,
+  price,
+  migrateStorage,
+  unpack,
+  validateStorage,
+} from './warehouse'
 import { odds, chooseSky, signature, skies } from './astral'
 import { vialName, bottle, formula, validVial, vialCraft, required, type Bottle } from './brews'
 import { recipe, higher, parents, mutations } from './zenith'
@@ -200,9 +215,16 @@ export class Inventory {
     }
     const next = { ...before, [regions[index].id]: entry }
     if (!legal(next, this.grants.stones)) return false
+    const banked = this.bank[2],
+      total = balance(next) + this.grants.stones
+    if (!this.atCamp && total < banked) return false
+    this.bank[2] = Math.min(total, banked)
     this.ledger = next
     this.save()
-    if (this.failed) this.ledger = before
+    if (this.failed) {
+      this.ledger = before
+      this.bank[2] = banked
+    }
     return !this.failed
   }
   improve(index: number, branch: number) {
@@ -265,7 +287,11 @@ export class Inventory {
     if (this.failed || this.origin !== -1 || !origins[i]) return false
     try {
       const backup = slotKey(this.slot) + '.before-stars'
-      if (!this.storage!.getItem(backup) && this.previous) this.storage!.setItem(backup, this.previous)
+      if (!this.storage!.getItem(backup) && this.previous)
+        this.storage!.setItem(
+          backup,
+          this.packedPages.backup(this.storage!, slotKey(this.slot), this.previous),
+        )
       this.origin = i
       this.save()
       if (this.failed) this.origin = -1
@@ -360,7 +386,7 @@ export class Inventory {
       this.readOnly ||
       !Number.isInteger(n) ||
       !seals[n] ||
-      !this.wallet[n] ||
+      !this.available(3 + n) ||
       (!this.equipped.includes(it) && !this.bag.includes(it)) ||
       forgeReason(it, n)
     )
@@ -375,7 +401,7 @@ export class Inventory {
       it.sockets.flatMap((s) => (s.gem && !next.sockets.some((t) => t.gem === s.gem) ? [s.gem] : [])),
     )
     Object.assign(it, next)
-    this.wallet[n]--
+    const undo = this.charge(0, 0, [[n, 1]])
     try {
       this.verify()
       this.refresh()
@@ -386,19 +412,195 @@ export class Inventory {
     this.reserve = stash
     this.returns = ''
     Object.assign(it, before)
-    this.wallet[n]++
+    undo()
     this.refresh()
     return false
   }
   embers = 12
   record = ''
-  deposit(it: Item) {
-    const i = this.bag.indexOf(it)
-    if (i < 0) return false
-    this.bag.splice(i, 1)
-    it.pos = -1
-    this.reserve.unshift(it)
-    return this.commit()
+  pages = Array.from({ length: 4 }, (_, i) => pageInfo(i))
+  bank = emptyBank()
+  protected packedPages = new PackedPages()
+  get pending() {
+    return this.reserve.filter((o) => o.pos === -1)
+  }
+  get carried() {
+    return [this.embers, this.pearls, this.stones - this.bank[2], ...this.wallet]
+  }
+  available(index: number) {
+    const held =
+      index === 0
+        ? this.embers
+        : index === 1
+          ? this.pearls
+          : index === 2
+            ? this.stones - this.bank[2]
+            : this.wallet[index - 3]
+    return held + (this.atCamp ? this.bank[index] : 0)
+  }
+  receipt() {
+    const before = this.carried.map((_, i) => this.available(i))
+    return () =>
+      before
+        .flatMap((n, i) =>
+          n > this.available(i)
+            ? [
+                (['餘燼', '珠砂', '改格石'][i] ?? seals[i - 3][0]) +
+                  ' −' +
+                  (n - this.available(i)) +
+                  '（餘 ' +
+                  this.available(i) +
+                  '）',
+              ]
+            : [],
+        )
+        .join(' · ')
+  }
+  get funds() {
+    return this.available(0)
+  }
+  get dust() {
+    return this.available(1)
+  }
+  get supplies() {
+    return this.wallet.map((_, i) => this.available(i + 3))
+  }
+  private setCarried(a: number[]) {
+    this.embers = a[0]
+    this.pearls = a[1]
+    this.wallet = a.slice(3)
+  }
+  // Deduct carried first. Stone consumption belongs exclusively to updateBook.
+  charge(embers: number, pearls = 0, cost: readonly (readonly [number, number])[] = []) {
+    const held = this.carried,
+      bank = this.bank,
+      next = bank.slice(),
+      amount = emptyBank()
+    amount[0] = embers
+    amount[1] = pearls
+    for (const [id, n] of cost) amount[3 + id] += n
+    if (amount.some((n, i) => !Number.isSafeInteger(n) || n < 0 || n > this.available(i)))
+      throw Error('通貨不足')
+    this.setCarried(
+      held.map((n, i) => {
+        next[i] -= Math.max(0, amount[i] - n)
+        return Math.max(0, n - amount[i])
+      }),
+    )
+    this.bank = next
+    return () => {
+      this.bank = bank
+      this.setCarried(held)
+    }
+  }
+  private settle(rollback: () => void) {
+    this.save()
+    if (!this.failed && !this.readOnly) return true
+    rollback()
+    return false
+  }
+  transfer(index = -1, amount = 0) {
+    if (!this.atCamp || this.failed || this.readOnly) return false
+    const old = this.bank,
+      held = this.carried
+    if (index === -1) {
+      if (!held.some(Boolean)) return false
+      this.bank = old.map((n, i) => n + held[i])
+      this.setCarried(emptyBank())
+    } else {
+      if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= old.length ||
+        !Number.isSafeInteger(amount) ||
+        amount <= 0 ||
+        amount > old[index]
+      )
+        return false
+      this.bank = old.slice()
+      this.bank[index] -= amount
+      this.setCarried(held.map((n, i) => n + (i === index ? amount : 0)))
+    }
+    return this.settle(() => {
+      this.bank = old
+      this.setCarried(held)
+    })
+  }
+  buyPage(expected: number) {
+    if (
+      this.readOnly ||
+      this.failed ||
+      !this.atCamp ||
+      this.pages.length !== expected ||
+      expected >= limit ||
+      this.funds < price(expected)
+    )
+      return false
+    const undo = this.charge(price(expected))
+    this.pages.push(pageInfo(expected))
+    return this.settle(() => {
+      this.pages.pop()
+      undo()
+    })
+  }
+  labelPage(i: number, name: string, color: number) {
+    const old = this.pages[i]
+    if (
+      !old ||
+      !this.atCamp ||
+      this.failed ||
+      this.readOnly ||
+      !name.trim() ||
+      name.length > 24 ||
+      !Number.isInteger(color) ||
+      !colors[color]
+    )
+      return false
+    this.pages[i] = { name: name.trim(), color }
+    return this.settle(() => {
+      this.pages[i] = old
+    })
+  }
+  sortPage(page: number) {
+    if (!this.pages[page] || this.failed || this.readOnly || !this.atCamp) return false
+    const list = this.reserve
+      .filter((o) => pageOf(o) === page)
+      .sort(
+        (a, b) =>
+          area(b) - area(a) ||
+          b.rarity - a.rarity ||
+          a.slot - b.slot ||
+          b.level - a.level ||
+          a.name.localeCompare(b.name),
+      )
+    const board = grid(),
+      positions = list.map(board.place),
+      prior = list.map((it) => it.pos)
+    if (positions.includes(-1)) return false
+    list.forEach((it, i) => (it.pos = address(page, positions[i])))
+    return this.settle(() => list.forEach((it, i) => (it.pos = prior[i])))
+  }
+  deposit(it: Item, page = 0) {
+    if (this.failed || this.readOnly || !this.pages[page] || !Number.isInteger(page)) return false
+    const bag = this.bag.indexOf(it),
+      prior = it?.pos
+    if (bag < 0 && (!this.atCamp || !this.reserve.includes(it) || pageOf(it) === page)) return false
+    const board = grid()
+    for (const other of this.reserve) if (pageOf(other) === page) board.put(other, cellOf(other))
+    const cell = board.place(it)
+    if (cell < 0) return false
+    if (bag >= 0) {
+      this.bag.splice(bag, 1)
+      this.reserve.unshift(it)
+    }
+    it.pos = address(page, cell)
+    return this.settle(() => {
+      it.pos = prior
+      if (bag >= 0) {
+        this.reserve.shift()
+        this.bag.splice(bag, 0, it)
+      }
+    })
   }
   gift = 0
   level = 1
@@ -440,13 +642,13 @@ export class Inventory {
     return notes.join(' · ')
   }
   exchange(id: number) {
-    if (!holy(id) || this.failed || this.readOnly || this.pearls < 12) return false
+    if (!holy(id) || this.failed || this.readOnly || this.dust < 12) return false
     const o = gem(id)
     this.store(o)
-    this.pearls -= 12
+    const undo = this.charge(0, 12)
     this.save()
     if (this.failed) {
-      this.pearls += 12
+      undo()
       for (const list of [this.bag, this.reserve]) if (list.includes(o)) list.splice(list.indexOf(o), 1)
       return false
     }
@@ -506,17 +708,22 @@ export class Inventory {
     return gained
   }
   changeVial(b: Bottle, n: number) {
-    if (this.failed || this.readOnly || !this.wallet[n] || ![...this.satchel, ...this.belt].includes(b))
+    if (
+      this.failed ||
+      this.readOnly ||
+      !this.available(3 + n) ||
+      ![...this.satchel, ...this.belt].includes(b)
+    )
       return false
     const v = vialCraft(b, n)
     if (!v) return false
     const old = { ...b }
-    this.wallet[n]--
+    const undo = this.charge(0, 0, [[n, 1]])
     Object.assign(b, v)
     this.save()
     if (this.failed) {
       Object.assign(b, old)
-      this.wallet[n]++
+      undo()
       return false
     }
     return true
@@ -541,7 +748,7 @@ export class Inventory {
       this.failed ||
       this.readOnly ||
       it.abyss !== undefined ||
-      this.pearls < 4 ||
+      this.dust < 4 ||
       !this.all().includes(it) ||
       it.level < 13 ||
       it.starter ||
@@ -555,12 +762,13 @@ export class Inventory {
       return false
     const type = socket.type
     socket.type = '聖'
-    this.pearls -= 4
+    this.packedPages.changed(it)
+    const undo = this.charge(0, 4)
     this.refresh()
     this.save()
     if (this.failed) {
       socket.type = type
-      this.pearls += 4
+      undo()
       this.refresh()
       return false
     }
@@ -641,7 +849,7 @@ export class Inventory {
             Array.isArray(data.wallet) &&
               (data.wallet.length === 7 ||
                 data.wallet.length === 16 ||
-                data.wallet.length === seals.length) &&
+                (data.wallet.length >= 18 && data.wallet.length <= seals.length)) &&
               data.wallet.every((n: number) => Number.isSafeInteger(n) && n >= 0),
           )
           data.wallet.forEach((n: number, i: number) => (this.wallet[i] = n))
@@ -679,6 +887,22 @@ export class Inventory {
           ]
         this.bag = data.bag
         this.reserve = data.reserve
+        if (data.warehouse !== undefined) {
+          check(data.warehouse.version === 1)
+          this.pages = data.warehouse.pages
+          const bank = data.warehouse.bank
+          check(Array.isArray(bank) && bank.length <= this.bank.length && bank.length >= 21)
+          bank.forEach((n: number, i: number) => (this.bank[i] = n))
+          if (data.pageRefs !== undefined) {
+            check(data.packed === undefined && data.pageRefs.length === this.pages.length)
+            this.reserve = this.reserve.concat(
+              this.packedPages.load(this.storage, slotKey(this.slot), data.pageRefs),
+            )
+          } else if (data.packed !== undefined) this.reserve = this.reserve.concat(unpack(data.packed))
+        } else {
+          check(data.pageRefs === undefined && data.packed === undefined)
+          migrateStorage(this.reserve)
+        }
         this.equipped = data.equipped.length === 7 ? [...data.equipped, null, null] : data.equipped
       } else {
         if (create >= 0) this.initiate(create)
@@ -714,7 +938,7 @@ export class Inventory {
       if (raw !== null && this.origin === -1 && this.slot === 0) {
         try {
           if (this.storage.getItem(key + '.before-stars') === null)
-            this.storage.setItem(key + '.before-stars', raw)
+            this.storage.setItem(key + '.before-stars', this.packedPages.backup(this.storage, key, raw))
         } catch {
           this.readOnly = this.failed = true
         }
@@ -856,7 +1080,7 @@ export class Inventory {
     return {
       price,
       dust,
-      reason: reason || (this.embers < price ? '餘燼不足' : this.pearls < dust ? '珠砂不足' : ''),
+      reason: reason || (this.funds < price ? '餘燼不足' : this.dust < dust ? '珠砂不足' : ''),
     }
   }
   refine(o: Item, action: number) {
@@ -868,13 +1092,12 @@ export class Inventory {
     if (result) this.store(result)
     else if (action === 0) o.quality = (original ?? 0) + 1
     else o.level++
-    this.embers -= price
-    this.pearls -= dust
+    this.packedPages.changed(o)
+    const undo = this.charge(price, dust)
     this.refresh()
     this.save()
     if (this.failed) {
-      this.embers += price
-      this.pearls += dust
+      undo()
       o.level = l
       o.quality = original
       if (result)
@@ -893,6 +1116,8 @@ export class Inventory {
     return [...this.bag, ...this.reserve, ...this.equipped.filter((it): it is Item => !!it)]
   }
   verify() {
+    validateStorage(this.reserve, this.pages)
+    this.validateFunds()
     check(
       this.equipped.length === places.length &&
         this.keys.length === 3 &&
@@ -1063,44 +1288,62 @@ export class Inventory {
         : [],
     )
   }
+  private validateFunds() {
+    const held = this.carried
+    check(
+      this.bank.every(
+        (v, i) => Number.isSafeInteger(v) && v >= 0 && held[i] >= 0 && Number.isSafeInteger(held[i] + v),
+      ),
+    )
+  }
   save() {
     if (this.readOnly) return
     const { level, xp, depth, equipped, bag, reserve, keys } = this
     try {
+      this.validateFunds()
       const target = slotKey(this.slot)
       if (this.storage!.getItem(target) !== this.previous) throw Error('存檔已更新')
-      const raw = JSON.stringify({
-        version: 2,
-        wishes: this.wishes,
-        souls: this.souls,
-        road: { village: this.village, rubbings: this.rubbings },
-        inscriptions: 1,
-        dawn: {
-          version: 1,
-          auto: this.autoLevel,
-          pearls: this.pearls,
-          belt: this.belt,
-          satchel: this.satchel,
+      const raw = this.packedPages.write(
+        this.storage!,
+        target,
+        this.previous,
+        {
+          version: 2,
+          wishes: this.wishes,
+          souls: this.souls,
+          road: { village: this.village, rubbings: this.rubbings },
+          inscriptions: 1,
+          dawn: {
+            version: 1,
+            auto: this.autoLevel,
+            pearls: this.pearls,
+            belt: this.belt,
+            satchel: this.satchel,
+          },
+          ...(this.sold.length || this.clears ? { market: { clears: this.clears, sold: this.sold } } : {}),
+          ...(this.migration ? { silkNotice: this.migration } : {}),
+          ...(Object.values(this.grants).some(Boolean) ? { grants: this.grants } : {}),
+          ...(Object.keys(this.ledger).length ? { rifts: this.ledger } : {}),
+          ...(this.origin >= 0 ? { origin: origins[this.origin].id, path: this.path } : {}),
+          ...(this.wallet.some(Boolean) ? { wallet: this.wallet } : {}),
+          ...(this.embers !== 12 || this.record
+            ? { hall: { embers: this.embers, record: this.record } }
+            : {}),
+          level,
+          xp,
+          depth,
+          equipped,
+          bag,
+          warehouse: { version: 1, pages: this.pages, bank: this.bank },
+          keys,
         },
-        ...(this.sold.length || this.clears ? { market: { clears: this.clears, sold: this.sold } } : {}),
-        ...(this.migration ? { silkNotice: this.migration } : {}),
-        ...(Object.values(this.grants).some(Boolean) ? { grants: this.grants } : {}),
-        ...(Object.keys(this.ledger).length ? { rifts: this.ledger } : {}),
-        ...(this.origin >= 0 ? { origin: origins[this.origin].id, path: this.path } : {}),
-        ...(this.wallet.some(Boolean) ? { wallet: this.wallet } : {}),
-        ...(this.embers !== 12 || this.record ? { hall: { embers: this.embers, record: this.record } } : {}),
-        level,
-        xp,
-        depth,
-        equipped,
-        bag,
         reserve,
-        keys,
-      })
-      this.storage!.setItem(target, raw)
+        this.pages.length,
+      )
       this.previous = raw
       this.failed = false
     } catch {
+      this.packedPages.cancel(this.storage!)
       this.failed = true
     }
   }
@@ -1175,14 +1418,14 @@ export class Inventory {
       (lot && this.sold.includes(lot))
     )
       return '交易無效'
-    if (this.embers < cost) return '餘燼不足'
+    if (this.funds < cost) return '餘燼不足'
     const pos = first(this.bag, it)
     if (pos < 0) return '背包空間不足'
     const prior = this.sold
     if (lot) this.sold = [...prior.filter((k) => k.startsWith(this.voyage + '/')), lot]
     it.pos = pos
     this.bag.unshift(it)
-    this.embers -= cost
+    const undo = this.charge(cost)
     try {
       this.verify()
       this.save()
@@ -1190,7 +1433,7 @@ export class Inventory {
     } catch {}
     this.bag.shift()
     it.pos = -1
-    this.embers += cost
+    undo()
     this.sold = prior
     return '交易失敗，未扣款'
   }
@@ -1198,18 +1441,29 @@ export class Inventory {
     const pos = first(this.bag, it)
     if (pos < 0 || this.all().some((o) => o.id === it.id || o.sockets.some((s) => s.gem?.id === it.id)))
       return false
+    if (this.readOnly || this.failed) return false
+    const prior = it.pos
     it.pos = pos
     this.bag.unshift(it)
-    return this.commit()
+    return this.settle(() => {
+      this.bag.shift()
+      it.pos = prior
+    })
   }
   recover(it: Item) {
+    if (!it) return false
     const i = this.reserve.indexOf(it),
       pos = first(this.bag, it)
-    if (i < 0 || pos < 0) return false
+    if (i < 0 || pos < 0 || this.failed || this.readOnly) return false
+    const prior = it.pos
     this.reserve.splice(i, 1)
     it.pos = pos
     this.bag.unshift(it)
-    return this.commit()
+    return this.settle(() => {
+      this.bag.shift()
+      it.pos = prior
+      this.reserve.splice(i, 0, it)
+    })
   }
   move(it: Item, pos: number) {
     if (!this.bag.includes(it) || !fits(this.bag, it, pos)) return false
@@ -1378,6 +1632,7 @@ export class Inventory {
     this.bag = bag.slice()
     this.reserve = reserve.slice()
     try {
+      this.packedPages.changed(...items)
       apply()
       this.verify()
       this.refresh()

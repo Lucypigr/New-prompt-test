@@ -1,3 +1,4 @@
+import { stronghold } from './stronghold'
 import { land, province, navigation } from './frontier'
 import {
   syncLightUI,
@@ -422,9 +423,7 @@ function guide() {
       dy = y - hero().y
     const b = $('options').children[j] as HTMLButtonElement
     b.textContent =
-      (Math.hypot(dx, dy) < 41
-        ? '◆'
-        : '→↘↓↙←↖↑↗'[(Math.round((Math.atan2(dy, dx) * 4) / Math.PI) + 8) % 8]) +
+      (Math.hypot(dx, dy) < 41 ? '◆' : '→↘↓↙←↖↑↗'[(Math.round((Math.atan2(dy, dx) * 4) / Math.PI) + 8) % 8]) +
       ' ' +
       b.textContent
   })
@@ -481,7 +480,16 @@ function station(i: number) {
       towns[village.index].goods,
     )
   }
-  if (i === 0 || i === 1) return counter(gear, menu, i === 0, () => open(i === 0 ? 'gems' : 'gear'))
+  if (i === 0) return counter(gear, menu, () => open('gems'))
+  if (i === 1) {
+    clear()
+    paused = true
+    show('ui', false)
+    return stronghold(gear, () => {
+      paused = false
+      clear()
+    })
+  }
   if (i === 2) {
     training = !training
     gear.atCamp = !training
@@ -501,7 +509,7 @@ function station(i: number) {
   if (i === 3)
     return menu(
       '冒險紀錄',
-      (gear.record || '尚未出發') + '\n庫存餘燼 ◇ ' + gear.embers + ' · 裝備與寶石永久保留',
+      (gear.record || '尚未出發') + '\n可用餘燼 ◇ ' + gear.funds + ' · 裝備與寶石永久保留',
       [['返回', () => {}]],
     )
   menu('深淵之門', '殘酷 · 敵人升一級，物等 +2，額外精英，每房多得 1 餘燼。\n本層印記僅在此次冒險有效。', [
@@ -1467,7 +1475,7 @@ function hold(id: string, action: number) {
 }
 window.addEventListener('pointerdown', unlock, { passive: true })
 window.addEventListener('keydown', (e) => {
-  if ($('gmPanel')) return
+  if ($('gmPanel') || $('stronghold')) return
   if ($('auraTray')) return
   if (!$('loading').hidden || $('phials') || $('bench')) return
   if ($('salon')) {

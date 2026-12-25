@@ -2,7 +2,7 @@ import { lapidary } from './lapidary'
 import { gate } from './dawn'
 import { makeGem } from './market'
 import { activeIds, supportIds, isActive, activeIndex, supportIndex, stoneArt, effectArt } from './codex'
-import { artId, nameOf } from './items'
+import { nameOf } from './items'
 import { img } from './art'
 import { skills, supports, compatible } from './combat'
 import type { Inventory } from './inventory'
@@ -20,69 +20,42 @@ export function drawTraining(c: CanvasRenderingContext2D) {
   label(c, '離開試煉', 214, 167, '#ffdc94')
 }
 export type Menu = (title: string, info: string, choices: [string, () => void][]) => void
-export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => void) {
+export function counter(g: Inventory, menu: Menu, edit: () => void) {
   let tab = 0,
     idx = 0
   function browse(note = '') {
-    const storing = !shop && tab === 0
-    const list = shop
-      ? (tab === 0 ? activeIds : supportIds)
-          .filter((n) => gate(n) <= g.stage)
-          .sort((a, b) => Number(b >= 100) - Number(a >= 100))
-      : storing
-        ? g.bag
-        : g.reserve
+    const list = (tab === 0 ? activeIds : supportIds)
+      .filter((n) => gate(n) <= g.stage)
+      .sort((a, b) => Number(b >= 100) - Number(a >= 100))
     idx = Math.max(0, Math.min(idx, list.length - 1))
-    const selected = list[idx]
-    const id = typeof selected === 'number' ? selected : undefined
-    const item = typeof selected === 'object' ? selected : undefined
+    const id = list[idx]
     const info =
       id === undefined ? undefined : isActive(id) ? skills[activeIndex(id)] : supports[supportIndex(id)]
     const active = skills[activeIndex(id)]
     const tags = active
       ? active.tags + ' · ' + active.cost + ' 能量 / ' + active.cd + ' 秒'
       : (info?.tags ?? '')
-    const detail = info
-      ? tags + ' ' + info.desc
-      : item
-        ? item.base +
-          ' · Lv.' +
-          item.level +
-          ' · ' +
-          item.sockets.length +
-          ' 孔' +
-          (item.locked ? ' ◆ 保護' : '')
-        : '此處尚無物品'
+    const detail = info ? tags + ' ' + info.desc : '此處尚無物品'
     const actions: [string, () => void][] = []
     if (list.length)
       actions.push([
-        shop ? '製作 ◇3' : storing ? '存入' : '取回',
+        '製作 ◇3',
         () => {
-          if (shop && g.embers < 3) return browse('餘燼不足 · 清理地城房間可取得')
-          let ok = false
-          if (id !== undefined) {
-            const error = makeGem(g, id)
-            if (error) return browse(error)
-            ok = true
-          } else if (item) ok = storing ? g.deposit(item) : g.recover(item)
-          browse(
-            !ok
-              ? '背包空間不足'
-              : g.failed
-                ? '儲存失敗，請檢查瀏覽器空間'
-                : (id !== undefined ? nameOf(id) : item!.name) + (storing ? ' 已入庫' : ' 已移至行囊'),
-          )
+          if (g.funds < 3) return browse('餘燼不足 · 清理地城房間可取得')
+          const receipt = g.receipt(),
+            error = makeGem(g, id)
+          browse(error || nameOf(id) + ' 已移至行囊 · ' + receipt())
         },
       ])
-    actions.push([shop ? '鑲嵌' : '整理裝備', edit], ['返回', () => {}])
-    menu(shop ? '晶石工坊　◇ ' + g.embers : '永久倉庫　' + g.reserve.length, note || ' ', actions)
+    actions.push(['鑲嵌', edit], ['返回', () => {}])
+    menu('晶石工坊　◇ ' + g.funds, note || ' ', actions)
     const article = document.querySelector('#dialog article')!
     const block = document.createElement('section')
     block.id = 'counter'
     const tabs = document.createElement('nav'),
       grid = document.createElement('div'),
       desc = document.createElement('aside')
-    for (const [i, n] of (shop ? ['主動', '輔助'] : ['行囊', '庫藏']).entries()) {
+    for (const [i, n] of ['主動', '輔助'].entries()) {
       const b = document.createElement('button')
       b.textContent = n
       b.classList.toggle('chosen', i === tab)
@@ -93,7 +66,7 @@ export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => voi
       }
       tabs.append(b)
     }
-    if (shop) {
+    {
       const b = document.createElement('button')
       b.id = 'cutStone'
       b.textContent = '養成'
@@ -103,8 +76,8 @@ export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => voi
     block.append(tabs, grid, desc)
     list.forEach((it, i) => {
       const b = document.createElement('button')
-      b.innerHTML = img(typeof it === 'number' ? stoneArt(it) : artId(it))
-      b.title = typeof it === 'number' ? nameOf(it) : it.name
+      b.innerHTML = img(stoneArt(it))
+      b.title = nameOf(it)
       b.setAttribute('aria-label', b.title)
       b.classList.toggle('chosen', i === idx)
       b.onclick = () => {
@@ -115,7 +88,7 @@ export function counter(g: Inventory, menu: Menu, shop: boolean, edit: () => voi
     })
     if (id !== undefined) desc.innerHTML = img(effectArt(id))
     const title = document.createElement('strong')
-    title.textContent = id !== undefined ? nameOf(id) : (item?.name ?? '空')
+    title.textContent = nameOf(id)
     desc.append(title, document.createElement('br'), detail)
     if (id !== undefined && !isActive(id)) {
       const fits = g.builds

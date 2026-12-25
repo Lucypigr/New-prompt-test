@@ -62,10 +62,14 @@ export function lapidary(g: Inventory) {
   document.body.append(box)
   let o = g.jewels[0],
     q = '',
+    start = 0,
     tab = 0,
     notice = ''
   function paint() {
-    const list = g.jewels.filter((x) => (!tab || g.designs(x).length) && x.name.includes(q))
+    const matches = g.jewels.filter((x) => (!tab || g.designs(x).length) && x.name.includes(q))
+    const size = 64
+    start = Math.min(start, Math.max(0, Math.floor((matches.length - 1) / size) * size))
+    const list = matches.slice(start, start + size)
     if (!list.includes(o)) o = list[0]
     const id = o?.gem ?? 0,
       v = o?.quality ?? 0,
@@ -95,8 +99,8 @@ export function lapidary(g: Inventory) {
       const { price, dust, reason } = g.quote(o, a)
       return `<button data-make="${a}" ${reason ? 'disabled' : ''}><b>${n}</b><strong>◇ ${price}${dust ? '　珠砂 ' + dust : ''}</strong><small>${text}${reason ? ' · ' + reason : ''}</small></button>`
     }
-    box.innerHTML = `<header>晶石工坊　<em>◇ ${g.embers}　珠砂 ${g.pearls}</em><button data-back>返回 ×</button></header>
- <div><aside><nav><button data-all>${tab ? '顯示全部' : '只看可分支'}</button><input type="search" placeholder="搜尋原石"></nav><section>${list.map((x, i) => `<button data-pick="${i}" aria-pressed="${o === x}">${img(stoneArt(x.gem!))}${x.name}<small>${g.equipped.some((y) => y?.sockets.some((s) => s.gem === x)) ? '穿戴' : g.bag.includes(x) ? '行囊' : g.reserve.includes(x) ? '倉庫' : '鑲嵌'} · Lv.${x.level}　${x.quality ?? 0}%</small></button>`).join('')}</section></aside>
+    box.innerHTML = `<header>晶石工坊　<em>◇ ${g.funds}　珠砂 ${g.dust}</em><button data-back>返回 ×</button></header>
+ <div><aside><nav><button data-all>${tab ? '顯示全部' : '只看可分支'}</button><input type="search" placeholder="搜尋原石"></nav><section>${matches.length > size ? `<button data-page="${Math.max(0, start - size)}" ${!start ? 'disabled' : ''}>上一頁 · ${1 + start / size}/${Math.ceil(matches.length / size)}</button><button data-page="${start + size}" ${start + size >= matches.length ? 'disabled' : ''}>下一頁</button>` : ''}${list.map((x, i) => `<button data-pick="${i}" aria-pressed="${o === x}">${img(stoneArt(x.gem!))}${x.name}<small>${g.equipped.some((y) => y?.sockets.some((s) => s.gem === x)) ? '穿戴' : g.bag.includes(x) ? '行囊' : g.reserve.includes(x) ? '倉庫' : '鑲嵌'} · Lv.${x.level}　${x.quality ?? 0}%</small></button>`).join('')}</section></aside>
  <main>${notice ? '<em>' + notice + '</em>' : ''}${
    o
      ? `<h3>${img(stoneArt(id))} ${o.name}　Lv.${l}　品質 ${v}%</h3>
@@ -120,6 +124,7 @@ export function lapidary(g: Inventory) {
     input.value = q
     input.oninput = (event) => {
       if ((event as InputEvent).isComposing) return
+      start = 0
       q = input.value
       paint()
       box.querySelector('input')!.focus()
@@ -130,11 +135,18 @@ export function lapidary(g: Inventory) {
       if (!b || !b.isConnected) return
       notice = ''
       if (b.hasAttribute('data-back')) return box.close()
-      if (b.hasAttribute('data-all')) tab = 1 - tab
+      if (b.dataset.page) start = +b.dataset.page
+      if (b.hasAttribute('data-all')) {
+        start = 0
+        tab = 1 - tab
+      }
       if (b.dataset.pick) o = list[+b.dataset.pick]
       if (b.dataset.make) {
         const a = +b.dataset.make
-        notice = g.refine(o, a) || (a >= 800 ? nameOf(a) + ' 已製成，原石保留' : '完成 · ' + o.name)
+        const receipt = g.receipt()
+        notice =
+          g.refine(o, a) ||
+          (a >= 800 ? nameOf(a) + ' 已製成，原石保留' : '完成 · ' + o.name) + ' · ' + receipt()
       }
       paint()
     }

@@ -38,6 +38,7 @@ jobs:
       - run: node tests/engrave.mjs
       - run: node tests/inventory.mjs
       - run: node tests/gm.mjs
+      - run: node tests/warehouse.mjs
       - run: node tests/links.mjs
       - run: node tests/scaling.mjs
       - run: node tests/matrix.mjs
@@ -65,6 +66,7 @@ jobs:
           node tests/furnace-ui.mjs
           node tests/charges.mjs
           node tests/paths.mjs
+          OUT=/tmp/warehouse node tests/warehouse-ui.mjs
           node tests/core-ui.mjs
           OUT=/tmp/polish node tests/zenith-ui.mjs
           SWITCH=1 node tests/light.mjs
@@ -106,6 +108,7 @@ jobs:
             sleep 1
           done
           IOS=1 node tests/vault.mjs
+          IOS=1 node tests/warehouse-live.mjs
           IOS=1 node tests/turn.mjs
           IOS=1 OUT=/tmp/furnace node tests/furnace-ui.mjs
           IOS=1 node tests/star-slice.mjs
@@ -166,6 +169,7 @@ jobs:
           node tests/light-check.mjs
           node tests/atlas-live.mjs
           node tests/gm-ui.mjs
+          node tests/warehouse-live.mjs
           for file in public/lands/* public/voyages/* public/atlas.html public/voyages.mp4; do
             curl -fsSL --retry 3 "${GAME_URL%/}/${file#public/}" -o /tmp/abyss-atlas-live
             cmp "$file" /tmp/abyss-atlas-live
@@ -213,6 +217,7 @@ jobs:
           node tests/webkit.mjs
           IOS=1 node tests/atlas-live.mjs
           IOS=1 node tests/gm-ui.mjs
+          IOS=1 node tests/warehouse-live.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: webkit-evidence

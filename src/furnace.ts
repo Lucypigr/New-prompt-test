@@ -283,8 +283,8 @@ export function plans(g: Inventory, v: Item, n: number) {
 }
 export function price(g: Inventory, r: Plan) {
   return [
-    ...r.cost.map(([id, c]) => seals[id][0] + ' ' + g.wallet[id] + '/' + c),
-    '餘燼 ' + g.embers + '/' + r.fee,
+    ...r.cost.map(([id, c]) => seals[id][0] + ' ' + g.supplies[id] + '/' + c),
+    '餘燼 ' + g.funds + '/' + r.fee,
   ].join(' · ')
 }
 export function problem(g: Inventory, r: Plan) {
@@ -294,13 +294,13 @@ export function problem(g: Inventory, r: Plan) {
       ? '存檔異常'
       : !g.atCamp
         ? '請回營地'
-        : g.embers < r.fee || r.cost.some(([id, c]) => !(g.wallet[id] >= c))
+        : g.funds < r.fee || r.cost.some(([id, c]) => !(g.supplies[id] >= c))
           ? '材料不足'
           : '')
   )
 }
 export const ticket = (g: Inventory, v: Item, id: string) =>
-  JSON.stringify([id, v, g.wallet, g.embers, g.bag, g.equipped.map((i) => i?.id), g.keys])
+  JSON.stringify([id, v, g.supplies, g.funds, g.bag, g.equipped.map((i) => i?.id), g.keys])
 export function fire(g: Inventory, v: Item, id: string, key: string) {
   if (![...g.bag, ...g.equipped].includes(v) || ticket(g, v, id) !== key)
     return '物品或通貨已更新，請重新確認'
@@ -316,8 +316,7 @@ export function fire(g: Inventory, v: Item, id: string, key: string) {
   }
   if (JSON.stringify(next) === JSON.stringify(v)) return '結果相同，未扣款'
   if (r.donor) g.bag = bag.filter((d) => d !== r.donor)
-  for (const [i, c] of r.cost) g.wallet[i] -= c
-  g.embers -= r.fee
+  const undo = g.charge(r.fee, 0, r.cost)
   Object.assign(v, next)
   try {
     g.verify()
@@ -330,8 +329,7 @@ export function fire(g: Inventory, v: Item, id: string, key: string) {
   delete v.abyss
   Object.assign(v, before)
   g.bag = bag
-  for (const [i, c] of r.cost) g.wallet[i] += c
-  g.embers += r.fee
+  undo()
   g.refresh()
   return '寫入失敗，物品與材料已還原'
 }

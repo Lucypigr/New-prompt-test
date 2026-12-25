@@ -249,7 +249,7 @@ export function quote(g: Inventory, v: Material, r: Recipe) {
   const next = typeof copy === 'string' ? undefined : copy
   const die = r.t && !v.rarity ? 7 : r.die
   const fee = r.fee + (r.t && (isGear(v) ? v.affixes : v.mods).some((a) => a.crafted) ? 2 : 0)
-  const price = seals[die][0] + ' ' + g.wallet[die] + '/' + r.count + ' · 餘燼 ' + g.embers + '/' + fee
+  const price = seals[die][0] + ' ' + g.supplies[die] + '/' + r.count + ' · 餘燼 ' + g.funds + '/' + fee
   const bag = g.bag.slice()
   for (const stone of removed) {
     const pos = first(bag, stone)
@@ -270,12 +270,12 @@ export function quote(g: Inventory, v: Material, r: Recipe) {
       : !owned(g, v)
         ? '物品已移動'
         : problem ||
-          (!unlocked(g, r) ? '尚未解鎖' : g.wallet[die] < r.count || g.embers < fee ? '通貨不足' : '')
+          (!unlocked(g, r) ? '尚未解鎖' : g.supplies[die] < r.count || g.funds < fee ? '通貨不足' : '')
   return { next, bag, removed, die, fee, price, problem, error }
 }
 // Bind confirmation to the exact item and current balances. Always recompute from the canonical recipe.
 export function orderKey(g: Inventory, v: Material, id: string) {
-  return JSON.stringify([id, v, g.wallet, g.embers, g.keys, g.bag.map((b) => [b.id, b.pos])])
+  return JSON.stringify([id, v, g.supplies, g.funds, g.keys, g.bag.map((b) => [b.id, b.pos])])
 }
 export function engrave(g: Inventory, v: Material, id: string, key: string) {
   const r = index.get(id)
@@ -285,8 +285,7 @@ export function engrave(g: Inventory, v: Material, id: string, key: string) {
   const before = { ...v },
     keys = g.keys,
     oldBag = g.bag
-  g.wallet[die] -= r.count
-  g.embers -= fee
+  const undo = g.charge(fee, 0, [[die, r.count]])
   g.bag = bag
   g.keys = keys.map((k) => (removed.some((o) => o.id === k) ? '' : k))
   Object.assign(v, next)
@@ -299,8 +298,7 @@ export function engrave(g: Inventory, v: Material, id: string, key: string) {
   Object.assign(v, before)
   g.keys = keys
   g.bag = oldBag
-  g.wallet[die] += r.count
-  g.embers += fee
+  undo()
   g.refresh()
   return '寫入失敗，已退還通貨'
 }

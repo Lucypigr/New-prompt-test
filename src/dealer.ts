@@ -163,13 +163,13 @@ export function market(g: Inventory, leave: (gems: boolean) => void, marketName 
               (g.stage < 3 ? '下階需' + requirement + ' ≥ ' + thresholds[g.stage + 1] : '已解鎖全階')
           : '晶石工坊直購 · 全職業共用配方'
     const sidebar = `${it ? `<div class="product">${img(artId(it))}<strong style="color:${sky(it)?.color ?? colors[it.rarity]}">${badge(it) + it.name}</strong></div><div class="details">${it.slot >= 0 ? '<button id="dealerGuide">詞綴圖鑑</button> 需 Lv.' + needLevel(it) + (profile(it.slot, baseIndex(it)).defense ? ' · ' + protection(profile(it.slot, baseIndex(it))) : '') : ''}${astralInfo(it)}${weaponText(it)}${info ? info.tags + ' · ' + info.desc + (mode === 2 ? '<p>目前相容 · ' + (compatibleNames.join('、') || '無') + '</p>' : '') : mode === 3 ? (library ? '固定 · ' + labels[it.mods[0][0]] + signed(...it.mods[0]) + '<p>孔數上限 ' + bases[it.slot].find((b) => b.name === it.base)!.cap + '</p>' : detail(it) + '<p>固有 ' + it.mods.map(([k, n]) => labels[k] + signed(k, n)).join(' · ') + '</p><button id="tryOath">技能試演</button><div id="oathStage"></div><details><summary>換裝比較</summary>' + compare(it, g.equipped, g.keys, g.level, g.gift, g.talents, undefined, g.wishes) + '</details>') : rares[it.rarity] + ' · 物等 ' + it.level + ' · ' + (it.sockets.length ? it.sockets.map((s, i) => (i ? (s.group === it.sockets[i - 1].group ? '─' : '　') : '') + s.type).join('') : '無孔') + '<p>' + it.mods.map(([k, n], i) => (it.affixes[i - 1] ? mark(it, it.affixes[i - 1]) + it.affixes[i - 1].name + ' T' + it.affixes[i - 1].tier + ' ' : '') + labels[k] + signed(k, n) + (it.affixes[i - 1] ? pairText(it.affixes[i - 1]) : '')).join(' · ') + '</p><strong>換裝比較</strong><div>' + compare(it, g.equipped, g.keys, g.level, g.gift, g.talents, undefined, g.wishes) + '</div>'}</div>` : ''}
- <output>${note}</output><nav>${sale ? '<button id="purchase" class="lit" ' + (locked || sold || lot.cost > g.embers ? 'disabled' : '') + '>' + price + (lot.cost > g.embers && !locked && !sold ? ' · 不足' : '') + '</button>' : ''}${confirm ? '<button id="cancelLot">取消</button>' : mode === 1 || mode === 2 ? '<button id="workshop">工坊</button>' : ''}</nav>`
+ <output>${note}</output><nav>${sale ? '<button id="purchase" class="lit" ' + (locked || sold || lot.cost > g.funds ? 'disabled' : '') + '>' + price + (lot.cost > g.funds && !locked && !sold ? ' · 不足' : '') + '</button>' : ''}${confirm ? '<button id="cancelLot">取消</button>' : mode === 1 || mode === 2 ? '<button id="workshop">工坊</button>' : ''}</nav>`
     if (keepList) {
       el.querySelector('aside')!.innerHTML = sidebar
       el.querySelector('.lots .lit')?.classList.remove('lit')
       el.querySelector('[data-lot="' + selected + '"]')?.classList.add('lit')
     } else {
-      el.innerHTML = `<header><img src="./dealer.png" alt="">${marketName} · ◇${g.embers}<nav>${buttons(['裝備', '主動', '輔助', '裝備圖鑑'], 'mode', mode)}</nav><button id="vialShop">藥水</button><button id="leaveShop">返回 ×</button></header>
+      el.innerHTML = `<header><img src="./dealer.png" alt="">${marketName} · ◇${g.funds}<nav>${buttons(['裝備', '主動', '輔助', '裝備圖鑑'], 'mode', mode)}</nav><button id="vialShop">藥水</button><button id="leaveShop">返回 ×</button></header>
  <div class="booth"><section>
  ${mode === 3 ? '<nav>' + buttons(['傳奇', '全部底材'], 'library', library) + '</nav>' : ''}
  ${
@@ -274,8 +274,9 @@ export function market(g: Inventory, leave: (gems: boolean) => void, marketName 
             return render()
           }
           confirm = false
-          const err = it.gem === undefined ? order(g, lot.id) : makeGem(g, it.gem)
-          return render(err || it.name + ' 已入袋')
+          const receipt = g.receipt(),
+            err = it.gem === undefined ? order(g, lot.id) : makeGem(g, it.gem)
+          return render(err || it.name + ' 已入袋 · ' + receipt())
         }
         confirm = false
         if (d.mode !== undefined) {
