@@ -57,7 +57,7 @@ export async function checkKits(browser, url) {
   for (const [i, o] of origins.entries()) {
     await roster()
     await p.tap('[data-class="' + i + '"]')
-    if (i === 0) await p.screenshot({ path: (process.env.OUT || '/tmp') + '/kit-create.png' })
+    if (i === 0 && process.env.OUT) await p.screenshot({ path: process.env.OUT + '/kit-create.png' })
     await navigate('#newHero')
     const ids = await read(i)
     await p.reload()
@@ -69,10 +69,16 @@ export async function checkKits(browser, url) {
   await p.tap('#bag')
   await p.tap('[data-cmd="gems"]')
   assert.equal(await p.locator('.glist [data-place]').count(), 2)
-  await p.screenshot({ path: (process.env.OUT || '/tmp') + '/kit-linked.png' })
-  await p.tap('[data-cmd="category:book"]')
+  if (process.env.OUT) await p.screenshot({ path: process.env.OUT + '/kit-linked.png' })
+  // Tap the visible tab directly. WebKit may suspend RAF stability checks during a canvas preview.
+  const book = p.locator('[data-cmd="category:book"]')
+  const bounds = await book.boundingBox()
+  assert(bounds)
+  await p.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+  await p.waitForSelector('[data-cmd^="study:"]', { state: 'attached' })
   assert.equal(await p.locator('[data-cmd^="study:"]').count(), 272)
-  await p.tap('[data-cmd="close"]')
+  await p.reload()
+  await ready()
   await read(5)
   await roster()
   await navigate('#astral [data-slot="0"]')
@@ -148,7 +154,7 @@ export async function checkKits(browser, url) {
         JSON.stringify({ width, i, layout }),
       )
       if (!i) {
-        await p.screenshot({ path: (process.env.OUT || '/tmp') + '/rolls-' + width + '.png' })
+        if (process.env.OUT) await p.screenshot({ path: process.env.OUT + '/rolls-' + width + '.png' })
         await cmd('compare')
         assert(await p.locator('.float details').evaluate((el) => el.open))
       }
