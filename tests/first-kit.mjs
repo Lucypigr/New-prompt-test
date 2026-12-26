@@ -127,6 +127,13 @@ export async function checkKits(browser, url) {
     await p.waitForTimeout(400)
     for (const [i, item] of items.entries()) {
       await cmd('item:' + i)
+      const accessible = await p.locator('.float h3 button').evaluateAll((buttons) =>
+        buttons.every((el) => {
+          const r = el.getBoundingClientRect()
+          return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+        }),
+      )
+      assert(accessible, 'detail controls obscured at ' + width)
       const lines = p.locator('.float .affix')
       assert.equal(await lines.count(), item.affixes.length)
       for (const [j, a] of item.affixes.entries()) {
