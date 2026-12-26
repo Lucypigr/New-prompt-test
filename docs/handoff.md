@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 黑曜鑄脈 · 混合像素素材管線
+
+基準 fb6f3cf，遊戲 4eea4cb。[新舊實戰截圖、錄影、效能與烘焙流程](kiln.md) · [Pages](https://github.com/Lucypigr/New-prompt-test/actions/runs/51899722118)
+
+只重製異境索引 9。scripts/kiln 以 Blender CPU 取樣原創網格，離線輸出無損 WebP。重烘焙先看 proof，檢查 189 格邊界、矛尖、爐心與落錘，按 docs/kiln.md 做同種子實戰回歸。區分共用航圖從第 9 座開始的列號和全域異境編號。主線可能使用相同 family，新增效果時須排除主線 artwork。其他 29 座暫不量產，等待美術與真機驗收。
+
 ## 新角色、黃裝與詞綴直讀
 
 e210d6b → 1a061a7 → 896e116 → 2232226。[驗收、章節產量、手機實機待測項目](loot.md) · [Pages 與公開站](https://github.com/Lucypigr/New-prompt-test/actions/runs/51895690581)
