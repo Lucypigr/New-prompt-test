@@ -232,21 +232,25 @@ export function market(g: Inventory, leave: (gems: boolean) => void, marketName 
           if (gate === 12 || gate === 13) st.shield = Math.max(st.shield, 25)
           if (gate === 24) st.auras = [{ skill: 83, supports: [] }]
           if (gate === 8) st.crit = 1
+          const dream = dreams.findIndex((s) => s.id === it.seal)
+          if (dream === 0) st.crit = 1
           const skill =
-            link !== undefined
-              ? skills.findIndex(
-                  (_, k) =>
-                    compatible(k, link) &&
-                    imbue({ skill: k, supports: [] }, set[0], set).supports.includes(link),
-                )
-              : ([3, 5, 6, 3, 0, 31, 9, 8, 2, 0, 3, 15, 0, 1, 3, 4, 0, 1, 2, 4, 3, 0, 0, 0, 0, 1, 2, 1][
-                  gate ?? -1
-                ] ?? 0)
+            dream >= 0
+              ? [3, 2, 37, 6, 74, 4, 0][dream]
+              : link !== undefined
+                ? skills.findIndex(
+                    (_, k) =>
+                      compatible(k, link) &&
+                      imbue({ skill: k, supports: [] }, set[0], set).supports.includes(link),
+                  )
+                : ([3, 5, 6, 3, 0, 31, 9, 8, 2, 0, 3, 15, 0, 1, 3, 4, 0, 1, 2, 4, 3, 0, 0, 0, 0, 1, 2, 1][
+                    gate ?? -1
+                  ] ?? 0)
           if (skill < 0) {
             stage.textContent = '目前裝備優先共鳴，請先卸下其他共鳴裝備'
             return
           }
-          const build = imbue({ skill, supports: [] }, set[0], set)
+          const build = imbue({ skill, supports: dream === 1 ? [42] : [] }, set[0], set)
           stage.innerHTML =
             '<small>' +
             ([0, 1, 14].includes(gate ?? -1) ? '普通攻擊' : skills[skill].name) +

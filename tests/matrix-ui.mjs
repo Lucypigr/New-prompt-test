@@ -107,7 +107,7 @@ try {
   await p.fill('#lexicon input[type=search]', '')
   await p.fill('#lexicon input[type=number]', '')
   await p.locator('#lexicon [aria-label="部位"]').selectOption('-1')
-  assert.equal(await p.locator('[data-row]').count(), 59)
+  assert.equal(await p.locator('[data-row]').count(), 66)
   await p.locator('#lexicon [aria-label="底材"]').selectOption({ label: '海蛇盔' })
   await shot('bases')
   await tap('[data-base]')

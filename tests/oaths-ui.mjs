@@ -35,13 +35,14 @@ try {
     })
     await p.tap('[data-mode="3"]')
     const lots = p.locator('#dealer [data-lot]')
-    assert.equal(await lots.count(), 213)
+    assert.equal(await lots.count(), 222)
     await shot('all')
     if (width === 844) {
       const checked = await p.evaluate(async () => {
-        const { archive } = await import('/src/regalia.ts')
+        const { dreams } = await import('/src/summit.ts')
+        const { archive, trophies } = await import('/src/regalia.ts')
         const { legends } = await import('/src/items.ts')
-        const names = [...archive, ...legends]
+        const names = [...archive, ...trophies, ...dreams, ...legends]
         const seen = []
         for (const [i, x] of names.entries()) {
           const lot = document.querySelector('[data-lot="' + i + '"]')
@@ -49,9 +50,9 @@ try {
           lot.click()
           const detail = document.querySelector('#dealer .details')
           if (!detail.textContent.includes(x.desc)) throw Error('effect ' + x.name)
-          if (x.design && +document.querySelector('#dealer .product .art').dataset.art !== x.art)
+          if (x.id && +document.querySelector('#dealer .product .art').dataset.art !== x.art)
             throw Error('art ' + x.name)
-          if (x.design) {
+          if (x.design || dreams.includes(x)) {
             document.querySelector('#tryOath').click()
             if (!document.querySelector('#oathStage canvas')) throw Error('trial ' + x.name)
           }
@@ -59,7 +60,7 @@ try {
         }
         return seen.length
       })
-      assert.equal(checked, 213)
+      assert.equal(checked, 222)
     }
     await p.tap('[data-slot="6"]')
     await p.fill('.hunt input', '歸海潮')

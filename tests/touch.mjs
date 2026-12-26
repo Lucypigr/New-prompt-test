@@ -20,7 +20,7 @@ try {
   await p.touchscreen.tap(332, 170)
   await p.waitForSelector('#dealer')
   await p.tap('#dealer [data-mode="3"]')
-  assert.equal(await p.locator('#dealer [data-lot]').count(), 213)
+  assert.equal(await p.locator('#dealer [data-lot]').count(), 222)
   await p.locator('#dealer .product .art').evaluate(async (el) => {
     const im = new Image()
     im.src = getComputedStyle(el).backgroundImage.split('"')[1]
@@ -93,13 +93,14 @@ try {
   assert.deepEqual(errors, [])
   console.log(await p.locator('#vitals').innerText())
   await p.goto(new URL('oaths.html', p.url()).href)
-  assert.equal(await p.locator('article').count(), 213)
+  assert.equal(await p.locator('article').count(), 222)
+  assert.equal(await p.locator('[data-kind="極境"]').count(), 7)
   await p.fill('input', '破雲列星')
   assert.equal(await p.locator('article:visible').count(), 1)
   await p.goto(new URL('furnace.html', p.url()).href)
   assert.equal(await p.locator('#risk ~ section article').count(), 9)
-  assert.match(await p.innerText('body'),/合成/)
-  assert.equal(await p.locator('video').getAttribute('src'),'furnace.mp4')
+  assert.match(await p.innerText('body'), /合成/)
+  assert.equal(await p.locator('video').getAttribute('src'), 'furnace.mp4')
   assert.deepEqual(errors, [])
 } finally {
   await b.close()
