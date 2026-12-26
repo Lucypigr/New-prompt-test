@@ -1,3 +1,4 @@
+import { names as portents, thresholds } from './portents'
 import { road, offsets, type Stage } from './campaign'
 import { realm } from './realms'
 import './roadMap.css'
@@ -25,7 +26,7 @@ export function roadMap(
       ? `<div class="vista" style="background-position:0 ${stage.index * 4}%"></div>
     <b>${stage.name}</b>　Lv.${stage.level} · ${stage.size} 室
     <strong>${stage.final ? '章末' : '首領'} · ${stage.boss}</strong>${stage.tip}
-    <div>${stage.mission}淨化 ${stage.need} 室</div>
+    <div>${stage.mission}淨化 ${stage.need} 室${!locked && thresholds.includes(stage.index) ? ' · ✦ ' + portents[thresholds.indexOf(stage.index)] : ''}</div>
     <small>${locked ? '先通關 ' + road[stage.index - 1].name : stage.index < unlocked ? '已通關 · 可重遊' : '當前目標'} · 殘酷追加精英與餘燼</small>`
       : `<b>深層遠征</b><div>第 ${chapter} 層 · ${realm(chapter).name}</div>${realm(chapter).boss} · ${realm(chapter).tip}<div>淨化 6 室後挑戰王座</div>`
     panel

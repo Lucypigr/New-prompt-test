@@ -23,7 +23,7 @@ await p.route('**/src/main.ts*', async (route) => {
     response,
     body:
       (await response.text()) +
-      '\nwindow.lab={enter,base,openRifts,clear,steer(x,y){stickX=x;stickY=y},startRun(d,r,b,id){depth=d;region=r;hard=b;start();if(id)enter(id,-1)},update,draw,hud,drive(i,roll){held.set(555,i);dash=roll},get count(){return kills}}',
+      '\nwindow.lab={display,get rite(){return rite},enter,base,openRifts,clear,steer(x,y){stickX=x;stickY=y},startRun(d,r,b,id){depth=d;region=r;hard=b;start();if(id)enter(id,-1)},update,draw,hud,drive(i,roll){held.set(555,i);dash=roll},get count(){return kills}}',
   })
 })
 await p.addInitScript(
@@ -554,6 +554,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
     await p.waitForTimeout(650)
   }
   if (process.env.STARTERS) return (await import('./starters.mjs')).adventure(p)
+  if (process.env.PORTENTS) return (await import('./portent-play.mjs')).tour(p, out)
   if (process.env.FRONTIER) {
     return (await import('./frontier.mjs')).tour(p, out)
   }

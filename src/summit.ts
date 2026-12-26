@@ -108,7 +108,8 @@ export const dreams: Seal[] = table.map(([base, , slot, , name, desc, price], i)
 export const summitSource = (i: number) => 'T15–20 · ' + table[i][7]
 export function originText(it: Item) {
   const i = summitBases.findIndex((b) => b.code === it.code)
-  return i < 0 ? '' : '極境底材 · ' + summitSource(i) + ' 首領專屬'
+  const event = ['遺跡深鑿', '裂王', '', '棘藤留種', '遺跡淺掘', '', '夜蘭留種'][i]
+  return i < 0 ? '' : '極境底材 · ' + summitSource(i) + (event && !it.seal ? ' 首領或' + event : ' 首領專屬')
 }
 export const peakRules: Rule[] = [
   row(

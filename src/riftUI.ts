@@ -1,3 +1,4 @@
+import { affinity, disciplines, names as portents, perks, forecastPortent } from './portents'
 import { rewardText } from './summit'
 import { seals } from './forge'
 import {
@@ -191,6 +192,13 @@ export function panel(g: Inventory, close: (index: number, chart?: Chart) => voi
       (f.drops ? '×' + f.drops + '，再擲 ' : '') +
       f.chance +
       '%</div>' +
+      (g.campaignWins >= 26
+        ? '<p>入口異兆 · ' +
+          forecastPortent(m.tier, g.atlas.nodes) +
+          '%　偏向' +
+          portents[affinity(province(m.zone))] +
+          ' · 星途可專精</p>'
+        : '') +
       rewardText(m, g.atlas) +
       (m.tier >= 15 ? '<p class="amber">致命王技 · 撤離倒數光圈，或在命中前閃避。</p>' : '') +
       '<h3>' +
@@ -294,6 +302,9 @@ export function panel(g: Inventory, close: (index: number, chart?: Chart) => voi
       '/5</p>' +
       tracks() +
       '<p>僅消耗航圖生效，最多 25 點。每突破一階、首次踏足與之後每三個新地區、每種傳奇首次通關各得一點。</p>' +
+      (g.campaignWins >= 26
+        ? '<h3>異兆專精 · ' + (portents[disciplines.indexOf(route)] ?? '全境') + '</h3>'
+        : '') +
       paths[route]
         .slice(1)
         .map((v, i) => {
@@ -307,6 +318,7 @@ export function panel(g: Inventory, close: (index: number, chart?: Chart) => voi
               (i === 4 ? '核心' : i + 1) +
               '</strong><span>' +
               v +
+              (g.campaignWins < 26 ? '' : route === 4 ? (i ? '' : ' · 異兆率 +8%') : ' · ' + perks[i]) +
               '</span>',
             on,
             on || !pts || (i > 0 && !a.nodes.includes(n - 1)),

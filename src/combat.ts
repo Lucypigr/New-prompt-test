@@ -1384,7 +1384,9 @@ export class Combat {
     }
   }
 
+  escortLimit = Infinity
   reset(x: number, y: number) {
+    this.escortLimit = Infinity
     this.combos = 0
     this.lastRite = undefined
     this.extinguished = false
@@ -1429,6 +1431,7 @@ export class Combat {
   pressure = 0
   private reprise?: { x: number; y: number; left: number; boss: Unit; damage: number }
   escort(k: number, x: number, y: number, level: number, elite = false) {
+    if (this.enemies.length >= this.escortLimit) return
     for (let j = 0; j < 40; j++) {
       const u = j ? 88 + ((j * 107) % 450) : x,
         v = j ? 113 + ((j * 47) % 180) : y

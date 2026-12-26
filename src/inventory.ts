@@ -781,6 +781,30 @@ export class Inventory {
   xp = 0
   private xpCarry = 0
   // Depth remains the economy tier. Wins is the unlocked prefix of the main road.
+  learned = 0
+  offerings = 0
+  settlePortent(id: number, story: boolean, stone = -1, count = 0, embers = 0) {
+    const bit = 1 << id
+    if (
+      !Number.isInteger(id) ||
+      id < 0 ||
+      id >= 5 ||
+      this.failed ||
+      this.readOnly ||
+      (story && this.offerings & bit) ||
+      (count && !seals[stone])
+    )
+      return false
+    const before = [this.learned, this.offerings, this.embers, this.wallet[stone]]
+    this.learned |= bit
+    if (story) this.offerings |= bit
+    this.embers += embers
+    if (count) this.wallet[stone] += count
+    return this.settle(() => {
+      ;[this.learned, this.offerings, this.embers] = before
+      if (count) this.wallet[stone] = before[3]
+    })
+  }
   private wonStages = 0
   get campaignWins() {
     return Math.max(this.wonStages, offsets[Math.min(4, this.depth - 1)])
@@ -1047,6 +1071,9 @@ export class Inventory {
         this.progress(data)
         this.village = data.road?.village ?? (this.depth - 1) % 4
         this.rubbings = data.road?.rubbings ?? 0
+        this.learned = data.road?.learned ?? 0
+        this.offerings = data.road?.offerings ?? 0
+        check([this.learned, this.offerings].every((v) => Number.isInteger(v) && v >= 0 && v < 32))
         this.wonStages = data.road?.wins ?? 0
         check(
           Number.isInteger(this.wonStages) &&
@@ -1537,6 +1564,8 @@ export class Inventory {
           souls: this.souls,
           road: {
             village: this.village,
+            ...(this.learned ? { learned: this.learned } : {}),
+            ...(this.offerings ? { offerings: this.offerings } : {}),
             rubbings: this.rubbings,
             ...(this.wonStages ? { wins: this.wonStages } : {}),
           },

@@ -255,3 +255,4 @@ await import('./charts.mjs')
 await import('./biomes.mjs')
 
 await import('./summit.mjs')
+await import('./portents.mjs')

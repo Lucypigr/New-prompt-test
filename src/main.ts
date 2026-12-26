@@ -1,3 +1,5 @@
+import { Rite } from './rites'
+import { encounter, names as riteNames, thresholds } from './portents'
 import { forecast, inks, title as chartTitle, type Chart } from './charts'
 import { emblems } from './art'
 import { burst, clearEchoes, echoes } from './echoes'
@@ -110,6 +112,7 @@ let hazardWait = 0,
   trialLeft = 0,
   hunt = 0
 const marks: ReturnType<typeof pattern> = []
+let rite: Rite | undefined
 let stage: Stage | undefined
 let selected = -1
 const zone = () => stage ?? (region < 0 ? realm(depth) : regions[region])
@@ -311,6 +314,12 @@ function dangerRanks() {
   return region >= 0 ? ranks.reduce((a, b) => a + b, 0) : 0
 }
 function killed(x: number, y: number, kind: number, elite: boolean) {
+  if (rite?.fighting) {
+    rite.kill()
+    kills++
+    burst(x, y, clock, elite ? 1 : 0)
+    return
+  }
   const boss = kind === 6,
     l = gear.level
   if (!camp && kind >= 0 && kind < 6 && !gear.souls.includes(kind)) {
@@ -726,6 +735,7 @@ function bounty() {
   }
 }
 function base(initial = false) {
+  rite = undefined
   clearEchoes()
   record(won ? '通關' : dead ? '陣亡' : '撤離')
   stage = undefined
@@ -858,6 +868,7 @@ function start() {
     )
     return
   }
+  rite = undefined
   stage = next
   gear.atCamp = false
   if (region < 0) gear.village = (depth - 1) % 4
@@ -1146,6 +1157,22 @@ function finish() {
   } else if (room.sanctum) say('中央 · ' + land(region).event)
   else if (room.site) say('前往中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site))
   else say(room.chest ? '封印解除　·　寶箱已解鎖' : '封印解除　·　沿青光前進')
+  if (room.id === 0 && !rite && !camp && !training && !gear.failed) {
+    const id = encounter(
+      gear.campaignWins,
+      gear.offerings,
+      stage?.index ?? -1,
+      chart,
+      province(region),
+      gear.atlas.nodes,
+      rng(seed ^ 0xa4e91),
+    )
+    if (id >= 0) {
+      rite = new Rite(id, { gear, combat, room, depth, tier: chart?.tier ?? 0, touch, menu, say })
+      if (stage) rite.open()
+      else say('異兆 · ' + rite.title + ' 已在入口顯現')
+    }
+  }
   if (blessing) {
     const pool = drawBoons(
       region,
@@ -1214,6 +1241,7 @@ function menu(title: string, info: string, choices: [string, () => void][]) {
   show('ui', false)
   show('dialog', true)
   const heading = $('dialog').querySelector('h1')!
+  delete $('dialog').dataset.rite
   heading.textContent = title
   let taps = 0,
     last = 0
@@ -1254,6 +1282,20 @@ function starsPage() {
     clear()
     if (camp && !training) full()
   })
+}
+function journal() {
+  const list: [string, () => void][] = []
+  riteNames.forEach((name, i) => {
+    if (gear.campaignWins > thresholds[i] || gear.learned & (1 << i) || rite?.id === i)
+      list.push([
+        (gear.learned & (1 << i) ? '' : '✦ ') + name,
+        () => new Rite(i, { gear, combat, room, depth, tier: 0, touch, menu, say }).guide(journal),
+      ])
+  })
+  menu('異兆手札', '✦ 尚未學習 · 重訪對應關卡入口可補課。已領主線獎勵的事件仍可在終局航圖遇見。', [
+    ...list,
+    ['返回', pause],
+  ])
 }
 function pause() {
   if (config.active) config.finish()
@@ -1297,6 +1339,9 @@ function pause() {
       '\n角色、裝備與解鎖層數自動儲存。回村會重置本層。',
     [
       ['繼續', () => {}],
+      ...(gear.campaignWins >= 5 || gear.learned || rite
+        ? [['異兆手札', journal] as [string, () => void]]
+        : []),
       [
         muted ? '開啟音效' : '靜音',
         () => {
@@ -1653,7 +1698,9 @@ function update(dt: number) {
           kills +
           '　·　淨化 ' +
           cleared() +
-          ' 座廳室\n保留經驗、裝備與餘燼。本層印記、賜福與契約重置。',
+          ' 座廳室' +
+          (rite?.fighting ? '\n' + rite.title + '失敗 · 未領報酬已消散。' : '') +
+          '\n保留經驗、裝備與餘燼。本層印記、賜福與契約重置。',
         [
           [
             chart ? '航圖已耗用 · 回村選圖' : '再次挑戰',
@@ -1674,6 +1721,10 @@ function update(dt: number) {
   }
   if (camp) {
     full(stats)
+    return
+  }
+  if (rite?.fighting) {
+    rite.tick(dt)
     return
   }
   danger(dt)
@@ -2053,7 +2104,18 @@ function minimap() {
   }
 }
 let lastTitle = ''
+const omen = document.createElement('button')
+omen.id = 'portent'
+omen.hidden = true
+$('ui').append(omen)
+omen.onclick = () => {
+  if (!paused && !camp && !dead && !gear.opened && !config.active && room.id === 0 && room.cleared)
+    rite?.open()
+}
 function hud() {
+  const visible = !!(rite && !rite.done && !rite.fighting && room.id === 0 && room.cleared && !config.active)
+  if (omen.hidden === visible) omen.hidden = !visible
+  if (!omen.hidden && rite) setText(omen, '✦ ' + rite.title + ' ›')
   fireMine.hidden = (camp && !training) || !combat.mines
   placeFlag.hidden = (camp && !training) || !gear.stats.auras?.some((b) => b.skill === 89)
   if (!fireMine.hidden) setText(fireMine, '引爆 ' + combat.mines)
@@ -2152,40 +2214,47 @@ function hud() {
     const boss = combat.enemies.find((e) => e.kind === 6)
     if (boss) {
       $('bossHp').style.setProperty('--hp', Math.max(0, boss.hp / boss.maxHp) * 100 + '%')
-      setText($('bossHp'), zone().boss + '　·　' + ['巡狩', '甦醒', '焚天'][boss.phase])
+      setText(
+        $('bossHp'),
+        (rite?.fighting ? ['裂王 · ', '', '', '', '契主 · '][rite.id] + zone().boss : zone().boss) +
+          '　·　' +
+          ['巡狩', '甦醒', '焚天'][boss.phase],
+      )
     }
     show('bossHp', !!boss)
     $('bossHp').classList.toggle('campaign', !!stage)
     setText(
       $('objective'),
-      boss
-        ? (region === 4 || (region < 0 && depth % 4 === 3)) && boss.exposed > 0
-          ? '破綻 · 傷害 +45%'
-          : zone().tip
-        : stage && room.beacon && !room.secured
-          ? (room.cleared ? '中央收集' : stage.objective) +
-            stage.mark +
-            (room.cleared ? '' : ' · ' + Math.max(1, wave) + '/' + waveCount() + ' 波')
-          : hunt > 0
-            ? '懸賞 · ' + hunt + ' 殺內擊敗精英'
-            : room.trial
-              ? '試煉 · ' + Math.ceil(trialLeft) + ' 秒 · 餘敵 ' + combat.enemies.length
-              : won
-                ? '王座已破　·　收集戰利品'
-                : room.cleared && room.sanctum
-                  ? '中央 · ' + land(region).event
-                  : room.cleared && room.site
-                    ? '中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site)
-                    : room.cleared
-                      ? unlocked()
-                        ? '前往王座'
-                        : mission() + ' · 循金光前進'
-                      : '第 ' +
-                        Math.max(1, wave) +
-                        ' / ' +
-                        waveCount() +
-                        ' 波　·　餘敵 ' +
-                        combat.enemies.length,
+      rite?.fighting
+        ? rite.objective
+        : boss
+          ? (region === 4 || (region < 0 && depth % 4 === 3)) && boss.exposed > 0
+            ? '破綻 · 傷害 +45%'
+            : zone().tip
+          : stage && room.beacon && !room.secured
+            ? (room.cleared ? '中央收集' : stage.objective) +
+              stage.mark +
+              (room.cleared ? '' : ' · ' + Math.max(1, wave) + '/' + waveCount() + ' 波')
+            : hunt > 0
+              ? '懸賞 · ' + hunt + ' 殺內擊敗精英'
+              : room.trial
+                ? '試煉 · ' + Math.ceil(trialLeft) + ' 秒 · 餘敵 ' + combat.enemies.length
+                : won
+                  ? '王座已破　·　收集戰利品'
+                  : room.cleared && room.sanctum
+                    ? '中央 · ' + land(region).event
+                    : room.cleared && room.site
+                      ? '中央 · ' + (room.site === 'trial' ? '血色試煉' : realm(depth).site)
+                      : room.cleared
+                        ? unlocked()
+                          ? '前往王座'
+                          : mission() + ' · 循金光前進'
+                        : '第 ' +
+                          Math.max(1, wave) +
+                          ' / ' +
+                          waveCount() +
+                          ' 波　·　餘敵 ' +
+                          combat.enemies.length,
     )
   }
   updatePotions(st)
@@ -2453,6 +2522,7 @@ function draw(blend: number) {
   }
   echoes(c, clock)
   drawDanger()
+  rite?.draw(c)
   glow(c, h.x, h.y - 10, 50, '#4dccfe', 0.18)
   const off = combat.usingOff && h.mode === 'attack' && !!gear.equipped[8]
   let silhouette: (() => void) | undefined

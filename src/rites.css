@@ -1,0 +1,71 @@
+#dialog[data-rite] article > small,
+#dialog[data-rite] footer {
+  display: none;
+}
+#dialog[data-rite] article {
+  max-height: 86dvh;
+  overflow: auto;
+  box-sizing: border-box;
+  width: min(34rem, 89vw);
+  max-width: 90vw;
+  padding: 0 1rem 0.9rem;
+  background: linear-gradient(#132235, #080f1b);
+  border: 1px solid var(--tone);
+  box-shadow:
+    0 0 0 3px #040a10,
+    0 8px 40px #000c;
+}
+#dialog[data-rite] h1 {
+  color: var(--tone);
+  font-size: 1.38rem;
+  margin: 0 -1rem;
+  padding: 1rem 0.5rem;
+  background:
+    linear-gradient(#06102055, #101c2deb),
+    url('/lands/chart.webp') center var(--scene) / 100% 10000%;
+  text-shadow: 0 2px 3px black;
+}
+#dialog[data-rite] p {
+  margin: 0.65rem auto;
+  line-height: 1.55;
+  font-size: max(12px, 1rem);
+  max-width: 29em;
+}
+#dialog[data-rite] #options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+#dialog[data-rite] #options button {
+  min-height: max(35px, 2.6rem);
+  height: auto;
+  font-size: max(12px, 0.94rem);
+  padding: 0.32rem;
+  color: #e6ddcc;
+}
+#dialog[data-rite] #options button:first-child {
+  border-color: var(--tone);
+  color: var(--tone);
+  background: #193341;
+}
+#dialog[data-rite] #options button:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+#ui #portent {
+  position: absolute;
+  pointer-events: auto;
+  top: 31%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1rem;
+  color: #ffdc95;
+  min-height: 2.45rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid #ab8451;
+  background: linear-gradient(#1d3245ee, #050c18ee);
+}
+
+:root[data-tall] #ui #portent {
+  top: calc(13.5rem + var(--gap));
+  min-height: 2.9rem;
+}

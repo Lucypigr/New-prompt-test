@@ -29,7 +29,7 @@ await p.route('**/src/main.ts*', async (r) => {
    window.bases.push([args[1],item.rarity,item.sockets.length])
    return item
  }
- window.lab={station,update,path,base,interact,enter,unlocked,mission,draw,hud,doors,clear,
+ window.lab={get rite(){return rite},station,update,path,base,interact,enter,unlocked,mission,draw,hud,doors,clear,
  get stage(){return stage},get kills(){return kills}, get camp(){return camp},
  drive(x,y,i,d){stickX=x;stickY=y;held.set('test',i);dash=d},
  render(){display.frame(16,false);draw(0);hud()}}
@@ -76,7 +76,19 @@ try {
   await p.evaluate(() => game.gear.select(1, 3))
   await p.reload()
   await ready()
-  for (let i = 0; i < 26; i++) {
+  if (Number(process.env.RESUME)) {
+    const { readFileSync } = await import('node:fs')
+    await p.evaluate(
+      (data) => {
+        localStorage.clear()
+        Object.assign(localStorage, data)
+      },
+      JSON.parse(readFileSync(out + '/save' + (Number(process.env.RESUME) - 1) + '.json')),
+    )
+    await p.reload()
+    await ready()
+  }
+  for (let i = Number(process.env.RESUME || 0); i < 26; i++) {
     const t = Date.now()
     await go(i)
     const ms = Date.now() - t
@@ -87,7 +99,9 @@ try {
     }))
     await die(true)
     assert.equal(await p.evaluate(() => lab.stage.index), i)
-    await p.evaluate(() => { window.bases = [] })
+    await p.evaluate(() => {
+      window.bases = []
+    })
     const rooms = []
     for (let step = 0; step < 90; step++) {
       const r = await p.evaluate(() => {
@@ -144,6 +158,93 @@ try {
       }
       if (!r.alive || !r.clear) throw Error(JSON.stringify({ i, r, rooms }))
       rooms.push(r)
+      if (r.id === 0 && !report.events) {
+        const id = [4, 7, 13, 19, 23].indexOf(i)
+        assert.equal(await p.evaluate(() => lab.rite?.id ?? -1), id)
+        if (id >= 0) {
+          const tap = async (n) => p.locator('#options button').nth(n).tap()
+          assert(await p.evaluate(() => game.paused))
+          await shot('teach' + id)
+          if (process.env.FORFEIT === 'exit') {
+            await p.locator('#options button').last().tap()
+            assert(await p.evaluate(() => lab.rite.done && game.room.cleared && !game.paused))
+            assert(await p.evaluate(() => !(game.gear.offerings & 16)))
+            await shot('exit')
+            break
+          }
+          await tap(id === 2 ? 1 : 0)
+          if (id === 3) await tap(1)
+          for (let round = 1; round < 4; round++) {
+            assert(await p.evaluate(() => lab.rite.fighting))
+            await shot('fight' + id + '-' + round)
+            const result = await p.evaluate(() => {
+              const c = game.combat,
+                g = game.gear
+              let steps = 0
+              const ms = []
+              while (lab.rite.fighting && c.hero.hp > 0 && steps++ < 7200) {
+                const h = c.hero
+                const dist = (e) => Math.hypot(e.x - h.x, e.y - h.y)
+                const t = c.enemies.slice().sort((a, b) => dist(a) - dist(b))[0]
+                const move = t && dist(t) > 85
+                if (steps % 30 === 0) {
+                  if (h.hp < g.stats.hp * 0.72) c.drink(g.belt[0], g.stats)
+                  if (h.mp < 28) c.drink(g.belt[1], g.stats)
+                }
+                lab.drive(
+                  move ? t.x - h.x : 0,
+                  move ? t.y - h.y : 0,
+                  c.cds[0] <= 0 && h.mp > 16 ? 0 : -1,
+                  !!t && t.mode === 'wind' && dist(t) < 70 && c.dashCd <= 0,
+                )
+                const time = performance.now()
+                lab.update(1 / 60)
+                if (steps % 4 === 0) {
+                  lab.render()
+                  ms.push(performance.now() - time)
+                }
+              }
+              return {
+                hp: c.hero.hp,
+                steps,
+                p95: ms.sort((a, b) => a - b)[Math.floor(ms.length * 0.95)],
+                panel: document.querySelector('#dialog p').textContent,
+              }
+            })
+            console.log({ id, round, result })
+            ;(report.events ??= []).push(result)
+            assert(result.hp > 0 && result.steps < 7200)
+            await shot('resolve' + id + '-' + round)
+            await tap(id === 4 && round < 3 ? 1 : 0)
+            if (process.env.FORFEIT === 'death' && id === 4 && round === 1) {
+              const funds = () =>
+                p.evaluate(() => [
+                  game.gear.embers,
+                  ...game.gear.wallet,
+                  game.gear.offerings,
+                  game.gear.learned,
+                ])
+              const before = await funds()
+              await p.evaluate(() => {
+                game.combat.hero.hp = 0
+                for (let i = 0; i < 65 && !game.paused; i++) lab.update(1 / 60)
+              })
+              await shot('loss')
+              assert((await p.locator('#dialog p').textContent()).includes('未領報酬'))
+              await p.tap('#options button:last-child')
+              await ready()
+              await p.reload()
+              await ready()
+              assert.deepEqual(await funds(), before)
+              assert(await p.evaluate(() => lab.camp && !lab.rite))
+              break
+            }
+            if (await p.evaluate(() => lab.rite.done)) break
+          }
+          if (process.env.FORFEIT) break
+          assert(await p.evaluate(() => game.room.cleared && lab.rite.done && !game.gear.failed))
+        }
+      }
       const won = await p.evaluate(() => {
         const g = game.gear,
           c = game.combat,
@@ -183,6 +284,11 @@ try {
       })
       if (won) break
     }
+    if (process.env.FORFEIT) {
+      assert.equal(i, 23)
+      console.log('forfeit checked', process.env.FORFEIT)
+      break
+    }
     if ([4, 10, 17, 25].includes(i)) {
       const frames = await p.evaluate(() => window.film)
       assert(frames.length > 12)
@@ -212,6 +318,9 @@ try {
       result.depth,
       result.village,
     ])
+    const mask = (1 << [4, 7, 13, 19, 23].filter((n) => n <= i).length) - 1
+    assert.deepEqual(await p.evaluate(() => [game.gear.learned, game.gear.offerings]), [mask, mask])
+    writeFileSync(out + '/save' + i + '.json', JSON.stringify(await p.evaluate(() => ({ ...localStorage }))))
     await go(i, true)
     await die(false)
     assert.equal(await p.evaluate(() => game.gear.campaignWins), i + 1)
