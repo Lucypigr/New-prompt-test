@@ -2,6 +2,8 @@
 
 [開發代理指引](AGENTS.md) · [永久美術規範與素材生產流程](docs/art-standard.md)
 
+[五種異兆與星途專精](docs/portents.md) · [五事件實戰錄影](docs/portents/five.mp4) · [終局出征與獎勵](docs/portents/charts.json)
+
 [T15–T20 極境追獵、七組底材與傳奇](docs/summit.md) · [召喚與弓手實戰](docs/summit/field.mp4) · [八方向換裝](docs/summit/directions.png)
 
 [百境、T20、兩條追獵與效能紀錄](docs/deeps.md) · [追獵與 T20 實戰](docs/deeps/hunts.mp4) · [初版航圖與星途](docs/charts.md) · [T1 與三場傳奇實戰](docs/charts/expeditions.mp4)

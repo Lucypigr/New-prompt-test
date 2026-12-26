@@ -100,3 +100,9 @@ node scripts/oathbook.mjs
 ```
 
 小樣在隔離副本及空白暫存目錄下替 Blender 參數加 proof，打包參數加 pilot。小樣會寫入該副本 public，不能用於正式部署。完整打包後核對舊掛點和圖素不變，再以 SUMMIT=new 執行 tests/regalia.mjs，直向另加 TALL=1。用 docs/summit/bench.mjs 檢查八方向各動作和單件換裝成本。
+
+## 異兆 · 入口事件
+
+[主線及異境實景](portents.md) · [事件入口橫向](portents/gate0.png) · [直向](portents/gate-tall.png)
+
+d8f909f 沿用當前地區敵群、領主及既有職種動作，選擇面板共用 lands/chart.webp。src/rites.ts 的星環、祭壇與守衛指示是即時戰鬥範圍，和攻擊預警分層。測試時同時檢查賜福訊息、入口按鈕、預警、戰利品和觸控區。後續如增加獨立事件模型，先依同系關卡 Blender 母版在入口驗收再擴充。

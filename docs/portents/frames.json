@@ -1,0 +1,405 @@
+[
+  {
+    "chart": {
+      "id": 71,
+      "tier": 20,
+      "zone": 9,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 0,
+    "goal": 4,
+    "combat": [
+      {
+        "max": 4,
+        "ticks": 49,
+        "hp": 320.18045359274686,
+        "stepsPerSample": 1,
+        "p95": 19,
+        "text": "精英已倒下。封口保留接孔石，或進入星環削弱裂王，奪取裂界遺物武器。"
+      },
+      {
+        "max": 4,
+        "ticks": 294,
+        "hp": 293.48882588517506,
+        "stepsPerSample": 1,
+        "p95": 11.300000004470348,
+        "text": "裂王已殞 · 裂界遺物武器\n淵核 ×1 · 裝備請在原地拾取。"
+      }
+    ],
+    "loot": {
+      "name": "棘心・祈雨長杖",
+      "delta": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "mask": 1
+    }
+  },
+  {
+    "chart": {
+      "id": 70,
+      "tier": 15,
+      "zone": 8,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": -1,
+    "goal": 4
+  },
+  {
+    "chart": {
+      "id": 69,
+      "tier": 20,
+      "zone": 7,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 3,
+    "goal": 4,
+    "combat": [
+      {
+        "max": 4,
+        "ticks": 84,
+        "hp": 323.3910605473204,
+        "stepsPerSample": 1,
+        "p95": 12.799999997019768,
+        "text": "採收完成 · 星鑄首飾\n淵核 ×1 · 裝備請在原地拾取。"
+      }
+    ],
+    "loot": {
+      "name": "血疫垂星香爐・靈火",
+      "delta": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "mask": 9
+    }
+  },
+  {
+    "chart": {
+      "id": 68,
+      "tier": 15,
+      "zone": 6,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 4,
+    "goal": 4,
+    "combat": [
+      {
+        "max": 4,
+        "ticks": 48,
+        "hp": 326,
+        "stepsPerSample": 1,
+        "p95": 11.600000001490116,
+        "text": "已累積 2 餘燼。續約增加敵人生命，失敗全失。下一輪可領 6 餘燼。\n專精另加 2 餘燼及所選工藝石 ×1"
+      },
+      {
+        "max": 5,
+        "ticks": 68,
+        "hp": 326,
+        "stepsPerSample": 1,
+        "p95": 11.199999995529652,
+        "text": "已累積 6 餘燼。續約增加敵人生命，失敗全失。擊敗領主可領 12 餘燼與誓印裝備。\n專精另加 2 餘燼及所選工藝石 ×1"
+      },
+      {
+        "max": 2,
+        "ticks": 264,
+        "hp": 294.52548088053925,
+        "stepsPerSample": 1,
+        "p95": 10.800000004470348,
+        "text": "契約履行 · 誓印裝備\n重鑄石 ×1　餘燼 +12 · 裝備請在原地拾取。\n專精另加 2 餘燼及所選工藝石 ×1"
+      }
+    ],
+    "loot": {
+      "name": "冷焰輪轉・石榴石戒",
+      "delta": [
+        14,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "mask": 25
+    }
+  },
+  {
+    "chart": {
+      "id": 67,
+      "tier": 20,
+      "zone": 5,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 4,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 66,
+      "tier": 15,
+      "zone": 4,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": -1,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 65,
+      "tier": 20,
+      "zone": 3,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": -1,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 64,
+      "tier": 15,
+      "zone": 2,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 0,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 63,
+      "tier": 20,
+      "zone": 1,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": -1,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 62,
+      "tier": 15,
+      "zone": 0,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": -1,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 61,
+      "tier": 20,
+      "zone": 9,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": -1,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 60,
+      "tier": 15,
+      "zone": 8,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 4,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 59,
+      "tier": 20,
+      "zone": 7,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 3,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 58,
+      "tier": 15,
+      "zone": 6,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 0,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 57,
+      "tier": 20,
+      "zone": 5,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 2,
+    "goal": 1,
+    "combat": [
+      {
+        "max": 3,
+        "ticks": 213,
+        "hp": 334,
+        "stepsPerSample": 1,
+        "p95": 13.100000001490116,
+        "text": "封印解除 · 星蝕武器\n開孔石 ×1　餘燼 +3 · 裝備請在原地拾取。"
+      }
+    ],
+    "loot": {
+      "name": "饑焰霜棱槍・斷層",
+      "delta": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "mask": 29
+    }
+  },
+  {
+    "chart": {
+      "id": 56,
+      "tier": 15,
+      "zone": 4,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 3,
+    "goal": 1
+  },
+  {
+    "chart": {
+      "id": 55,
+      "tier": 20,
+      "zone": 3,
+      "legend": -1,
+      "mods": [],
+      "locked": false
+    },
+    "id": 1,
+    "goal": 1,
+    "combat": [
+      {
+        "max": 7,
+        "ticks": 86,
+        "hp": 277.63755923839614,
+        "stepsPerSample": 1,
+        "p95": 12.899999998509884,
+        "text": "祭能 18　·　任選一份。每三點換一枚，九點開放珍品。\n專精另加 2 餘燼及所選工藝石 ×1"
+      }
+    ],
+    "loot": {
+      "name": null,
+      "delta": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "mask": 31
+    }
+  }
+]

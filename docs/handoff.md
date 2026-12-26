@@ -2,6 +2,14 @@
 
 [開發代理指引](../AGENTS.md) · [永久美術規範與素材生產流程](../docs/art-standard.md)
 
+## 五種異兆 · 遊戲 d8f909f
+
+[玩法、量測與截圖](portents.md) · [實戰](portents/five.mp4) · [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/52000546293)
+
+src/portents.ts 定義主線索引、地區偏好與星途對應。事件順序對應角色 v2 的 road.learned 與 road.offerings 位元，舊檔預設零。src/rites.ts 共用現有 Blender 正式圖集與 Combat。入口清場後才開放事件，事件擊殺及結算不能重新走一般房間掉寶。離開與重新開始時丟棄暫態事件。教學與主線領獎各自存檔，寫入失敗回滾。
+
+tests/rifts.mjs 包含規則與存檔回歸。主線及終局瀏覽器操作另見 tests/campaign-play.mjs 與 tests/portent-play.mjs。未做實體 iPhone Safari 長時間實測，優先檢查裂隙開戰的首幀成本及終局刷入口的收益。
+
 ## 極境追獵 · 遊戲 dfe64cb
 
 [七池、工藝、實戰與限制](summit.md) · [錄影](summit/field.mp4) · [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51996501295)
