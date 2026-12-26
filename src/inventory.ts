@@ -314,7 +314,8 @@ export class Inventory {
       for (const slot of [0, 1, 2]) this.equipped[slot] = frame(slot)
     }
     // Preserve the three linked starter frames for later drops. Only Q is occupied.
-    const [skill, support] = origins[i]?.starter ?? [0, 11]
+    check(i === -1 || !!origins[i])
+    const [skill, support] = i === -1 ? [0, 11] : origins[i].starter
     check(compatible(skill, support))
     for (const slot of [0, 1, 2]) {
       this.equipped[slot]!.sockets = [
@@ -817,6 +818,7 @@ export class Inventory {
       const raw = (this.previous = this.storage.getItem(slotKey(this.slot)))
       if (create >= 0) check(raw === null)
       if (this.slot && raw === null) check(create >= 0)
+      let created = false
       let upgrade = false,
         awaken = false
       if (raw !== null) {
@@ -947,11 +949,12 @@ export class Inventory {
         }
         this.equipped = data.equipped.length === 7 ? [...data.equipped, null, null] : data.equipped
       } else {
-        if (create >= 0) this.initiate(create)
+        // Only the original slot may import a v1 hero. Never mix an import with a starter kit.
+        const old = this.slot === 0 && create < 0 ? this.storage.getItem(oldKey) : null
+        if (old !== null) this.importLegacy(JSON.parse(old))
         else {
-          const old = this.storage.getItem(oldKey)
-          if (old === null) this.initiate()
-          else this.importLegacy(JSON.parse(old))
+          this.initiate(create)
+          created = true
         }
       }
       for (const o of this.jewels) o.quality ??= 0
@@ -978,6 +981,13 @@ export class Inventory {
       }
       this.verify()
       this.refresh()
+      // Enforce the grant at the first write only. Existing inventories are never trimmed.
+      if (created) {
+        const [main, support] = this.equipped[0]!.sockets
+        check(this.jewels.length === 2 && main.gem && support.gem && main.group === support.group)
+        check(this.keys[0] === main.gem.id && !this.keys[1] && !this.keys[2])
+        check(this.builds[0].supports.includes(supportIndex(support.gem.gem)))
+      }
       if (raw !== null && this.origin === -1 && this.slot === 0) {
         try {
           if (this.storage.getItem(key + '.before-stars') === null)
@@ -1463,6 +1473,7 @@ export class Inventory {
       ? empty[Math.floor(Math.random() * empty.length)]
       : Math.max(0, Math.floor(Math.random() * 8) - 1)
     return generate(depth, q, slot, this.builds, {
+      danger: zone < 0 ? 0 : ranks.reduce((sum, n) => sum + n, 0),
       level:
         lootFloor(depth, q, cruel, zone, ranks) + minimumRoll + Math.floor(Math.random() * (4 - minimumRoll)),
     })

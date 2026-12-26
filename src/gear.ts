@@ -1184,17 +1184,35 @@ export class Gear extends Inventory {
     const line = (k: Key, v: number) =>
       '<span class="' + (v < 0 ? 'loss' : 'gain') + '">' + labels[k] + ' ' + signed(k, v) + '</span>'
     const mods = it.mods.map(([k, v]) => line(k, v))
+    const defense = stone || it.legacy ? '' : protection(profile(it.slot, baseIndex(it)))
     const affixes = it.affixes
       .map(
         (a) =>
-          `<div class="affix" data-cmd="help:item:${esc(a.name)}"><small>${mark(it, a)}${a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : ''}${a.side} · T${a.tier} ${esc(a.name)}</small> ${line(a.key, a.value)}${pairText(a)}<small> 〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</small></div>`,
+          `<div class="affix" data-cmd="help:item:${esc(a.name)}"><small>${mark(it, a)}${a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : ''}${a.side}綴 T${a.tier} · ${esc(a.name)}</small><span>${line(a.key, a.value)}${pairText(a)} <small>〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</small></span></div>`,
       )
       .join('')
     const spec = it.relic ? '<p class="gold">' + realm(it.relic).trait + '（同名不疊加）</p>' : ''
     const attrs = stone
       ? desc(it)
-      : btn('help:item', '詞綴圖鑑') +
-        chain(it) +
+      : (it.legacy
+          ? '<h4>舊裝 · 保留原值</h4>' + mods.join(' ')
+          : '<div class="base">固定 ' +
+            (mods[0] ?? '初始刻座') +
+            (defense ? ' · ' + defense : '') +
+            '</div>' +
+            (affixes || '<small>無隨機詞綴</small>')) +
+        (it.legend !== undefined
+          ? '<p class="gold">' +
+            legends[it.legend].name +
+            ' · ' +
+            legends[it.legend].desc +
+            ' · ' +
+            mods.slice(1 + it.affixes.length).join(' · ') +
+            '（觸發效果不疊加）</p>'
+          : '') +
+        (it.seal ? '<p class="gold">' + description(it) + ' · ' + mods.at(-1) + '</p>' : '') +
+        spec +
+        (it.sockets.length ? chain(it) : '') +
         astralInfo(it) +
         weaponText(it) +
         (single(it)
@@ -1202,24 +1220,7 @@ export class Gear extends Inventory {
           : it.slot === 0 && this.equipped[8]
             ? '<p>雙手武器 · 請先卸下副手</p>'
             : '') +
-        (it.legacy
-          ? '<h4>舊裝 · 保留原值</h4>' + mods.join(' ')
-          : '<div class="base">固定 ' +
-            (mods[0] ?? '初始刻座') +
-            (profile(it.slot, baseIndex(it)).defense
-              ? ' · ' + protection(profile(it.slot, baseIndex(it)))
-              : '') +
-            '</div>' +
-            fold('詞綴詳情 · ' + it.affixes.length, affixes)) +
-        (it.legend !== undefined
-          ? '<p class="gold">' +
-            legends[it.legend].name +
-            ' · ' +
-            legends[it.legend].desc +
-            '（觸發效果不疊加）</p>'
-          : '') +
-        (it.seal ? '<p class="gold">' + description(it) + ' · ' + mods.at(-1) + '</p>' : '') +
-        spec +
+        btn('help:item', '詞綴圖鑑') +
         (!worn
           ? fold(
               '換裝比較',
@@ -1439,7 +1440,7 @@ export class Gear extends Inventory {
     const it = this.selected,
       s = it?.sockets[this.socket]
     const tabs = [
-      ['socket', '全部'],
+      ['socket', '持有'],
       ['primary', '主動'],
       ['support', '輔助'],
       ['holy', '聖潔'],
@@ -1567,7 +1568,7 @@ export class Gear extends Inventory {
       }
     }
     const shelf = book ? bookRows : this.largeShelf ? '' : list.map(row).join('')
-    const catalog = `<section class="catalog"><div class="finder"><div class="findRow">${book ? '<select aria-label="圖鑑分類"><option value="">全部</option><option>主動</option><option>輔助</option><option>常駐</option><option>戰備</option><option>聖潔</option><option>變異</option><option>覺醒</option></select>' : '<select aria-label="寶石來源"><option value="">來源</option><option>穿戴</option><option>行囊</option>' + (this.atCamp ? '<option>倉庫</option>' : '') + '</select>'}<input type="search" autocomplete="off" placeholder="搜尋名稱、標籤或效果" aria-label="搜尋寶石"></div><nav>${tabs.map(([id, name]) => btn('category:' + id, name, this.category === id)).join('')}</nav></div><div class="glist">${shelf}<p class="emptyList">沒有符合的寶石，請更換搜尋或分類。</p></div></section>`
+    const catalog = `<section class="catalog"><div class="finder"><div class="findRow">${book ? '<select aria-label="圖鑑分類"><option value="">全部</option><option>主動</option><option>輔助</option><option>常駐</option><option>戰備</option><option>聖潔</option><option>變異</option><option>覺醒</option></select>' : '<select aria-label="寶石來源"><option value="">持有 ' + entries.length + '</option><option>穿戴</option><option>行囊</option>' + (this.atCamp ? '<option>倉庫</option>' : '') + '</select>'}<input type="search" autocomplete="off" placeholder="搜尋名稱、標籤或效果" aria-label="搜尋寶石"></div><nav>${tabs.map(([id, name]) => btn('category:' + id, name, this.category === id)).join('')}</nav></div><div class="glist">${shelf}<p class="emptyList">沒有符合的寶石，請更換搜尋或分類。</p></div></section>`
     const stage = '<section class="showcase"></section>'
     if (!it || !s)
       return (
@@ -1648,7 +1649,7 @@ export class Gear extends Inventory {
     <div class="socketHead"><div><strong style="--tone:${tone(it)}">${badge(it) + esc(it.name)}</strong>　${worn ? '' : '未穿戴 · '}第 ${s.group + 1} 組 ${move ? '· 預覽' : ''}</div>
     ${chain(sample, this.socket, true)}</div>
     <div class="info">${transfer}${details}${this.stone ? '' : effectRow}</div>
-    <nav><small>${book ? '圖鑑 · 不耗寶石' : '金線同組 · ' + s.type + '孔'}</small>${actions}</nav></section></div>` +
+    <nav><small>${book ? '圖鑑預覽 · 非持有清單' : '金線同組 · ' + s.type + '孔'}</small>${actions}</nav></section></div>` +
       stage
     )
   }
@@ -1702,7 +1703,8 @@ export class Gear extends Inventory {
           r = b.right - o.right
         card.style.left = l > r ? '0' : 'auto'
         card.style.right = l > r ? 'auto' : '0'
-        card.style.width = Math.min(b.width * 0.44, Math.max(l, r) - 3) + 'px'
+        card.style.width =
+          Math.min(b.width * (card.querySelector('.affix') ? 0.5 : 0.44), Math.max(l, r) - 3) + 'px'
       }
       position()
       const resize = new ResizeObserver(position)
@@ -1730,7 +1732,7 @@ export class Gear extends Inventory {
       input.onkeydown = (e) => {
         if (e.key === 'Enter' && !e.isComposing) input.blur()
       }
-      input.placeholder = '搜尋寶石'
+      input.placeholder = this.category === 'book' ? '搜尋圖鑑 · 僅預覽' : '搜尋持有寶石'
       this.search()
       p.querySelector('.glist')!.scrollTop = this.stone || this.study !== undefined ? old : 0
     }

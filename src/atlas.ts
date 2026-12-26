@@ -85,14 +85,14 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
    .map((u) => img(packed(artId(u!))))
    .join('')}${kit[0]!.name}</div>
  <small>${w.style} · 命中回能 ${w.gain}<br>${kit[1]!.name} · ${kit[2]!.name}</small>
- <h3>新角色 · 首格 Q 已連線</h3>
+ <h3>新角色 · 1 主動＋1 輔助 · 僅 Q</h3>
  <div class="weave">${img(stoneArt(activeIds[skill]))}${skills[skill].name} ＋ ${img(stoneArt(supportIds[support]))}${supports[support].name}</div>
  <p>${skills[skill].desc}${supports[support].desc}</p>
 
  ${
    camp
      ? `<button id="newHero" ${empty < 0 ? 'disabled' : ''}>${empty < 0 ? '已滿' : '建立新角色 · ' + o.name}</button>
- ${g.origin < 0 ? '<button id="adopt">原角選職 · 保留原裝與寶石</button>' : ''}
+ ${g.origin < 0 ? `<button id="adopt">原角選職 · 保留現有 ${g.jewels.length} 顆，不另發放</button>` : ''}
  <h3>本機角色 · 倉庫與進度各自獨立</h3>${list.map((s, i) => (s ? `<button data-slot="${i}" ${i === g.slot ? 'disabled' : ''}>${i === g.slot ? '◆ ' : ''}${i || '原'}　${s}</button>` : '')).join('')}`
      : '回村落後可建立和切換角色'
  }

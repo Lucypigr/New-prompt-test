@@ -22,6 +22,13 @@ await p.route('**/src/main.ts*', async (r) => {
     body:
       (await response.text()) +
       `
+ window.bases = []
+ const rollBase = gear.roll.bind(gear)
+ gear.roll = (...args) => {
+   const item = rollBase(...args)
+   window.bases.push([args[1],item.rarity,item.sockets.length])
+   return item
+ }
  window.lab={station,update,path,base,interact,enter,unlocked,mission,draw,hud,doors,clear,
  get stage(){return stage},get kills(){return kills}, get camp(){return camp},
  drive(x,y,i,d){stickX=x;stickY=y;held.set('test',i);dash=d},
@@ -80,6 +87,7 @@ try {
     }))
     await die(true)
     assert.equal(await p.evaluate(() => lab.stage.index), i)
+    await p.evaluate(() => { window.bases = [] })
     const rooms = []
     for (let step = 0; step < 90; step++) {
       const r = await p.evaluate(() => {
@@ -183,6 +191,7 @@ try {
     }
     assert(await p.evaluate(() => game.won))
     const result = await p.evaluate(() => ({
+      baseDrops: window.bases,
       wins: game.gear.campaignWins,
       depth: game.gear.depth,
       village: game.gear.village,

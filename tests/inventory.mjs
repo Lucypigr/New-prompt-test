@@ -148,6 +148,15 @@ for (let i = 0; i < 3500; i++) {
   }
   assert.equal(item.legend !== undefined, item.rarity === 3)
 }
+// Cover the level-20 gate explicitly, independent of RNG consumed by affix counts.
+for (const [level, expected] of [
+  [19, 5],
+  [20, 6],
+]) {
+  const plate = generate(4, 2, 2, [], { level, base: '祈禱板甲', rarity: 1, random: () => 0.999 })
+  assert.equal(plate.sockets.length, expected)
+  counts.add(plate.sockets.length)
+}
 assert.deepEqual([...counts].sort(), [0, 1, 2, 3, 4, 5, 6])
 assert.equal(rarities.size, 4)
 const chest = generate(3, 1, 2, h.builds)

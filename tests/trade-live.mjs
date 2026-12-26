@@ -58,6 +58,10 @@ try {
   assert.equal(s.warehouse.bank[10], bank[10] + 1)
   assert.deepEqual(errors, [])
   console.log('Trade live: market purchase, salvage, bank, rotate, exchange, reload passed')
+  await p.close()
+  // Exercise the published bundle with a separate, empty storage context.
+  const { checkKits } = await import('./first-kit.mjs')
+  await checkKits(browser, process.env.GAME_URL || 'http://127.0.0.1:5185/')
 } finally {
   await browser.close()
 }

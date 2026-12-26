@@ -579,6 +579,13 @@ export function rollNext(
   }
   return rollAffix(weighted(choices, random), it.level, random)
 }
+// Base equipment only. Keep the legendary interval fixed and socket quality independent.
+export function dropRarity(q: number, roll: number, danger = 0) {
+  const rank = Math.min(5, Math.max(0, danger))
+  if (q >= 2) return roll < 0.29 ? 3 : roll < 0.79 + rank * 0.01 ? 2 : 1
+  if (q === 1) return roll < 0.052 ? 3 : roll < 0.322 + rank * 0.008 ? 2 : 1
+  return roll < 0.009 ? 3 : roll < 0.099 + rank * 0.004 ? 2 : roll < 0.6 ? 1 : 0
+}
 export function generate(
   depth: number,
   q: number,
@@ -591,6 +598,7 @@ export function generate(
     seal?: string
     level?: number
     rarity?: number
+    danger?: number
     random?: () => number
   },
 ): Item {
@@ -600,26 +608,7 @@ export function generate(
   const code = mark?.base ?? spec?.code
   if (spec?.seal && (!mark || mark.slot !== slot)) throw Error('錯誤傳奇')
   const r = random(),
-    rarity = mark
-      ? 3
-      : (spec?.rarity ??
-        (q >= 2
-          ? r < 0.29
-            ? 3
-            : 2
-          : q === 1
-            ? r < 0.052
-              ? 3
-              : r < 0.68
-                ? 2
-                : 1
-            : r < 0.009
-              ? 3
-              : r < 0.24
-                ? 2
-                : r < 0.68
-                  ? 1
-                  : 0))
+    rarity = mark ? 3 : (spec?.rarity ?? dropRarity(q, r, spec?.danger))
   const rolled = spec?.level ?? lootFloor(depth, q) + Math.floor(random() * 4)
   const base = code
     ? bases[slot].find((b) => b.code === code)!

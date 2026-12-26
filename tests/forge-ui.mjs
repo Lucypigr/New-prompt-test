@@ -54,7 +54,7 @@ try {
         return el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1
       }),
     )
-    await tap('.info details:first-of-type summary')
+    assert.ok(await p.locator('.float .affix').count())
     await p.evaluate(() => {
       const el = document.querySelector('.info')
       el.scrollTop = el.scrollHeight
