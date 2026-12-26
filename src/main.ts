@@ -1,3 +1,5 @@
+import { emblems } from './art'
+import { burst, clearEchoes, echoes } from './echoes'
 import { road, destination, expedition, progress, remaining, nextExit, type Stage } from './campaign'
 import { roadMap } from './roadMap'
 import { trading } from './trading'
@@ -217,7 +219,15 @@ gear.vitals = hero
 gear.meter = (id) => combat.meters.get(id)
 const skillButtons = [...document.querySelectorAll<HTMLButtonElement>('.skill')]
 const oathPage = new Image()
-oathPage.src = './oaths.png'
+
+const crestSheet = new Image()
+crestSheet.src = './marks.png'
+const ancients = new Image()
+// Decode additional legendary icon pages only on first drop. DOM thumbnails use the same URLs.
+function onDrop(page: HTMLImageElement, file: string) {
+  if (!page.src) page.src = file
+  return page
+}
 const dawnPage = new Image()
 const zenithPage = new Image()
 zenithPage.src = './zenith.png'
@@ -292,6 +302,7 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
     gear.save()
     say('已收集靈體 · ' + ['刀魂', '炎弓', '引雷', '疾爪', '冷箭', '震槌'][kind])
   }
+  if (!camp) burst(x, y, clock, boss ? 2 : elite ? 1 : 0)
   kills++
   if (!camp && !boss && Math.random() < (elite ? 0.34 : 0.024)) coin(elite)
   if (region >= 0 && (elite || boss)) {
@@ -454,7 +465,9 @@ function guide() {
       dy = y - hero().y
     const b = $('options').children[j >= 7 ? j + 2 : j] as HTMLButtonElement
     b.textContent =
-      (Math.hypot(dx, dy) < 41 ? '◆' : '→↘↓↙←↖↑↗'[(Math.round((Math.atan2(dy, dx) * 4) / Math.PI) + 8) % 8]) +
+      (Math.hypot(dx, dy) < 41
+        ? '◆'
+        : '→↘↓↙←↖↑↗'[(Math.round((Math.atan2(dy, dx) * 4) / Math.PI) + 8) % 8]) +
       ' ' +
       b.textContent
   })
@@ -689,6 +702,7 @@ function bounty() {
   }
 }
 function base(initial = false) {
+  clearEchoes()
   record(won ? '通關' : dead ? '陣亡' : '撤離')
   stage = undefined
   if (region >= 0) void loadLand(-1)
@@ -857,6 +871,7 @@ function start() {
   enter(0, -1)
 }
 function enter(id: number, from: number) {
+  clearEchoes()
   hunt = id === 3 && !rooms[id].cleared ? 4 : 0
   omenPhase = 0
   round = id
@@ -982,7 +997,12 @@ function finish() {
     if (region >= 0) {
       paid = gear.complete(ticket)
       if (paid)
-        silkNotice = [collection?.award(region, depth), gear.reward(region, depth, hard, ranks), bossSpoils()]
+        silkNotice = [
+          collection?.award(region, depth),
+          collection?.clear(),
+          gear.reward(region, depth, hard, ranks),
+          bossSpoils(),
+        ]
           .filter(Boolean)
           .join(' · ')
       expire()
@@ -1002,7 +1022,12 @@ function finish() {
       gear.save()
     }
     if (!gear.failed)
-      silkNotice = [collection?.award(region, depth), gear.reward(region, depth, hard, ranks), bossSpoils()]
+      silkNotice = [
+        collection?.award(region, depth),
+        collection?.clear(),
+        gear.reward(region, depth, hard, ranks),
+        bossSpoils(),
+      ]
         .filter(Boolean)
         .join(' · ')
     say(
@@ -2049,6 +2074,10 @@ function hud() {
   const weapon = gear.equipped[hand === st ? 0 : 8]
   const key = [
     weapon?.code,
+    weapon?.legend,
+    weapon?.sky,
+    weapon?.relic,
+    weapon?.abyss,
     weapon?.seal,
     hand.weapon,
     hand.edge,
@@ -2066,7 +2095,7 @@ function hud() {
     basic.dataset.weapon = key
     const w = attackInfo(hand)
     basic.dataset.label = w.name.split('·')[1].trim()[0]
-    basic.querySelector('.art')!.outerHTML = artwork(weapon?.code ? artId(weapon) : w.icon)
+    basic.querySelector('.art')!.outerHTML = artwork(weapon ? artId(weapon) : w.icon, weapon)
     basic.title = w.name + ' · ' + w.style + ' · 命中回能 ' + w.gain
     basic.setAttribute('aria-label', basic.title)
   }
@@ -2266,17 +2295,19 @@ function draw(blend: number) {
     const id = artId(item),
       art = id % 256,
       texture =
-        id >= 1280
-          ? oathPage
-          : id >= 1024
-            ? zenithPage
-            : id >= 768
-              ? eclipsePage
-              : id >= 512
-                ? dawnPage
-                : id >= 256
-                  ? cacheArt
-                  : atlas,
+        id >= 1536
+          ? onDrop(ancients, './ancients.png')
+          : id >= 1280
+            ? onDrop(oathPage, './oaths.png')
+            : id >= 1024
+              ? zenithPage
+              : id >= 768
+                ? eclipsePage
+                : id >= 512
+                  ? dawnPage
+                  : id >= 256
+                    ? cacheArt
+                    : atlas,
       size = texture.naturalWidth / cells
     if (size)
       c.drawImage(
@@ -2290,6 +2321,8 @@ function draw(blend: number) {
         20,
         20,
       )
+    if (crestSheet.naturalWidth && (item.sky || item.relic || item.abyss !== undefined))
+      emblems(item).forEach((m, j) => c.drawImage(crestSheet, m * 32, 0, 32, 32, x + 3 - j * 7, y - 5, 8, 8))
     if (room.cleared) {
       const lx = Math.min(cameraX + w - 48, Math.max(cameraX + 48, x))
       let ly = Math.max(y - 27, cameraY + 47)
@@ -2298,12 +2331,10 @@ function draw(blend: number) {
       label(c, badge(item) + item.name, lx, ly, color, 9)
     }
   }
+  echoes(c, clock)
   drawDanger()
   glow(c, h.x, h.y - 10, 50, '#4dccfe', 0.18)
-  const attire =
-    combat.usingOff && h.mode === 'attack' && gear.equipped[8]
-      ? [gear.equipped[8], ...gear.equipped.slice(1, 5)]
-      : gear.equipped
+  const off = combat.usingOff && h.mode === 'attack' && !!gear.equipped[8]
   let silhouette: (() => void) | undefined
   combat.draw(
     c,
@@ -2312,7 +2343,7 @@ function draw(blend: number) {
       shadow(c, x, y, k === 6 ? 23 : 12)
       if (terrain() >= 0 && (k === 6 || zone().pack.includes(k)))
         foe(c, terrain(), k, x, y, a, t, state, p, f, elite)
-      else actor(c, k, x, y, a, t, state, p, f, attire)
+      else actor(c, k, x, y, a, t, state, p, f, gear.equipped, off)
       if (!stage && region < 0 && k === 6 && state !== 'dead' && depth % 4 !== 1) {
         const color = zone().hue
         for (let i = -2; i <= 2; i++) {
@@ -2328,7 +2359,7 @@ function draw(blend: number) {
         silhouette = () => {
           c.save()
           c.globalAlpha = 0.58
-          actor(c, k, x, y, a, t, state, p, false, attire)
+          actor(c, k, x, y, a, t, state, p, false, gear.equipped, off)
           c.restore()
         }
       }

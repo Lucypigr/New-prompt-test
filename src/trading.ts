@@ -67,7 +67,7 @@ export function trading(g: Inventory, money: boolean, done: () => void) {
   const tile = (o: Item, i: number, review = false) => {
     const lock = refusal(o),
       risk = precious(o)
-    return `<button data-job="${review ? 'remove' : 'pick'}${i}" style="--rarity:${colors[o.rarity]}" class="lot ${picked.has(o) ? 'marked' : ''}" ${lock ? 'disabled' : ''} aria-pressed="${picked.has(o)}">${img(packed(artId(o)))}<span><b>${escape(o.name)}</b> · ${o.level}<small>${escape(where(o))} · ${note(o)}</small>${review ? '<small>' + escape(modText(o.mods)) + '</small><small>' + escape(o.affixes.map((a) => a.name + ' T' + a.tier + (a.crafted ? ' 工藝' : '')).join(' · ')) + '</small>' : ''}</span><em>${lock || (review ? (risk ? '⚠ 移除' : '移除') : (risk ? '⚠ ' : picked.has(o) ? '✓ ' : '') + '◇' + valuation(o))}</em></button>`
+    return `<button data-job="${review ? 'remove' : 'pick'}${i}" style="--rarity:${colors[o.rarity]}" class="lot ${picked.has(o) ? 'marked' : ''}" ${lock ? 'disabled' : ''} aria-pressed="${picked.has(o)}">${img(packed(artId(o)), o)}<span><b>${escape(o.name)}</b> · ${o.level}<small>${escape(where(o))} · ${note(o)}</small>${review ? '<small>' + escape(modText(o.mods)) + '</small><small>' + escape(o.affixes.map((a) => a.name + ' T' + a.tier + (a.crafted ? ' 工藝' : '')).join(' · ')) + '</small>' : ''}</span><em>${lock || (review ? (risk ? '⚠ 移除' : '移除') : (risk ? '⚠ ' : picked.has(o) ? '✓ ' : '') + '◇' + valuation(o))}</em></button>`
   }
   function recycling() {
     const sources = ['行囊', '所有倉頁', '暫存', ...g.pages.map((p, i) => i + 1 + ' · ' + p.name)]

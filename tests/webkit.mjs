@@ -74,7 +74,7 @@ try {
         opaque = 0
       for (let i = 0; i < data.length; i += 4) {
         if (data[i + 3]) opaque++
-        if ((i / 4) % 96 > 60 && data[i] === 114 && data[i + 1] === 250 && data[i + 2] === 245) edge++
+        if ((i / 4) % 96 > 65 && data[i + 3] > 0) edge++
       }
       return opaque > 200 && edge > 2 === want
     }, expected)

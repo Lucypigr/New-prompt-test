@@ -2,7 +2,18 @@ import './gm.css'
 import { byId } from './regalia'
 import { frames, uniques, sample, grant, issuedGem, unlockGM, type Spec } from './gmData'
 import type { Inventory } from './inventory'
-import { artId, modText, nameOf, needLevel, rares, slots, socketCap, type Item, type Socket } from './items'
+import {
+  ancientArt,
+  artId,
+  modText,
+  nameOf,
+  needLevel,
+  rares,
+  slots,
+  socketCap,
+  type Item,
+  type Socket,
+} from './items'
 import { gemIds, isActive, stoneArt } from './codex'
 import { family } from './zenith'
 import { depths } from './deep'
@@ -21,7 +32,7 @@ const gems = gemIds.map((id) => ({
 }))
 const groups = ['全部', ...new Set(gems.map((a) => a.tag))]
 const tabs = ['發放', '寶石', '傳奇', '底材', '自訂']
-const art = (it: Item) => img(packed(artId(it)))
+const art = (it: Item) => img(packed(artId(it)), it)
 const baseArt = (i: number) => frames[i].base.art ?? 20 + frames[i].slot * 2 + frames[i].index
 
 export function showGM(g: Inventory, active: boolean) {
@@ -135,7 +146,9 @@ export function showGM(g: Inventory, active: boolean) {
             ? stoneArt(gems[i].id)
             : legend && uniques[i].seal
               ? byId.get(uniques[i].seal!)!.art
-              : baseArt(frames.indexOf(f!))
+              : legend
+                ? ancientArt(uniques[i].legend!, f!.slot, f!.index)
+                : baseArt(frames.indexOf(f!))
           return `<button data-claim="${i}">${img(packed(icon))}<span>${jewels ? gems[i].name : legend ? uniques[i].name : f!.base.name}<small>${jewels ? gems[i].tag : slots[f!.slot] + ' · 物等 ≥ ' + f!.min}</small></span></button>`
         })
         .join('')

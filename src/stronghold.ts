@@ -7,7 +7,7 @@ import { isActive } from './codex'
 import { area, type Inventory } from './inventory'
 import { colors, pageOf, cellOf, limit, materials, price } from './warehouse'
 const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
-const icon = (o: Item) => img(packed(artId(o)))
+const icon = (o: Item) => img(packed(artId(o)), o)
 const categories = ['全部', '裝備', '傳奇', '主動', '輔助', '星器', '腐化', '保護', ...slots]
 function matches(o: Item, n: number) {
   switch (n) {

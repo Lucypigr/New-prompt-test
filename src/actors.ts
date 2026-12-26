@@ -37,6 +37,7 @@ export function actor(
   progress: number,
   flash: boolean,
   gear?: (Item | null)[],
+  off = false,
 ) {
   if (!art.naturalWidth) return
   const pose = poses[state] ?? 0
@@ -64,7 +65,7 @@ export function actor(
   }
   const sx = kind === -1 ? 0 : (pose * 6 + frame) * 96
   const sector = kind === -1 ? facing(angle) : 0
-  const source = kind === -1 ? dressed(sector, pose, frame, gear) : art
+  const source = kind === -1 ? dressed(sector, pose, frame, gear, identity, undefined, off) : art
   const sy = (kind === -1 ? 0 : kind * 2 + Number(Math.sin(angle) < -0.32)) * 96
   c.save()
   c.translate(x, y)

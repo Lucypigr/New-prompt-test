@@ -65,6 +65,7 @@ jobs:
             sleep 1
           done
           OUT=/tmp/travellers node tests/travellers.mjs
+          OUT=/tmp/regalia node tests/regalia.mjs
           node tests/aegis-ui.mjs
           OUT=/tmp/astral node tests/astral-ui.mjs
           OUT=/tmp/oaths node tests/oaths-ui.mjs

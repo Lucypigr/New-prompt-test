@@ -1,4 +1,5 @@
 .art {
+  position: relative;
   display: inline-block;
   background-image: var(--atlas);
   background-size: 1600% 1600%;

@@ -121,3 +121,48 @@
     display: none;
   }
 }
+#salon {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+#salon aside {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 4px;
+}
+#salon aside button {
+  flex: 1;
+  padding: 0.42em 0.2em;
+}
+#salon [data-place] .art,
+#salon [data-place] i {
+  display: inline-block;
+  width: 3em;
+  height: 3em;
+  margin: 0.4em;
+  text-align: center;
+}
+#salon article div > .art {
+  position: absolute;
+  top: 25%;
+  right: 12%;
+  height: 48%;
+  width: auto;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+@media (orientation: portrait) {
+  #salon {
+    grid-template-rows: auto auto 29% minmax(0, 1fr);
+  }
+}
+@media (max-height: 390px) {
+  #salon {
+    gap: 3px;
+  }
+  #salon article {
+    gap: 2px;
+  }
+  #salon button {
+    padding: 0.43em 0.7em;
+  }
+}

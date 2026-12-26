@@ -364,12 +364,19 @@ export function baseIndex(it: Item) {
     bases[it.slot]?.findIndex((b) => (it.code ? b.code === it.code : b.name === it.base)) ?? 0,
   )
 }
+// Keep existing item/gem indices stable. Three shared legends also inherit the base geometry.
+export function ancientArt(legend: number, slot: number, index: number) {
+  const offset = slot === 0 ? index : 17 + (slot - 1) * 7 + index
+  return 1536 + (legend < 3 ? legend * 59 + offset : 174 + legend)
+}
 export const artId = (it: Item) =>
   it.seal
     ? pact(it)!.art
     : it.gem !== undefined
       ? stoneArt(it.gem)
-      : (bases[it.slot]?.[baseIndex(it)]?.art ?? 20 + it.slot * 2 + baseIndex(it))
+      : it.legend !== undefined
+        ? ancientArt(it.legend, it.slot, baseIndex(it))
+        : (bases[it.slot]?.[baseIndex(it)]?.art ?? 20 + it.slot * 2 + baseIndex(it))
 
 export function profile(slot: number, index: number) {
   const base = bases[slot][index]

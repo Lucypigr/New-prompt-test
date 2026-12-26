@@ -399,7 +399,7 @@ export function inspect(
                 `<button data-attr="${a.key}" data-held="${a.old ? 'old' : a.name}">${mark(it, a)}${a.crafted ? '✧ 工藝 ' : a.old ? '舊制 ' : ''}${a.side} T${a.tier} ${a.name} · ${labels[a.key]}${signed(a.key, a.value)}${pairText(a)}〔${value(a.key, a.lo)}–${value(a.key, a.hi)}〕</button>`,
             )
             .join('')
-          intro = `<div class="piece">${img(artId(it))}<div>${it.base}　物等 ${it.level} · 需 Lv.${needLevel(it)} · 孔 ${it.sockets.length}/${socketLimit(it)}<br>固有 ${labels[it.mods[0][0]]}${signed(...it.mods[0])} ${p.defense ? protection(p) : ''}${
+          intro = `<div class="piece">${img(artId(it), it)}<div>${it.base}　物等 ${it.level} · 需 Lv.${needLevel(it)} · 孔 ${it.sockets.length}/${socketLimit(it)}<br>固有 ${labels[it.mods[0][0]]}${signed(...it.mods[0])} ${p.defense ? protection(p) : ''}${
             it.slot === 0
               ? ' · 攻擊 ' +
                 (weapons[bases[0][idx].attack!].power + edgeOf(it)) +

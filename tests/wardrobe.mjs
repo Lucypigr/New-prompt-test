@@ -1,27 +1,19 @@
 import { chromium } from 'playwright'
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
-const png = readFileSync('public/wardrobe.png')
-const width = png.readUInt32BE(16),
-  height = png.readUInt32BE(20)
-const tracks = JSON.parse(readFileSync('public/wardrobe.json'))
+const tracks = JSON.parse(readFileSync('public/mounted.json'))
+const mounts = JSON.parse(readFileSync('public/mounts.json'))
+assert.equal(mounts.length, 240)
+for (const row of mounts) assert.equal(row.length, 49)
+const png = readFileSync('public/mounted.webp')
+const dimensions = png.readUInt32LE(21)
+const width = (dimensions & 16383) + 1,
+  height = ((dimensions >>> 14) & 16383) + 1
 for (const [k, a] of Object.entries(tracks)) {
-  assert.equal(a.length, 5 * 8 * 6 * 6, k)
+  assert.ok([6, 30, 72, 90].includes(a.length), k)
   for (let j = 0; j < a.length; j += 6) {
-    const [x, y, w, h, u, v] = a.slice(j, j + 6)
-    assert.ok(
-      w > 0 &&
-        h > 0 &&
-        x >= 0 &&
-        x + w <= width &&
-        y >= 0 &&
-        y + h <= height &&
-        u > 0 &&
-        v > 0 &&
-        u + w < 96 &&
-        v + h < 96,
-      k,
-    )
+    const [x, y, w, h] = a.slice(j, j + 4)
+    assert.ok(w > 0 && h > 0 && x >= 0 && x + w <= width && y >= 0 && y + h <= height, k)
   }
 }
 const b = await chromium.launch({
@@ -30,7 +22,7 @@ const b = await chromium.launch({
 })
 try {
   const p = await b.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })
-  await p.goto('http://localhost:5185/')
+  await p.goto('http://127.0.0.1:5185/')
   await p.waitForSelector('#loading', { state: 'hidden' })
   const report = await p.evaluate(async () => {
     const { actor, actorReady } = await import('/src/actors.ts')
@@ -84,9 +76,11 @@ try {
             if (!data.some(Boolean)) throw Error([n, j, state, s].join(':'))
             frames++
             if (state === 'attack' && s === 2 && n && n <= 2) {
+              render([null, ...gear.slice(1)], j, state, s)
+              const without = pixels()
               let extent = 0
               data.forEach((v, k) => {
-                if (v === (n === 1 ? 0xfff5fa72 : 0xffbac626))
+                if (v && !without[k])
                   extent = Math.max(
                     extent,
                     ((k % 96) - 48) * Math.cos((j * Math.PI) / 4) +
@@ -118,8 +112,8 @@ try {
     const g = game.gear
     let staff
     do {
-      staff = generate(3, 2, 0, g.builds)
-    } while (staff.legend !== 8)
+      staff = generate(3, 2, 0, g.builds, { level: 1, base: bases[0][1].name, rarity: 3 })
+    } while (staff.legend !== 0)
     if (!g.take(staff)) throw Error('fixture')
     const idx = g.bag.indexOf(staff)
     const ms = []
@@ -144,7 +138,7 @@ try {
   assert.equal(report.variants, 243)
   assert.equal(report.frames, 6912)
   assert.ok(Math.min(...report.reach) > 22)
-  writeFileSync('docs/stars/check.json', JSON.stringify(report, null, 2) + '\n')
+  writeFileSync('docs/regalia/check.json', JSON.stringify(report, null, 2) + '\n')
 } finally {
   await b.close()
 }

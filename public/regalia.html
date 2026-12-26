@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>永墜深淵 · 鍛造典藏</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1152px;
+        padding: 24px 14px 70px;
+        background: radial-gradient(ellipse 100% 600px at 50% 0, #1c3242, #0b0e19);
+        color: #d4dce3;
+        font: 15px/1.65 system-ui;
+      }
+      h1,
+      h2 {
+        font-family: serif;
+        color: #ffe2a6;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(28px, 5vw, 54px);
+      }
+      a {
+        color: #86ded4;
+        text-decoration: none;
+      }
+      small {
+        color: #9faec2;
+        display: block;
+        font-size: 12px;
+      }
+      header {
+        padding: 20px 0;
+      }
+      nav,
+      header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header div {
+        margin-right: auto;
+      }
+      section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr));
+        gap: 16px;
+      }
+      video {
+        width: 100%;
+        border: 1px solid #635744;
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #0b101df5;
+        padding: 10px 0;
+        gap: 5px;
+        border-block: 1px solid #504634;
+      }
+      input,
+      select,
+      button {
+        background: #142131;
+        border: 1px solid #435367;
+        color: #ebd4ac;
+        padding: 9px 11px;
+        font: inherit;
+      }
+      input {
+        width: 9em;
+      }
+      button {
+        cursor: pointer;
+      }
+      button.active {
+        color: #0c1520;
+        background: #f5d291;
+      }
+      main,
+      #looks,
+      #fx {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+        gap: 6px;
+        margin-top: 14px;
+      }
+      article {
+        background: radial-gradient(ellipse at 50% 32%, #253344, #111825 75%);
+        padding: 12px 2px;
+        text-align: center;
+        min-height: 130px;
+        border-bottom: 1px solid #645039;
+        color: #f1ce94;
+      }
+      i,
+      b,
+      em {
+        display: block;
+        margin: 0 auto 7px;
+        image-rendering: pixelated;
+        width: 88px;
+        height: 88px;
+        background-size: 1600% 1600%;
+      }
+      b {
+        width: 128px;
+        height: 80px;
+        background-image: url(./outfits.png);
+        background-size: 1000% 1000%;
+      }
+      em {
+        background-image: url(./echoes.webp);
+        background-size: 1600% 800%;
+      }
+      #looks {
+        grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+      }
+      #looks b {
+        transform: scale(1.24);
+      }
+      #count {
+        margin-left: auto;
+        color: #84ded3;
+      }
+      footer {
+        margin-top: 2em;
+      }
+      p {
+        color: #b4c4d4;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <small>A B Y S S F A L L　／　永 墜 深 淵</small>
+        <h1>鍛造典藏</h1>
+      </div>
+      <a href="./">進入遊戲</a><a href="oaths.html">傳奇能力</a><a href="regalia.json">素材清單</a>
+    </header>
+    <section>
+      <div>
+        <video controls muted playsinline preload="none" poster="wear.webp" src="regalia-wear.mp4"></video
+        ><small>霧渡汀　／　穿脫、雙持與時裝切換</small>
+      </div>
+      <div>
+        <video controls muted playsinline preload="none" poster="combat.webp" src="regalia-combat.mp4"></video
+        ><small>黑曜鑄脈　／　八種擊殺特效，測試場景每波生成 20 名敵人</small>
+      </div>
+    </section>
+    <h2>旅人衣裝</h2>
+    <p>
+      從村莊的衣裝典藏試穿。原有秘境時裝沿用首領掉落，新系列依本次更新後的累計通關次數解鎖。以下取自遊戲角色合成畫布。
+    </p>
+    <div id="looks"></div>
+    <h2>擊殺特效</h2>
+    <div id="fx"></div>
+    <h2>裝備工坊</h2>
+    <nav>
+      <button class="active">傳奇</button><button>底材</button><button>共用傳奇變體</button
+      ><button>特殊紋章</button
+      ><select aria-label="部位">
+        <option value="">全身</option></select
+      ><input placeholder="搜尋名字" aria-label="搜尋名字" /><span id="count"></span>
+    </nav>
+    <main></main>
+    <footer>
+      <small
+        >碎日、遠鐘與血誓的標準展示以長劍為底材。變體頁另列其他底材的相容組合，包含舊存檔與非自然掉落組合。特殊紋章依裝備狀態附加。</small
+      >
+    </footer>
+    <script type="module">
+      const $ = (s) => document.querySelector(s),
+        data = await fetch('./regalia.json').then((r) => r.json())
+      const slots = '武器 頭盔 護甲 手套 鞋 戒指 護符'.split(' ')
+      slots.forEach((s, i) => $('select').add(new Option(s, i)))
+      let tab = 0
+      function draw() {
+        const group = [
+          data.slice(59, 272),
+          data.slice(0, 59),
+          data.slice(272, 446),
+          data.filter((r) => r.slot === 7),
+        ][tab]
+        $('select').disabled = tab === 3
+        const matches = group.filter(
+          (r) =>
+            (tab === 3 || !$('select').value || r.slot === $('select').selectedIndex - 1) &&
+            (r.name + (r.base || '')).includes($('input').value.trim()),
+        )
+        $('#count').textContent = matches.length + ' / ' + group.length
+        $('main').innerHTML = matches
+          .map((r) => {
+            const n = r.id,
+              cell = n % 256,
+              file =
+                n >= 1900
+                  ? 'marks'
+                  : n >= 1536
+                    ? 'ancients'
+                    : n >= 1280
+                      ? 'oaths'
+                      : n >= 256
+                        ? 'treasury'
+                        : 'relics-v7'
+            const pos =
+              n >= 1900
+                ? ((n - 1900) * 100) / 15 + '% 0/1600% 100%'
+                : ((cell % 16) * 100) / 15 + '% ' + (Math.floor(cell / 16) * 100) / 15 + '%/1600% 1600%'
+            return (
+              '<article><i style="background:url(./' +
+              file +
+              '.png) ' +
+              pos +
+              '"></i>' +
+              r.name +
+              '<small>' +
+              (tab === 1
+                ? slots[r.slot]
+                : r.base || ['星器', '侵蝕', '戰役遺物'][n < 1903 ? 0 : n < 1912 ? 1 : 2]) +
+              '</small></article>'
+            )
+          })
+          .join('')
+      }
+      document.querySelectorAll('button').forEach(
+        (b, j) =>
+          (b.onclick = () => {
+            $('button.active').className = ''
+            tab = j
+            b.className = 'active'
+            draw()
+          }),
+      )
+      $('input').oninput = $('select').onchange = draw
+      draw()
+      const catalog = await fetch('fashion.json').then((r) => r.json())
+      for (const [key, arr] of Object.entries(catalog))
+        $('#' + key).innerHTML = arr
+          .map(
+            ([name, hint]) =>
+              '<article>' +
+              (key === 'looks' ? '<b></b>' : '<em></em>') +
+              name +
+              '<small>' +
+              hint +
+              '</small></article>',
+          )
+          .join('')
+      const actors = document.querySelectorAll('b'),
+        fx = document.querySelectorAll('em')
+      let tick = 0
+      function cycle() {
+        actors.forEach((b, j) => {
+          const f = j * 5 + (Math.floor(tick / 3) % 5)
+          b.style.backgroundPosition = ((f % 10) * 100) / 9 + '% ' + (Math.floor(f / 10) * 100) / 9 + '%'
+        })
+        fx.forEach(
+          (e, j) => (e.style.backgroundPosition = ((tick % 16) * 100) / 15 + '% ' + (j * 100) / 7 + '%'),
+        )
+        tick++
+      }
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(cycle, 85)
+      tick = 4
+      cycle()
+    </script>
+  </body>
+</html>
