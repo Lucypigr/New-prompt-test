@@ -1,5 +1,9 @@
 # ABYSSFALL《永墜深淵》
 
+[寶石威力與配裝指南](docs/gem-guide.md) · [手機觸控操作錄影](https://lucypigr.github.io/New-prompt-test/gem-guide.mp4)
+
+點「寶石」查看效果、單次威力和消耗。按「提升攻略」找合適的底材、詞綴與輔助，或用「配裝試算」預覽更換後的數值與動畫。
+
 [鍛造典藏｜裝備、時裝和擊殺圖鑑](https://lucypigr.github.io/New-prompt-test/regalia.html) · [穿脫及雙持](https://lucypigr.github.io/New-prompt-test/regalia-wear.mp4) · [八種擊殺特效](https://lucypigr.github.io/New-prompt-test/regalia-combat.mp4) · [美術及效能紀錄](docs/regalia.md)
 
 進入村莊後點「背包 → 時裝」，可分開試穿衣裝、設定擊殺效果，或在「現裝」查看兩手與飾品。

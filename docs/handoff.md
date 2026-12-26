@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 寶石威力與配裝 · 遊戲 5c8fccd
+
+[手機畫面、新舊對照、公式與回歸紀錄](gem-guide.md) · [操作錄影](https://lucypigr.github.io/New-prompt-test/gem-guide.mp4) · [GitHub Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51969528807)
+
+後續新增技能時，請檢查 src/lens.ts 的傷害類型、計時與建議，再用 tests/lens.mjs 對照實際穿戴和鑲嵌。保留 src/folio.ts 的 Combat 循環試演。試算只建立副本，未寫入角色。
+
 ## 鍛造典藏 · 遊戲 2ff62b4
 
 [永久美術規範與重建流程](regalia.md) · [動態圖鑑](https://lucypigr.github.io/New-prompt-test/regalia.html) · [換裝影片](https://lucypigr.github.io/New-prompt-test/regalia-wear.mp4) · [擊殺影片](https://lucypigr.github.io/New-prompt-test/regalia-combat.mp4)
