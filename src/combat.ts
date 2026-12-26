@@ -468,6 +468,9 @@ const range = [27, 155, 110, 28, 150, 41, 130]
 const wind = [0.46, 0.68, 0.76, 0.38, 0.91, 0.85, 1.05]
 const sound = ['fire', 'ice', 'bolt', 'spin', 'venom', 'shake', 'ghost', 'beam']
 class Unit {
+  bulwark = 0
+  dive = 0
+  offspring = false
   hexes = new Map<number, { z: Cast; left: number; cd: number; gen: number; ticks: number }>()
   root = 0
   curse = 0
@@ -801,6 +804,146 @@ export class Combat {
 
   chapter = 0
   region = -1
+  contractMap = -1
+  chartTier = 0
+  private brood = 0
+  private remains: { x: number; y: number; k: number }[] = []
+  private zones: {
+    x: number
+    y: number
+    r: number
+    delay: number
+    full: number
+    left: number
+    tick: number
+    power: number
+    ice: boolean
+    gas: boolean
+  }[] = []
+  private field(
+    owner: Unit,
+    x: number,
+    y: number,
+    r: number,
+    delay: number,
+    mul: number,
+    gas = false,
+    ice = false,
+  ) {
+    if (this.zones.length >= 6 || !this.walk(x, y, 2)) return
+    const severe = this.chartTier >= 15 && owner.kind === 6
+    const power = (12 + owner.level * 4) * mul * (severe ? 3 + (this.chartTier - 15) * 0.25 : 1)
+    this.zones.push({ x, y, r, delay, full: delay, left: gas ? 1.85 : 0.32, tick: 0, power, gas, ice })
+    if (severe) this.sound('warning')
+  }
+  private tickZones(dt: number) {
+    if (!this.enemies.length) {
+      this.zones.length = 0
+      return
+    }
+    for (let i = this.zones.length - 1; i >= 0; i--) {
+      const z = this.zones[i]
+      if ((z.delay -= dt) > 0) continue
+      if ((z.tick -= dt) <= 0) {
+        const first = z.left === (z.gas ? 1.85 : 0.32)
+        z.tick = 0.6
+        if (first) this.fx.put(z.ice ? 'ice' : 'boom', z.x, z.y, 0, z.r, z.gas ? 4 : 8, 0.33)
+        if (dist(z, this.hero) < z.r) this.hurt(z.power * (first ? 1 : 0.21), dir(z, this.hero), z.ice, true)
+      }
+      if ((z.left -= dt) <= 0) this.zones.splice(i, 1)
+    }
+  }
+  private ecology(e: Unit, family: number) {
+    const boss = e.kind === 6
+    if (!boss && e.kind !== land(this.region).pack[0]) return false
+    const z = land(this.region)
+    const add = (k: number, x: number, y: number) => {
+      if (this.brood >= 6 || this.enemies.length >= 26 || e.offspring) return
+      const n = this.enemies.length
+      this.escort(k, x, y, e.level)
+      if (this.enemies.length > n) {
+        this.enemies[n].offspring = true
+        this.brood++
+      }
+    }
+    const { tx: x, ty: y } = e
+    const side = e.id % 2 ? 1 : -1
+    if (family === 0) {
+      if (boss) this.field(e, x, y, 42, 1.1, 1.35, true)
+      else if (this.zones.length < 6) {
+        this.field(e, e.x, e.y, 36, 0.33, 1.4, true)
+        e.hp = 0
+        e.set('dead', 0.38)
+        return true
+      }
+    }
+    if (family === 1) {
+      for (const t of this.enemies) if (t !== e && dist(e, t) < 92) t.bulwark = 2
+    }
+    if (family === 2) {
+      for (const t of this.enemies)
+        if (t !== e && t.hp > 0 && t.hp < t.maxHp && dist(t, e) < 115) {
+          t.hp = Math.min(t.maxHp, t.hp + t.maxHp * 0.08)
+          this.fx.put('text', t.x, t.y - 24, 0, 0, 4, 0.55, '回春')
+        }
+    }
+    if (family === 3) {
+      this.field(e, x, y, 32, 0.92, 1.3, false, true)
+      e.dive = 0.88
+    }
+    if (family === 4) for (const s of [-1, 1]) this.field(e, x + s * 40, y, 27, 0.94, 1, false, true)
+    if (family === 5) for (const s of [-1, 1]) this.field(e, x, y + s * 35, 31, 1.16, 1.18)
+    if (family === 6)
+      for (let j = 0; j < 3; j++)
+        this.field(
+          e,
+          e.x + Math.cos(e.a) * (34 + j * 36),
+          e.y + Math.sin(e.a) * (34 + j * 36),
+          29,
+          0.86 + j * 0.22,
+          1.35,
+        )
+    if (family === 7 && !e.offspring) {
+      const body = this.remains.pop()
+      if (body) add(body.k, body.x, body.y)
+    }
+    if (family === 8) {
+      add(z.pack[1], 312 + side * 150, 155)
+      if (boss) add(z.pack[2], 312 - side * 150, 245)
+    }
+    return false
+  }
+  private drawZones(c: CanvasRenderingContext2D) {
+    c.save()
+    for (const z of this.zones) {
+      const col = z.gas ? '#c6ff52' : z.ice ? '#73edff' : '#ff824c'
+      c.beginPath()
+      c.arc(z.x, z.y, z.r, 0, tau)
+      c.fillStyle = col + (z.delay > 0 ? '27' : '65')
+      c.fill()
+      c.strokeStyle = col
+      c.lineWidth = 1.5
+      c.stroke()
+      if (z.delay > 0) {
+        c.beginPath()
+        c.arc(z.x, z.y, z.r - 3, -Math.PI / 2, tau * (1 - z.delay / z.full) - Math.PI / 2)
+        c.strokeStyle = '#fff3c3'
+        c.lineWidth = 2.5
+        c.stroke()
+      } else if (z.gas) {
+        c.fillStyle = col
+        for (let i = 1; i <= 13; i++)
+          c.fillRect(
+            z.x + Math.cos(i * 7) * i * 2,
+            z.y + Math.sin(i * 11) * i * 1.6 - ((this.time * 18 + i * 3) % 9),
+            2,
+            2,
+          )
+      }
+    }
+    c.restore()
+  }
+
   route?: (x: number, y: number, hx: number, hy: number) => number
   private guard?: { z: Cast; left: number }
   private shelter = 0
@@ -1066,11 +1209,9 @@ export class Combat {
     const pos = { x: t.x, y: t.y }
     for (const b of this.stats.auras ?? []) {
       if (b.skill === 89) this.standard = Math.min(10, this.standard + 1)
-      if (!(
-        (b.skill === 80 && t.dot > 0) ||
-        (b.skill === 81 && t.slow > 0) ||
-        (b.skill === 82 && t.shock > 0)
-      ))
+      if (
+        !((b.skill === 80 && t.dot > 0) || (b.skill === 81 && t.slow > 0) || (b.skill === 82 && t.shock > 0))
+      )
         continue
       if ((z.depth ?? 0) >= 3) continue
       const q = { ...this.auraCast(b), depth: (z.depth ?? 0) + 1 }
@@ -1244,6 +1385,9 @@ export class Combat {
     const { hp, mp } = this.hero
     this.hero = new Unit(this.serial++, -1, x, y)
     Object.assign(this.hero, { hp, mp })
+    this.brood = 0
+    this.zones = []
+    this.remains = []
     this.enemies = []
     this.ghosts = []
     this.shots = []
@@ -1361,6 +1505,7 @@ export class Combat {
       1,
       d * (1 - Math.min(0.8, hazard ? (this.stats.flatGuard ?? this.stats.armor) : this.stats.armor)),
     )
+    if (hazard && this.shield <= 0 && this.stats.cores?.includes('forge-vow')) d *= 0.65
     this.shieldWait = rechargeDelay(this.stats)
     const absorbed = Math.min(d, this.shield)
     if (absorbed) {
@@ -1469,7 +1614,7 @@ export class Combat {
         (e.elite || e.kind === 6 ? (m?.elite ?? 0) : 0) +
         (this.starTime > 0 ? (m?.rush ?? 0) : 0) +
         (distance > 90 ? (m?.hunt ?? 0) : distance <= 45 ? (m?.guard ?? 0) : 0)
-    const d = execute
+    let d = execute
       ? e.hp
       : z.d *
         (e.curse > 0 ? 1.28 : 1) *
@@ -1519,6 +1664,8 @@ export class Combat {
             e.venomSource,
           ] as const)
         : null
+    if (!dot && !execute && e.mode === 'wind' && this.stats.cores?.includes('dusk-star')) d *= 1.42
+    if (e.bulwark > 0 && !execute) d *= 0.68
     this.dealt += d
     e.hp -= d
     if (!dot) {
@@ -1978,7 +2125,7 @@ export class Combat {
       if (this.region === 2 && e.kind === 0) this.shootRadial(e, 5, 5, e.a)
       if (e.affix === 2) this.shootRadial(e, 7, 9, 0)
       if (manual) this.signals.add(43)
-      this.killed(e.x, e.y, e.kind, e.elite)
+      if (!e.offspring) this.killed(e.x, e.y, e.kind, e.elite)
     }
   }
   private blast(p: Pt, r: number, z: Cast, proc = true) {
@@ -3204,7 +3351,7 @@ export class Combat {
     const length = Math.hypot(tip.x, tip.y),
       limit = weapons[b.src.basic!].range
     const end = Math.min(limit, distance + amount)
-    for (let d = distance; d < end;) {
+    for (let d = distance; d < end; ) {
       d = Math.min(end, d + 2)
       const blend = Math.min(1, Math.max(0, (d - length) / 46))
       const u = Math.min(1, d / length) * (1 - blend)
@@ -3383,6 +3530,12 @@ export class Combat {
       d = dist(h, e),
       a = dir(e, h),
       phase = k === 6 ? (e.hp < e.maxHp * 0.33 ? 2 : e.hp < e.maxHp * 0.66 ? 1 : 0) : 0
+    if (e.bulwark > 0) e.bulwark -= dt
+    if (e.dive > 0 && (e.dive -= dt) <= 0 && this.walk(e.tx, e.ty, 9)) {
+      e.x = e.tx
+      e.y = e.ty
+      this.fx.burst(e.x, e.y, 1, 12)
+    }
     if (k === 6 && phase > e.phase) {
       e.phase = phase
       if (
@@ -3494,13 +3647,23 @@ export class Combat {
       e.wait =
         (k === 6 ? 1.55 - phase * 0.24 - this.pressure * 0.75 : k === 1 || k === 4 ? 2 : 1.22) +
         this.random() * 0.4
+      if (k === 6 && this.contractMap === 3)
+        for (const s of [-1, 1]) this.field(e, e.tx + s * 56, e.ty, 32, 1.4, 1.3)
+      if (k === 6 && this.contractMap === 4)
+        for (let j = 0; j < 4; j++) {
+          const a = (j * Math.PI) / 2 - e.patternStep * 0.68
+          this.field(e, e.tx + 65 * Math.cos(a), e.ty + 65 * Math.sin(a), 28, 1.1 + j * 0.17, 1.25)
+        }
+      if (k === 6 && this.chartTier >= 15 && (e.cycle === 2 || e.patternStep === 1))
+        this.field(e, e.tx, e.ty, 49, 1.26, 1.65)
+      if (this.region >= 30 && this.ecology(e, Math.floor((this.region - 30) / 7))) return
       const domain = land(this.region)
       if (k === 6 && domain) {
         if (domain.pattern === 'hands' && e.cycle === 2) e.wait += 0.68
         if (domain.pattern === 'horns' && e.cycle === 1) e.wait = 0.72
         if (domain.pattern === 'sting' && e.cycle === 1) e.wait = 0.92
         if (domain.pattern === 'tail' && e.cycle === 1) e.wait = 0.85
-        if (domain.pattern === 'web' && e.cycle === 0 && this.enemies.length < 6)
+        if (this.region < 30 && domain.pattern === 'web' && e.cycle === 0 && this.enemies.length < 6)
           this.escort(3, 312 + (e.patternStep % 2 ? 165 : -165), 146, e.level)
       }
       if (k === 1) {
@@ -3605,6 +3768,7 @@ export class Combat {
       e.tx = h.x
       e.ty = h.y
       e.set('wind', wind[k] - phase * 0.12 + (k === 4 && this.chapter >= 2 ? 0.2 : 0))
+      if (this.region >= 30 && this.region < 37 && k === 3) e.set('wind', 0.86)
       if (k === 6 || k === 2 || k === 5) this.sound('warning')
       return
     }
@@ -3679,6 +3843,7 @@ export class Combat {
       this.shield + (!this.shieldWait && this.hero.hp > 0 ? dt * rechargeSpeed(stats) : 0),
     )
     this.time += dt
+    if (this.zones.length) this.tickZones(dt)
     if ((this.comboTime -= dt) <= 0) this.combo = 0
     this.fx.update(dt)
     this.lock -= dt
@@ -3901,6 +4066,7 @@ export class Combat {
     let expired = false
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const b = this.shots[i]
+      if (this.region >= 93 && b.enemy) b.a += dt * 0.68 * Math.sin(this.time * 2.4)
       if (b.life > 0) this.updateShot(b, dt)
       if (b.life <= 0) expired = true
     }
@@ -4008,6 +4174,8 @@ export class Combat {
       if (e.hp > 0) this.enemy(e, dt)
       if (e.hp <= 0) {
         this.enemies.splice(i, 1)
+        if (this.region >= 79 && this.region <= 85 && !e.offspring && e.kind !== 6 && this.remains.length < 6)
+          this.remains.push({ x: e.x, y: e.y, k: e.kind })
         this.corpses.push(e)
         if (!this.enemies.length) for (const shot of this.shots) if (shot.enemy) shot.life = 0
       }
@@ -4233,6 +4401,7 @@ export class Combat {
   ) {
     c.save()
     this.drawRites(c)
+    if (this.zones.length) this.drawZones(c)
     for (const f of this.fields) {
       c.save()
       c.translate(Math.round(f.x), Math.round(f.y))
@@ -4326,6 +4495,14 @@ export class Combat {
         c.lineWidth = 3
         c.beginPath()
         c.arc(x, y, 39, -Math.PI / 2, tau * (1 - left / 0.95) - Math.PI / 2)
+        c.stroke()
+        c.restore()
+      }
+      if (e.bulwark > 0) {
+        c.save()
+        c.strokeStyle = '#ffe99c'
+        c.beginPath()
+        c.arc(e.x, e.y - 9, 16, 0, tau)
         c.stroke()
         c.restore()
       }

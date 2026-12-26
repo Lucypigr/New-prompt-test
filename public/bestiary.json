@@ -558,5 +558,705 @@
       "觀星者"
     ],
     "src": "lands/rift.webp?realms=1"
+  },
+  {
+    "name": "毒氣地下道",
+    "boss": "污肺螯王",
+    "foes": [
+      "瘴囊獸",
+      "疫弩囚徒",
+      "墓室禁衛"
+    ],
+    "src": "lands/deep0.webp?realms=1"
+  },
+  {
+    "name": "蒸汽泵站",
+    "boss": "銅閥監工",
+    "foes": [
+      "瘴囊獸",
+      "晶弩",
+      "守時巨偶"
+    ],
+    "src": "lands/deep1.webp?realms=1"
+  },
+  {
+    "name": "地下鹽宮",
+    "boss": "白涎女帝",
+    "foes": [
+      "瘴囊獸",
+      "墓室禁衛",
+      "白骨像"
+    ],
+    "src": "lands/deep2.webp?realms=1"
+  },
+  {
+    "name": "暗河隧道",
+    "boss": "吞船長尾",
+    "foes": [
+      "瘴囊獸",
+      "礁殼蟹",
+      "船弩手"
+    ],
+    "src": "lands/deep3.webp?realms=1"
+  },
+  {
+    "name": "古代蓄水池",
+    "boss": "逆湧獵手",
+    "foes": [
+      "瘴囊獸",
+      "鞭藤",
+      "面具弩手"
+    ],
+    "src": "lands/deep4.webp?realms=1"
+  },
+  {
+    "name": "禁閉監獄",
+    "boss": "斷枷獄獸",
+    "foes": [
+      "瘴囊獸",
+      "盾衛",
+      "縫嘴稻草人"
+    ],
+    "src": "lands/deep5.webp?realms=1"
+  },
+  {
+    "name": "煉金實驗室",
+    "boss": "九眼藥師",
+    "foes": [
+      "瘴囊獸",
+      "水銀近衛",
+      "石晶"
+    ],
+    "src": "lands/deep6.webp?realms=1"
+  },
+  {
+    "name": "疫病市集",
+    "boss": "收租使",
+    "foes": [
+      "金羽槍衛",
+      "獄鼠",
+      "收穗人"
+    ],
+    "src": "lands/deep7.webp?realms=1"
+  },
+  {
+    "name": "破敗皇宮",
+    "boss": "閉城公爵",
+    "foes": [
+      "金羽槍衛",
+      "宮廷術士",
+      "碎晶眼"
+    ],
+    "src": "lands/deep8.webp?realms=1"
+  },
+  {
+    "name": "鐘樓廣場",
+    "boss": "正午判官",
+    "foes": [
+      "金羽槍衛",
+      "機弩",
+      "唱詩者"
+    ],
+    "src": "lands/deep9.webp?realms=1"
+  },
+  {
+    "name": "焚毀街區",
+    "boss": "鐵燼騎士",
+    "foes": [
+      "金羽槍衛",
+      "戰槌衛",
+      "船弩手"
+    ],
+    "src": "lands/deep10.webp?realms=1"
+  },
+  {
+    "name": "沉寂圖書館",
+    "boss": "封喉學士",
+    "foes": [
+      "金羽槍衛",
+      "禁術師",
+      "殉葬兵"
+    ],
+    "src": "lands/deep11.webp?realms=1"
+  },
+  {
+    "name": "廢棄劇院",
+    "boss": "戴面歌王",
+    "foes": [
+      "金羽槍衛",
+      "幻影侍女",
+      "山門弓手"
+    ],
+    "src": "lands/deep12.webp?realms=1"
+  },
+  {
+    "name": "坍塌大橋",
+    "boss": "門稅巨靈",
+    "foes": [
+      "金羽槍衛",
+      "斧衛",
+      "引潮師"
+    ],
+    "src": "lands/deep13.webp?realms=1"
+  },
+  {
+    "name": "螢光菌林",
+    "boss": "持燈菌母",
+    "foes": [
+      "棘冠根妖",
+      "刺蛛",
+      "毒卵"
+    ],
+    "src": "lands/deep14.webp?realms=1"
+  },
+  {
+    "name": "巨蔓溫室",
+    "boss": "嫁接花匠",
+    "foes": [
+      "棘冠根妖",
+      "鞭藤",
+      "蛾蛹"
+    ],
+    "src": "lands/deep15.webp?realms=1"
+  },
+  {
+    "name": "荊棘花園",
+    "boss": "綠棘夫人",
+    "foes": [
+      "棘冠根妖",
+      "榛木獵手",
+      "白骨像"
+    ],
+    "src": "lands/deep16.webp?realms=1"
+  },
+  {
+    "name": "紅葉山谷",
+    "boss": "吞秋鹿",
+    "foes": [
+      "棘冠根妖",
+      "收穗人",
+      "灰鬃月狼"
+    ],
+    "src": "lands/deep17.webp?realms=1"
+  },
+  {
+    "name": "樹冠吊橋",
+    "boss": "編索者",
+    "foes": [
+      "棘冠根妖",
+      "毒卵",
+      "雷鷹"
+    ],
+    "src": "lands/deep18.webp?realms=1"
+  },
+  {
+    "name": "月光竹林",
+    "boss": "折竹白猿",
+    "foes": [
+      "棘冠根妖",
+      "山門弓手",
+      "灰鬃月狼"
+    ],
+    "src": "lands/deep19.webp?realms=1"
+  },
+  {
+    "name": "樹根深淵",
+    "boss": "千年木髓",
+    "foes": [
+      "棘冠根妖",
+      "刺果",
+      "刺蛛"
+    ],
+    "src": "lands/deep20.webp?realms=1"
+  },
+  {
+    "name": "紅樹沼澤",
+    "boss": "盤根巨鱷",
+    "foes": [
+      "泥伏蟹",
+      "刺果",
+      "刺蛛"
+    ],
+    "src": "lands/deep21.webp?realms=1"
+  },
+  {
+    "name": "腐蝕泥灘",
+    "boss": "食鐵寄居蟹",
+    "foes": [
+      "泥伏蟹",
+      "鰭獵手",
+      "疫弩囚徒"
+    ],
+    "src": "lands/deep22.webp?realms=1"
+  },
+  {
+    "name": "淹沒村落",
+    "boss": "抱鐘溺魂",
+    "foes": [
+      "泥伏蟹",
+      "面具弩手",
+      "送葬幽魂"
+    ],
+    "src": "lands/deep23.webp?realms=1"
+  },
+  {
+    "name": "蘆葦迷宮",
+    "boss": "灘塗伏獵者",
+    "foes": [
+      "泥伏蟹",
+      "鹿面祭師",
+      "刺果"
+    ],
+    "src": "lands/deep24.webp?realms=1"
+  },
+  {
+    "name": "暴潮堤岸",
+    "boss": "破浪甲龍",
+    "foes": [
+      "泥伏蟹",
+      "彎刀水手",
+      "鰭獵手"
+    ],
+    "src": "lands/deep25.webp?realms=1"
+  },
+  {
+    "name": "潮音拱窟",
+    "boss": "回音海葵",
+    "foes": [
+      "泥伏蟹",
+      "骨鰭魚",
+      "毒蜥"
+    ],
+    "src": "lands/deep26.webp?realms=1"
+  },
+  {
+    "name": "幽船墓場",
+    "boss": "斷錨提督",
+    "foes": [
+      "泥伏蟹",
+      "船弩手",
+      "殉葬兵"
+    ],
+    "src": "lands/deep27.webp?realms=1"
+  },
+  {
+    "name": "冰川裂谷",
+    "boss": "吹雪獵王",
+    "foes": [
+      "霜脊獵狼",
+      "冰背犀",
+      "雷眼"
+    ],
+    "src": "lands/deep28.webp?realms=1"
+  },
+  {
+    "name": "雪崩山道",
+    "boss": "碎岩羊魔",
+    "foes": [
+      "霜脊獵狼",
+      "晶弩",
+      "冰背犀"
+    ],
+    "src": "lands/deep29.webp?realms=1"
+  },
+  {
+    "name": "冰封修道院",
+    "boss": "禁言修士",
+    "foes": [
+      "霜脊獵狼",
+      "唱詩者",
+      "雪獵手"
+    ],
+    "src": "lands/deep30.webp?realms=1"
+  },
+  {
+    "name": "雪松荒林",
+    "boss": "失群銀牙",
+    "foes": [
+      "霜脊獵狼",
+      "鹿面祭師",
+      "收穗人"
+    ],
+    "src": "lands/deep31.webp?realms=1"
+  },
+  {
+    "name": "凍湖漁村",
+    "boss": "裂網老妖",
+    "foes": [
+      "霜脊獵狼",
+      "鐵鉗蟹",
+      "彎刀水手"
+    ],
+    "src": "lands/deep32.webp?realms=1"
+  },
+  {
+    "name": "冰封獸骸",
+    "boss": "穿骨霜蟲",
+    "foes": [
+      "霜脊獵狼",
+      "毒蜥",
+      "白骨像"
+    ],
+    "src": "lands/deep33.webp?realms=1"
+  },
+  {
+    "name": "雲端吊橋",
+    "boss": "白翼掠食者",
+    "foes": [
+      "霜脊獵狼",
+      "雷眼",
+      "銀翼"
+    ],
+    "src": "lands/deep34.webp?realms=1"
+  },
+  {
+    "name": "流沙盆地",
+    "boss": "沙海帝蠍",
+    "foes": [
+      "日輪蠍",
+      "鳴沙甲",
+      "骨蝠"
+    ],
+    "src": "lands/deep35.webp?realms=1"
+  },
+  {
+    "name": "風化石林",
+    "boss": "穿巖蟒",
+    "foes": [
+      "日輪蠍",
+      "骨蝠",
+      "晶弩"
+    ],
+    "src": "lands/deep36.webp?realms=1"
+  },
+  {
+    "name": "沙埋神殿",
+    "boss": "蛇首大祭司",
+    "foes": [
+      "日輪蠍",
+      "墓室禁衛",
+      "骨弓"
+    ],
+    "src": "lands/deep37.webp?realms=1"
+  },
+  {
+    "name": "乾涸綠洲",
+    "boss": "無泉之主",
+    "foes": [
+      "日輪蠍",
+      "收穗人",
+      "刺蛛"
+    ],
+    "src": "lands/deep38.webp?realms=1"
+  },
+  {
+    "name": "白鹽荒漠",
+    "boss": "盲眼巨蜥",
+    "foes": [
+      "日輪蠍",
+      "寒咒師",
+      "砂鬣胡狼"
+    ],
+    "src": "lands/deep39.webp?realms=1"
+  },
+  {
+    "name": "日灼商道",
+    "boss": "劫車可汗",
+    "foes": [
+      "日輪蠍",
+      "鬥犬",
+      "山門弓手"
+    ],
+    "src": "lands/deep40.webp?realms=1"
+  },
+  {
+    "name": "巨骨荒原",
+    "boss": "焚骨行者",
+    "foes": [
+      "日輪蠍",
+      "送葬幽魂",
+      "收穗人"
+    ],
+    "src": "lands/deep41.webp?realms=1"
+  },
+  {
+    "name": "玄武岩海岸",
+    "boss": "熔潮巨像",
+    "foes": [
+      "雙爐巨像",
+      "潮術士",
+      "機弩"
+    ],
+    "src": "lands/deep42.webp?realms=1"
+  },
+  {
+    "name": "熔岩裂谷",
+    "boss": "爆岩獸",
+    "foes": [
+      "雙爐巨像",
+      "火砲",
+      "鑽頭工"
+    ],
+    "src": "lands/deep43.webp?realms=1"
+  },
+  {
+    "name": "火山口",
+    "boss": "落灰火鳥",
+    "foes": [
+      "雙爐巨像",
+      "縫嘴稻草人",
+      "風暴重騎"
+    ],
+    "src": "lands/deep44.webp?realms=1"
+  },
+  {
+    "name": "硫磺噴泉",
+    "boss": "黃泉爐匠",
+    "foes": [
+      "雙爐巨像",
+      "獄鼠",
+      "破陣兵"
+    ],
+    "src": "lands/deep45.webp?realms=1"
+  },
+  {
+    "name": "鍛造高爐",
+    "boss": "赤錘總管",
+    "foes": [
+      "雙爐巨像",
+      "銅輪",
+      "鬥犬"
+    ],
+    "src": "lands/deep46.webp?realms=1"
+  },
+  {
+    "name": "廢棄運輸線",
+    "boss": "鐵軌屠夫",
+    "foes": [
+      "雙爐巨像",
+      "鑽頭工",
+      "火砲"
+    ],
+    "src": "lands/deep47.webp?realms=1"
+  },
+  {
+    "name": "熔核反應室",
+    "boss": "焚城機神",
+    "foes": [
+      "雙爐巨像",
+      "破陣兵",
+      "機弩"
+    ],
+    "src": "lands/deep48.webp?realms=1"
+  },
+  {
+    "name": "荒廢墓園",
+    "boss": "喚骨大祭司",
+    "foes": [
+      "招魂棺",
+      "石棺守衛",
+      "夜梟"
+    ],
+    "src": "lands/deep49.webp?realms=1"
+  },
+  {
+    "name": "白骨聖堂",
+    "boss": "拾髓聖徒",
+    "foes": [
+      "招魂棺",
+      "夜梟",
+      "誓約騎士"
+    ],
+    "src": "lands/deep50.webp?realms=1"
+  },
+  {
+    "name": "石像長廊",
+    "boss": "石化領主",
+    "foes": [
+      "招魂棺",
+      "盾衛",
+      "骨弓"
+    ],
+    "src": "lands/deep51.webp?realms=1"
+  },
+  {
+    "name": "鬼燈渡口",
+    "boss": "忘川漁父",
+    "foes": [
+      "招魂棺",
+      "黑槳兵",
+      "夜梟"
+    ],
+    "src": "lands/deep52.webp?realms=1"
+  },
+  {
+    "name": "詛咒宅邸",
+    "boss": "失首伯爵",
+    "foes": [
+      "招魂棺",
+      "碎晶眼",
+      "墨刃"
+    ],
+    "src": "lands/deep53.webp?realms=1"
+  },
+  {
+    "name": "幽靈戰場",
+    "boss": "殉旗軍團長",
+    "foes": [
+      "招魂棺",
+      "鬥犬",
+      "收穗人"
+    ],
+    "src": "lands/deep54.webp?realms=1"
+  },
+  {
+    "name": "血月祭壇",
+    "boss": "剝皮月神",
+    "foes": [
+      "招魂棺",
+      "石棺守衛",
+      "水銀近衛"
+    ],
+    "src": "lands/deep55.webp?realms=1"
+  },
+  {
+    "name": "水晶森林",
+    "boss": "晶翅育母",
+    "foes": [
+      "育卵飛蛾",
+      "石晶",
+      "蠟衛"
+    ],
+    "src": "lands/deep56.webp?realms=1"
+  },
+  {
+    "name": "浮空島群",
+    "boss": "吸風母巢",
+    "foes": [
+      "育卵飛蛾",
+      "雷鷹",
+      "榛木獵手"
+    ],
+    "src": "lands/deep57.webp?realms=1"
+  },
+  {
+    "name": "倒置城市",
+    "boss": "逆生女爵",
+    "foes": [
+      "育卵飛蛾",
+      "水銀近衛",
+      "山門弓手"
+    ],
+    "src": "lands/deep58.webp?realms=1"
+  },
+  {
+    "name": "重力裂縫",
+    "boss": "千足奇點",
+    "foes": [
+      "育卵飛蛾",
+      "浮眼",
+      "鉗蠍"
+    ],
+    "src": "lands/deep59.webp?realms=1"
+  },
+  {
+    "name": "活體迷宮",
+    "boss": "腸道暴君",
+    "foes": [
+      "育卵飛蛾",
+      "蛾蛹",
+      "鞭藤"
+    ],
+    "src": "lands/deep60.webp?realms=1"
+  },
+  {
+    "name": "黏菌海床",
+    "boss": "沉睡膠母",
+    "foes": [
+      "育卵飛蛾",
+      "骨鰭魚",
+      "藤鬼"
+    ],
+    "src": "lands/deep61.webp?realms=1"
+  },
+  {
+    "name": "空間斷層",
+    "boss": "越界之翅",
+    "foes": [
+      "育卵飛蛾",
+      "觀星者",
+      "跳蛛"
+    ],
+    "src": "lands/deep62.webp?realms=1"
+  },
+  {
+    "name": "碎星觀測台",
+    "boss": "剝星者",
+    "foes": [
+      "軌道邪眼",
+      "星盤",
+      "墨刃"
+    ],
+    "src": "lands/deep63.webp?realms=1"
+  },
+  {
+    "name": "天隕坑",
+    "boss": "逐火隕獸",
+    "foes": [
+      "軌道邪眼",
+      "戰槌衛",
+      "寒咒師"
+    ],
+    "src": "lands/deep64.webp?realms=1"
+  },
+  {
+    "name": "虛無海岸",
+    "boss": "無潮之眼",
+    "foes": [
+      "軌道邪眼",
+      "骨鰭魚",
+      "觀星者"
+    ],
+    "src": "lands/deep65.webp?realms=1"
+  },
+  {
+    "name": "星光廢都",
+    "boss": "殘光攝政",
+    "foes": [
+      "軌道邪眼",
+      "石獅",
+      "雷鷹"
+    ],
+    "src": "lands/deep66.webp?realms=1"
+  },
+  {
+    "name": "時間廢墟",
+    "boss": "昨日行刑人",
+    "foes": [
+      "軌道邪眼",
+      "守時巨偶",
+      "幻影侍女"
+    ],
+    "src": "lands/deep67.webp?realms=1"
+  },
+  {
+    "name": "枯竭神域",
+    "boss": "斬日熾天使",
+    "foes": [
+      "軌道邪眼",
+      "唱詩者",
+      "巡天騎"
+    ],
+    "src": "lands/deep68.webp?realms=1"
+  },
+  {
+    "name": "終焉裂界",
+    "boss": "星葬君主",
+    "foes": [
+      "軌道邪眼",
+      "觀星者",
+      "星盤"
+    ],
+    "src": "lands/deep69.webp?realms=1"
   }
 ]

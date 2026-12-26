@@ -46,7 +46,7 @@ img{width:100%;height:auto;display:block}.roster{display:flex;justify-content:sp
 @media(max-width:820px){.shots,section{grid-template-columns:1fr}nav{gap:8px;font-size:14px}figure{font-size:12px}article{contain-intrinsic-size:auto 800px}}@media(prefers-reduced-motion:reduce){article:hover i{animation:none}}
 </style>
 <nav><select aria-label="前往異境" onchange="location.hash=this.value">${regions.map((r, i) => `<option value="${r.id}">${i + 1} · ${r.name}</option>`).join('')}</select><a href="voyages.mp4">實戰錄影</a><a href="./">進入遊戲 ›</a></nav>
-<h1>異境圖鑑</h1><a href="bestiary.html">全境魔物誌 · 56 關動作圖鑑 ›</a><p>永墜深淵　／　30 座異境　·　90 個地區敵人席位　·　30 位首領</p>
+<h1>異境圖鑑</h1><a href="bestiary.html">全境魔物誌 · 126 關動作圖鑑 ›</a><p>永墜深淵　／　100 座異境　·　300 個地區敵人席位　·　100 位首領</p>
 <small>每組畫面依序為入口遭遇與王座實戰。點圖可看原尺寸，圖鑑使用遊戲內圖集。紀錄來自 844×390 觸控模擬，以預配角色分三批通關。</small>
 ${maps}<script>function sync(){if(location.hash)document.querySelector('select').value=location.hash.slice(1)}window.addEventListener('hashchange',sync);sync()</script></html>`,
 )
@@ -65,5 +65,5 @@ const pages = [
     src: 'lands/' + id + '.webp' + (id === 'kiln' ? '?forge=1' : '?realms=1'),
   })),
 ]
-if (pages.length !== 56 || pages.some((row) => row.foes.length !== 3)) throw Error('Incomplete bestiary')
+if (pages.length !== 126 || pages.some((row) => row.foes.length !== 3)) throw Error('Incomplete bestiary')
 writeFileSync('public/bestiary.json', JSON.stringify(pages, null, 2) + '\n')

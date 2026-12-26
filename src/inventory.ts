@@ -7,6 +7,8 @@ import {
   points as chartPoints,
   unlockedTier,
   chartJobs,
+  held,
+  vaultLimit,
   capacity as chartCapacity,
   title,
   quality,
@@ -35,7 +37,7 @@ import { recipe, higher, parents, mutations } from './zenith'
 import { holy, xpNeed, trigger } from './dawn'
 import { upgradeGem, linked, imbue } from './items'
 import { thresholds, lootFloor } from './mines'
-import { discover, pact, prize } from './regalia'
+import { discover, pact, prize, trophies } from './regalia'
 import { combine, legal, balance, emptyBook, regions, type Ledger, type Boon } from './rifts'
 import { origins, valid, effects, points } from './stars'
 import { activeIds, supportIds } from './codex'
@@ -253,7 +255,12 @@ export class Inventory {
       old = this.atlas.charts[i]
     if (!old) return false
     if (action === 'lock') return this.amendAtlas(() => (this.atlas.charts[i].locked = !old.locked))
-    if (old.locked) return false
+    if (action === 'store') {
+      const n = held(this.atlas)
+      if (old.stored ? n >= chartCapacity : this.atlas.charts.length - n >= vaultLimit) return false
+      return this.amendAtlas(() => (this.atlas.charts[i].stored = !old.stored))
+    }
+    if (old.locked || old.stored) return false
     if (action === 'discard') return this.amendAtlas(() => this.atlas.charts.splice(i, 1))
     const job = chartJobs(this.atlas, old).find((j) => j.action === action)
     if (!job) return false
@@ -272,7 +279,7 @@ export class Inventory {
   consumeChart(id: number, zone: number) {
     const i = this.atlas.charts.findIndex((m) => m.id === id)
     const c = this.atlas.charts[i]
-    if (!c || c.zone !== zone || c.locked || c.tier > unlockedTier(this.atlas)) return false
+    if (!c || c.zone !== zone || c.stored || c.locked || c.tier > unlockedTier(this.atlas)) return false
     if (!this.amendAtlas(() => this.atlas.charts.splice(i, 1))) return false
     this.activeChart = c
     return true
@@ -284,7 +291,7 @@ export class Inventory {
       this.atCamp ||
       this.ticket ||
       this.activeChart ||
-      this.atlas.charts.length >= chartCapacity
+      held(this.atlas) >= chartCapacity
     )
       return ''
     const prev = this.atlas
@@ -1003,6 +1010,9 @@ export class Inventory {
           this.trade = { version, stones, discoveries }
         }
         if (data.atlas !== undefined) {
+          if (Array.isArray(data.atlas?.best) && data.atlas.best.length === 30)
+            data.atlas.best.push(...Array(regions.length - 30).fill(0))
+          if (data.atlas?.trail === undefined && data.atlas) data.atlas.trail = [0, 0]
           check(validAtlas(data.atlas))
           this.atlas = data.atlas
         }
@@ -1657,10 +1667,25 @@ export class Inventory {
   }
   take(it: Item) {
     const pos = first(this.bag, it)
-    if (pos < 0 || this.all().some((o) => o.id === it.id || o.sockets.some((s) => s.gem?.id === it.id)))
-      return false
+    if (this.all().some((o) => o.id === it.id || o.sockets.some((s) => s.gem?.id === it.id))) return false
     if (this.readOnly || this.failed) return false
     const prior = it.pos
+    if (pos < 0) {
+      if (!trophies.includes(pact(it)!)) return false
+      for (let page = 0; page < this.pages.length; page++) {
+        const board = grid()
+        for (const o of this.reserve) if (pageOf(o) === page) board.put(o, cellOf(o))
+        const cell = board.place(it)
+        if (cell < 0) continue
+        it.pos = address(page, cell)
+        this.reserve.unshift(it)
+        return this.settle(() => {
+          this.reserve.shift()
+          it.pos = prior
+        })
+      }
+      return false
+    }
     it.pos = pos
     this.bag.unshift(it)
     return this.settle(() => {

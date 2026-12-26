@@ -20,8 +20,8 @@ try {
   p.on('pageerror', (e) => errors.push(String(e)))
   p.setDefaultTimeout(16000)
   await p.goto(new URL('atlas.html', url).href)
-  assert.equal(await p.locator('article').count(), 30)
-  assert.equal(await p.locator('figure').count(), 120)
+  assert.equal(await p.locator('article').count(), 100)
+  assert.equal(await p.locator('figure').count(), 400)
   await p.selectOption('select', 'rift')
   await p.waitForURL('**/atlas.html#rift')
   assert.equal(await p.locator('#rift h2').textContent(), '夢海盡頭')
@@ -35,7 +35,7 @@ try {
     0,
   )
   await rifts(p)
-  assert.equal(await p.locator('[data-rift]').count(), 30)
+  assert.equal(await p.locator('[data-rift]').count(), 100)
   await p.tap('[data-rift="29"]')
   await p.tap('#embark')
   await p.waitForFunction(() =>
@@ -55,9 +55,26 @@ try {
   await p.waitForSelector('#loading', { state: 'hidden' })
   await p.waitForTimeout(1400)
   assert.ok((await p.locator('body').innerText()).includes('黑曜鑄脈'))
+  await p.reload()
+  await p.waitForSelector('#loading', { state: 'hidden' })
+  await rifts(p)
+  await p.selectOption('#jumpRegion', '99')
+  await p.tap('#embark')
+  await p.waitForFunction(() =>
+    performance.getEntriesByType('resource').some((e) => e.name.includes('/lands/deep69.webp')),
+  )
+  await p.waitForSelector('#loading', { state: 'hidden' })
+  await p.waitForFunction(() => document.body.innerText.includes('終焉裂界'))
+  assert.equal(
+    await p.evaluate(
+      () =>
+        performance.getEntriesByType('resource').filter((e) => /lands\/deep\d+\.webp/.test(e.name)).length,
+    ),
+    1,
+  )
   await p.goto(new URL('bestiary.html', url).href)
   await p.waitForFunction(() => document.querySelector('#status')?.textContent.includes('/ 27'))
-  assert.equal(await p.locator('#area option').count(), 56)
+  assert.equal(await p.locator('#area option').count(), 126)
   await p.selectOption('#area', '55')
   await p.waitForFunction(
     () =>

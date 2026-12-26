@@ -1,4 +1,6 @@
-import regions from './frontier.json'
+import core from './frontier.json'
+import deeps from './deeps.json'
+const regions = [...core, ...deeps]
 import type { Room } from './world'
 export const outlands = regions
 export const land = (i: number) => regions[i - 8]
@@ -119,6 +121,21 @@ export function carve(r: Room, index: number, rand: () => number) {
   for (const side of [-1, 1])
     for (const row of [-1, 1]) {
       const place = (offset: number, w: number, h: number, edge = true) => {
+        // Alternate broken banks with tapered crossing lanes while protecting the altar and exits.
+        if (index >= 30) {
+          const theme = Math.floor((index - 30) / 7),
+            site = (index - 30) % 7
+          if (
+            (theme === 2 || theme === 3 || theme === 8) &&
+            side * row === 1 &&
+            r.group % 3 === 1 &&
+            row === 1
+          )
+            return
+          offset += ((theme * 5 + site * 3 + (side + row) * 2 + 16) % 5) * 4
+          w -= ((theme + site + row + 2) % 4) * 3
+          if (edge) h -= ((theme * 2 + site + (side === 1 ? 3 : 0)) % 6) * 4
+        }
         const x = 312 + side * offset - (side < 0 ? w : 0)
         const y = edge ? (row < 0 ? 95 : 316 - h) : 194 + row * 55 - h / 2
         cuts.push({ x, y, w, h })

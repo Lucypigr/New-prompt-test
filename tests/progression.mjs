@@ -135,7 +135,7 @@ for (const i of [0, 1, 2, 3]) {
   }
 }
 console.log('Legacy socket identity, merge cost, bank, shop, deterministic 21/28, reloaded XP:', growth)
-assert.equal(regions.length, 30)
+assert.equal(regions.length, 100)
 for (const [zone, r] of regions.entries()) {
   const roll = () => 0.19
   assert.ok(spoils(r.level, zone, true, false, roll, 5, 7).includes(17))

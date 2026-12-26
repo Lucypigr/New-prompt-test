@@ -14,7 +14,7 @@ const compiled = await build({
 const { road, offsets, expedition, nextExit, remaining, Inventory, regions, rng, obstructed } = await import(
   'data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64')
 )
-assert.equal(regions.length, 30)
+assert.equal(regions.length, 100)
 assert.equal(road.length, 26)
 assert.equal(new Set(road.map((s) => s.key)).size, 26)
 let total = 0,

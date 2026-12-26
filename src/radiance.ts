@@ -47,7 +47,8 @@ function relief(c: C, im: HTMLImageElement | undefined, w: number, h: number, ro
   c.restore()
 }
 export function floorDetail(c: C, r: Room) {
-  if (quality) relief(c, floorMaps[r.region !== undefined ? 2 : r.id === 8 ? 1 : 0], 624, 416, r.region ?? 0)
+  if (quality && (r.region ?? 0) < 30)
+    relief(c, floorMaps[r.region !== undefined ? 2 : r.id === 8 ? 1 : 0], 624, 416, r.region ?? 0)
 }
 export function shadeBase(c: C, r: Room, d: number) {
   if (!quality) return
@@ -300,6 +301,7 @@ export function dressRoom(c: C, r: Room, d: number) {
 type Light = { x: number; y: number; r: number; col: string; p: number; rank: number }
 let scene: C | undefined
 let climate = 0
+let crowd = false
 const visible: Light[] = []
 const anchors: Light[] = []
 let emitters: number[][] = []
@@ -321,6 +323,7 @@ export function illuminate(
 ) {
   if (!quality) return
   scene = c
+  crowd = game.enemies.length >= 14 && (room.region ?? 0) >= 30
   climate = town >= 0 ? town : biome(room, depth)
   const sky = climates[climate][0]
   const max = [0, 4, 9, 14][quality]
@@ -580,7 +583,9 @@ export function relight(
     normals.set(key, tile)
   }
   const [sky, , slope] = climates[climate]
-  const lamp = quality > 1 ? keyLight(x, y - 18) : undefined
+  // In dense packs keep the baked key on distant mobs, avoiding constantly invalidated light variants.
+  const lamp =
+    quality > 1 && !(crowd && !hero && size === 80 && dist > 135 * 135) ? keyLight(x, y - 18) : undefined
   const a = lamp ? Math.atan2(lamp.y - y + 18, lamp.x - x) : Math.atan2(-0.76, -slope)
   const dir = Math.round((a * 4) / Math.PI),
     tint = lamp?.col || sky,

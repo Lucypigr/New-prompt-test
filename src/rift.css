@@ -350,3 +350,16 @@
     }
   }
 }
+#jumpRegion {
+  max-width: calc(100% - 84px);
+  font: 16px system-ui;
+  color: var(--light);
+  padding: 5px;
+  background: #0c1c28;
+  border: 1px solid #756244;
+  border-radius: 3px;
+}
+#riftPanel .forgeRow span {
+  align-self: center;
+  padding-inline: 4px;
+}

@@ -60,6 +60,14 @@ try {
     if (!process.env.BASELINE) {
       await sea('tab:1')
       await snap('library' + width)
+      if (width === 844) {
+        await sea('forge')
+        await sea('store')
+        await snap('stored')
+        assert(await page.evaluate(() => game.gear.atlas.charts[0].stored))
+        await page.locator('footer [data-sea="store"]').tap()
+        assert(!(await page.evaluate(() => game.gear.atlas.charts[0].stored)))
+      }
       for (const key of ['1', '2']) {
         await sea('tab:' + key)
         const overflow = await page.evaluate(() =>

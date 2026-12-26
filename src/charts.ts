@@ -1,7 +1,8 @@
 import { regions } from './rifts'
 
 export const capacity = 60,
-  summit = 8
+  vaultLimit = 120,
+  summit = 20
 export const qualities = ['普通', '魔法', '稀有', '傳奇']
 export const inks = [
   ['裂潮', '環境陷阱間隔縮短 30%', 18],
@@ -20,6 +21,18 @@ export const legends = [
   { name: '熔鐘十二響', zone: 9, mods: [0, 6, 7], desc: '熔爐逆鳴，每次環境陷阱都追加鏡像落點。' },
   { name: '無主的冠冕', zone: 1, mods: [1, 5, 9], desc: '王座衛隊分列兩翼，追加四名精英。' },
   { name: '百齒歸巢', zone: 0, mods: [3, 4, 8], desc: '四個支路固定為獵團，覆蓋秘庫天賦。' },
+  {
+    name: '鑄日會 · 封爐之戰',
+    zone: 78,
+    mods: [0, 4, 7, 6],
+    desc: '焚城機神啟動連爆爐心，必掉「熾爐背誓」。',
+  },
+  {
+    name: '遺星庭 · 無時審判',
+    zone: 99,
+    mods: [1, 8, 2, 9],
+    desc: '星葬君主在身側投下逆行星環，必掉「暮星回聲」。',
+  },
 ]
 export type Chart = {
   id: number
@@ -27,6 +40,7 @@ export type Chart = {
   tier: number
   mods: number[]
   legend: number
+  stored?: boolean
   locked: boolean
 }
 export type Atlas = {
@@ -35,6 +49,7 @@ export type Atlas = {
   best: number[]
   nodes: number[]
   crowns: number[]
+  trail: number[]
   clears: number
 }
 export function freshAtlas(): Atlas {
@@ -44,6 +59,7 @@ export function freshAtlas(): Atlas {
     best: regions.map(() => 0),
     nodes: [],
     crowns: [],
+    trail: [0, 0],
     clears: 0,
   }
 }
@@ -52,7 +68,7 @@ export const title = (c: Chart) => legends[c.legend]?.name ?? regions[c.zone].na
 export const highest = (a: Atlas) => Math.max(...a.best)
 export const unlockedTier = (a: Atlas) => Math.min(summit, 1 + highest(a))
 export const discovered = (a: Atlas) => a.best.filter(Boolean).length
-export const points = (a: Atlas) => highest(a) + Math.ceil(discovered(a) / 3) + a.crowns.length
+export const points = (a: Atlas) => Math.min(25, highest(a) + Math.ceil(discovered(a) / 3) + a.crowns.length)
 export const paths = [
   [
     '引航',
@@ -103,6 +119,7 @@ export const paths = [
     '傳奇地圖再加兩名近衛，額外兩組裝備與寶石',
   ],
 ]
+export const held = (a: Atlas) => a.charts.reduce((n, c) => n + Number(!c?.stored), 0)
 export function validAtlas(a: Atlas) {
   const integer = (x: number, lo: number, hi: number) => Number.isSafeInteger(x) && x >= lo && x <= hi
   const ids = (v: number[], max: number) =>
@@ -117,6 +134,9 @@ export function validAtlas(a: Atlas) {
     Array.isArray(a.best) &&
     a.best.length === regions.length &&
     a.best.every((x) => integer(x, 0, summit)) &&
+    Array.isArray(a.trail) &&
+    a.trail.length === 2 &&
+    a.trail.every((x, i) => integer(x, 0, Math.min(a.clears, 3 + i))) &&
     a.next > a.clears &&
     a.clears >= Math.max(discovered(a), highest(a)) &&
     ids(a.crowns, legends.length) &&
@@ -125,7 +145,9 @@ export function validAtlas(a: Atlas) {
     a.nodes.length <= points(a) &&
     a.nodes.every((i) => i % 5 === 0 || a.nodes.includes(i - 1)) &&
     Array.isArray(a.charts) &&
-    a.charts.length <= capacity &&
+    a.charts.length <= capacity + vaultLimit &&
+    held(a) <= capacity &&
+    a.charts.length - held(a) <= vaultLimit &&
     a.charts.every(
       (c) =>
         c &&
@@ -133,6 +155,7 @@ export function validAtlas(a: Atlas) {
         integer(c.zone, 0, regions.length - 1) &&
         integer(c.tier, 1, unlockedTier(a)) &&
         typeof c.locked === 'boolean' &&
+        (c.stored === undefined || typeof c.stored === 'boolean') &&
         integer(c.legend, -1, legends.length - 1) &&
         ids(c.mods, inks.length) &&
         c.mods.length <= 4 &&
@@ -153,14 +176,18 @@ export function forecast(c: Chart, a: Atlas) {
     myth = c.legend >= 0
   return {
     risk,
-    level: regions[c.zone].level + Math.floor(c.tier / 2),
-    life: (1 + (c.tier - 1) * 0.12) * (mod(5) ? 1.45 : 1) * (has(22) ? 0.9 : 1),
+    level:
+      regions[c.zone].level + Math.floor(Math.min(c.tier, 8) / 2) + Math.floor(Math.max(0, c.tier - 8) / 4),
+    life:
+      (1 + (Math.min(c.tier, 8) - 1) * 0.12 + Math.max(0, c.tier - 8) * 0.047) *
+      (mod(5) ? 1.45 : 1) *
+      (has(22) ? 0.9 : 1),
     interval: (mod(0) ? 0.7 : 1) * (has(20) ? 1.12 : 1),
     escorts: Math.max(
       0,
       (mod(7) ? 2 : 0) + (c.legend === 1 ? 4 : 0) + (myth && has(29) ? 2 : 0) - (has(24) ? 2 : 0),
     ),
-    extra: (mod(4) ? 4 : 0) + (has(14) ? 3 : 0),
+    extra: Number(c.tier >= 10) + Number(c.tier >= 17) + (mod(4) ? 4 : 0) + (has(14) ? 3 : 0),
     embers: 2 + c.tier + Math.floor(risk / 10) + (has(5) ? 2 : 0) + (has(26) ? 3 : 0),
     dust: Number(has(8)) + (myth ? (has(28) ? 4 : 2) : 0),
     seals: 1 + Math.floor((c.tier + 1) / 4) + Math.floor(risk / 40) + Number(has(7)),
@@ -177,7 +204,7 @@ export function forecast(c: Chart, a: Atlas) {
   }
 }
 export function issue(a: Atlas, zone: number, tier: number, count = 0, legend = -1) {
-  if (a.charts.length >= capacity) return
+  if (held(a) >= capacity) return
   const map: Chart = {
     id: a.next++,
     tier,
@@ -189,10 +216,19 @@ export function issue(a: Atlas, zone: number, tier: number, count = 0, legend = 
   a.charts.unshift(map)
   return map
 }
+// Every cleared chart advances the two independently banked tracks. A full case still fits the contract.
+export function hunt(a: Atlas, c: Chart) {
+  const trail = a.trail.map((n, i) => Math.min(3 + i, n + Number(c.tier >= 8 + 4 * i && c.legend !== 3 + i)))
+  const contract = trail[1] >= 4 ? 4 : trail[0] >= 3 ? 3 : -1
+  if (contract >= 0) trail[contract - 3] = 0
+  return { trail, contract }
+}
 // Only called inside the same save transaction as the regional clear.
 export function sail(a: Atlas, c: Chart) {
   const f = forecast(c, a),
     first = c.tier > highest(a)
+  const { trail, contract } = hunt(a, c)
+  a.trail = trail
   a.clears++
   a.best[c.zone] = Math.max(c.tier, a.best[c.zone])
   if (c.legend >= 0 && !a.crowns.includes(c.legend)) a.crowns.push(c.legend)
@@ -203,7 +239,13 @@ export function sail(a: Atlas, c: Chart) {
   const zone = newLands.length && a.nodes.includes(1) && Math.random() < 0.35 ? pick(newLands) : pick(pool)
   const roll = Math.random() * 100
   const legend =
-    first && [2, 5, 7].includes(c.tier) ? [2, 5, 7].indexOf(c.tier) : roll < f.unique ? pick([0, 1, 2]) : -1
+    contract >= 0
+      ? contract
+      : first && [2, 5, 7].includes(c.tier)
+        ? [2, 5, 7].indexOf(c.tier)
+        : roll < f.unique
+          ? pick([0, 1, 2])
+          : -1
   const next = issue(
     a,
     zone,
@@ -222,7 +264,7 @@ export function chartJobs(a: Atlas, c: Chart) {
   const jobs: { action: string; label: string; price: number; seal: number; count: number }[] = []
   const add = (action: string, label: string, count: number, price = 0, seal = -1) =>
     jobs.push({ action, label, count, price, seal })
-  if (!c.locked && c.legend < 0) {
+  if (!c.locked && !c.stored && c.legend < 0) {
     const n = c.mods.length
     if (!n && c.tier < unlockedTier(a))
       add('raise', '補繪至 T' + unlockedTier(a), 0, 4 + 2 * (unlockedTier(a) - c.tier))

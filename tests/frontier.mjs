@@ -4,6 +4,17 @@ import assert from 'node:assert/strict'
 export async function tour(p, out) {
   const rows = []
   let frame = 0
+  const profiler = process.env.HEAP ? await p.context().newCDPSession(p) : null
+  async function snapshot() {
+    await profiler.send('HeapProfiler.collectGarbage')
+    const heap = await profiler.send('Runtime.getHeapUsage')
+    const nodes = await profiler.send('Memory.getDOMCounters')
+    const maps = await p.evaluate(
+      () =>
+        performance.getEntriesByType('resource').filter((e) => /lands\/deep[0-9]+\.webp/.test(e.name)).length,
+    )
+    return { used: heap.usedSize, backing: heap.backingStorageSize, nodes: nodes.nodes, maps }
+  }
   const count = await p.evaluate(async () => {
     const module = async (name) =>
       import(
@@ -69,8 +80,13 @@ export async function tour(p, out) {
     await p.waitForTimeout(150)
     await p.screenshot({ path: out + '/' + name + '.png' })
   }
-  for (let step = +(process.env.FROM || 0); step < +(process.env.TO || (charts ? 8 : count)); step++) {
+  for (let step = +(process.env.FROM || 0); step < +(process.env.TO || (charts ? 20 : count)); step++) {
     await p.waitForFunction(() => !game.paused)
+    if (charts && step && step % 5 === 0)
+      await p.evaluate(() => {
+        const g = game.gear
+        for (const item of [...g.bag]) if (!g.deposit(item)) throw Error('warehouse full')
+      })
     await p.evaluate(() => lab.openRifts())
     let i = step,
       map
@@ -109,6 +125,7 @@ export async function tour(p, out) {
     await p.waitForFunction((i) => game.region === i && !game.paused, i, { timeout: 8000 })
     const load = Date.now() - t
     const row = { i, map, load, rooms: [], events: [], boons: [] }
+    if (profiler) row.loaded = await snapshot()
     for (let j = 0; j < 60; j++) {
       const id = await p.evaluate(() => {
         resetClock()
@@ -144,7 +161,7 @@ export async function tour(p, out) {
           quality: 94,
         })
       }
-      if (process.env.DUEL && (j === 0 || id === 8) && (!charts || [1, 3, 6, 8].includes(map.tier))) {
+      if (process.env.DUEL && (j === 0 || id === 8) && (!charts || [11, 15, 16, 20].includes(map.tier))) {
         const clip = await p.evaluate((record) => {
           const frames = [],
             times = []
@@ -186,6 +203,22 @@ export async function tour(p, out) {
           const z = zones[game.region],
             item = r.items.find((o) => z.gems.includes(o.item.gem))
           if (!item) throw Error('Missing prize ' + z.name)
+          const trophy = r.items.find((o) => ['forge-vow', 'dusk-star'].includes(o.item.seal))
+          if (trophy) {
+            res.trophy = trophy.item.seal
+            if (!g.take(trophy.item))
+              throw Error(
+                'trophy pickup ' +
+                  [
+                    g.failed,
+                    g.bag.length,
+                    g.readOnly,
+                    trophy.item.id,
+                    g.all().some((o) => o.id === trophy.item.id),
+                  ],
+              )
+            r.items.splice(r.items.indexOf(trophy), 1)
+          }
           res.prize = item.item.name
           if (!g.take(item.item)) throw Error('pickup ' + item.item.name)
           r.items.splice(r.items.indexOf(item), 1)
@@ -255,7 +288,8 @@ export async function tour(p, out) {
           const a = await p.evaluate(() => new window.Inventory(localStorage, game.gear.slot).atlas)
           assert.equal(a.clears, step + 1)
           assert(!a.charts.some((c) => c.id === map.id))
-          assert(a.charts.some((c) => c.tier === Math.min(8, step + 2)))
+          assert(a.charts.some((c) => c.tier === Math.min(20, step + 2)))
+          if (map.legend >= 3) assert.equal(info.trophy, ['forge-vow', 'dusk-star'][map.legend - 3])
           row.supply = a.charts.length
           row.skills = a.nodes
           assert.equal(a.nodes.length, Math.min(step, 5))
@@ -267,6 +301,7 @@ export async function tour(p, out) {
     }
     if (i >= 8) assert.equal(row.events.length, 1)
     assert.ok(row.prize && row.boons.length >= (charts ? 1 : 2))
+    if (profiler) row.returned = await snapshot()
     rows.push(row)
     console.log(JSON.stringify(row))
     writeFileSync(out + '/voyages.json', JSON.stringify(rows, null, 2))

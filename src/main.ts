@@ -37,7 +37,8 @@ import { market } from './dealer'
 import { drawTraining, counter, omens } from './hall'
 import { activeIds, gemIds } from './codex'
 import { sky, badge } from './astral'
-import { artId, gem } from './items'
+import { trophies } from './regalia'
+import { artId, gem, generate } from './items'
 import { Display } from './display'
 import { realm, pattern, waves } from './realms'
 import './main.css'
@@ -883,6 +884,8 @@ function start() {
   } else rooms = dungeon(seed)
   ticket = gear.expedition(region)
   combat.chapter = stage?.chapter ?? 0
+  combat.contractMap = chart?.legend ?? -1
+  combat.chartTier = chart?.tier ?? 0
   combat.region = stage && !stage.final ? stage.family : region
   paid = false
   silkNotice = ''
@@ -1067,6 +1070,13 @@ function finish() {
     if (region >= 0) {
       paid = gear.complete(ticket)
       if (paid && voyage) {
+        const trophy = trophies[(chart?.legend ?? -1) - 3]
+        if (trophy)
+          room.items.push({
+            x: cx,
+            y: cy + 52,
+            item: generate(depth, 2, trophy.slot, gear.builds, { seal: trophy.id, level: 25 }),
+          })
         const batches = voyage.drops + Number(Math.random() * 100 < voyage.chance)
         for (let j = 0; j < batches; j++)
           drop(cx + (j % 2 ? 1 : -1) * (45 + Math.floor(j / 2) * 40), cy + 44, 1, true)
@@ -1484,7 +1494,7 @@ function contextual() {
         drops.splice(drops.indexOf(loot), 1)
         lootCount++
         sound('loot')
-        say('已拾取　' + badge(loot.item) + loot.item.name)
+        say((loot.item.pos < -1 ? '背包已滿，送至倉庫　' : '已拾取　') + badge(loot.item) + loot.item.name)
       } else say('背包已滿，請整理裝備')
     })
   else if (room.cleared && room.site && nearest(cx, cy) < 55)

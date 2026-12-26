@@ -80,9 +80,9 @@ assert.equal(new Inventory(db, 0).stones, 2)
 assert.ok(!legal({ drain: { wins: 1, ranks: [0, -1, 0, 0] } }))
 assert.ok(!legal({ drain: { wins: 0, ranks: [3, 0, 0, 0] } }))
 assert.equal(regions.length, native.length)
-assert.equal(regions.length, 30)
-assert.equal(new Set(regions.map((r) => r.id)).size, 30)
-assert.equal(new Set(regions.map((r) => r.boss)).size, 30)
+assert.equal(regions.length, 100)
+assert.equal(new Set(regions.map((r) => r.id)).size, 100)
+assert.equal(new Set(regions.map((r) => r.boss)).size, 100)
 const first = new Set()
 for (let i = 0; i < regions.length; i++) {
   const r = regions[i]
@@ -248,7 +248,8 @@ for (const rank of [
   actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 0.008))
 }
 console.log(
-  'save isolation, stale/repeated/aborted runs, quota rollback, 30 phase changes x2, 96000 maps and 384000 pairs of elite + boss drops passed',
+  'save isolation, stale/repeated/aborted runs, quota rollback, 100 phase changes x2, 96000 maps and 384000 pairs of elite + boss drops passed',
 )
 
 await import('./charts.mjs')
+await import('./biomes.mjs')

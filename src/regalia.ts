@@ -241,23 +241,32 @@ export function discover(zone: number, quality: number, chest: boolean, random =
   const pool = grade < 2 ? pools[grade] : pools[grade].filter((s) => s.zone === province(zone))
   return pool[Math.floor(random() * pool.length)]
 }
-export const byId = new Map(archive.map((s) => [s.id, s]))
+// Hunt trophies use the formal base equipment art. Keep them outside all general/town pools.
+export const trophies = [
+  seal('forge-vow', '熾爐背誓', 'char', 78, '鑄日會', '護盾耗盡時，地面傷害降低 35%', ['haste', -0.06]),
+  seal('dusk-star', '暮星回聲', 'disc', 99, '遺星庭', '直接命中蓄力中的敵人增傷 42%', ['hp', -9]),
+].map((s) => ({ ...s, art: additions[s.slot].find((b) => b.code === s.base)!.art }))
+export const byId = new Map([...archive, ...trophies].map((s) => [s.id, s]))
 export const pact = (it?: Item | null) => (it?.seal ? byId.get(it.seal) : undefined)
 export const sourceOf = (s: Seal) =>
-  s.design
-    ? ['常見', '流派核心', '稀有', '終局限定'][routeOf(s.design.index).grade] +
-      ' · ' +
-      grades[routeOf(s.design.index).grade] +
-      ' · ' +
-      [
-        '世界掉落、潮市輪售',
-        '寶箱與戰役首領',
-        regions[s.zone].name + ' · 精英或首領',
-        regions[s.zone].name + ' · 首領限定',
-      ][routeOf(s.design.index).grade]
-    : s.zone < 0
-      ? realms[-s.zone - 1].boss
-      : regions[s.zone].name + ' · ' + regions[s.zone].boss
+  s.id === 'forge-vow'
+    ? '鑄日會 · 封爐之戰'
+    : s.id === 'dusk-star'
+      ? '遺星庭 · 無時審判'
+      : s.design
+        ? ['常見', '流派核心', '稀有', '終局限定'][routeOf(s.design.index).grade] +
+          ' · ' +
+          grades[routeOf(s.design.index).grade] +
+          ' · ' +
+          [
+            '世界掉落、潮市輪售',
+            '寶箱與戰役首領',
+            regions[s.zone].name + ' · 精英或首領',
+            regions[s.zone].name + ' · 首領限定',
+          ][routeOf(s.design.index).grade]
+        : s.zone < 0
+          ? realms[-s.zone - 1].boss
+          : regions[s.zone].name + ' · ' + regions[s.zone].boss
 export const description = (it?: Item | null) => {
   const s = pact(it)
   return s ? s.style + '｜' + s.desc + ' · 來源 ' + sourceOf(s) : ''

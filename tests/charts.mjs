@@ -68,7 +68,7 @@ function clear(m) {
   assert(!g.failed)
   g.atCamp = true
 }
-for (let i = 1; i <= 8; i++) {
+for (let i = 1; i <= 20; i++) {
   const m = g.atlas.charts[0]
   assert.equal(m.tier, i)
   if ([3, 6, 8].includes(i)) {
@@ -80,7 +80,7 @@ for (let i = 1; i <= 8; i++) {
   clear(m)
   assert.equal(g.funds, money + f.embers)
 }
-assert.equal(g.atlas.crowns.length, 3)
+assert.equal(g.atlas.crowns.length, 5)
 assert(!g.studyChart(4))
 for (let i = 0; i < 5; i++) assert(g.studyChart(i))
 clear()
@@ -88,7 +88,7 @@ assert.equal(g.atlas.charts[0].zone, 7)
 const id = g.atlas.charts[0].id
 assert(g.editChart(id, 'raise'))
 assert(!g.editChart(id, 'raise'))
-assert.equal(g.atlas.charts[0].tier, 8)
+assert.equal(g.atlas.charts[0].tier, 20)
 const count = g.atlas.charts.length
 clear(g.atlas.charts[0])
 assert.equal(g.atlas.charts.length, count + 1)
