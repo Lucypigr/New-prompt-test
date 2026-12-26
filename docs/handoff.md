@@ -1,5 +1,7 @@
 # 永墜深淵 · 交接
 
+[開發代理指引](../AGENTS.md) · [永久美術規範與素材生產流程](../docs/art-standard.md)
+
 ## 寶石威力與配裝 · 遊戲 5c8fccd
 
 [手機畫面、新舊對照、公式與回歸紀錄](gem-guide.md) · [操作錄影](https://lucypigr.github.io/New-prompt-test/gem-guide.mp4) · [GitHub Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51969528807)

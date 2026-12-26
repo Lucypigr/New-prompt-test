@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[開發代理指引](AGENTS.md) · [永久美術規範與素材生產流程](docs/art-standard.md)
+
 [寶石威力與配裝指南](docs/gem-guide.md) · [手機觸控操作錄影](https://lucypigr.github.io/New-prompt-test/gem-guide.mp4)
 
 點「寶石」查看效果、單次威力和消耗。按「提升攻略」找合適的底材、詞綴與輔助，或用「配裝試算」預覽更換後的數值與動畫。
