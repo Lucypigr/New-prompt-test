@@ -2,6 +2,10 @@
 
 [開發代理指引](AGENTS.md) · [永久美術規範與素材生產流程](docs/art-standard.md)
 
+[終局航圖與星途](docs/charts.md) · [T1 與三場傳奇實戰](docs/charts/expeditions.mp4)
+
+村落傳送門選「異境 → 圖匣」，可改造、收藏或開啟航圖。通關續圖最高 T8，陣亡會失去已開啟的圖。缺圖可免費勘探 30 個地區。星途有六條路線，共 30 個節點。
+
 [寶石威力與配裝指南](docs/gem-guide.md) · [手機觸控操作錄影](https://lucypigr.github.io/New-prompt-test/gem-guide.mp4)
 
 點「寶石」查看效果、單次威力和消耗。按「提升攻略」找合適的底材、詞綴與輔助，或用「配裝試算」預覽更換後的數值與動畫。

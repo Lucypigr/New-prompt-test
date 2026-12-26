@@ -2,6 +2,14 @@
 
 [開發代理指引](../AGENTS.md) · [永久美術規範與素材生產流程](../docs/art-standard.md)
 
+## 異境航圖與星途 · 遊戲 3e5f248
+
+[規則、實戰與效能](charts.md) · [錄影](charts/expeditions.mp4) · [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51976088898)
+
+沿用 30 境正式素材及免費勘探。圖匣獨立存於每位角色的 v2 atlas，舊檔預設 T1。新增八階、十種詞綴、三種傳奇挑戰及六路星途。保留索引順序，先讀 src/charts.ts。場景成功載入後由 Inventory.consumeChart 扣圖，complete 以同一張出征憑證完成帳本與續圖交易，死亡或重讀不退圖。不要把消耗圖接回一般勘探的直接重試。
+
+橫直向 Chromium 自動試玩兩條天賦路線均通過 T8。終局配裝由測試建立，非新手流程。尚需實體 iPhone Safari、長時間記憶體與多流派經濟觀察。額外費用 NT$0。
+
 ## 寶石威力與配裝 · 遊戲 5c8fccd
 
 [手機畫面、新舊對照、公式與回歸紀錄](gem-guide.md) · [操作錄影](https://lucypigr.github.io/New-prompt-test/gem-guide.mp4) · [GitHub Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51969528807)
