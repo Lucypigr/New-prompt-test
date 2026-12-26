@@ -2,7 +2,7 @@ import { activeIds as allActive, supportIds as allSupport } from './codex'
 import { ascended, rootSkill, rootLink, polish } from './zenith'
 import { castRadius, starLimit, ailmentTime, spawnCount } from './combat'
 import { facets, maintained, reserve, value, imbueAuras } from './eclipse'
-import { sockets } from './dawn'
+import { sockets, trigger } from './dawn'
 import {
   contactScale,
   flowRate,
@@ -19,9 +19,6 @@ import {
   Combat,
   skillSpeed,
   critical,
-  coefficient,
-  weaponRatio,
-  weaponOf,
   baseHit,
   multipliers,
   ailmentScale,
@@ -131,7 +128,7 @@ export function examples(
   const k = sid < 0 ? activeIndex(id) : match ? current!.skill : demos[sid]
   const links =
     current?.skill === k && (sid < 0 || match)
-      ? current.supports.filter((i) => rootLink(i) !== rootLink(sid))
+      ? current.supports.filter((i) => rootLink(i) !== rootLink(sid) && !(trigger(sid) && trigger(i)))
       : []
   const condition = rootLink(sid)
   const make = (title: string, list: number[], base = false): Example => {
@@ -172,25 +169,29 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (k === 74) put('盾刃防禦加成', (st.defense ?? 0) * 0.45)
   if (rootSkill(k) === 62) put('蓄星上限', starLimit(k, s, polish(b)))
   if (k === 63) put('五刃每擊', hit * 2.2)
-  if (k === 67) put('爆裂', hit * 2.8)
-  if (k === 68 || k === 69) put('每秒幽蝕', hit * 2 * (s.includes(86) ? 2.5 : 1) * ailmentScale(st))
+  if (rootSkill(k) === 67) put('爆裂', hit * 2.8)
+  if ([68, 69].includes(rootSkill(k)))
+    put('每秒幽蝕', hit * 2 * (s.includes(86) ? 2.5 : 1) * ailmentScale(st))
   if (k === 71) put('第六雷', hit * 2.05)
   if (k === 72) put('延遲地裂', hit * 1.65)
-  if (s.includes(87) || s.includes(124)) put('流血／秒', hit * 0.32 * ailmentScale(st))
+  if (s.includes(87) || s.includes(124))
+    put('流血／秒', hit * 0.32 * ailmentScale(st) * (s.includes(86) ? 2.5 : 1))
   if (s.includes(88)) put('幽蝕／秒', hit * 0.38 * (s.includes(86) ? 2.5 : 1) * ailmentScale(st))
   if (s.includes(86)) put('直擊專精修正', hit * 0.4)
   if (s.includes(82) || s.includes(83)) put('追擊／回響', hit * (s.includes(82) ? 0.48 : 0.78))
+  const intensity = (v: Build) =>
+    value(v, st.hymn) * (k === 88 ? radiusScale(s, st) : 1) + Number(k === 89 && s.includes(101))
   if (maintained(k)) {
     const cap = st.capacity ?? st.mp
     put('預留魔力', reserve(b) + '%')
     put('單獨保留', Math.ceil((Math.round(cap) * reserve(b)) / 100))
     put('滿級預留', reserve({ ...b, ranks: { ...b.ranks, 98: 25 } }) + '%')
     if (k >= 83 && k <= 89)
-      put(['攻擊 %', '護甲 %', '速度 %', '每秒回復', '召喚 %', '詛咒半徑', '每層 %'][k - 83], value(b))
+      put(['攻擊 %', '護甲 %', '速度 %', '每秒回復', '召喚 %', '詛咒半徑', '每層 %'][k - 83], intensity(b))
     if (rootSkill(k) === 60) put('每秒耗血', st.hp * (k === 94 ? 0.04 : k === 95 ? 0.08 : 0.05))
   }
   if (k >= 60)
-    put('滿級基準', k >= 83 && k <= 89 ? value({ ...b, rank: 25 }) : directDamage({ ...b, rank: 25 }, st))
+    put('滿級基準', k >= 83 && k <= 89 ? intensity({ ...b, rank: 25 }) : directDamage({ ...b, rank: 25 }, st))
   if (k === 118) put('盾衝防禦加成', (st.defense ?? 0) * 0.6)
   if (rootSkill(k) === 71) {
     put('上限', s.includes(136) ? 12 : k === 100 ? 9 : k === 101 ? 2 : 6)
@@ -242,7 +243,10 @@ export function numbers({ build: b, stats: st, low }: Example) {
   }
   if (skills[k].tags.includes('投射')) put('正向／環射', missiles(k, s, st) + ' 枚')
   if (ailmentRate(e)) {
-    put(e === 0 ? '燃燒／秒' : '每層毒／秒', hit * ailmentRate(e) * ailmentScale(st))
+    put(
+      e === 0 ? '燃燒／秒' : '每層毒／秒',
+      hit * ailmentRate(e) * ailmentScale(st) * (s.includes(86) ? 2.5 : 1),
+    )
     put('異常 秒', (e === 0 ? 2 : 3) * ailmentTime(s, polish(b)))
     put('異常倍率', ailmentScale(st))
   }
@@ -250,8 +254,13 @@ export function numbers({ build: b, stats: st, low }: Example) {
   put(
     '暴擊率',
     fmt(
-      Math.max(0, Math.min(1, critical(k, st) + (s.includes(89) ? 0.24 : 0) - (s.includes(90) ? 0.04 : 0))) *
-        100,
+      Math.max(
+        0,
+        Math.min(
+          1,
+          critical(k, st) + (!summon && s.includes(89) ? 0.24 : 0) - (!summon && s.includes(90) ? 0.04 : 0),
+        ),
+      ) * 100,
     ) + '%',
   )
   put(
@@ -385,11 +394,9 @@ export function numbers({ build: b, stats: st, low }: Example) {
     put('異常 秒', [2, 1.6, 1.5, 0, 3][e] * ailmentTime(s, polish(b)))
     put('異常效果', ['燃燒取強', '緩速', '承傷+24%', '', '疊毒有上限'][e])
   }
-  if (s.includes(85) || rootSkill(k) === 60 || (k >= 83 && k <= 89)) {
+  if (s.includes(85) || s.includes(84) || [60, 68, 69].includes(rootSkill(k)) || (k >= 83 && k <= 89)) {
     for (const name of ['異常效果', '異常 秒', '燃燒／秒', '每層毒／秒']) delete rows[name]
   }
-  if (s.includes(86) && ailmentRate(e))
-    put(e === 0 ? '燃燒／秒' : '每層毒／秒', hit * ailmentRate(e) * ailmentScale(st) * 2.5)
   if (k === 65) {
     put('每次召喚', spawnCount(k, s, st))
     put('持續 秒', '常駐')
@@ -527,28 +534,6 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
     )
     .join('')
   const full = pair[1].build
-  const active = pair[mode],
-    st = active.stats,
-    guide = advice(active.build, st),
-    src = skill.source
-  const name = [15, 22].includes(k)
-    ? '咒前基準'
-    : src === '召喚物'
-      ? '單隻命中'
-      : skill.tags.includes('投射')
-        ? '單發'
-        : k === 3
-          ? '每斬'
-          : '單擊'
-  const base =
-    src === '攻擊'
-      ? coefficient(k) / 2 +
-        ' ＋ 武器 ' +
-        (weaponOf(st).power + (st.edge ?? 0)) +
-        ' × ' +
-        fmt(weaponRatio(k) * 100) +
-        '%'
-      : '基礎 ' + coefficient(k)
   const label = info.tags
   const allowed = sid < 0 ? '' : skills.filter((_, i) => compatible(i, sid)).map((v) => v.name)
   const fit = allowed
@@ -590,39 +575,14 @@ export function showcase(id: number, pair: Example[], mode: number, note: string
           '</button>',
       )
       .join('') +
-    '</nav><div class="info"><div class="scaling"><b>' +
-    (maintained(k)
-      ? '預留 ' + reserve(active.build) + '%'
-      : name + ' ' + fmt(directDamage(active.build, st))) +
-    '</b>　' +
-    base +
-    '<br>' +
-    guide.fit +
-    '　' +
-    guide.weapon +
-    '</div><div class="caption">' +
+    '</nav><div class="info"><div class="scaling"></div><div class="caption">' +
     (sid < 0 ? '' : '示範 ' + skill.name + ' ') +
     (setups[sid] || '') +
     note +
     warning +
     '</div><p>' +
     info.desc +
-    '</p><details class="formula"><summary>選裝與計算來源</summary>全武器可用 · 推薦 ' +
-    guide.weapon +
-    '<p>天賦 · 技能傷害、' +
-    guide.traits +
-    '</p>輔助 · ' +
-    guide.supports +
-    '<p>' +
-    guide.formula +
-    '</p>' +
-    (sid < 0 && !mode && id < 800 ? '原始值不含穿戴及天賦。' : '含目前穿戴、天賦、本層與適用連線。') +
-    '未計暴擊、目標狀態、站位與條件觸發。' +
-    (sid < 0 && src === '攻擊' ? '原始欄以長劍為準。節奏取長劍與武器間隔平均，連弩按每矢換算。' : '') +
-    (sid >= 0 ? '次級觸發依原技能基準與觸發倍率計算，另判定目標狀態。' : '') +
-    (src === '召喚物' ? '召喚物獨立暴擊，不繼承玩家攻擊、法術或吸血。' : '') +
-    (active.build.supports.includes(6) ? '轉換後依' + affinities[element(active.build)] + '結算。' : '') +
-    '</details><table><thead><tr><th>數值</th><th>' +
+    '</p><table><thead><tr><th>數值</th><th>' +
     pair[0].title +
     '</th><th>' +
     pair[1].title +

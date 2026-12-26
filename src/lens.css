@@ -1,0 +1,191 @@
+#vault .gcols.gems {
+  & .showcase .identity strong {
+    font-size: clamp(15px, 1.2em, 22px);
+  }
+  & .showcase .identity .rank {
+    color: #ebc081;
+  }
+  & .showcase nav button {
+    padding-inline: 2px;
+    white-space: nowrap;
+  }
+  & [data-cmd='tryout'] {
+    color: #94e3d8;
+    flex-grow: 1.45;
+  }
+  & .showcase .info {
+    font-size: clamp(14px, 1em, 19px);
+    line-height: 1.48;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    scrollbar-width: thin;
+  }
+  & .showcase .description {
+    color: #fff1d4;
+    font-size: 1.07em;
+    margin: 0 0 0.3em;
+  }
+  & .showcase .scaling {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.75em;
+    font-size: 1em;
+    background: linear-gradient(110deg, #14383f, #122130);
+    padding: 0.35em 0.55em;
+    border-left: 2px solid #72cfc4;
+    color: #cae4ec;
+  }
+  & .scaling .basis {
+    font-size: 0.86em;
+    color: #9de3d6;
+    width: 100%;
+  }
+  & .scaling b {
+    font-size: 1.1em;
+    color: #ffde92;
+  }
+  & .guidance h4 {
+    margin: 0.7em 0 0.2em;
+    color: #ffd797;
+    border-bottom: 1px solid #ab875d80;
+    padding-bottom: 0.2em;
+  }
+  & .guidance p {
+    margin: 0.4em 0;
+  }
+  & .guidance .muted {
+    color: #a8bdcd;
+    font-size: 0.94em;
+  }
+  & .tryout select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 2.55em;
+    margin: 0.35em 0;
+    font: inherit;
+    background: #112737;
+    color: #ffe2ae;
+    border: 1px solid #756449;
+  }
+  & .tryout table {
+    font-size: 1em;
+  }
+  & .tryout small {
+    font-size: 0.92em;
+    color: inherit;
+  }
+  &:not(.trying) :is(.tryout, .tryTitle) {
+    display: none;
+  }
+  &.reading .side,
+  &.trying
+    :is(
+      .catalog,
+      .side,
+      [data-cmd='expand'],
+      .info > :not(.guidance),
+      .guidance > :not(.tryout, .tryTitle),
+      .showcase nav button:not([data-cmd='tryout'])
+    ) {
+    display: none;
+  }
+}
+:root:not([data-tall]) #vault .gcols.gems:is(.reading, .trying) {
+  grid-template-columns: 31% minmax(0, 1fr);
+  &.trying {
+    grid-template-columns: 100%;
+  }
+  & .showcase {
+    grid-template-columns: 41% minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.4em;
+  }
+  & .showcase .info {
+    grid-area: 1/2/4/3;
+    padding: 0 0.55em;
+    border-left: 1px solid #8d714680;
+    font-size: clamp(14px, 1.12em, 20px);
+  }
+  & .showcase .identity {
+    gap: 0.32em;
+  }
+}
+:root[data-tall]:not([data-keyboard]) #vault .gcols.gems:is(.reading, .trying) {
+  grid-template-rows: 61% minmax(0, 1fr);
+  &.expanded,
+  &.trying {
+    grid-template-rows: 100%;
+  }
+  & .catalog {
+    grid-row: 2;
+  }
+  & .showcase {
+    grid-area: 1/1;
+    grid-template-columns: 100%;
+    grid-template-rows: auto min(28%, 38vw) auto minmax(0, 1fr);
+    padding: 0.32em 0.55em;
+  }
+  & .showcase .info {
+    grid-area: 4/1;
+    border: none;
+    padding: 0;
+    font-size: clamp(14px, 4vw, 18px);
+  }
+  & .showcase [data-cmd='expand'] {
+    top: 0.4em;
+    right: 0.5em;
+    left: auto;
+    bottom: auto;
+  }
+  & .showcase .identity {
+    padding-right: 2.3em;
+  }
+}
+#vault .gems .intro {
+  display: flow-root;
+}
+#vault .gems .intro button {
+  float: right;
+  color: #96e6d6;
+  min-height: 2em;
+  font-size: 0.86em;
+  padding: 0 0.4em;
+  margin-left: 0.35em;
+}
+#vault .gear .float .effect {
+  font-size: clamp(14px, 1.06em, 18px);
+  line-height: 1.5;
+}
+#vault .gems .affixList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+#vault .gems .affixList span {
+  background: #103039;
+  border-left: 2px solid #657d74;
+  padding: 0.16em 0.4em;
+  color: #c1e4e2;
+}
+#vault .gems .tryout small {
+  display: inline;
+}
+#vault .gems .guidance .tryTitle {
+  margin: 0.15em 0;
+}
+#vault .gems .showcase .caption {
+  font-size: 1em;
+}
+#vault .gems .showcase .scaling span {
+  white-space: normal;
+}
+#vault .gems .showcase .scaling span strong {
+  white-space: nowrap;
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  #vault .gems .tryout select {
+    min-height: 2.12em;
+    margin: 0.2em 0;
+  }
+}

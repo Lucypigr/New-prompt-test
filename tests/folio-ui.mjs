@@ -64,6 +64,11 @@ try {
         await p.screenshot({ path: (process.env.OUT || 'docs/stars') + '/hud-' + width + '.png' })
     }
   }
+  // New saves only own the socketed pair. Supply a loose gem for the long press.
+  await p.evaluate(async () => {
+    const { gem } = await import('/src/items.ts')
+    if (!game.gear.take(gem(8))) throw Error('fixture')
+  })
   await campaign(p)
   await p.waitForTimeout(800)
   await p.tap('#bag')
@@ -143,7 +148,7 @@ try {
   console.log(
     JSON.stringify({
       items: results.length,
-      switchP95: results[66],
+      switchP95: results[Math.floor(results.length * 0.95)],
       elapsed: perf[1],
       fps: (1000 * perf[0]) / perf[1],
       callbacks: perf[2].length,
