@@ -1,5 +1,9 @@
 # ABYSSFALL《永墜深淵》
 
+[鍛造典藏｜裝備、時裝和擊殺圖鑑](https://lucypigr.github.io/New-prompt-test/regalia.html) · [穿脫及雙持](https://lucypigr.github.io/New-prompt-test/regalia-wear.mp4) · [八種擊殺特效](https://lucypigr.github.io/New-prompt-test/regalia-combat.mp4) · [美術及效能紀錄](docs/regalia.md)
+
+進入村莊後點「背包 → 時裝」，可分開試穿衣裝、設定擊殺效果，或在「現裝」查看兩手與飾品。
+
 [30 座異境與怪物圖鑑](https://lucypigr.github.io/New-prompt-test/atlas.html) · [實戰錄影](https://lucypigr.github.io/New-prompt-test/voyages.mp4) · [生成規則、通關與效能紀錄](docs/frontier.md)
 
 在村落傳送門選「異境」。保留初代八座，另有 22 座種子地圖，包含林間岔路、街區、曲廊、分流、橋帶與環道。

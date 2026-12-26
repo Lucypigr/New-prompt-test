@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 鍛造典藏 · 遊戲 2ff62b4
+
+[永久美術規範與重建流程](regalia.md) · [動態圖鑑](https://lucypigr.github.io/New-prompt-test/regalia.html) · [換裝影片](https://lucypigr.github.io/New-prompt-test/regalia-wear.mp4) · [擊殺影片](https://lucypigr.github.io/New-prompt-test/regalia-combat.mp4)
+
+維護優先讀 scripts/regalia、src/wardrobe.ts 與 tests/regalia.mjs。裝備和新時裝共用 mounted.webp，掛點源自 Hearth 骨架和原握點，死亡改成整幀倒地。舊 wardrobe、inlay、oathwear 保留作歷史資料，請勿以這些圖集覆寫現役映射。新增底材及傳奇須保留 artId、檢查造型差異、同步烘焙圖示和穿戴件，檢視八方向、雙持、副手遞補、飾品放大與跨角色存檔。擊殺只從原死亡回呼取得事件，不改戰鬥 RNG。衣裝及擊殺各自存放於本機收藏。手機實機驗收尚待補足。
+
 ## 旅人與四村 · 遊戲 feea08e
 
 [角色母版、附件規格、實景比較及效能](hearth.md) · [六職業實戰](https://lucypigr.github.io/New-prompt-test/hearth-classes.mp4) · [四村移動](https://lucypigr.github.io/New-prompt-test/hearth-towns.mp4)
