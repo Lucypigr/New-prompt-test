@@ -10,6 +10,7 @@ try {
   await p.routeWebSocket('**/*', () => {})
   await p.goto(process.env.GAME_URL || 'http://127.0.0.1:5185')
   for (const id of ['town0', 'town1', 'town2', 'town3', 'regions', 'chapel', 'throne']) {
+    if (process.env.TOWNS && !id.startsWith('town')) continue
     const data = await p.evaluate(async (id) => {
       const town = id.startsWith('town'),
         rift = id === 'regions'

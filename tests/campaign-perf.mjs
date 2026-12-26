@@ -32,6 +32,7 @@ try {
             (await response.text()) +
             `
      const rawStart=start;let entered=0,loadMs=0;start=function(){if(!entered)entered=performance.now();rawStart();if(!camp)loadMs=performance.now()-entered};window.lab={get loadMs(){return loadMs},station,prepare(){
+       ${process.env.TRAVELLER ? 'gear.initiate(3);identify(3);' : ''}
        gear.level=40;gear.depth=depth=4;
        ${kiln || (old && !process.env.COMPARE_ROAD) ? '' : 'gear.wonStages=25;selected=25;'}
        gear.refresh()

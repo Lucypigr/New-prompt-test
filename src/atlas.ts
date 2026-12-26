@@ -127,7 +127,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
     }
     $('roster').className = 'lit'
     $('tree').className = ''
-    const kits = origins.map((_, i) => outfit(i))
+    const kits = origins.map((_, i) => outfit(i).map((it) => it && { ...it, starter: true }))
     let raf = 0,
       last = -1
     function draw(t: number) {
@@ -143,7 +143,7 @@ export function atlas(g: Inventory, camp: boolean, done: () => void) {
           const pose =
             big && step >= 18 ? (['staff', 'wand', 'bow', 'crossbow'].includes(initial.weapon!) ? 7 : 3) : 0
           ctx.drawImage(
-            dressed(big ? [1, 2, 0, -1][Math.floor(tick / 24) % 4] : 1, pose, tick % 6, kits[n], n),
+            dressed(big ? [1, 2, 0, -1][Math.floor(tick / 24) % 4] : 1, pose, tick % 6, kits[n], n, -1),
             big ? 0 : -16,
             big ? 0 : -22,
           )

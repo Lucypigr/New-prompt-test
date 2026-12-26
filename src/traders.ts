@@ -11,64 +11,8 @@ const cloth = [
   ['#471c30', '#8b3040', '#df6134', '#ffb55c'],
   ['#261745', '#51358a', '#8758bb', '#d4a3ff'],
 ]
-const smith = [
-  '      #######',
-  '     #shhhhhhs#',
-  '    #slllhhmmms#',
-  '    #shhmmmmmms#',
-  '   #shhhhmmmmsds#',
-  '   #ygYYYYYYYYgy#',
-  '    #dkddkkddkd#',
-  '    #dpppkppppd#',
-  '    #fKwkfkKwkf#',
-  '    #fffpPpffpf#',
-  '    #bbbfpfbbb#',
-  '   #sbBbbbbbBbs#',
-  '  #slsbBBbBBbshs#',
-  ' #shhhhbbBbbshhms#',
-  ' #gggggsbbbsggggg#',
-  ' #hmmmsggYggsmmmh#',
-  '  #ds#fmmmmmf#sd#',
-  '  #pp#fgfffgf#pp#',
-  '  #ff#fffffff#ff#',
-  '   ##sgyyyyygs##',
-  '    #fsffYffsf#',
-  '    #ffdbbbdff#',
-  '    #fdffbffdf#',
-  '    #smmm#mmms#',
-  '     #dd# #dd#',
-  '    #kbb# #bbk#',
-  '    ##### #####',
-]
-const banker = [
-  '         ##',
-  '        #ls#',
-  '      ##lhms#',
-  '     #lhhmmsd#',
-  '    #hhmmmmmms#',
-  '   #hhmggYggmms#',
-  '   #hmgbbkbbgms#',
-  '   #mgfpPpppfgn#',
-  '   #mgpKwpKwpgn#',
-  '   #sgfpppppfgn#',
-  '   #sgbfpppfbgn#',
-  '   #sglbfffblgn#',
-  '  #mmslgyyyglsmm#',
-  ' #hhlmslgYglsmlhh#',
-  ' #hhms#slgls#smhh#',
-  ' #hms#pmlylmp#smh#',
-  ' #ms#fpmlglmpf#sm#',
-  '  ##ssmmyYymmss##',
-  '    #smgggggms#',
-  '    #hmlsYslmn#',
-  '   #hhmlsgslmmn#',
-  '   #hhmlsgslmmn#',
-  '   #hmmlsgslmmn#',
-  '  #hhmmlsgslmmmn#',
-  '  #hmmmgyYygmmmn#',
-  ' #sggyygggggyyggs#',
-  '  ################',
-]
+export const resident = new Image()
+resident.src = './residents.png?hearth=1'
 const frames = new Map<number, HTMLCanvasElement>()
 // Eight hand-pixel frames for each guild and settlement. Anchors are the feet.
 export function stall(town: number, money: boolean, f: number) {
@@ -83,67 +27,12 @@ export function stall(town: number, money: boolean, f: number) {
   const ink = '#0b0b1c',
     gold = '#dc8d42',
     white = '#ffe39a'
-  const palette: Record<string, string> = {
-    '#': ink,
-    k: '#22142a',
-    K: '#271926',
-    d,
-    m,
-    h,
-    l,
-    n: d,
-    s: '#26304a',
-    b: '#522738',
-    B: '#985045',
-    p: '#f3b077',
-    P: '#ffdab0',
-    f: '#9d503c',
-    g: '#a36136',
-    y: gold,
-    Y: white,
-    w: '#fff7d1',
-  }
   function r(x: number, y: number, w: number, z: number, color: string) {
     c.fillStyle = color
     c.fillRect(x, y, w, z)
   }
-  const breath = f < 4 ? 0 : 1
-  const body = money ? banker : smith,
-    x = money ? 12 : 23
-  for (const [j, row] of body.entries())
-    for (const [i, k] of [...row].entries())
-      if (k !== ' ')
-        r(x + i, j + 17 + (j < 15 ? breath : 0), 1, 1, k === 'w' && f === 6 ? '#704044' : palette[k])
-  const head = x + 10,
-    y = 18 + breath
-  // Nautical feather, paired antlers, riveted guard, lunar tiara.
-  if (!town) {
-    for (let i = 0; i < 8; i++) {
-      r(head - 5 - i, y + 3 - (i >> 1), 3, 2, h)
-      r(head - 5 - i, y + 3 - (i >> 1), 1, 1, l)
-    }
-    r(head - 5, y + 3, 2, 2, white)
-  } else if (town === 1) {
-    for (const side of [-1, 1])
-      for (let i = 0; i < 9; i++) {
-        const dx = head + side * (5 + Math.floor(i / 3))
-        r(dx, y + 4 - i, 2, 2, i < 5 ? gold : white)
-        if (i === 4) r(dx + side * 2, y - 2, 2, 3, white)
-      }
-  } else if (town === 2) {
-    r(head - 6, y + 2, 12, 3, ink)
-    for (let i = 0; i < 2; i++) {
-      r(head - 5 + i * 6, y + 1, 4, 4, gold)
-      r(head - 4 + i * 6, y + 2, 2, 2, '#fff683')
-    }
-    r(head + 6, y - 3, 2, 7, '#6c7882')
-    r(head + 6, y - 4, 2, 2, l)
-  } else {
-    for (const side of [-1, 1])
-      for (let j = 0; j < 7; j++)
-        r(head + side * (j + 1), y + 3 - Math.floor((j * j) / 6), 2, 2, j > 3 ? white : gold)
-    r(head, y - 5, 2, 4, '#86fcff')
-  }
+  c.imageSmoothingEnabled = false
+  c.drawImage(resident, (f % 6) * 48, (town * 6 + (money ? 5 : 4)) * 56, 48, 56, money ? 0 : 11, 3, 44, 51)
   if (money) {
     // Inlaid counter, scales and independently swinging pans.
     r(7, 36, 45, 10, ink)

@@ -3,7 +3,7 @@ import forest from './town1.json'
 import kiln from './town2.json'
 import stars from './town3.json'
 import wharf from './town0.json'
-import { drawStall } from './traders'
+import { drawStall, resident } from './traders'
 import tradePosts from './tradePosts.json'
 import { glow, label } from './world'
 
@@ -47,14 +47,12 @@ const maps = [wharf, forest, kiln, stars].map((map, i) => ({
   posts: [...map.posts, ...tradePosts[i]],
   blocks: [...map.blocks, ...tradePosts[i].map(([x, y]) => [x - 20, y - 10, 40, 12])],
 }))
-const resident = new Image()
-resident.src = './residents.png'
 export const folkReady = resident.decode()
 const cache = new Map<number, Promise<HTMLImageElement>>()
 export function landscape(i: number) {
   if (!cache.has(i)) {
     const img = new Image()
-    img.src = './town' + i + '.webp'
+    img.src = './town' + i + '.webp?hearth=1'
     cache.set(
       i,
       img
@@ -248,15 +246,21 @@ export class Village {
       [6, 11, 3, 2],
       [1, 18, 2, 3],
     ].map(([j, dx, dy, k]) => [stops[j].x + dx, stops[j].y + dy, k])
+    const next = walkers(t + 0.03)
     for (const [j, [u, v, k]] of [...folk, ...walkers(t)].entries()) {
       if (!visible(u, v)) continue
       const walk = j >= folk.length
-      const frame = walk ? Math.floor(t * 7) % 4 : Math.floor(t * 1.6 + u) & 1
+      const frame = walk ? 6 + (Math.floor(t * 8) % 6) : Math.floor(t * 4 + u) % 6
       c.fillStyle = '#0606169a'
       c.beginPath()
       c.ellipse(u, v, 10, 4, 0, 0, Math.PI * 2)
       c.fill()
-      c.drawImage(resident, frame * 32, (4 * i + k) * 32, 32, 32, Math.round(u) - 16, v - 31, 32, 32)
+      c.save()
+      c.translate(Math.round(u), v)
+      if (walk && next[j - folk.length][0] < u) c.scale(-1, 1)
+      c.imageSmoothingEnabled = false
+      c.drawImage(resident, frame * 48, (6 * i + k) * 56, 48, 56, -24, -44, 48, 56)
+      c.restore()
     }
     c.restore()
   }

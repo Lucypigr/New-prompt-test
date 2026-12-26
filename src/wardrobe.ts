@@ -79,8 +79,17 @@ silk.src = './silk.png?v=3'
 const atlas = new Image()
 atlas.src = './wardrobe.png?v=4'
 let layers: Record<string, number[]>
+const linen = new Image()
+linen.src = './travellers.webp'
+let clothes: Record<string, number[]>
 let tracks: Record<string, number[]>
 export const wardrobeReady = Promise.all([
+  linen.decode(),
+  fetch('./travellers.json')
+    .then((r) => r.json())
+    .then((data) => {
+      clothes = data
+    }),
   inlay.decode(),
   fetch('./inlay.json')
     .then((r) => r.json())
@@ -113,9 +122,9 @@ function paint(track: string, index: number) {
   const custom = track.startsWith('i') && +track.slice(1) >= 1024
   const a = custom
     ? oathTracks!['i' + (+track.slice(1) - 1024)]
-    : (tracks[track] ?? layers[track] ?? trim[track])
+    : (clothes[track] ?? tracks[track] ?? layers[track] ?? trim[track])
   ctx.drawImage(
-    custom ? oathAtlas! : tracks[track] ? atlas : layers[track] ? silk : inlay,
+    custom ? oathAtlas! : clothes[track] ? linen : tracks[track] ? atlas : layers[track] ? silk : inlay,
     a[index],
     a[index + 1],
     a[index + 2],
@@ -166,7 +175,13 @@ export function dressed(
     paint('i' + pieces[slot], index)
     return true
   }
-  const key = [pieces.join(','), look, role, index, weapon, head, armor, hands, boots].join('/')
+  const template = Math.max(0, role)
+  const traveller = look < 0 && !!gear
+  const cloth = traveller && (!gear[2] || gear[2]?.starter || gear[2].base === '守夜鎖甲')
+  const hair = traveller && (!gear[1] || gear[1]?.starter || gear[1].base === '守夜鐵盔')
+  const key = [!!cloth, !!hair, pieces.join(','), look, role, index, weapon, head, armor, hands, boots].join(
+    '/',
+  )
   if (last === key) return frame
   ctx.clearRect(0, 0, 96, 96)
   // Rear attacks pass behind the helm and cloak. Mirror only the finished frame.
@@ -193,19 +208,29 @@ export function dressed(
     } else paint('grip' + weapon + hands, index)
   }
   if (look >= 0) paint('train' + look, index)
-  if (look < 0 && !rear) paint('cape' + armor, index)
+  if (!cloth && look < 0 && !rear) paint('cape' + armor, index)
   if (rear) wield()
-  if (!over(4)) paint('boots' + boots, index)
+  if (cloth && !boots) paint('legs0', index)
+  else if (!over(4)) paint('boots' + boots, index)
   const torso = role === 0 ? 'heavy' : role === 1 || role === 2 ? 'light' : 'body'
-  paint(torso + armor, index)
-  over(2)
-  paint('free' + hands, index)
-  over(3)
-  if (look < 0 && rear) paint('cape' + armor, index)
-  paint('head' + head, index)
-  over(1)
+  if (cloth) paint((armor ? 'coat' : 'shirt') + template, index)
+  else {
+    paint(torso + armor, index)
+    over(2)
+  }
+  if (cloth && !hands) paint('arm0', index)
+  else {
+    paint('free' + hands, index)
+    over(3)
+  }
+  if (!cloth && look < 0 && rear) paint('cape' + armor, index)
+  if (hair) paint((head ? 'band' : 'hair') + template, index)
+  else {
+    paint('head' + head, index)
+    over(1)
+  }
   if (look >= 0) paint('crest' + look, index)
-  if (role >= 0) paint('origin' + role, index)
+  if (role >= 0 && !cloth && !hair) paint('origin' + role, index)
   if (!rear) wield()
   frame.dataset.pose = key
   last = key

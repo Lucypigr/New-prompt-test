@@ -3,6 +3,7 @@
 from PIL import Image, ImageDraw
 from math import sin, cos, pi, hypot
 import random as R, json
+from hearth import district as hearth
 from pathlib import Path
 
 r = R.randint
@@ -398,7 +399,7 @@ def put(x, y, w, d, fn, *args):
     canvas(240, 200, None, 120, 180)
     fn(*args)
     a, b, c, e = im.getbbox()
-    sprites.append([x, y, a - X, b - Y, c - a, e - b, im.crop((a, b, c, e))])
+    sprites.append(hearth.replace(n,x,y,fn.__name__,c-a,e-b) or [x, y, a - X, b - Y, c - a, e - b, im.crop((a, b, c, e))])
     if w:
         blocks.append([x - w, y - d, 2 * w, d + 2])
 
@@ -1163,17 +1164,23 @@ def quarter():
 def pack():
     # Integer pivots and foot boxes share the same source of truth as the world art.
     atlas = Image.new("RGBA", (1664, 2304))
-    atlas.paste(land, (0, 0))
+    atlas.paste(hearth.landscape(n,land,road,water,crossings,sprites), (0, 0))
     sx = 0
     sy = south - north
     bottom = sy
     records = []
+    shared = {}
     for x, y, a, b, w, h, pic in sorted(sprites, key=lambda s: -s[5]):
+        key=(w,h,pic.tobytes())
+        if key in shared:
+            records.append([x,y,a,b,w,h,*shared[key]])
+            continue
         if sx + w >= 1664:
             sx = 0
             sy = bottom
         if sy + h > 2304:
             raise ValueError("atlas overflow")
+        shared[key]=(sx,sy)
         atlas.paste(pic, (sx, sy))
         records.append([x, y, a, b, w, h, sx, sy])
         sx += w + 1
@@ -1222,118 +1229,4 @@ for n in range(4):
     district()
     facilities()
     pack()
-# Four-frame residents, cloth and foot motion, hats, aprons and hand props.
-canvas(128, 32 * 16)
-for k in range(16):
-    for frame in range(4):
-        X = 16 + 32 * frame
-        Y = 31 + k * 32
-        P = [
-            purple,
-            brick,
-            slate,
-            blue,
-            moss,
-            spruce,
-            wood,
-            brick,
-            slate,
-            brick,
-            wood,
-            blue,
-            purple,
-            ice,
-            blue,
-            slate,
-        ][k]
-        skin = [
-            pal(s)
-            for s in [
-                "372131 935336 d89259 f3bc82",
-                "381c26 713b31 b26945 de975d",
-                "291522 62303a 984d37 cd8055",
-                "42213b 81465a c88883 f3c7aa",
-            ]
-        ][k // 4]
-        for side in [-1, 1]:
-            a = side * 3
-            b = frame == 1 + (side + 1)
-            box(a - 2, -7, 5, 8 - b, ink)
-            box(a - 1, -6, 3, 5 - b, wood[3])
-            box(a - 1, -3 - b, 4, 1, wood[5])
-        Y -= frame % 2
-        poly(ink, (-8, -4), (-6, -18), (0, -21), (6, -18), (8, -4))
-        for j in range(13):
-            a = 5 + j // 7
-            box(-a, -18 + j, 2 * a + 1, 1, P[2])
-            box(-a, -18 + j, 4, 1, P[4])
-            box(-a + 1, -18 + j, 1, 1, P[5])
-        box(-6, -11, 13, 3, wood[1])
-        box(-1, -11, 3, 2, gilt)
-        box(-5, -6, 11, 1, P[5])
-        if k % 4 == 2:
-            box(-4, -16, 9, 10, wood[4])
-            line(gilt, (-4, -15), (3, -9))
-        for side in [-1, 1]:
-            u = side * 7
-            v = -16 + side * (frame - 1) % 3
-            oval(u, v, 3, 4, ink)
-            oval(u, v - 1, 2, 3, P[4])
-            box(u - 2, v - 3, 4, 1, P[6])
-            box(u - 1, v + 3, 3, 3, skin[2])
-        oval(0, -22, 7, 7, ink)
-        oval(0, -22, 6, 6, P[4])
-        box(-5, -24, 11, 8, skin[1])
-        box(-4, -23, 8, 6, skin[3])
-        box(-4, -24, 9, 2, skin[0])
-        for a in [-3, 2]:
-            box(a, -22, 2, 2, ink)
-        box(0, -19, 2, 1, skin[1])
-        if k % 4 in [1, 2]:
-            poly(wood[2], (-5, -20), (-1, -18), (4, -20), (4, -16), (0, -13), (-4, -16))
-            line(wood[5], (-3, -19), (-1, -16), (2, -18))
-        if k % 4 == 0:
-            poly(P[1], (-8, -24), (-1, -31), (8, -24))
-            line(P[5], (-7, -24), (-2, -29), (6, -25))
-            box(0, -26, 2, 3, lit)
-            line(wood[4], (9, -26), (9, -3), w=2)
-            gem(9, -21, 3, P)
-        if k % 4 == 1:
-            box(-8, -26, 17, 3, wood[2])
-            box(-7, -26, 15, 1, wood[5])
-            box(-5, -28, 9, 3, wood[4])
-            box(-4, -28, 6, 1, gilt)
-        if k % 4 == 2:
-            box(-6, -26, 13, 3, slate[2])
-            box(-5, -26, 11, 1, silver)
-            line(wood[4], (7, -6), (11, -19), w=2)
-            block(6, -21, 10, 6, slate, 4)
-        if k % 4 == 3:
-            box(-5, -25, 10, 2, gilt)
-            box(-6, -19, 3, 5, P[5])
-            box(4, -19, 3, 5, P[3])
-            block(-5, -15, 11, 7, wood)
-            box(-4, -14, 9, 1, cream)
-        if 4 <= k < 8:
-            for a in [-1, 1]:
-                line(moss[6], (a * 3, -26), (a * 9, -29), (a * 9, -31))
-                line(moss[5], (a * 6, -28), (a * 6, -31))
-            box(-5, -19, 11, 4, spruce[3])
-            box(-3, -19, 5, 1, moss[5])
-        if 8 <= k < 12:
-            oval(0, -25, 7, 5, slate[2])
-            box(-8, -26, 17, 3, slate[4])
-            box(-7, -26, 14, 1, silver)
-            box(-3, -29, 6, 6, wood[1])
-            box(-2, -28, 4, 4, lit)
-            box(-1, -27, 2, 2, cream)
-            box(-6, -18, 13, 2, wood[4])
-            box(-4, -16, 9, 4, wood[3])
-        if k >= 12:
-            for a in [-1, 1]:
-                line(ice[5], (a * 4, -24), (a * 10, -30), (a * 8, -25), w=2)
-                box(a * 6, -24, 2, 13, blue[5])
-                box(a * 6, -14, 2, 2, gilt)
-            box(-5, -25, 11, 2, gilt)
-            box(0, -26, 2, 4, ice[6])
-im.save("public/residents.png")
+# Resident strips are baked by hearth/weave.py alongside the players.

@@ -26,7 +26,7 @@ export function syncLightUI() {
 }
 export async function loadLight(id: string) {
   const im = new Image()
-  im.src = './light-' + id + '.webp'
+  im.src = './light-' + id + '.webp' + (id.startsWith('town') ? '?hearth=1' : '')
   try {
     await im.decode()
     return im
