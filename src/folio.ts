@@ -139,7 +139,7 @@ export function examples(
       title,
       condition,
       contract: base ? -1 : contract,
-      low: !base && (low || sid === 39),
+      low: !base && (low || (sid === 39 && !match)),
     }
   }
   if (book && k >= 90 && sid < 0) {

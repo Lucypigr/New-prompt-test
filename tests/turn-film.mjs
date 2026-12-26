@@ -74,6 +74,7 @@ try {
   await wait(600)
   await press('expand', 1850)
   await press('expand', 450)
+  await press('category:socket', 450)
   await press('slot:0', 400)
   await press('socket:1', 420)
   await press('gem:9', 450)

@@ -242,7 +242,8 @@ export function mountLens(
         show(readings(pair[0])[2]) +
         '</div>',
     )
-  if (warning) caption.textContent = warning + ' · ' + caption.textContent
+  if (warning && !caption.textContent?.includes(warning))
+    caption.textContent = warning + ' · ' + caption.textContent
   if (!warning && caption.textContent?.trim() === '圖鑑試演 · 僅計相容連線') caption.hidden = true
   guideBox.innerHTML =
     '<p>' +
