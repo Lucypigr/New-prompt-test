@@ -10,6 +10,7 @@ export async function tour(p, out) {
       )
     const { walk, dirs } = await module('world')
     const { regions } = await module('rifts')
+    window.Inventory = (await module('inventory')).Inventory
     window.zones = regions
     lab.base(true)
     window.paint = () => {
@@ -177,6 +178,12 @@ export async function tour(p, out) {
       if (info.event) row.events.push(info.event)
       if (info.prize) {
         assert.equal(info.wins, before + 1)
+        const restored = await p.evaluate((i) => {
+          const gear = game.gear
+          const saved = new window.Inventory(localStorage, gear.slot)
+          return [saved.failed, saved.book(i).wins, saved.stones]
+        }, i)
+        assert.deepEqual(restored, [false, info.wins, info.stones])
         Object.assign(row, info)
         break
       }

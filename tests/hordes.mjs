@@ -383,7 +383,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
       const priorGems = new Set(g.jewels.map((o) => o.id))
       m.pearlsBefore = g.pearls
       m.owned = g.jewels.length
-      if (region >= 8)
+      if (region >= 0)
         await (
           await import(
             performance.getEntriesByType('resource').find((e) => e.name.includes('/src/riftArt.ts')).name

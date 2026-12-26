@@ -1,0 +1,562 @@
+[
+  {
+    "name": "回潮渡口",
+    "boss": "霧港督軍",
+    "foes": [
+      "面具弩手",
+      "引潮師",
+      "黑槳兵"
+    ],
+    "src": "campaign/quay.webp?realms=1"
+  },
+  {
+    "name": "破帆船塢",
+    "boss": "溺船巨腕",
+    "foes": [
+      "彎刀水手",
+      "船弩手",
+      "鐵錨兵"
+    ],
+    "src": "campaign/hold.webp?realms=1"
+  },
+  {
+    "name": "海燈石窟",
+    "boss": "青鉗潮侯",
+    "foes": [
+      "礁殼蟹",
+      "幽燈水母",
+      "骨鰭魚"
+    ],
+    "src": "campaign/grotto.webp?realms=1"
+  },
+  {
+    "name": "鹽封墓苑",
+    "boss": "無聲哭魂",
+    "foes": [
+      "白骨像",
+      "送葬幽魂",
+      "夜梟"
+    ],
+    "src": "campaign/ossuary.webp?realms=1"
+  },
+  {
+    "name": "沉水聖堂",
+    "boss": "厄燈王",
+    "foes": [
+      "誓約騎士",
+      "唱詩者",
+      "銀翼"
+    ],
+    "src": "campaign/chapel.webp?realms=1"
+  },
+  {
+    "name": "鹿跡風車場",
+    "boss": "稻骸執鐮者",
+    "foes": [
+      "瘦獵犬",
+      "縫嘴稻草人",
+      "收穗人"
+    ],
+    "src": "campaign/mill.webp?realms=1"
+  },
+  {
+    "name": "苔冠古林",
+    "boss": "角枝獵主",
+    "foes": [
+      "灰鬃月狼",
+      "榛木獵手",
+      "鹿面祭師"
+    ],
+    "src": "campaign/pine.webp?realms=1"
+  },
+  {
+    "name": "蜜蠟岩穴",
+    "boss": "織針蜂后",
+    "foes": [
+      "針蜂",
+      "蠟衛",
+      "蛾蛹"
+    ],
+    "src": "campaign/wax.webp?realms=1"
+  },
+  {
+    "name": "牽絲廢堡",
+    "boss": "懸絲孀婦",
+    "foes": [
+      "跳蛛",
+      "織娘",
+      "毒卵"
+    ],
+    "src": "campaign/silk.webp?realms=1"
+  },
+  {
+    "name": "白瀑冰源",
+    "boss": "融雪長蛟",
+    "foes": [
+      "雪獵手",
+      "霜牙猞猁",
+      "冰背犀"
+    ],
+    "src": "campaign/spring.webp?realms=1"
+  },
+  {
+    "name": "荊棘水道",
+    "boss": "寄生王",
+    "foes": [
+      "鞭藤",
+      "苔醫",
+      "刺果"
+    ],
+    "src": "campaign/canal.webp?realms=1"
+  },
+  {
+    "name": "赤砂裂谷",
+    "boss": "燧甲蠍皇",
+    "foes": [
+      "鉗蠍",
+      "骨蝠",
+      "毒蜥"
+    ],
+    "src": "campaign/fissure.webp?realms=1"
+  },
+  {
+    "name": "鏡晶礦井",
+    "boss": "赤晶巫骨",
+    "foes": [
+      "石晶",
+      "寒咒師",
+      "棱鏡蛾"
+    ],
+    "src": "campaign/shaft.webp?realms=1"
+  },
+  {
+    "name": "鐵角角鬥場",
+    "boss": "斷角蠻王",
+    "foes": [
+      "斧衛",
+      "角鬥士",
+      "鬥犬"
+    ],
+    "src": "campaign/yard.webp?realms=1"
+  },
+  {
+    "name": "鎏金地宮",
+    "boss": "燃砂甲冑",
+    "foes": [
+      "砂鬣胡狼",
+      "墓室禁衛",
+      "鳴沙甲"
+    ],
+    "src": "campaign/vault.webp?realms=1"
+  },
+  {
+    "name": "天鏈吊塔",
+    "boss": "落雷鵬",
+    "foes": [
+      "雷鷹",
+      "風暴重騎",
+      "雷眼"
+    ],
+    "src": "campaign/chain.webp?realms=1"
+  },
+  {
+    "name": "齒輪監牢",
+    "boss": "逆行時官",
+    "foes": [
+      "銅輪",
+      "機弩",
+      "守時巨偶"
+    ],
+    "src": "campaign/wheel.webp?realms=1"
+  },
+  {
+    "name": "燼鐵熔爐",
+    "boss": "鑄獄王",
+    "foes": [
+      "爐甲巨像",
+      "熔矛衛",
+      "噴火蜥"
+    ],
+    "src": "campaign/forge.webp?realms=1"
+  },
+  {
+    "name": "踏雲天階",
+    "boss": "逐日雲隼",
+    "foes": [
+      "雷鷹",
+      "風暴重騎",
+      "雷眼"
+    ],
+    "src": "campaign/stairs.webp?realms=1"
+  },
+  {
+    "name": "翠玉行宮",
+    "boss": "鎮殿獅君",
+    "foes": [
+      "赤燈靈",
+      "山門弓手",
+      "石獅"
+    ],
+    "src": "campaign/jade.webp?realms=1"
+  },
+  {
+    "name": "千面迴廊",
+    "boss": "碎鏡公爵",
+    "foes": [
+      "水銀近衛",
+      "碎晶眼",
+      "幻影侍女"
+    ],
+    "src": "campaign/mirror.webp?realms=1"
+  },
+  {
+    "name": "凝星雪庭",
+    "boss": "永凍星蛇",
+    "foes": [
+      "雪獵手",
+      "霜牙猞猁",
+      "冰背犀"
+    ],
+    "src": "campaign/winter.webp?realms=1"
+  },
+  {
+    "name": "無晝鐘塔",
+    "boss": "晨昏使徒",
+    "foes": [
+      "誓約騎士",
+      "唱詩者",
+      "銀翼"
+    ],
+    "src": "campaign/belfry.webp?realms=1"
+  },
+  {
+    "name": "萬象儀室",
+    "boss": "環軌天儀",
+    "foes": [
+      "星盤",
+      "浮眼",
+      "巡天騎"
+    ],
+    "src": "campaign/orbit.webp?realms=1"
+  },
+  {
+    "name": "夜幕裂隙",
+    "boss": "空洞千眼",
+    "foes": [
+      "虛空瞳",
+      "裂隙獸",
+      "觀星者"
+    ],
+    "src": "campaign/abyss.webp?realms=1"
+  },
+  {
+    "name": "蝕月星庭",
+    "boss": "蝕星王",
+    "foes": [
+      "星盤",
+      "浮眼",
+      "巡天騎"
+    ],
+    "src": "campaign/moon.webp?realms=1"
+  },
+  {
+    "name": "腐渠地牢",
+    "boss": "百齒獄母",
+    "foes": [
+      "獄鼠",
+      "疫弩囚徒",
+      "鏈錘獄卒"
+    ],
+    "src": "lands/drain.webp?realms=1"
+  },
+  {
+    "name": "失落皇宮",
+    "boss": "空座攝政",
+    "foes": [
+      "盾衛",
+      "槍騎",
+      "宮廷術士"
+    ],
+    "src": "lands/court.webp?realms=1"
+  },
+  {
+    "name": "灰骨王陵",
+    "boss": "編骨聖徒",
+    "foes": [
+      "殉葬兵",
+      "骨弓",
+      "石棺守衛"
+    ],
+    "src": "lands/crypt.webp?realms=1"
+  },
+  {
+    "name": "螢瘴濕地",
+    "boss": "千眼菌后",
+    "foes": [
+      "刺蛛",
+      "菇巫",
+      "藤鬼"
+    ],
+    "src": "lands/fen.webp?realms=1"
+  },
+  {
+    "name": "冰封礦坑",
+    "boss": "裂晶鑽王",
+    "foes": [
+      "鑽頭工",
+      "凍甲巨像",
+      "晶弩"
+    ],
+    "src": "lands/mine.webp?realms=1"
+  },
+  {
+    "name": "海蝕洞窟",
+    "boss": "沉船領航者",
+    "foes": [
+      "鐵鉗蟹",
+      "鰭獵手",
+      "潮術士"
+    ],
+    "src": "lands/coast.webp?realms=1"
+  },
+  {
+    "name": "禁忌書庫",
+    "boss": "抹名者",
+    "foes": [
+      "飛書",
+      "禁術師",
+      "墨刃"
+    ],
+    "src": "lands/script.webp?realms=1"
+  },
+  {
+    "name": "熔火戰墟",
+    "boss": "斷旗元帥",
+    "foes": [
+      "火砲",
+      "破陣兵",
+      "戰槌衛"
+    ],
+    "src": "lands/siege.webp?realms=1"
+  },
+  {
+    "name": "月角原林",
+    "boss": "披月鹿神",
+    "foes": [
+      "灰鬃月狼",
+      "榛木獵手",
+      "鹿面祭師"
+    ],
+    "src": "lands/hart.webp?realms=1"
+  },
+  {
+    "name": "黑曜鑄脈",
+    "boss": "吞爐巨靈",
+    "foes": [
+      "爐甲巨像",
+      "熔矛衛",
+      "噴火蜥"
+    ],
+    "src": "lands/kiln.webp?forge=1"
+  },
+  {
+    "name": "無燈水城",
+    "boss": "渡星船主",
+    "foes": [
+      "面具弩手",
+      "引潮師",
+      "黑槳兵"
+    ],
+    "src": "lands/gondola.webp?realms=1"
+  },
+  {
+    "name": "沉日王陵",
+    "boss": "食日聖甲",
+    "foes": [
+      "砂鬣胡狼",
+      "墓室禁衛",
+      "鳴沙甲"
+    ],
+    "src": "lands/sphinx.webp?realms=1"
+  },
+  {
+    "name": "白鯨礁海",
+    "boss": "持潮皇蟹",
+    "foes": [
+      "礁殼蟹",
+      "幽燈水母",
+      "骨鰭魚"
+    ],
+    "src": "lands/shoal.webp?realms=1"
+  },
+  {
+    "name": "極晝雪隘",
+    "boss": "霜脊龍母",
+    "foes": [
+      "雪獵手",
+      "霜牙猞猁",
+      "冰背犀"
+    ],
+    "src": "lands/floe.webp?realms=1"
+  },
+  {
+    "name": "無聲聖堂",
+    "boss": "斷翼聖詠者",
+    "foes": [
+      "誓約騎士",
+      "唱詩者",
+      "銀翼"
+    ],
+    "src": "lands/choir.webp?realms=1"
+  },
+  {
+    "name": "鏡蝕宮",
+    "boss": "千面女爵",
+    "foes": [
+      "水銀近衛",
+      "碎晶眼",
+      "幻影侍女"
+    ],
+    "src": "lands/mirror.webp?realms=1"
+  },
+  {
+    "name": "蜜蠟深巢",
+    "boss": "萬刺蜂后",
+    "foes": [
+      "針蜂",
+      "蠟衛",
+      "蛾蛹"
+    ],
+    "src": "lands/hive.webp?realms=1"
+  },
+  {
+    "name": "血根沼澤",
+    "boss": "吞骨妖花",
+    "foes": [
+      "鞭藤",
+      "苔醫",
+      "刺果"
+    ],
+    "src": "lands/root.webp?realms=1"
+  },
+  {
+    "name": "墜星台",
+    "boss": "執軌者",
+    "foes": [
+      "星盤",
+      "浮眼",
+      "巡天騎"
+    ],
+    "src": "lands/orbit.webp?realms=1"
+  },
+  {
+    "name": "斷桅船塢",
+    "boss": "骸骨艦長",
+    "foes": [
+      "彎刀水手",
+      "船弩手",
+      "鐵錨兵"
+    ],
+    "src": "lands/corsair.webp?realms=1"
+  },
+  {
+    "name": "龍燈古街",
+    "boss": "焰尾狻猊",
+    "foes": [
+      "赤燈靈",
+      "山門弓手",
+      "石獅"
+    ],
+    "src": "lands/jade.webp?realms=1"
+  },
+  {
+    "name": "腐骨獸穴",
+    "boss": "千足毒侯",
+    "foes": [
+      "鉗蠍",
+      "骨蝠",
+      "毒蜥"
+    ],
+    "src": "lands/mire.webp?realms=1"
+  },
+  {
+    "name": "永夜鐘樓",
+    "boss": "逆時巨偶",
+    "foes": [
+      "銅輪",
+      "機弩",
+      "守時巨偶"
+    ],
+    "src": "lands/clock.webp?realms=1"
+  },
+  {
+    "name": "餘燼麥田",
+    "boss": "長夜收割者",
+    "foes": [
+      "瘦獵犬",
+      "縫嘴稻草人",
+      "收穗人"
+    ],
+    "src": "lands/harvest.webp?realms=1"
+  },
+  {
+    "name": "水晶沉窟",
+    "boss": "稜光巫妖",
+    "foes": [
+      "石晶",
+      "寒咒師",
+      "棱鏡蛾"
+    ],
+    "src": "lands/reef.webp?realms=1"
+  },
+  {
+    "name": "絹縛深井",
+    "boss": "食夢蛛母",
+    "foes": [
+      "跳蛛",
+      "織娘",
+      "毒卵"
+    ],
+    "src": "lands/web.webp?realms=1"
+  },
+  {
+    "name": "雷鳴懸堡",
+    "boss": "吞雷鷲王",
+    "foes": [
+      "雷鷹",
+      "風暴重騎",
+      "雷眼"
+    ],
+    "src": "lands/storm.webp?realms=1"
+  },
+  {
+    "name": "鐵血鬥場",
+    "boss": "斷首牛王",
+    "foes": [
+      "斧衛",
+      "角鬥士",
+      "鬥犬"
+    ],
+    "src": "lands/redoubt.webp?realms=1"
+  },
+  {
+    "name": "白骨花園",
+    "boss": "哭泣石像",
+    "foes": [
+      "白骨像",
+      "送葬幽魂",
+      "夜梟"
+    ],
+    "src": "lands/garden.webp?realms=1"
+  },
+  {
+    "name": "夢海盡頭",
+    "boss": "無瞳觀測者",
+    "foes": [
+      "虛空瞳",
+      "裂隙獸",
+      "觀星者"
+    ],
+    "src": "lands/rift.webp?realms=1"
+  }
+]

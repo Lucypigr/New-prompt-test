@@ -1,4 +1,4 @@
-import { land, outlands, layouts, province } from './frontier'
+import { land, layouts, province } from './frontier'
 import { regions, branchNames, rates } from './rifts'
 import type { Inventory } from './inventory'
 import './rift.css'
@@ -27,8 +27,8 @@ export function panel(g: Inventory, close: (index: number) => void) {
     const z = land(index)
     el.style.setProperty('--light', r.hue)
     el.innerHTML = `<header><b>異境航圖</b><span>◆ 改格石　${g.stones}</span><button id="riftBack">返回 ×</button></header>
- <nav>${regions.map((z, i) => `<button data-rift="${i}" class="${i === index ? 'on' : ''}" style="${land(i) ? `background-image:linear-gradient(90deg,#07101aec,#080e1855),url('./lands/ports.webp');background-size:100% 100%,100% ${outlands.length * 100}%;background-position:center ${(100 * (i - 8)) / (outlands.length - 1)}%` : `background-position:center ${(i * 100) / 7}%`}"><strong>${z.name}</strong><small>難度 ${z.level}　◆ ${g.book(i).ranks.reduce((a, b) => a + b, 0)}/5</small></button>`).join('')}</nav>
- <article><div class="portraitFoe" style="${z ? `background-image:url('./lands/kings.png');background-position:0 -${(index - 8) * 80}px` : `background-position:0 -${(4 * index + 3) * 80}px`}"></div><b>${r.name}　·　推薦第 ${r.level} 層</b><p>${r.foes}　／　${r.intro}${z ? `<br>${layouts[z.layout]} · ${z.event}　同源裝備／${regions[province(index)].name}` : ''}</p>
+ <nav>${regions.map((z, i) => `<button data-rift="${i}" class="${i === index ? 'on' : ''}" style="background-image:linear-gradient(90deg,#07101aec,#080e1855),url('./lands/chart.webp');background-size:100% 100%,100% ${regions.length * 100}%;background-position:center ${(100 * i) / (regions.length - 1)}%"><strong>${z.name}</strong><small>難度 ${z.level}　◆ ${g.book(i).ranks.reduce((a, b) => a + b, 0)}/5</small></button>`).join('')}</nav>
+ <article><div class="portraitFoe" style="background-image:url('./lands/lords.webp');background-position:0 -${index * 80}px"></div><b>${r.name}　·　推薦第 ${r.level} 層</b><p>${r.foes}　／　${r.intro}${z ? `<br>${layouts[z.layout]} · ${z.event}　同源裝備／${regions[province(index)].name}` : ''}</p>
  <strong>${r.boss}</strong>　${r.tip}<p>清場賜福　入口、懸賞、試煉、王座前庭<br>首領通關　改格石 ×1、${r.prize}寶石 ×1</p>
  <h3>永久改造　${total}/5　·　通關 ${wins} 次</h3>
  <p>只影響本境，重入生效。最多五階，無法退還。四間分支各自抽選，顯示實際機率與倍率。</p>

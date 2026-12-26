@@ -1,12 +1,12 @@
 import { land } from './frontier'
-import { quality, relight, shadeBase, floorDetail } from './radiance'
+import { relight, shadeBase } from './radiance'
 import { regions } from './rifts'
 import type { Room, Prop } from './world'
 let current: HTMLImageElement | undefined
 let loaded = ''
 export const readyStage = (key: string) => loaded === 'campaign/' + key
 export async function loadLand(i: number, key?: string) {
-  const z = land(i)
+  const z = regions[i]
   if (!z) {
     loaded = ''
     current = undefined
@@ -15,20 +15,12 @@ export async function loadLand(i: number, key?: string) {
   const path = key ? 'campaign/' + key : 'lands/' + z.id
   if (loaded === path) return
   const tile = new Image()
-  const kiln = path === 'lands/kiln'
-  tile.src = './' + path + '.webp' + (key ? '?court=3' : kiln ? '?forge=1' : '')
+  tile.src = './' + path + '.webp' + (path === 'lands/kiln' ? '?forge=1' : '?realms=1')
   await tile.decode()
-  if (tile.width !== (key ? 1200 : kiln ? 1120 : 624) || tile.height !== (kiln ? 1664 : 1296))
-    throw Error('Incomplete map')
+  if (tile.width !== 1120 || tile.height !== 1664) throw Error('Incomplete map')
   loaded = path
   current = tile
 }
-const sheets = ['regions', 'denizens', 'scatter'].map((n) => {
-  const i = new Image()
-  i.src = './' + n + '.png'
-  return i
-})
-export const riftReady = Promise.all(sheets.map((i) => i.decode()))
 export function weather(c: CanvasRenderingContext2D, i: number, t: number) {
   const col = regions[i].hue,
     z = land(i)
@@ -65,12 +57,11 @@ export function weather(c: CanvasRenderingContext2D, i: number, t: number) {
 export function scatter(c: CanvasRenderingContext2D, i: number, p: Prop) {
   if (current && loaded === 'lands/kiln' && i === 9)
     return c.drawImage(current, 908 + p.k * 48, 0, 48, 48, p.x - 24, p.y - 39, 48, 48)
-  if (current && land(i)) return c.drawImage(current, 384 + p.k * 80, 736, 80, 80, p.x - 40, p.y - 66, 80, 80)
-  c.drawImage(sheets[2], p.k * 80, i * 80, 80, 80, p.x - 40, p.y - 66, 80, 80)
+  if (current) return c.drawImage(current, 624 + p.k * 80, 320, 80, 80, p.x - 40, p.y - 66, 80, 80)
 }
 export function floorArt(c: CanvasRenderingContext2D, r: Room) {
   const i = r.region!
-  if (land(i) && current) {
+  if (current) {
     c.drawImage(current, 0, 0, 624, 416, 0, 0, 624, 416)
     if (loaded === 'lands/kiln' && i === 9) {
       // Keep both cast rims intact while varying the depth of each obstacle.
@@ -94,64 +85,37 @@ export function floorArt(c: CanvasRenderingContext2D, r: Room) {
       for (const p of r.props) scatter(c, i, p)
       return
     }
-    if (quality) {
-      c.save()
-      c.globalCompositeOperation = 'hard-light'
-      c.globalAlpha = 0.65
-      c.drawImage(current, 0, 880, 624, 416, 0, 0, 624, 416)
-      c.restore()
+    c.save()
+    if (r.id === 8) {
+      c.globalAlpha = 0.78
+      c.drawImage(current, 624, 0, 284, 184, 170, 102, 284, 184)
+    } else if (r.site || r.sanctum || r.beacon) {
+      c.globalAlpha = 0.54
+      c.drawImage(current, 624, 0, 284, 184, 248, 153, 128, 82)
     }
-    if (r.artwork) {
-      if (r.id === 8) c.drawImage(current, 0, 416, 284, 184, 170, 102, 284, 184)
-      else if (r.site || r.beacon) {
-        c.save()
-        c.globalAlpha = 0.5
-        c.drawImage(current, 0, 416, 284, 184, 239, 147, 146, 94)
-        c.restore()
-      }
-    }
+    c.restore()
     for (const { x, y, w, h } of r.cuts || []) {
-      const u = (x + r.group) % 181
+      const u = 624 + ((x + r.group) % 181)
       c.fillStyle = '#03061688'
       c.fillRect(x - 3, y - 2, w + 6, h + 6)
-      if (r.artwork) {
+      {
         const shade = c.createLinearGradient(x, y + h, x, y + h + 13)
         shade.addColorStop(0, '#020314da')
         shade.addColorStop(1, '#02031400')
         c.fillStyle = shade
         c.fillRect(x - 2, y + h, w + 5, 13)
       }
-      c.drawImage(current, u, 736, w, h, x, y, w, h)
-      c.drawImage(current, u, 832, w, 9, x, y, w, 9)
-      c.drawImage(current, u, 841, w, 9, x, y + h - 9, w, 9)
-      for (const a of [x, x + w - 5]) c.drawImage(current, u, 851, 5, 24, a, y + 6, 5, h - 12)
-      if (r.artwork && w > 43)
+      c.drawImage(current, u, 184, w, h, x, y, w, h)
+      c.drawImage(current, u, 280, w, 9, x, y, w, 9)
+      c.drawImage(current, u, 289, w, 9, x, y + h - 9, w, 9)
+      for (const a of [x, x + w - 5]) c.drawImage(current, u, 299, 5, 24, a, y + 6, 5, h - 12)
+      if (w > 43)
         for (const a of [x, x + w - 18]) {
-          c.drawImage(current, 370, 416, 18, 21, a, y - 9, 18, 21)
+          c.drawImage(current, 908, 0, 18, 21, a, y - 9, 18, 21)
         }
     }
-  } else {
-    c.drawImage(sheets[0], 0, i * 416, 624, 416, 0, 0, 624, 416)
-    floorDetail(c, r)
   }
   shadeBase(c, r, 1)
-  if (r.id === 8 && !r.artwork) {
-    c.save()
-    c.translate(312, 194)
-    c.scale(1, 0.69)
-    c.strokeStyle = regions[i].hue
-    c.globalAlpha = 0.46
-    for (const radius of [102, 106, 130]) {
-      c.beginPath()
-      c.arc(0, 0, radius, 0, Math.PI * 2)
-      c.stroke()
-    }
-    for (let j = 0; j < 24; j++) {
-      c.rotate(Math.PI / 12)
-      c.strokeRect(-3, 110, 6, 12)
-    }
-    c.restore()
-  }
   for (const p of r.props) scatter(c, i, p)
 }
 const types = regions.map((r) => [...new Set(r.pack), 6])
@@ -168,7 +132,8 @@ export function foe(
   flash: boolean,
   elite = false,
 ) {
-  if (current && loaded === 'lands/kiln' && i === 9) {
+  if (current) {
+    const original = i === 9
     const rig = types[i].indexOf(k),
       boss = k === 6
     const phase = (count: number) => Math.min(count - 1, Math.floor(Math.max(0, p || 0) * count))
@@ -188,7 +153,7 @@ export function foe(
                   : Math.floor(t * 4) % 4
     const n = (rig + (elite ? 3 : 0)) * 27 + f
     const size = boss ? 96 : 80,
-      ox = boss ? 40 : rig === 1 ? 28 : 36,
+      ox = original ? (boss ? 40 : rig === 1 ? 28 : 36) : boss ? 44 : 38,
       oy = boss ? 68 : 55
     const sx = boss ? (f % 11) * 96 : (n % 14) * 80,
       sy = boss ? 1376 + Math.floor(f / 11) * 96 : 416 + Math.floor(n / 14) * 80
@@ -208,64 +173,4 @@ export function foe(
     c.restore()
     return
   }
-  if (current?.width === 1200 && loaded.startsWith('campaign/') && land(i)) {
-    const rig = types[i].indexOf(k)
-    const phase = Math.max(0, Math.min(2, Math.floor((p || 0) * 3)))
-    const frame =
-      state === 'dead'
-        ? 15 + phase
-        : state === 'hurt'
-          ? 14
-          : state === 'wind'
-            ? 8 + phase
-            : state === 'attack'
-              ? 11 + phase
-              : flash
-                ? 14
-                : state === 'run'
-                  ? 2 + (Math.floor(t * 12) % 6)
-                  : Math.floor(t * 3) % 2
-    const sx = 624 + (frame % 6) * 96,
-      sy = (rig * 3 + Math.floor(frame / 6)) * 96
-    c.save()
-    c.imageSmoothingEnabled = false
-    c.translate(Math.round(x), Math.round(y))
-    const mirror = Math.cos(a) < 0
-    if (mirror) c.scale(-1, 1)
-    if (elite && k !== 6 && state !== 'dead') {
-      c.drawImage(current, 300, 416, 54, 45, -32, -52 + (frame === 1 ? -1 : 0), 54, 45)
-    }
-    c.drawImage(current, sx, sy, 96, 96, -48, -76, 96, 96)
-    relight(c, current, sx, sy, 96, 76, x, y, mirror)
-    if (flash) {
-      c.globalCompositeOperation = 'lighter'
-      c.globalAlpha *= 0.54
-      c.drawImage(current, sx, sy, 96, 96, -48, -76, 96, 96)
-    }
-    c.restore()
-    return
-  }
-  const custom = current && land(i),
-    sheet = custom ? current! : sheets[1],
-    sy = (custom ? 416 : i * 320) + types[i].indexOf(k) * 80
-  const f =
-    custom && (state === 'dead' || state === 'hurt' || (flash && state !== 'wind' && state !== 'attack'))
-      ? 6
-      : state === 'wind'
-        ? 4
-        : state === 'attack'
-          ? 5
-          : Math.floor(t * (state === 'run' ? 11 : 5)) % 4
-  c.save()
-  c.imageSmoothingEnabled = false
-  c.translate(Math.round(x), Math.round(y))
-  if (Math.cos(a) < 0) c.scale(-1, 1)
-  if (state === 'dead') c.rotate(1.45 * p)
-  c.drawImage(sheet, f * 80, sy, 80, 80, -40, -66, 80, 80)
-  relight(c, sheet, f * 80, sy, 80, 66, x, y, Math.cos(a) < 0)
-  if (flash) {
-    c.globalCompositeOperation = 'lighter'
-    c.drawImage(sheet, f * 80, sy, 80, 80, -40, -66, 80, 80)
-  }
-  c.restore()
 }

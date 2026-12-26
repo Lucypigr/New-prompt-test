@@ -936,6 +936,7 @@ def build(i):
  atlas.save(root/(data['id']+'.webp'),lossless=True,method=4)
  return atlas
 if __name__=='__main__':
+ raise SystemExit('Legacy layouts only. Use scripts/realms/pack.py for the current atlas format.')
  thumbs=Image.new('RGB',(192,64*len(rows)));kings=Image.new('RGBA',(80,80*len(rows)))
  for i,row in enumerate(rows):
   tex=build(i)

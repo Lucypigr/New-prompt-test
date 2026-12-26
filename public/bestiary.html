@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>全境魔物誌 · 永墜深淵</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 18px clamp(12px, 3vw, 40px) 36px;
+      max-width: 1120px;
+      color: #dfd7c3;
+      background: radial-gradient(ellipse at 54% 4%, #192735, #080c14 68%) fixed;
+      font: 16px/1.5 system-ui;
+    }
+    header,
+    nav,
+    footer {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #a4906266;
+      padding-bottom: 10px;
+    }
+    small,
+    footer {
+      font-size: 13px;
+      color: #9aabbc;
+    }
+    header small {
+      margin-right: auto;
+      letter-spacing: 0.2em;
+    }
+    a {
+      color: #d9bd87;
+      text-decoration: none;
+    }
+    h1 {
+      font: 600 clamp(24px, 4vw, 36px) serif;
+      color: #ffdfaa;
+      letter-spacing: 0.12em;
+      margin: 18px 0 10px;
+    }
+    button,
+    select {
+      border: 1px solid #59616a;
+      background: #101a26;
+      color: #e8d5b1;
+      font: inherit;
+      padding: 7px 10px;
+      min-height: 42px;
+    }
+    button {
+      cursor: pointer;
+    }
+    select {
+      flex: auto;
+      min-width: 0;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: #edd7a4;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) 1.55fr;
+      margin: 18px 0;
+      gap: 1px;
+      background: #544433;
+      position: relative;
+      border: 1px solid #705338;
+    }
+    figure {
+      margin: 0;
+      background: radial-gradient(ellipse, #263448, #101622);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 12px 0;
+    }
+    figure:last-child {
+      grid-area: 1/4/3/5;
+      background: radial-gradient(ellipse, #382c33, #100e18);
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      width: 192px;
+      image-rendering: pixelated;
+    }
+    figure:last-child canvas {
+      width: 310px;
+    }
+    figcaption {
+      font: 600 16px serif;
+      margin: 5px 0;
+      color: #efdabe;
+    }
+    figure:nth-child(n + 4) small {
+      color: #efb768;
+    }
+    footer {
+      justify-content: space-between;
+    }
+    footer select {
+      flex: none;
+    }
+    #scene {
+      width: 100%;
+      margin: 20px auto 0;
+      image-rendering: pixelated;
+      border: 1px solid #594b38;
+    }
+    p {
+      color: #a7b8ca;
+    }
+    @media (max-width: 650px) {
+      main {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      figure:last-child {
+        grid-area: 3/1/4/4;
+      }
+      figure:last-child canvas {
+        width: 192px;
+      }
+      figure {
+        padding: 5px 0;
+      }
+      figcaption {
+        font-size: 14px;
+      }
+      nav {
+        gap: 5px;
+      }
+      nav select {
+        width: 56%;
+      }
+      header small {
+        display: none;
+      }
+      footer {
+        gap: 5px;
+      }
+    }
+  </style>
+  <header>
+    <small>ABYSSFALL　 /　 全境魔物誌</small><a href="atlas.html">異境航圖</a><a href="./">返回遊戲</a>
+  </header>
+  <h1 id="name">全境魔物誌</h1>
+  <nav>
+    <button id="prev" aria-label="上一關">❮</button
+    ><select id="area" aria-label="選擇關卡"></select
+    ><button id="next" aria-label="下一關">❯</button>
+  </nav>
+  <main></main>
+  <footer>
+    <select id="motion" aria-label="選擇動作">
+      <option>全部動作</option>
+      <option>待機</option>
+      <option>移動</option>
+      <option>蓄力</option>
+      <option>攻擊</option>
+      <option>受擊</option>
+      <option>倒地</option></select
+    ><button id="play">暫停</button><button id="step">下一格</button><span id="status" role="status"></span>
+  </footer>
+  <canvas id="scene" width="624" height="416"></canvas>
+  <p>圖鑑使用遊戲的像素圖集。下方為房間底圖，實戰時再依路線疊加地形、物件、光源及戰鬥預警。</p>
+  <script type="module">
+    const $ = (s) => document.getElementById(s)
+    const list = await (await fetch('./bestiary.json')).json()
+    const area = $('area'),
+      motion = $('motion')
+    list.forEach((v, i) =>
+      area.add(new Option((i < 26 ? '主線 ' : '異境 ') + (i < 26 ? i + 1 : i - 25) + '　' + v.name, i)),
+    )
+    let sheet,
+      request = 0,
+      f = 0,
+      stopped = matchMedia('(prefers-reduced-motion:reduce)').matches
+    const slots = Array.from({ length: 7 }, (_, i) => {
+      const fig = document.createElement('figure')
+      fig.innerHTML =
+        '<small>' +
+        (i < 3 ? '普通' : i < 6 ? '精英' : '首領') +
+        '</small><canvas width="96" height="96"></canvas><figcaption></figcaption>'
+      document.querySelector('main').append(fig)
+      return [fig.querySelector('canvas').getContext('2d'), fig.querySelector('figcaption')]
+    })
+    const clips = [
+      [0, 27],
+      [0, 4],
+      [4, 12],
+      [12, 16],
+      [16, 20],
+      [20, 22],
+      [22, 27],
+    ]
+    function draw() {
+      if (!sheet) return
+      const mode = clips.findIndex(([a, b], j) => j && f >= a && f < b)
+      $('status').textContent = motion.options[mode].text + '　' + (f + 1) + ' / 27'
+      slots.forEach(([ctx], i) => {
+        const n = i * 27 + f,
+          b = i === 6,
+          size = b ? 96 : 80
+        ctx.clearRect(0, 0, 96, 96)
+        ctx.drawImage(
+          sheet,
+          b ? 96 * (f % 11) : 80 * (n % 14),
+          b ? 1376 + 96 * Math.floor(f / 11) : 416 + 80 * Math.floor(n / 14),
+          size,
+          size,
+          (96 - size) / 2,
+          (96 - size) / 2,
+          size,
+          size,
+        )
+      })
+    }
+    async function select(i) {
+      const id = ++request
+      area.selectedIndex = i
+      const v = list[i],
+        im = new Image()
+      history.replaceState(null, '', '#' + (i + 1))
+      sheet = undefined
+      $('status').textContent = '讀取中'
+      $('name').textContent = v.name
+      $('scene').getContext('2d').clearRect(0, 0, 624, 416)
+      slots.forEach(([ctx, label], j) => {
+        ctx.clearRect(0, 0, 96, 96)
+        label.textContent = j === 6 ? v.boss : v.foes[j % 3]
+      })
+      im.src = v.src
+      try {
+        await im.decode()
+      } catch {
+        if (id === request) $('status').textContent = '讀取失敗，請重新整理'
+        return
+      }
+      if (id !== request) return
+      sheet = im
+      $('scene').getContext('2d').drawImage(im, 0, 0, 624, 416, 0, 0, 624, 416)
+      f = clips[motion.selectedIndex][0]
+      draw()
+    }
+    function advance() {
+      const [a, b] = clips[motion.selectedIndex]
+      f = f + 1 >= b ? a : f + 1
+      draw()
+    }
+    function pause(v) {
+      stopped = v
+      $('play').textContent = stopped ? '播放' : '暫停'
+    }
+    pause(stopped)
+    $('play').onclick = () => pause(!stopped)
+    $('step').onclick = () => {
+      pause(true)
+      advance()
+    }
+    $('prev').onclick = () => select((area.selectedIndex + list.length - 1) % list.length)
+    $('next').onclick = () => select((area.selectedIndex + 1) % list.length)
+    area.onchange = () => select(area.selectedIndex)
+    motion.onchange = () => {
+      f = clips[motion.selectedIndex][0]
+      draw()
+    }
+    let last = 0
+    function loop(t) {
+      if (!stopped && sheet && t - last > (f < 4 ? 245 : f < 12 ? 85 : 135)) {
+        last = t
+        advance()
+      }
+      requestAnimationFrame(loop)
+    }
+    select(Math.min(list.length - 1, Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1)))
+    requestAnimationFrame(loop)
+  </script>
+</html>

@@ -44,7 +44,6 @@
   width: 100%;
   display: block;
   text-align: left;
-  background-image: linear-gradient(90deg, #07101aec, #080e1855), url('/regions.png');
   background-size: 100% auto;
   margin-bottom: 4px;
   border: 1px solid #564941;
@@ -79,7 +78,6 @@
 .portraitFoe {
   width: 80px;
   height: 80px;
-  background: url('/denizens.png');
 }
 #riftPanel #embark {
   width: 100%;

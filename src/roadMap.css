@@ -81,7 +81,7 @@
     align-self: center;
   }
   & .vista {
-    background: url(/campaign/route.webp?court=2) no-repeat;
+    background: url(/campaign/route.webp?realms=1) no-repeat;
     background-size: 100% 2600%;
     height: min(15vh, 6.2rem);
     margin-bottom: 0.35em;

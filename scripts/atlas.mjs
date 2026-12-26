@@ -23,12 +23,9 @@ const maps = regions
     if (!t?.wins || t.i !== i) throw Error('Missing clear ' + r.id)
     const names = [...r.foes.split('、'), r.boss]
     const roster = names
-      .map(
-        (name, j) =>
-          `<figure><i style="--y:-${r.id === 'kiln' ? j * 80 : z ? 416 + j * 80 : (i * 4 + j) * 80}px"></i><figcaption>${name}</figcaption></figure>`,
-      )
+      .map((name, j) => `<figure><i style="--y:-${j * 80}px"></i><figcaption>${name}</figcaption></figure>`)
       .join('')
-    return `<article id="${r.id}" style="--t:${r.hue};--art:url(${r.id === 'kiln' ? 'lands/kiln-cast.webp' : z ? 'lands/' + r.id + '.webp' : 'denizens.png'})">
+    return `<article id="${r.id}" style="--t:${r.hue};--art:url(lands/${r.id}-cast.webp)">
  <header><small>${String(i + 1).padStart(2, '0')}　／　${z ? z.theme + ' · ' + layouts[z.layout] : '初代 · 九室'}　／　難度 ${r.level}</small><h2>${r.name}</h2>${r.intro}</header>
  <div class="shots">${['pack', 'boss'].map((k, j) => `<a href="voyages/${i}-${k}.jpg"><img width="844" height="390" loading="lazy" alt="${r.name}${j ? '首領' : '遭遇'}戰" src="voyages/${i}-${k}.jpg"></a>`).join('')}</div>
  <section><div class="roster">${roster}</div><div><b>${r.boss}</b>　${r.tip}<p>${z ? '奇遇 · ' + z.event + '　' : ''}寶石 · ${r.prize}</p><small>種子 ${t.seed}　探索 ${new Set(t.rooms).size}/${t.total} 室　擊殺 ${t.kills}　拾取「${t.prize}」</small></div></section></article>`
@@ -49,7 +46,24 @@ img{width:100%;height:auto;display:block}.roster{display:flex;justify-content:sp
 @media(max-width:820px){.shots,section{grid-template-columns:1fr}nav{gap:8px;font-size:14px}figure{font-size:12px}article{contain-intrinsic-size:auto 800px}}@media(prefers-reduced-motion:reduce){article:hover i{animation:none}}
 </style>
 <nav><select aria-label="前往異境" onchange="location.hash=this.value">${regions.map((r, i) => `<option value="${r.id}">${i + 1} · ${r.name}</option>`).join('')}</select><a href="voyages.mp4">實戰錄影</a><a href="./">進入遊戲 ›</a></nav>
-<h1>異境圖鑑</h1><p>永墜深淵　／　30 座異境　·　90 個地區敵人席位　·　30 位首領</p>
+<h1>異境圖鑑</h1><a href="bestiary.html">全境魔物誌 · 56 關動作圖鑑 ›</a><p>永墜深淵　／　30 座異境　·　90 個地區敵人席位　·　30 位首領</p>
 <small>每組畫面依序為入口遭遇與王座實戰。點圖可看原尺寸，圖鑑使用遊戲內圖集。紀錄來自 844×390 觸控模擬，以預配角色分三批通關。</small>
 ${maps}<script>function sync(){if(location.hash)document.querySelector('select').value=location.hash.slice(1)}window.addEventListener('hashchange',sync);sync()</script></html>`,
 )
+const campaign = JSON.parse(readFileSync('src/campaign.json'))
+const pages = [
+  ...campaign.map(({ name, boss, family, key }) => ({
+    name,
+    boss,
+    foes: regions[family].foes.split('、'),
+    src: 'campaign/' + key + '.webp?realms=1',
+  })),
+  ...regions.map(({ name, boss, foes, id }) => ({
+    name,
+    boss,
+    foes: foes.split('、'),
+    src: 'lands/' + id + '.webp' + (id === 'kiln' ? '?forge=1' : '?realms=1'),
+  })),
+]
+if (pages.length !== 56 || pages.some((row) => row.foes.length !== 3)) throw Error('Incomplete bestiary')
+writeFileSync('public/bestiary.json', JSON.stringify(pages, null, 2) + '\n')

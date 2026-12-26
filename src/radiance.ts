@@ -263,7 +263,7 @@ export function dressRoom(c: C, r: Room, d: number) {
   c.fillStyle = kiln ? '#08052222' : '#04082054'
   c.fillRect(0, 0, 624, 416)
   for (const y of [66, 352])
-    pool(c, 312, y, 610, 63, '#010314', kiln ? 0.17 : r.artwork && y === 66 ? 0.38 : 0.79)
+    pool(c, 312, y, 610, 63, '#010314', kiln ? 0.17 : r.region !== undefined && y === 66 ? 0.33 : 0.79)
   for (const x of [44, 580]) pool(c, x, 208, 60, 352, '#010314', 0.72)
 
   c.globalCompositeOperation = 'screen'
@@ -276,8 +276,8 @@ export function dressRoom(c: C, r: Room, d: number) {
     for (const x of [67, 259, 365, 557]) lamp(c, x, 70, 56, '#ff6a19', 0.36)
     for (const cut of r.cuts || []) pool(c, cut.x + 37, cut.y + cut.h / 2, 78, 63, '#ff5219', 0.19)
   }
-  if (r.artwork) {
-    for (const x of [268, 356]) lamp(c, x, 65, 57, sconces(r.artwork), 0.58)
+  if (r.region !== undefined && !kiln) {
+    for (const x of [262, 362]) lamp(c, x, 60, 57, r.artwork ? sconces(r.artwork) : sky, 0.38)
   }
   if (r.region === undefined) {
     for (const x of [59, 565]) {
@@ -344,9 +344,9 @@ export function illuminate(
           p: 0.23 + 0.05 * Math.sin(clock * 4 + cut.x),
           rank: 0,
         })
-    if (room.artwork)
-      for (const x of [268, 356]) {
-        anchors.push({ x, y: 65, r: 95, col: sconces(room.artwork), p: 0.52, rank: 0 })
+    if (room.region !== undefined && (room.region !== 9 || room.artwork))
+      for (const x of [262, 362]) {
+        anchors.push({ x, y: 65, r: 95, col: room.artwork ? sconces(room.artwork) : sky, p: 0.52, rank: 0 })
       }
     for (const a of room.props)
       if (a.r && a.k === 2)

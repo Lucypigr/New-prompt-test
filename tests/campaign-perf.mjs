@@ -7,7 +7,8 @@ const b = await chromium.launch({
   executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
   args: ['--no-sandbox'],
 })
-const kiln = !!process.env.KILN
+const kiln = !!process.env.KILN || !!process.env.DREAM
+const zone = process.env.DREAM ? 29 : 9
 const results = []
 try {
   for (const [width, height] of process.env.SMALL
@@ -36,8 +37,8 @@ try {
        gear.refresh()
      },async kiln(){
        entered=performance.now()
-       await loadLand(9)
-       region=9
+       await loadLand(${zone})
+       region=${zone}
        let n=150
        Math.random=()=>(n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296
        start()
@@ -71,49 +72,56 @@ try {
         await p.close()
         continue
       }
-      const load = await p.evaluate(async (kiln) => {
-        const urls = performance
-          .getEntriesByType('resource')
-          .filter((e) => e.name.includes(kiln ? '/lands/kiln.webp' : '/campaign/moon.webp'))
-        const g = game.gear,
-          c = game.combat
-        g.builds = [
-          { skill: 6, supports: [15, 72] },
-          { skill: 16, supports: [70, 0, 1, 9] },
-          { skill: 2, supports: [42, 2], id: 'storm' },
-        ]
-        g.circuits = [g.builds[2]]
-        const t = performance.now()
-        // Warm-up includes the initial wave. Keep exactly one room active throughout the measurement.
-        window.fill = () => {
-          c.hero.hp = g.stats.hp
-          c.hero.mp = g.stats.mp
-          while (c.enemies.length < 40) {
-            const j = c.enemies.length,
-              a = j * 2.39996
-            c.spawn(
-              kiln ? [5, 2, 1][j % 3] : j % 6,
-              312 + 145 * Math.cos(a),
-              194 + 80 * Math.sin(a),
-              4,
-              j % 8 === 0,
+      const load = await p.evaluate(
+        async ({ kiln, zone }) => {
+          const urls = performance
+            .getEntriesByType('resource')
+            .filter((e) =>
+              e.name.includes(
+                kiln ? (zone === 29 ? '/lands/rift.webp' : '/lands/kiln.webp') : '/campaign/moon.webp',
+              ),
             )
-            if (j === c.enemies.length) break
+          const g = game.gear,
+            c = game.combat
+          g.builds = [
+            { skill: 6, supports: [15, 72] },
+            { skill: 16, supports: [70, 0, 1, 9] },
+            { skill: 2, supports: [42, 2], id: 'storm' },
+          ]
+          g.circuits = [g.builds[2]]
+          const t = performance.now()
+          // Warm-up includes the initial wave. Keep exactly one room active throughout the measurement.
+          window.fill = () => {
+            c.hero.hp = g.stats.hp
+            c.hero.mp = g.stats.mp
+            while (c.enemies.length < 40) {
+              const j = c.enemies.length,
+                a = j * 2.39996
+              c.spawn(
+                kiln ? (zone === 29 ? [1, 3, 0] : [5, 2, 1])[j % 3] : [4, 1, 2][j % 3],
+                312 + 145 * Math.cos(a),
+                194 + 80 * Math.sin(a),
+                4,
+                j % 8 === 0,
+              )
+              if (j === c.enemies.length) break
+            }
+            for (const e of c.enemies) e.hp = e.maxHp = 100000
+            lab.drive(c.cds[0] <= 0 ? 0 : 1)
           }
-          for (const e of c.enemies) e.hp = e.maxHp = 100000
-          lab.drive(c.cds[0] <= 0 ? 0 : 1)
-        }
-        for (let i = 0; i < 50; i++) {
-          fill()
-          await new Promise(requestAnimationFrame)
-        }
-        return {
-          entryMs: lab.loadMs,
-          atlasMs: urls[0]?.duration ?? 0,
-          bytes: urls[0]?.encodedBodySize ?? 0,
-          warm: performance.now() - t,
-        }
-      }, kiln)
+          for (let i = 0; i < 50; i++) {
+            fill()
+            await new Promise(requestAnimationFrame)
+          }
+          return {
+            entryMs: lab.loadMs,
+            atlasMs: urls[0]?.duration ?? 0,
+            bytes: urls[0]?.encodedBodySize ?? 0,
+            warm: performance.now() - t,
+          }
+        },
+        { kiln, zone },
+      )
       const metrics = await p.evaluate(async () => {
         const delta = [],
           c = game.combat

@@ -498,10 +498,13 @@ def bake(name, w, h, anchor, tilt=0.43, ss=2, save=False):
     c = cos(tilt)
     s = sin(tilt)
     direction = V((0, -c, -s))
-    for j in range(h * ss):
+    # Limit orthographic ray queries to the projected mesh bounds.
+    x0, x1 = min(v[0] for v in verts), max(v[0] for v in verts)
+    rows = [anchor - v[2] * c + v[1] * s for v in verts]
+    for j in range(max(0, int(min(rows) * ss) - 1), min(h * ss, int(max(rows) * ss) + 2)):
         z = anchor - (j + 0.5) / ss
         origin = V((0, c * 200 - z * s, 200 * s + c * z))
-        for i in range(w * ss):
+        for i in range(max(0, int((x0 + w / 2) * ss) - 1), min(w * ss, int((x1 + w / 2) * ss) + 2)):
             origin.x = (i + 0.5) / ss - w / 2
             point, n, idx, dist = tree.ray_cast(origin, direction)
             if point is not None:

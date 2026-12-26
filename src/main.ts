@@ -20,7 +20,7 @@ import { Village, towns, stops as stations, nearestStop, canWalk, folkReady } fr
 import { autoOf, bloodCost, threshold } from './combat'
 import { gate, holy } from './dawn'
 import { potionHUD } from './phials'
-import { readyStage, loadLand, foe, scatter, riftReady } from './riftArt'
+import { readyStage, loadLand, foe, scatter } from './riftArt'
 import { rng, regions, configure, rates, traps, bonusLoot, drawBoons, common, native } from './rifts'
 import { panel } from './riftUI'
 import { atlas as openAtlas } from './atlas'
@@ -163,7 +163,7 @@ function drawDanger() {
     c.beginPath()
     c.arc(0, 0, 35, 0, Math.PI * 2)
     c.fill()
-    if (region === 9) {
+    if (region >= 0 || stage) {
       c.lineWidth = 3
       c.strokeStyle = '#23091b'
       c.stroke()
@@ -756,7 +756,7 @@ function openRifts() {
   paused = true
   show('ui', false)
   panel(gear, async (i) => {
-    if (land(i)) {
+    if (i >= 0) {
       show('loading', true)
       try {
         await loadLand(i)
@@ -891,7 +891,7 @@ function enter(id: number, from: number) {
   if (room.sanctum) say(land(region).event + ' · 清場後前往中央')
   if (room.site)
     say(room.site === 'trial' ? '血色試煉 · 可選挑戰換取遺物' : realm(depth).site + ' · 清場後可祈福')
-  if (id === 8 && !stage && region !== 9) say(zone().boss + ' · ' + zone().tip)
+  if (id === 8 && !stage && region < 0) say(zone().boss + ' · ' + zone().tip)
 }
 function spawnWave() {
   wave++
@@ -2470,7 +2470,6 @@ if (import.meta.env.DEV)
     },
   })
 Promise.all([
-  riftReady,
   ...(road[selected] ? [loadLand(road[selected].family, road[selected].key)] : []),
   folkReady,
   village.prepare(gear.village),

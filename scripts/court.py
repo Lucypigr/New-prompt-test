@@ -283,7 +283,7 @@ def sprite(unit, name, boss):
         yield tile
 
 
-def build(n):
+def build(n, scenery=False):
     entry = data[n]
     key = entry["key"]
     names = lands[entry["family"] - 8]["art"][2:6]
@@ -310,11 +310,12 @@ def build(n):
     ImageDraw.Draw(mask).ellipse((1, 2, 282, 181), fill=175)
     dais.putalpha(mask.filter(ImageFilter.GaussianBlur(2)))
     atlas.paste(dais, (0, 416))
-    units = Image.open(root / f"fauna{n}.webp").convert("RGBA")
-    for j, name in enumerate(names):
-        unit = units.crop((j * 160, 0, j * 160 + 160, 160))
-        for f, tile in enumerate(sprite(unit, name, j == 3)):
-            atlas.paste(tile, (624 + (f % 6) * 96, 96 * (j * 3 + f // 6)))
+    if not scenery:
+        units = Image.open(root / f"fauna{n}.webp").convert("RGBA")
+        for j, name in enumerate(names):
+            unit = units.crop((j * 160, 0, j * 160 + 160, 160))
+            for f, tile in enumerate(sprite(unit, name, j == 3)):
+                atlas.paste(tile, (624 + (f % 6) * 96, 96 * (j * 3 + f // 6)))
     sets = [
         (0, 1, 4),
         (2, 3, 4),
@@ -369,6 +370,8 @@ def build(n):
     badge.putalpha(badge.getchannel("A").point(lambda v: v // 3))
     atlas.paste(badge, (142 - badge.width // 2, 508 - badge.height // 2), badge)
 
+    if scenery:
+        return atlas
     atlas.save(out / (key + ".webp"), lossless=True, method=3)
     return base
 
@@ -386,4 +389,4 @@ def bake():
 
 
 if __name__ == "__main__":
-    bake()
+    raise SystemExit("Use scripts/realms/pack.py for the current campaign atlas format")

@@ -24,7 +24,7 @@ ramps = [
 palette = np.array([[list(bytes.fromhex(x)) for x in row.split()] for row in ramps])
 
 
-def light(name, ss=3, actor=True):
+def light(name, ss=3, actor=True, colors=palette, emission=(255, 136, 18), bounce_color=(194, 54, 12)):
     buf = np.load(root / (name + ".npy"))
     H, W = buf.shape[:2]
     m, x, y, z, depth = buf.transpose((2, 0, 1))
@@ -49,10 +49,10 @@ def light(name, ss=3, actor=True):
             power -= np.isin(m, [1, 6]) * 0.045
     flame = np.isin(m, [2, 3, 9])
     power = np.where(flame, np.maximum(power, 0.58), power)
-    color = palette[m.astype(int), np.clip((power * 7).astype(int), 0, 6)]
+    color = colors[m.astype(int), np.clip((power * 7).astype(int), 0, 6)]
     bounce = np.clip(0.65 * x + 0.36 * y - 0.61 * z, 0, 1) ** 3
     color = np.where(
-        flame[:, :, None], color, color * (1 - bounce[:, :, None] * 0.55) + bounce[:, :, None] * [194, 54, 12]
+        flame[:, :, None], color, color * (1 - bounce[:, :, None] * 0.55) + bounce[:, :, None] * bounce_color
     )
     color *= mask[:, :, None]
     rgb = np.stack([view(c).mean(2) for c in color.transpose(2, 0, 1)], axis=-1) / np.maximum(
@@ -60,7 +60,7 @@ def light(name, ss=3, actor=True):
     )
     # Preserve the small eyes and a one-texel line of molten metal.
     emit = view(flame).mean(2)
-    rgb = np.maximum(rgb, np.minimum(1, emit[:, :, None] * 2.65) * [255, 136, 18])
+    rgb = np.maximum(rgb, np.minimum(1, emit[:, :, None] * 2.65) * emission)
     keep = a >= 0.39
     if actor:
         line = maximum_filter(keep, size=3) & ~keep
