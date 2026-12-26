@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 // Reuse the endgame equipment + auto-cast pilot. No direct room jumps, damage or inventory injection on tour.
 export async function tour(p, out) {
   const rows = []
+  let frame = 0
   const count = await p.evaluate(async () => {
     const module = async (name) =>
       import(
@@ -62,22 +63,52 @@ export async function tour(p, out) {
     paint()
     return regions.length
   })
-  for (let i = +(process.env.FROM || 0); i < +(process.env.TO || count); i++) {
-    console.log('sailing', i)
+  const charts = !!process.env.CHARTS
+  const cmd = (key) => p.tap('[data-sea="' + key + '"]')
+  const shot = async (name) => {
+    await p.waitForTimeout(150)
+    await p.screenshot({ path: out + '/' + name + '.png' })
+  }
+  for (let step = +(process.env.FROM || 0); step < +(process.env.TO || (charts ? 8 : count)); step++) {
     await p.waitForFunction(() => !game.paused)
-    const before = await p.evaluate((i) => {
-      lab.openRifts()
-      const button = document.querySelector('[data-rift="' + i + '"]')
-      button.scrollIntoView({ block: 'center' })
-      return game.gear.book(i).wins
-    }, i)
-    await p.locator('[data-rift="' + i + '"]').tap()
-    if (i === 12 || i === 29) await p.screenshot({ path: out + '/atlas' + i + '.png' })
+    await p.evaluate(() => lab.openRifts())
+    let i = step,
+      map
+    if (charts) {
+      await cmd('tab:1')
+      map = await p.evaluate((t) => game.gear.atlas.charts.find((x) => x.tier === t), step + 1)
+      assert(map)
+      i = map.zone
+      await cmd('pick:' + map.id)
+      if (!step) {
+        await shot('initial')
+        await cmd('add')
+        assert.equal(await p.evaluate(() => game.gear.atlas.charts[0].mods.length), 1)
+        await shot('craft')
+      } else {
+        await cmd('tab:2')
+        const path = Number(process.env.BRANCH ?? 1)
+        await cmd('route:' + path)
+        if (step <= 5) await cmd('star:' + (path * 5 + step - 1))
+        if (step === 6) await shot('tree')
+        await cmd('tab:1')
+        await cmd('pick:' + map.id)
+      }
+      await shot('map' + step)
+      map = await p.evaluate((id) => game.gear.atlas.charts.find((x) => x.id === id), map.id)
+      await cmd('launch')
+    } else {
+      await p.locator('[data-rift="' + i + '"]').tap()
+      if (i === 12 || i === 29) await shot('atlas' + i)
+    }
+    const before = await p.evaluate((i) => game.gear.book(i).wins, i)
+    console.log('sailing', i, map)
     const t = Date.now()
-    await p.tap('#embark')
+    if (charts) await cmd('launch')
+    else await p.tap('#embark')
     await p.waitForFunction((i) => game.region === i && !game.paused, i, { timeout: 8000 })
     const load = Date.now() - t
-    const row = { i, load, rooms: [], events: [], boons: [] }
+    const row = { i, map, load, rooms: [], events: [], boons: [] }
     for (let j = 0; j < 60; j++) {
       const id = await p.evaluate(() => {
         resetClock()
@@ -85,15 +116,51 @@ export async function tour(p, out) {
       })
       row.rooms.push(id)
       if (j === 0 || id === 8) {
-        await p.evaluate((id) => {
-          for (let n = 0; n < (id === 8 ? 73 : 68) && play(); n++);
-          paint()
-        }, id)
+        const sample = await p.evaluate(
+          ([id, measure, record]) => {
+            const frames = [],
+              times = []
+            for (let n = 0; n < (id === 8 ? 73 : 68); n++) {
+              const start = performance.now()
+              if (!play()) break
+              if (measure) {
+                paint()
+                times.push(performance.now() - start)
+                if (record && n % 3 === 0)
+                  frames.push(document.querySelector('#view').toDataURL('image/jpeg', 0.95).split(',')[1])
+              }
+            }
+            paint()
+            return { frames, times }
+          },
+          [id, charts && !!process.env.MEASURE, !!process.env.CAPTURE],
+        )
+        if (sample.times.length) row[id === 8 ? 'bossMs' : 'packMs'] = sample.times
+        for (const jpg of sample.frames)
+          writeFileSync(out + '/frame' + frame++ + '.jpg', Buffer.from(jpg, 'base64'))
         await p.screenshot({
-          path: out + '/' + i + (id === 8 ? '-boss' : '-pack') + '.jpg',
+          path: out + '/' + (charts ? 'T' + map.tier : i) + (id === 8 ? '-boss' : '-pack') + '.jpg',
           type: 'jpeg',
           quality: 94,
         })
+      }
+      if (process.env.DUEL && (j === 0 || id === 8) && (!charts || [1, 3, 6, 8].includes(map.tier))) {
+        const clip = await p.evaluate((record) => {
+          const frames = [],
+            times = []
+          for (let n = 0; n < 180 && game.combat.enemies.length; n++) {
+            const start = performance.now()
+            if (!play()) break
+            paint()
+            times.push(+(performance.now() - start).toFixed(2))
+            if (record && n % 3 === 0)
+              frames.push(document.querySelector('#view').toDataURL('image/jpeg', 0.95).split(',')[1])
+          }
+          return { frames, times }
+        }, !!process.env.RECORD)
+        row[id === 8 ? 'king' : 'crowd'] = clip.times
+        for (const jpg of clip.frames)
+          writeFileSync(out + '/duel' + frame++ + '.jpg', Buffer.from(jpg, 'base64'))
       }
       const info = await p.evaluate(() => {
         const { gear: g, room: r, combat: c } = game
@@ -184,12 +251,22 @@ export async function tour(p, out) {
           return [saved.failed, saved.book(i).wins, saved.stones]
         }, i)
         assert.deepEqual(restored, [false, info.wins, info.stones])
+        if (charts) {
+          const a = await p.evaluate(() => new window.Inventory(localStorage, game.gear.slot).atlas)
+          assert.equal(a.clears, step + 1)
+          assert(!a.charts.some((c) => c.id === map.id))
+          assert(a.charts.some((c) => c.tier === Math.min(8, step + 2)))
+          row.supply = a.charts.length
+          row.skills = a.nodes
+          assert.equal(a.nodes.length, Math.min(step, 5))
+          row.crowns = a.crowns
+        }
         Object.assign(row, info)
         break
       }
     }
     if (i >= 8) assert.equal(row.events.length, 1)
-    assert.ok(row.prize && row.boons.length >= 2)
+    assert.ok(row.prize && row.boons.length >= (charts ? 1 : 2))
     rows.push(row)
     console.log(JSON.stringify(row))
     writeFileSync(out + '/voyages.json', JSON.stringify(rows, null, 2))

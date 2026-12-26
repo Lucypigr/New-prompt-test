@@ -18,7 +18,7 @@ try {
     window.framesPending = []
     window.requestAnimationFrame = (fn) => (fn.name === 'loop' ? window.framesPending.push(fn) : raf(fn))
   })
-  await page.goto('http://127.0.0.1:5185/')
+  await page.goto(process.env.GAME_URL || 'http://127.0.0.1:5185/')
   await page.waitForSelector('#loading', { state: 'hidden' })
   const tap = (s) => page.tap(s),
     step = (n) =>
@@ -28,9 +28,14 @@ try {
           window.framesPending.shift()(window.now)
         }
       }, n)
+  const sea = (k) => tap('[data-sea="' + k + '"]')
+  const snap = async (name) => {
+    if (process.env.OUT) await page.screenshot({ path: process.env.OUT + '/' + name + '.png' })
+  }
   for (const [width, height] of [
     [320, 568],
     [568, 320],
+    [667, 320],
     [390, 844],
     [844, 390],
   ]) {
@@ -51,8 +56,51 @@ try {
       JSON.stringify(view),
     )
     await page.screenshot({ path: '/tmp/rift' + width + '.png' })
+    await snap('survey' + width)
+    if (!process.env.BASELINE) {
+      await sea('tab:1')
+      await snap('library' + width)
+      for (const key of ['1', '2']) {
+        await sea('tab:' + key)
+        const overflow = await page.evaluate(() =>
+          [
+            ...document.querySelectorAll('#riftPanel,#riftPanel article,#riftPanel header,#riftPanel footer'),
+          ].map((el) => el.scrollWidth - el.clientWidth),
+        )
+        assert.ok(
+          overflow.every((x) => x < 3),
+          width + ':' + key + ' ' + overflow,
+        )
+      }
+      await sea('tab:1')
+      await page.fill('.finder input', 'T8')
+      assert.equal(await page.locator('.card').count(), 0)
+      await page.fill('.finder input', 't1')
+      await sea('lock')
+      assert(await page.isDisabled('[data-sea="launch"]'))
+      await page.selectOption('.finder select', '收藏')
+      await sea('lock')
+      assert(await page.isEnabled('[data-sea="launch"]'))
+    }
     await tap('#riftBack')
     await step(2)
+  }
+  if (!process.env.BASELINE) {
+    await rifts(page)
+    await sea('tab:1')
+    await sea('add')
+    await sea('launch')
+    await sea('launch')
+    await page.waitForFunction(() => game.region === 0)
+    assert.equal(await page.evaluate(() => game.gear.atlas.charts.length), 0)
+    await step(520)
+    await page.locator('#options button').first().tap()
+    await page.waitForSelector('#riftPanel[data-tab="1"]')
+    assert.equal(await page.locator('.card').count(), 0)
+    await page.reload()
+    await page.waitForSelector('#loading', { state: 'hidden' })
+    await step(6)
+    assert.equal(await page.evaluate(() => game.gear.atlas.charts.length), 0)
   }
   await rifts(page)
   await tap('[data-rift="29"]')

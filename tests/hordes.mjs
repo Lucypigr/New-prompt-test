@@ -515,7 +515,7 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
       Number(process.env.TRIAL ?? 7619),
     ],
   )
-  if (process.env.OATHS) {
+  if (process.env.OATHS && !process.env.CHARTS) {
     await p.evaluate(() => {
       lab.draw(0)
       lab.hud()

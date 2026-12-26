@@ -1,3 +1,18 @@
+import {
+  freshAtlas,
+  validAtlas,
+  sail,
+  issue,
+  drawMods,
+  points as chartPoints,
+  unlockedTier,
+  chartJobs,
+  capacity as chartCapacity,
+  title,
+  quality,
+  type Chart,
+} from './charts'
+import { rollSeal } from './forge'
 import { offsets, road } from './campaign'
 import {
   PackedPages,
@@ -191,6 +206,118 @@ export class Inventory {
   // Only entitlements and credit persist. No credentials or active GM session.
   grants = { stones: 0, gemLevel: 0, quality: 0, bases: false, legends: false }
   trade = { version: 0, stones: 0, discoveries: 0 }
+  atlas = freshAtlas()
+  private activeChart?: Chart
+  chartReceipt = ''
+  private amendAtlas(change: () => void, embers = 0, seal = -1) {
+    if (
+      this.readOnly ||
+      this.failed ||
+      !this.atCamp ||
+      this.ticket ||
+      this.activeChart ||
+      this.funds < embers ||
+      (seal >= 0 && !this.supplies[seal])
+    )
+      return false
+    const prev = this.atlas,
+      undo = this.charge(embers, 0, seal >= 0 ? [[seal, 1]] : [])
+    this.atlas = structuredClone(prev)
+    change()
+    const rollback = () => {
+      this.atlas = prev
+      undo()
+    }
+    if (!validAtlas(this.atlas)) {
+      rollback()
+      return false
+    }
+    return this.settle(rollback)
+  }
+  studyChart(n: number) {
+    const { nodes } = this.atlas
+    if (n === -1) return !!nodes.length && this.amendAtlas(() => (this.atlas.nodes = []), 8)
+    if (
+      !Number.isInteger(n) ||
+      n < 0 ||
+      n >= 30 ||
+      nodes.includes(n) ||
+      chartPoints(this.atlas) <= nodes.length ||
+      (n % 5 && !nodes.includes(n - 1))
+    )
+      return false
+    return this.amendAtlas(() => this.atlas.nodes.push(n))
+  }
+  editChart(id: number, action: string) {
+    const i = this.atlas.charts.findIndex((m) => m.id === id),
+      old = this.atlas.charts[i]
+    if (!old) return false
+    if (action === 'lock') return this.amendAtlas(() => (this.atlas.charts[i].locked = !old.locked))
+    if (old.locked) return false
+    if (action === 'discard') return this.amendAtlas(() => this.atlas.charts.splice(i, 1))
+    const job = chartJobs(this.atlas, old).find((j) => j.action === action)
+    if (!job) return false
+    return this.amendAtlas(
+      () => {
+        const c = this.atlas.charts[i]
+        if (action === 'raise') c.tier = unlockedTier(this.atlas)
+        else if (action === 'wash') c.mods = drawMods(c.mods.length, Math.random, c.mods)
+        else if (action === 'strip') c.mods = []
+        else c.mods.push(...drawMods(job.count, Math.random, c.mods))
+      },
+      job.price,
+      job.seal,
+    )
+  }
+  consumeChart(id: number, zone: number) {
+    const i = this.atlas.charts.findIndex((m) => m.id === id)
+    const c = this.atlas.charts[i]
+    if (!c || c.zone !== zone || c.locked || c.tier > unlockedTier(this.atlas)) return false
+    if (!this.amendAtlas(() => this.atlas.charts.splice(i, 1))) return false
+    this.activeChart = c
+    return true
+  }
+  campaignChart() {
+    if (
+      this.failed ||
+      this.readOnly ||
+      this.atCamp ||
+      this.ticket ||
+      this.activeChart ||
+      this.atlas.charts.length >= chartCapacity
+    )
+      return ''
+    const prev = this.atlas
+    this.atlas = structuredClone(prev)
+    const c = issue(this.atlas, Math.floor(Math.random() * regions.length), 1, Math.random() < 0.3 ? 1 : 0)!
+    return this.settle(() => (this.atlas = prev)) ? '航圖入冊 · ' + title(c) : ''
+  }
+  private chartReward(index: number) {
+    const c = this.activeChart
+    if (!c) {
+      const m = issue(this.atlas, index, 1)
+      return m ? '入冊 T1 ' + title(m) : '圖匣已滿'
+    }
+    const { next, spare, f } = sail(this.atlas, c)
+    this.embers += f.embers
+    this.pearls += f.dust
+    for (let n = 0; n < f.seals; n++) this.wallet[rollSeal(true)]++
+    const bonus = this.atlas.nodes.includes(9) && quality(c) >= 2
+    if (bonus) this.wallet[4]++
+    return (
+      '入冊 ' +
+      [next, spare]
+        .filter(Boolean)
+        .map((m) => 'T' + m!.tier + ' ' + title(m!))
+        .join('、') +
+      ' · 餘燼 +' +
+      f.embers +
+      ' · 工藝通貨 +' +
+      (f.seals + Number(bonus)) +
+      (f.dust ? ' · 珠砂 +' + f.dust : '')
+    )
+  }
+
   ledger: Ledger = {}
   boons: Boon[] = []
   private ticket?: { index: number }
@@ -217,9 +344,18 @@ export class Inventory {
     if (!this.atCamp && total < banked) return false
     this.bank[2] = Math.min(total, banked)
     this.ledger = next
+    const prev = this.atlas,
+      money = this.carried
+    if (branch < 0) {
+      this.atlas = structuredClone(prev)
+      this.chartReceipt = this.chartReward(index)
+    }
     this.save()
     if (this.failed) {
       this.ledger = before
+      this.atlas = prev
+      this.chartReceipt = ''
+      this.setCarried(money)
       this.bank[2] = banked
     }
     return !this.failed
@@ -229,12 +365,15 @@ export class Inventory {
   }
   expedition(index: number) {
     this.boons = []
+    if (this.ticket || this.activeChart?.zone !== index) this.activeChart = undefined
+    this.chartReceipt = ''
     this.ticket = index < 0 ? undefined : { index }
     return this.ticket
   }
   complete(ticket?: { index: number }) {
     if (!ticket || this.ticket !== ticket || !this.updateBook(ticket.index)) return false
     this.ticket = undefined
+    this.activeChart = undefined
     return true
   }
   slot = 0
@@ -863,10 +1002,16 @@ export class Inventory {
           )
           this.trade = { version, stones, discoveries }
         }
+        if (data.atlas !== undefined) {
+          check(validAtlas(data.atlas))
+          this.atlas = data.atlas
+        }
         if (data.rifts !== undefined) {
           check(legal(data.rifts, this.grants.stones - this.trade.stones))
           this.ledger = data.rifts
         }
+        check(this.atlas.clears <= Object.values(this.ledger).reduce((n, r) => n + r.wins, 0))
+        check(this.atlas.best.every((tier, i) => !tier || this.book(i).wins > 0))
         this.progress(data)
         this.village = data.road?.village ?? (this.depth - 1) % 4
         this.rubbings = data.road?.rubbings ?? 0
@@ -1374,6 +1519,7 @@ export class Inventory {
           ...(this.trade.version ? { trade: this.trade } : {}),
           ...(this.migration ? { silkNotice: this.migration } : {}),
           ...(Object.values(this.grants).some(Boolean) ? { grants: this.grants } : {}),
+          atlas: this.atlas,
           ...(Object.keys(this.ledger).length ? { rifts: this.ledger } : {}),
           ...(this.origin >= 0 ? { origin: origins[this.origin].id, path: this.path } : {}),
           ...(this.wallet.some(Boolean) ? { wallet: this.wallet } : {}),
@@ -1411,7 +1557,7 @@ export class Inventory {
   gain(amount: number, depth?: number, hard = false, ranks = 0) {
     if (depth !== undefined) {
       // Persist hundredths so even single-XP kills contribute at every level.
-      const scaled = amount * this.xpPercent(depth, hard, ranks) + this.xpCarry
+      const scaled = Math.round(amount * this.xpPercent(depth, hard, ranks)) + this.xpCarry
       this.xpCarry = scaled % 100
       amount = Math.floor(scaled / 100)
     }

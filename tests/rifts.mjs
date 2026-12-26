@@ -250,3 +250,5 @@ for (const rank of [
 console.log(
   'save isolation, stale/repeated/aborted runs, quota rollback, 30 phase changes x2, 96000 maps and 384000 pairs of elite + boss drops passed',
 )
+
+await import('./charts.mjs')

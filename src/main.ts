@@ -1,3 +1,4 @@
+import { forecast, inks, title as chartTitle, type Chart } from './charts'
 import { emblems } from './art'
 import { burst, clearEchoes, echoes } from './echoes'
 import { road, destination, expedition, progress, remaining, nextExit, type Stage } from './campaign'
@@ -70,6 +71,10 @@ const $ = (id: string) => document.getElementById(id)!
 const canvas = $('view') as HTMLCanvasElement,
   c = canvas.getContext('2d', { alpha: false })!
 const map = ($('map') as HTMLCanvasElement).getContext('2d')!
+let chart: Chart | undefined
+let voyage: ReturnType<typeof forecast> | undefined
+const tide = (i: number) => !!chart?.mods.includes(i)
+const talent = (i: number) => !!chart && gear.atlas.nodes.includes(i)
 let region = -1,
   furnaceRoll = rng(3),
   oathRoll = rng(2),
@@ -109,6 +114,7 @@ let selected = -1
 const zone = () => stage ?? (region < 0 ? realm(depth) : regions[region])
 const terrain = () => stage?.family ?? region
 function waveCount() {
+  if (tide(6) && !room.trial && (room.id === 0 || room.id === 7)) return 2
   if (stage && !room.trial && hunt !== -1 && room.id !== 8) {
     if (room.beacon) return stage.task === 'watch' ? 3 : 2
     if (stage.index > 0)
@@ -136,13 +142,22 @@ function danger(dt: number) {
   }
   if ((hazardWait -= dt) <= 0) {
     const h = hero()
-    hazardWait = Math.max(3.7, 6 - depth * 0.45)
+    hazardWait = Math.max(3.7, 6 - depth * 0.45) * (voyage?.interval ?? 1)
     marks.push(
       ...(region < 0 && (!stage || stage.final)
         ? pattern(depth, h.x, h.y, round++)
-        : traps(terrain(), h.x, h.y, round++, combat.enemies.find((e) => e.kind === 6)?.phase ?? 0)
+        : traps(
+            tide(8) && round % 2 ? (region + 1) % regions.length : terrain(),
+            h.x,
+            h.y,
+            round++,
+            combat.enemies.find((e) => e.kind === 6)?.phase ?? 0,
+          )
       ).filter((m) => walk(room, m.x, m.y, 2, true)),
     )
+    if (chart?.legend === 0 && walk(room, 624 - h.x, 388 - h.y, 2, true)) {
+      marks.push({ x: 624 - h.x, y: 388 - h.y, left: 1.3, duration: 1.3, delay: 0.3 })
+    }
     sound('warning')
   }
   for (let i = marks.length - 1; i >= 0; i--) {
@@ -308,6 +323,12 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
   if (region >= 0 && (elite || boss)) {
     const reward = bonusLoot(region, ranks, boss, elite, Math.random)
     if (reward.gem !== undefined) room.items.push({ x: x + (x > cx ? -32 : 32), y, item: gem(reward.gem) })
+    if (!boss && elite && voyage && Math.random() < voyage.gem)
+      room.items.push({
+        x,
+        y,
+        item: gem(regions[region].gems[Math.floor(Math.random() * regions[region].gems.length)]),
+      })
     if (reward.bonus) drop(x, y + (y > cy ? -24 : 24), 1, true)
   }
   if (hunt > 0) {
@@ -326,7 +347,8 @@ function killed(x: number, y: number, kind: number, elite: boolean) {
       if (loot) say(loot)
     }
   }
-  if (!camp && !training) gear.gain(boss ? 20 : elite ? 5 : 1, depth, hard, dangerRanks())
+  if (!camp && !training)
+    gear.gain((boss ? 20 : elite ? 5 : 1) * (talent(12) ? 1.15 : 1), depth, hard, dangerRanks())
   if (l !== gear.level) {
     say('靈魂升階　Lv. ' + gear.level + (gear.origin >= 0 ? ' · 天賦 ' + gear.remaining + ' 點' : ''))
     sound('level')
@@ -680,8 +702,9 @@ function bounty() {
     offered = offers[Math.floor(Math.random() * offers.length)] ?? -1
   }
   const n = (hard ? 2 : 1) + (room.id === 8 ? 4 : risks[room.id] === 1 ? 2 : 0)
-  gear.embers += n
-  earned += n
+  const extra = risks[room.id] === 1 && talent(11) ? 1 : risks[room.id] === 2 && talent(16) ? 2 : 0
+  gear.embers += n + extra
+  earned += n + extra
   gear.save()
   if (risks[room.id] === 2) {
     drop(cx, cy, 1, true)
@@ -707,6 +730,7 @@ function base(initial = false) {
   stage = undefined
   if (region >= 0) void loadLand(-1)
   combat.chapter = 0
+  chart = voyage = undefined
   region = combat.region = -1
   combat.route = undefined
   gear.expedition(-1)
@@ -764,34 +788,45 @@ gear.onSilk = () => {
     clear()
   })
 }
-function openRifts() {
+function openRifts(library = false) {
   if (!camp || training || paused || gear.opened) return
   clear()
   paused = true
   show('ui', false)
-  panel(gear, async (i) => {
-    if (i >= 0) {
-      show('loading', true)
-      try {
-        await loadLand(i)
-      } catch {
-        menu('航路中斷', '無法讀取' + regions[i].name + '，請檢查連線。', [
-          ['返回航圖', openRifts],
-          ['回村', base],
-        ])
-        return
-      } finally {
-        show('loading', false)
+  panel(
+    gear,
+    async (i, map) => {
+      if (i >= 0) {
+        show('loading', true)
+        try {
+          await loadLand(i)
+        } catch {
+          menu('航路中斷', '無法讀取' + regions[i].name + '，請檢查連線。', [
+            ['返回航圖', openRifts],
+            ['回村', base],
+          ])
+          return
+        } finally {
+          show('loading', false)
+        }
       }
-    }
-    paused = false
-    clear()
-    if (i >= 0) {
-      region = i
-      hard = false
-      start()
-    }
-  })
+      paused = false
+      clear()
+      if (i >= 0) {
+        if (map && !gear.consumeChart(map.id, i)) {
+          void loadLand(-1)
+          say('航圖未開啟 · 請確認存檔與收藏狀態')
+          return
+        }
+        chart = map
+        voyage = map ? forecast(map, gear.atlas) : undefined
+        region = i
+        hard = false
+        start()
+      }
+    },
+    library,
+  )
 }
 function start() {
   const next = region < 0 && depth <= 4 ? road[selected] : undefined
@@ -852,7 +887,7 @@ function start() {
   paid = false
   silkNotice = ''
   if (region >= 0) {
-    depth = regions[region].level
+    depth = voyage?.level ?? regions[region].level
     ranks = gear.book(region).ranks.slice()
   }
   if (!stage)
@@ -862,6 +897,13 @@ function start() {
         : rooms.map((r) =>
             r.id === 0 || r.id === 8 || r.site || r.id === 3 ? 0 : Math.random() < 0.5 ? 1 : 2,
           )
+  if (chart) {
+    const branch = rng(seed ^ 0x12784)
+    for (const id of [1, 4, 6, 7]) {
+      if (chart.legend === 2) risks[id] = 1
+      else if ((talent(19) && id === 1) || (talent(15) && branch() < 0.12)) risks[id] = 2
+    }
+  }
   kills = 0
   gear.gift = 0
   runTime = 0
@@ -891,7 +933,17 @@ function enter(id: number, from: number) {
   if (risks[id])
     say(risks[id] === 1 ? '獵團 · 每波額外精英，清場多得 2 餘燼' : '寶庫 · 清場後中央掉落裝備與寶石')
   if (hunt) say('懸賞 · 前四殺擊敗精英，阻止援軍')
-  if (id === 0) say(zone().intro)
+  if (id === 0)
+    say(
+      chart
+        ? 'T' +
+            chart.tier +
+            ' ' +
+            chartTitle(chart) +
+            ' · ' +
+            (chart.mods.map((i) => inks[i][0]).join('、') || zone().intro)
+        : zone().intro,
+    )
   if (stage && room.beacon && !room.secured)
     say(
       stage.objective +
@@ -915,7 +967,16 @@ function spawnWave() {
     combat.spawn(6, cx + (hero().x > cx ? -109 : 109), cy, depth)
     if (region >= 0) {
       const b = combat.enemies[0]
-      b.hp = b.maxHp *= rates(ranks).life
+      b.hp = b.maxHp *= rates(ranks).life * (voyage?.life ?? 1)
+      for (let i = 0; i < (voyage?.escorts ?? 0); i++) {
+        combat.escort(
+          chart?.legend === 1 && i < 4 ? 0 : zone().pack[i % zone().pack.length],
+          cx + (i % 2 ? 1 : -1) * 132,
+          cy + ((i >> 1) - 1) * 55,
+          depth,
+          true,
+        )
+      }
     }
     if (hard) {
       const boss = combat.enemies[0]
@@ -941,6 +1002,7 @@ function spawnWave() {
   const count =
     (room.trial ? 5 + Math.min(depth, 4) : 7 + Math.min(3, depth) + Math.floor(roll() * 3)) +
     extra +
+    (voyage?.extra ?? 0) +
     (stage && !room.trial ? Math.floor(stage.step / 2) : 0) +
     (hard ? 3 : 0) +
     (special && depth > 1 ? 2 : 0)
@@ -961,7 +1023,11 @@ function spawnWave() {
       x,
       y,
       depth + Number(hard),
-      (hard && (n === 1 || n === 14)) || (region >= 0 && n === 13 && extra >= 9) || (special && n === 2)
+      (tide(1) && n === 4) ||
+        (talent(10) && room.id === 0 && n === 5) ||
+        (hard && (n === 1 || n === 14)) ||
+        (region >= 0 && n === 13 && extra >= 9) ||
+        (special && n === 2)
         ? true
         : room.trial
           ? n < 2
@@ -972,7 +1038,8 @@ function spawnWave() {
   }
 }
 const cleared = () => rooms.filter((r) => r.cleared && r.id !== 8).length
-const required = () => stage?.need ?? Math.max(6, Math.ceil((rooms.length - 1) * 0.65))
+const required = () =>
+  tide(3) ? rooms.length - 1 : (stage?.need ?? Math.max(6, Math.ceil((rooms.length - 1) * 0.65)))
 const unlocked = () => cleared() >= required() && !remaining(rooms)
 const mission = () => (stage ? progress(stage, rooms) : '') + '淨化 ' + cleared() + '/' + required()
 function bossSpoils() {
@@ -981,7 +1048,9 @@ function bossSpoils() {
   return gear.failed ? '寫入失敗' : note
 }
 function finish() {
-  const blessing = region >= 0 && (room.id === 0 || room.id === 7 || room.id === 3 || room.trial)
+  const blessing =
+    region >= 0 &&
+    ((room.id === 0 && !tide(9) && !talent(19)) || room.id === 7 || room.id === 3 || room.trial)
   bounty()
   if (!camp && !training && !room.cleared) {
     const up = gear.cultivate(3)
@@ -991,13 +1060,20 @@ function finish() {
   room.cleared = true
   if (stage && room.beacon && stage.task !== 'relic') room.secured = true
   guided = undefined
-  heal(20, 36)
+  const recovery = tide(2) ? 0.5 : 1
+  heal((20 + Number(talent(21)) * 8) * recovery, (36 + (room.id === 7 && talent(23) ? 25 : 0)) * recovery)
   if (room.id === 8) {
     won = true
     if (region >= 0) {
       paid = gear.complete(ticket)
+      if (paid && voyage) {
+        const batches = voyage.drops + Number(Math.random() * 100 < voyage.chance)
+        for (let j = 0; j < batches; j++)
+          drop(cx + (j % 2 ? 1 : -1) * (45 + Math.floor(j / 2) * 40), cy + 44, 1, true)
+      }
       if (paid)
         silkNotice = [
+          gear.chartReceipt,
           collection?.award(region, depth),
           collection?.clear(),
           gear.reward(region, depth, hard, ranks),
@@ -1023,6 +1099,7 @@ function finish() {
     }
     if (!gear.failed)
       silkNotice = [
+        gear.campaignChart(),
         collection?.award(region, depth),
         collection?.clear(),
         gear.reward(region, depth, hard, ranks),
@@ -1181,7 +1258,17 @@ function pause() {
         '\n') +
       (stage
         ? mission() + ' · ' + stage.mission + '循金光前往王座。\n'
-        : '淨化六座廳室，再沿金色箭頭前往王座。\n') +
+        : chart
+          ? 'T' +
+            chart.tier +
+            ' ' +
+            chartTitle(chart) +
+            ' · ' +
+            mission() +
+            '\n' +
+            chart.mods.map((i) => inks[i].slice(0, 2).join(' · ')).join('\n') +
+            '\n'
+          : '淨化六座廳室，再沿金色箭頭前往王座。\n') +
       info.name +
       ' · ' +
       info.style +
@@ -1423,7 +1510,15 @@ function contextual() {
           gear.stones +
           ' 顆',
         [
-          ['再次挑戰', start],
+          chart
+            ? [
+                '選擇航圖',
+                () => {
+                  base()
+                  openRifts(true)
+                },
+              ]
+            : ['再次挑戰', start],
           ['返回' + towns[gear.village].name, base],
         ],
       ),
@@ -1548,9 +1643,14 @@ function update(dt: number) {
           ' 座廳室\n保留經驗、裝備與餘燼。本層印記、賜福與契約重置。',
         [
           [
-            '再次挑戰',
+            chart ? '航圖已耗用 · 回村選圖' : '再次挑戰',
             () => {
               dead = 0
+              if (chart) {
+                base()
+                openRifts(true)
+                return
+              }
               start()
             },
           ],
@@ -1571,7 +1671,7 @@ function update(dt: number) {
     } else if (wave >= waveCount()) finish()
     else {
       wait = 1.45
-      heal(Math.max(5, 14 - depth * 2), 18)
+      heal(Math.max(5, 14 - depth * 2) * (tide(2) ? 0.5 : 1), tide(2) ? 9 : 18)
       say(wave === 1 ? '第二波將至' : '精英援軍　·　最後一波')
     }
   }
@@ -1995,7 +2095,14 @@ function hud() {
       ? '試煉場'
       : towns[village.index].name + '<small>第 ' + (village.index + 1) + ' 章</small>'
     : region >= 0
-      ? zone().name + '<small>異 境 · ' + cleared() + ' / ' + (rooms.length - 1) + '</small>'
+      ? (chart ? chartTitle(chart) : zone().name) +
+        '<small>' +
+        (chart ? 'T' + chart.tier : '異 境') +
+        ' · ' +
+        cleared() +
+        ' / ' +
+        (rooms.length - 1) +
+        '</small>'
       : (stage ? '第 ' + depth + ' 章 · ' + (stage.step + 1) : '第 ' + depth + ' 層') +
         '<small>' +
         (room.id === 8 ? zone().boss : zone().name) +
