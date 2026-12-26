@@ -1,6 +1,12 @@
 # 永墜深淵 · 交接
 
-## 黑曜鑄脈 · 混合像素素材管線
+## 全境美術 · 遊戲 e025441
+
+[逐關橫直向比較、製作流程、錄影及量測](realms.md) · [動態圖鑑](https://lucypigr.github.io/New-prompt-test/bestiary.html) · [Pages](https://github.com/Lucypigr/New-prompt-test/actions/runs/51914961247)
+
+黑曜鑄脈已獲玩家認可。26 座主線與 30 座異境現統一採用 1120×1664 圖集。維護時先讀 scripts/realms，再參考下方原型紀錄。黑曜圖集保留作基準，修改後須同步檢查同家族主線及圖鑑。
+
+## 黑曜鑄脈 · 混合像素素材管線（原型紀錄）
 
 基準 fb6f3cf，遊戲 4eea4cb。[新舊實戰截圖、錄影、效能與烘焙流程](kiln.md) · [Pages](https://github.com/Lucypigr/New-prompt-test/actions/runs/51899722118)
 
