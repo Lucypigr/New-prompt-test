@@ -1,5 +1,11 @@
 # 永墜深淵 · 交接
 
+## 旅人與四村 · 遊戲 feea08e
+
+[角色母版、附件規格、實景比較及效能](hearth.md) · [六職業實戰](https://lucypigr.github.io/New-prompt-test/hearth-classes.mp4) · [四村移動](https://lucypigr.github.io/New-prompt-test/hearth-towns.mp4)
+
+新裝備先核對 scripts/hearth/people.py 及 Traveller.blend 的關節與服裝外形。既有握柄及死亡投影仍依 scripts/wardrobe.py。職業初始服裝以物品標記辨識，不動存檔或裝備定義。要重建村莊請走 scripts/hearth/build.sh，單跑 settlements.py 需要先備妥中間檔。
+
 ## 全境美術 · 遊戲 e025441
 
 [逐關橫直向比較、製作流程、錄影及量測](realms.md) · [動態圖鑑](https://lucypigr.github.io/New-prompt-test/bestiary.html) · [Pages](https://github.com/Lucypigr/New-prompt-test/actions/runs/51914961247)
