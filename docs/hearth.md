@@ -111,3 +111,9 @@ bash scripts/hearth/reel.sh
 node tests/hearth-perf.mjs
 KILN=1 TRAVELLER=1 OUT=../scratch/timing node tests/campaign-perf.mjs
 ```
+
+## 發布覆核
+
+[feea08e 的五個工作](https://github.com/Lucypigr/New-prompt-test/actions/runs/51923971585)均已通過，含 Pages 發布、正式網址的 Chromium 與行動 WebKit 驗證，以及正式圖集和影片的逐檔比對。
+
+同一提交的 WebKit 前置測試有兩次失敗。第一次在戰鬥畫面轉向後 110 ms 未讀到閃避冷卻，第二次通過閃避但在六連線測試關閉寶石介面後出現 Target crashed。第三次完整通過，沒有變動程式、斷言或等待條件。本機 Chromium 的 24 次轉向與三次六連線重載施法均通過。工作區下載獨立 WebKit 時收到 403，WebKit 結果來自 GitHub Actions。兩次失敗的根因仍未確認，需留意實體裝置上的轉向與重載。
