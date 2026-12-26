@@ -38,11 +38,15 @@ async function open(port) {
         let r=150
         Math.random=()=>(r=(Math.imul(r,1664525)+1013904223)>>>0)/4294967296
         keys.clear();held.clear();dash=false
-        const town=n<4?n:0,role=n<4?n:n-4
+        const landmark=n>=10, town=landmark?n-10:n<4?n:0,role=landmark?town:n<4?n:n-4
         gear.initiate(role);identify(role);gear.depth=4;gear.village=town;gear.refresh()
         await village.prepare(town)
         base(true); clock=0
-        if(n>=4){region=9;await loadLand(9);start();enter(1,0)}
+        if(landmark){
+          hero().x=[791,805,746,796][town]
+          hero().y=[372,528,192,525][town]
+          if(!canWalk(town,hero().x,hero().y,6))throw Error('landmark')
+        }else if(n>=4){region=9;await loadLand(9);start();enter(1,0)}
         display.frame(16,false)
         for(let j=0;j<(n>=4?55:8);j++)update(1/60)
         draw(0);hud()
@@ -68,7 +72,7 @@ async function open(port) {
 }
 try {
   const pages = await Promise.all([open(5194), open(5185)])
-  for (let n = 0; n < 10; n++) {
+  for (let n = 0; n < 14; n++) {
     const [a, b] = await Promise.all(pages.map((p) => p.evaluate((n) => inspectRoom.launch(n), n)))
     assert.deepEqual(a, b)
     console.log(n, a)

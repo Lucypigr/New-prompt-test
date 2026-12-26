@@ -12,7 +12,7 @@ from PIL import ImageDraw
 
 @lru_cache(None)
 def render(t, key):
-    leaf = key.startswith("tree")
+    leaf = key.startswith("tree") or (key == "landmark" and t == 1)
     pal = palette.copy()
     pal[8] = ramp(
         (["35614a", "357153", "79583b", "764572"] if leaf else ["386e88", "40764a", "814133", "564191"])[t]
@@ -36,7 +36,9 @@ def render(t, key):
     a = np.asarray(raw).copy()
     rng = np.random.default_rng(t + len(key))
     val = a[:, :, :3].astype(float)
-    texture = np.asarray(court.material([2, 3, 8, 15][t], 144, 168).convert("L"))[:168, :144].astype(float)
+    texture = np.asarray(court.material([2, 3, 8, 15][t], raw.width, raw.height).convert("L"))[
+        : raw.height, : raw.width
+    ].astype(float)
     val *= np.clip(
         1 + (texture - texture.mean())[:, :, None] * 0.005 + rng.normal(0, 0.05, texture.shape)[:, :, None],
         0.68,
@@ -52,7 +54,9 @@ def render(t, key):
 
 
 def replace(t, x, y, key, w, h):
-    if key in ("house", "foundry", "lodge", "observatory"):
+    if key in ("watermill", "elder", "mine", "temple"):
+        part = "landmark"
+    elif key in ("house", "foundry", "lodge", "observatory"):
         part = "house" + str((x + y * 7) % 3)
     elif key in ("stall", "apothecary", "armoury", "orrery"):
         part = "booth0"
@@ -96,7 +100,14 @@ def replace(t, x, y, key, w, h):
     scale = max(0.59, min(1.14, h / im.height)) if key == "tree" else 1
     if scale != 1:
         im = im.resize((round(im.width * scale), round(im.height * scale)), Image.Resampling.LANCZOS)
-    return [x, y, round((a - 72) * scale), round((b - 132) * scale), *im.size, im]
+    return [
+        x,
+        y,
+        round((a - (104 if part == "landmark" else 72)) * scale),
+        round((b - (177 if part == "landmark" else 132)) * scale),
+        *im.size,
+        im,
+    ]
 
 
 def landscape(t, ground, road, water, crossings, sprites):

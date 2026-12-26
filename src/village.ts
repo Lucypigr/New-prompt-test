@@ -52,7 +52,7 @@ const cache = new Map<number, Promise<HTMLImageElement>>()
 export function landscape(i: number) {
   if (!cache.has(i)) {
     const img = new Image()
-    img.src = './town' + i + '.webp?hearth=1'
+    img.src = './town' + i + '.webp?hearth=2'
     cache.set(
       i,
       img

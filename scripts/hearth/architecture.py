@@ -475,6 +475,129 @@ def detail(k):
         ring(25, -4, 21, 3, 4, 0.95, brass)
 
 
+def landmark():
+    if t == 0:
+        group(tr(18, -8, 0), house, 2)
+        for j in range(14):
+            a = j * pi / 7
+            x, z = -43 + 32 * cos(a), 36 + 32 * sin(a)
+            rod((-43, 4, 36), (x, 4, z), 1.62, oak)
+            group(tr(x, 1, z, 0, -a), cube, 0, 0, 0, 3.3, 5, 4, oak)
+            orb(-43 + 27 * cos(a), 7, 36 + 27 * sin(a), 1.4, 1.2, 1.4, brass)
+        for y in (5, -3):
+            for w, m in [(31, iron), (28, oak), (25, brass), (18, oak), (8, iron)]:
+                ring(-43, y, 36, w, w, 1.28, m, 42)
+        orb(-43, 6, 36, 6, 4, 6, brass)
+        orb(-43, 10, 36, 3, 1, 3, slab)
+        for s in (-1, 1):
+            light(-43 + 24 * s, 6, 8)
+    elif t == 1:
+        for s in (-1, 1):
+            for j in range(14):
+                x = s * (11 + j * 0.81)
+                tube(
+                    [
+                        (s * (25 + j * 3.4), 1, 1, 4),
+                        (x * 1.5, -7, 20, 6.6),
+                        (x * 0.83, -14, 48, 6.3),
+                        (x * 0.62, -12, 66, 4.9),
+                        (s * (22 + j * 3), -16, 82, 4),
+                        (s * (29 + j * 3), -16, 115 - j * 1.2, 1),
+                    ],
+                    pick([slate, oak, oak]),
+                )
+            for j in range(7):
+                x = s * (30 + j * 6)
+                tube([(x, -11, 98, 1.9), (x + 1, -9, 72, 1.1), (x - 3, -9, R.uniform(28, 60), 0.25)], tile)
+            light(s * 44, 0, 26)
+            for j in range(4):
+                group(tr(s * (16 + j * 16), -10, 68 - j * 4, 0, 0, j * 0.35, 0.98), bough, j % 3)
+        for i in range(5):
+            cube(0, -5, 2 + i * 3, 28 - i * 3, 10 - i, 1.62, slab if i % 2 else oak)
+        ring(0, -2, 36, 18, 24, 1.34, brass)
+        lathe(0, -2, [(15, 0.2), (33, 11), (51, 0.2)], glass, 6)
+        for j in range(12):
+            a = j * pi / 6
+            orb(18 * cos(a), -1, 36 + 24 * sin(a), 1.8, 1, 1.8, lamp)
+    elif t == 2:
+        for j in range(85):
+            x = R.uniform(-71, 71)
+            u = R.uniform(8, 21)
+            z = R.uniform(5, 67) - abs(x) * 0.33
+            lathe(
+                x,
+                -24,
+                [(0, u), (max(3, z), u * 0.88), (max(z + u, 7), u * 0.36, 5, 4, 1)],
+                pick([slate, slab, iron]),
+                6,
+            )
+        cube(0, -5, 21, 26, 4, 21, iron)
+        orb(0, -5, 39, 26, 4, 24, iron)
+        for i in range(13):
+            a = i * pi / 12
+            group(
+                tr(31 * cos(a), -2, 38 + 30 * sin(a), 0, -a),
+                cube,
+                0,
+                0,
+                0,
+                6.2,
+                4,
+                4.1,
+                slab if i % 2 == 0 else slate,
+            )
+        ring(0, 3, 38, 35, 34, 1.38, brass, 28, pi)
+        for j in range(5):
+            cube(0, -4 + j * 4, 1, 19 + j * 2, 1.82, 1, oak)
+        for s in [-1, 1]:
+            rod((s * 12, -3, 2), (s * 20, 17, 2), 1.62, slab)
+            column(s * 30, 3, 0, 42, oak)
+            for j in range(4):
+                band(s * 30, 3, 5 + j * 10, 4.5, 4.5, 2, iron)
+            light(s * 30, 9, 23)
+            group(tr(s * 54, 3, 0), detail, 7)
+            for j in range(4):
+                lathe(s * 54 + 4 * j - 5, 0, [(12, 2), (18, 3), (R.uniform(22, 31), 0.15)], ember, 5)
+            chimney(s * 54, -21, 14, 48, slate)
+            tube(
+                [
+                    (s * 55, -17, 54, 2.5),
+                    (s * 55, -19, 68, 2.5),
+                    (s * 34, -19, 68, 2.5),
+                    (s * 26, -16, 57, 2.5),
+                ],
+                brass,
+            )
+        ring(0, 3, 65, 10, 10, 2.4, iron)
+        for s in [-1, 1]:
+            rod((s * 6, 7, 59), (-s * 6, 7, 71), 1.42, brass)
+    else:
+        for j in range(6):
+            cube(0, -18, 1.6 + j * 3, 79 - j * 2, 22 - j * 2, 1.76, slab if j % 2 else slate)
+        for x in (-60, -39, 39, 60):
+            group(tr(x, -14, 16, 0, 0, 0, 1.55), column, 0, 0, 0, 43, slab)
+            group(tr(x, -10, 33, 0, 0, 0, 0.54), detail, 0)
+        for j in range(4):
+            cube(0, -15, 83 + j * 4, 72 - j * 3, 20 - j * 2, 2.1, brass if j % 2 else slate)
+        dome(0, -16, 96, 39, 42)
+        for s in (-1, 1):
+            dome(53 * s, -16, 93, 12, 17)
+        for w in (22, 25, 30):
+            ring(0, -10, 51, w, w, 1.08, brass, 48)
+        for j in range(12):
+            a = j * pi / 6
+            orb(27 * cos(a), -7, 51 + 27 * sin(a), 2.5, 2, 2.5, glass)
+        tube(
+            [
+                (16 * cos(a), -9, 51 + 16 * sin(a), 0.4 + 6 * sin(j * pi / 27))
+                for j in range(28)
+                for a in [1 + j * 0.162]
+            ],
+            glass,
+        )
+        finial(0, -7, 13, 16)
+
+
 if __name__ == "__main__":
     for t in map(int, args):
         R.seed(842 + t)
@@ -489,4 +612,7 @@ if __name__ == "__main__":
             for v in range(variants):
                 fn(v)
                 bake(f"v{t}-{name}{v}", 144, 168, 132, ss=2)
+        R.seed(228 + t)
+        landmark()
+        bake(f"v{t}-landmark", 208, 216, 177, ss=2)
         print(t, flush=True)
