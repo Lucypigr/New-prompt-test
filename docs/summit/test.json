@@ -1,0 +1,174 @@
+{
+  "pools": [
+    {
+      "code": "vesper",
+      "tier": 15,
+      "got": 838,
+      "base": 5432,
+      "longest": 16
+    },
+    {
+      "code": "vesper",
+      "tier": 20,
+      "got": 1004,
+      "base": 7496,
+      "longest": 16
+    },
+    {
+      "code": "orrery",
+      "tier": 15,
+      "got": 837,
+      "base": 5527,
+      "longest": 16
+    },
+    {
+      "code": "orrery",
+      "tier": 20,
+      "got": 1042,
+      "base": 7478,
+      "longest": 16
+    },
+    {
+      "code": "quill",
+      "tier": 15,
+      "got": 306,
+      "base": 2402,
+      "longest": 40
+    },
+    {
+      "code": "quill",
+      "tier": 20,
+      "got": 377,
+      "base": 4399,
+      "longest": 40
+    },
+    {
+      "code": "tiara",
+      "tier": 15,
+      "got": 833,
+      "base": 5551,
+      "longest": 16
+    },
+    {
+      "code": "tiara",
+      "tier": 20,
+      "got": 1004,
+      "base": 7507,
+      "longest": 16
+    },
+    {
+      "code": "bastion",
+      "tier": 15,
+      "got": 851,
+      "base": 5450,
+      "longest": 16
+    },
+    {
+      "code": "bastion",
+      "tier": 20,
+      "got": 1020,
+      "base": 7474,
+      "longest": 16
+    },
+    {
+      "code": "ouro",
+      "tier": 15,
+      "got": 296,
+      "base": 2428,
+      "longest": 40
+    },
+    {
+      "code": "ouro",
+      "tier": 20,
+      "got": 343,
+      "base": 4501,
+      "longest": 40
+    },
+    {
+      "code": "censer",
+      "tier": 15,
+      "got": 832,
+      "base": 5406,
+      "longest": 16
+    },
+    {
+      "code": "censer",
+      "tier": 20,
+      "got": 1002,
+      "base": 7470,
+      "longest": 16
+    }
+  ],
+  "stats": [
+    {
+      "code": "vesper",
+      "prior": 48.187999999999995,
+      "power": 68.70594315789472,
+      "legend": 68.70594315789472,
+      "shots": 1,
+      "defense": 24,
+      "shield": 0
+    },
+    {
+      "code": "orrery",
+      "prior": 48.187999999999995,
+      "power": 59.60094736842105,
+      "legend": 59.60094736842105,
+      "shots": 1,
+      "defense": 24,
+      "shield": 0
+    },
+    {
+      "code": "quill",
+      "prior": 48.187999999999995,
+      "power": 60.51242105263158,
+      "legend": 67.20957894736841,
+      "shots": 4,
+      "defense": 24,
+      "shield": 0
+    },
+    {
+      "code": "tiara",
+      "prior": 48.187999999999995,
+      "power": 48.187999999999995,
+      "legend": 48.187999999999995,
+      "shots": 1,
+      "defense": 25,
+      "shield": 19
+    },
+    {
+      "code": "bastion",
+      "prior": 48.187999999999995,
+      "power": 55.946267999999996,
+      "legend": 48.187999999999995,
+      "shots": 1,
+      "defense": 26,
+      "shield": 25
+    },
+    {
+      "code": "ouro",
+      "prior": 48.187999999999995,
+      "power": 48.187999999999995,
+      "legend": 48.187999999999995,
+      "shots": 1,
+      "defense": 28,
+      "shield": 0
+    },
+    {
+      "code": "censer",
+      "prior": 48.187999999999995,
+      "power": 61.150572,
+      "legend": 39.03228,
+      "shots": 1,
+      "defense": 24,
+      "shield": 0
+    }
+  ],
+  "craft": [
+    {
+      "name": "大軍斷潮鋸劍・靈火",
+      "crystals": 9,
+      "embers": 14
+    }
+  ]
+}

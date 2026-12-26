@@ -84,3 +84,19 @@ python3 scripts/regalia/pack.py proof
 - 同一裝置與瀏覽器比較冷啟動、穩態、最密集時及反覆切場。記錄幀時間中位數與 P95、長幀、解碼或換裝耗時、圖集容量及記憶體峰值或估算。60 Hz 模擬與螢幕實際更新率分開報告。發現卡頓、記憶體持續增長、材質模糊或預警被遮時先定位原因，修正後重測。無實機就註明限制。
 - 遊戲或正式資產變更執行 `npm run build`，確認 dist 包含正確檔案、大小寫、相對路徑及版本映射。依任務授權沿用 [GitHub Actions](../.github/workflows/pages.yml) 發布，確認 Pages 子路徑與公開版本載入。不得依賴開發機持續運行。
 - 交接記錄可直接填寫「基準提交與場景／母版與重建命令／變更圖集及引用端／同鏡頭前後畫面與動作錄影／裝置、負載與量測差異／回歸結果與未驗證項目」。若美術品質、風格一致性或手機效能仍有退步，說明問題並保留已驗收的正式資產。
+
+## 極境裝備增量烘焙
+
+[圖示與實戰對照](summit.md) · [模型及飾件](../scripts/regalia/summit.py) · [六套八方向](summit/directions.png)
+
+沿用鍛造典藏 Blender 4.3.2 環境。重建完整舊版 Regalia 後，再從專案根目錄追加以下步驟。保留舊 529 組掛點，1760–1766 為底材，1767–1773 為傳奇。ancients.png 和 mounted.webp 合計增加 117,126 bytes，掛件圖高由 1529 增至 1620，解碼後約多 0.36 MiB，沿用原請求。
+
+```sh
+export KILN_TMP=/tmp/apex-clean
+mkdir -p "$KILN_TMP"
+blender -b -t 1 --python-exit-code 1 -P scripts/regalia/cast.py -- 8 1 summit
+python3 scripts/regalia/pack.py summit
+node scripts/oathbook.mjs
+```
+
+小樣在隔離副本及空白暫存目錄下替 Blender 參數加 proof，打包參數加 pilot。小樣會寫入該副本 public，不能用於正式部署。完整打包後核對舊掛點和圖素不變，再以 SUMMIT=new 執行 tests/regalia.mjs，直向另加 TALL=1。用 docs/summit/bench.mjs 檢查八方向各動作和單件換裝成本。

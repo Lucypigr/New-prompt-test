@@ -2,6 +2,14 @@
 
 [開發代理指引](../AGENTS.md) · [永久美術規範與素材生產流程](../docs/art-standard.md)
 
+## 極境追獵 · 遊戲 dfe64cb
+
+[七池、工藝、實戰與限制](summit.md) · [錄影](summit/field.mp4) · [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51996501295)
+
+保留 src/summit.ts 的表格順序，對應 v2 每角色 atlas.drought 和 1760–1773 美術編號。T15 起在航圖結算時擲骰，掉落即重計。調整來源或機率時同步確認圖匣預告、戰鬥結算及 tests/summit.mjs。遊戲內有 66 種底材及 222 件傳奇，更新後以 node scripts/oathbook.mjs 同步公開圖鑑。鍛造典藏保留原版展示。
+
+批次生成五件及密集戰鬥有幀時間長尾。下輪優先用實體 iPhone Safari 追蹤多輪首領與直向換裝，另觀察自然養成和同池保底的長期成本。
+
 ## 百境與 T20 · 遊戲 045672d
 
 [實戰、掉圖與量測](deeps.md) · [戰鬥錄影](deeps/hunts.mp4) · [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51983715698)
