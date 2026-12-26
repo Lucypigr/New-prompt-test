@@ -434,6 +434,32 @@ async function run([depth, hard, region, room, role = Number(process.env.ROLE ??
           key('KeyW', steer ? h.y > 194 : far && ay < -15)
           key('KeyS', steer ? h.y <= 194 : far && ay > 15)
         }
+        if (window.evadeZones && frame % 6 === 1) {
+          const danger = c.zones.filter((z) => Math.hypot(z.x - h.x, z.y - h.y) < z.r + 14)
+          if (danger.length) {
+            // Pick the clearest reachable direction away from visible warnings.
+            let best = -Infinity,
+              dx = 0,
+              dy = 0
+            for (let j = 0; j < 8; j++) {
+              const x = Math.cos((j * Math.PI) / 4),
+                y = Math.sin((j * Math.PI) / 4)
+              if (!c.walk(h.x + 20 * x, h.y + 20 * y, 8)) continue
+              const dist = Math.min(
+                ...c.zones.map((z) => Math.hypot(h.x + 68 * x - z.x, h.y + 68 * y - z.y) - z.r),
+              )
+              if (dist > best) {
+                best = dist
+                dx = x
+                dy = y
+              }
+            }
+            key('KeyA', dx < -0.25)
+            key('KeyD', dx > 0.25)
+            key('KeyW', dy < -0.25)
+            key('KeyS', dy > 0.25)
+          }
+        }
         if (frame % 30 === 0) {
           if (h.hp < g.stats.hp * 0.75) c.drink(g.belt[0], g.stats)
           if (h.mp < 35) c.drink(g.belt[1], g.stats)

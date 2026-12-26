@@ -313,9 +313,7 @@ def cuirass():
         for i in range(3):
             orb(s * (6 + i * 1.32), 3.85, 6.55, 0.43, 0.45, 0.47, 1)
         for i in range(2):
-            tube(
-                [(s * 4.65, 3.22, 5 - i, 0.4), (s * 2.45, 4.59, 2.43 - i, 0.3), (0, 4.91, 1.4 - i, 0.3)], 4
-            )
+            tube([(s * 4.65, 3.22, 5 - i, 0.4), (s * 2.45, 4.59, 2.43 - i, 0.3), (0, 4.91, 1.4 - i, 0.3)], 4)
         if rare or idx in (4, 6):
             plume(s, s * 7, 0, 8, 4 + cut % 3)
         tube([(s * 5.8, 2.9, 7, 0.65), (s * 3.56, 4.37, 4, 0.59), (0, 4.76, 2, 0.61)], rim)
@@ -353,9 +351,7 @@ def extremity():
         orb(-2.47, 0.9, 0.46, 1.05, 1.72, 1.67, 0)
     z = 3 if boot else 1
     h = 4 + idx % 3
-    lathe(
-        0, 0, [(z - 0.77, 2.4), (z + 0.52, 2.5), (z + h - 0.6, 3.24), (z + h, 3.33)], [rim, metal, rim], 8
-    )
+    lathe(0, 0, [(z - 0.77, 2.4), (z + 0.52, 2.5), (z + h - 0.6, 3.24), (z + h, 3.33)], [rim, metal, rim], 8)
     for s in [-1, 1]:
         if rare or idx in (0, 4, 5):
             plume(s, s * 2.12, 0, z + 2, 2.27 + cut % 3)
@@ -603,7 +599,12 @@ def silhouette():
                     gem(0, 0, z + 4.3, 2.43, 8)
 
 
+summit_id = None
+
+
 def build():
+    if summit_id is not None:
+        ornament(summit_id)
     if suit < 0:
         silhouette()
     [weapon, helm, cuirass, extremity, extremity, jewel, jewel, jewel][slot]()
@@ -758,6 +759,15 @@ def trains(s):
             bake("rg" + str(1920 + s) + "v" + str(3 * d + phase), 72, 72, 36, tilt=0.21, ss=3)
 
 
+if "summit" in args:
+    from summit import collection, ornament
+
+    for row in collection():
+        summit_id = row["id"] - 1760
+        if "proof" not in args or summit_id in (0, 3, 4, 7, 10, 11):
+            make(row)
+    rows = []
+    args[0] = "8"
 if args[0] == "0":
     anchors()
 for s in [0, 1, 2, 3, 4, 5, 11][int(args[0]) :: int(args[1])]:

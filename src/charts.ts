@@ -49,6 +49,7 @@ export type Atlas = {
   best: number[]
   nodes: number[]
   crowns: number[]
+  drought?: number[]
   trail: number[]
   clears: number
 }
@@ -134,6 +135,10 @@ export function validAtlas(a: Atlas) {
     Array.isArray(a.best) &&
     a.best.length === regions.length &&
     a.best.every((x) => integer(x, 0, summit)) &&
+    (a.drought === undefined ||
+      (Array.isArray(a.drought) &&
+        a.drought.length === 7 &&
+        a.drought.every((v, i) => integer(v, 0, Math.min(a.clears, [2, 5].includes(i) ? 39 : 15))))) &&
     Array.isArray(a.trail) &&
     a.trail.length === 2 &&
     a.trail.every((x, i) => integer(x, 0, Math.min(a.clears, 3 + i))) &&
@@ -268,6 +273,9 @@ export function chartJobs(a: Atlas, c: Chart) {
     const n = c.mods.length
     if (!n && c.tier < unlockedTier(a))
       add('raise', '補繪至 T' + unlockedTier(a), 0, 4 + 2 * (unlockedTier(a) - c.tier))
+    if (c.tier >= 15 && n >= 3)
+      for (const id of [0, 1, 2])
+        if (a.crowns.includes(id)) add('recall' + id, '重訪 ' + legends[id].name, 0, 14)
     if (n < 4) add('add', '追加一詞', 1, 2 + n * 2)
     if (n < 3) add('gold', '升至稀有', 3 - n, 0, 8)
     if (n) {

@@ -3,6 +3,7 @@ import { chants, depths, polish, soundFrame } from './deep'
 import { seals } from './forge'
 import {
   baseIndex,
+  bases,
   eligible,
   integer,
   labels,
@@ -32,6 +33,7 @@ export const schools: Record<string, Key[]> = {
   異常: ['poison', 'hex', 'ritual', 'affliction', 'fracture'],
   續航: ['hp', 'mp', 'regen', 'gain', 'flow', 'leech'],
   星蝕: [],
+  極境: [],
 }
 export const paths = [
   ['淬質', '依部位累進，最高四段。獨立於寶石品質與詞綴。'],
@@ -163,14 +165,19 @@ export function plans(g: Inventory, v: Item, n: number) {
   if (n === 1) {
     const rs = pool({ ...v, rarity: v.rarity || 1 }, index)
     for (const [school, keys] of Object.entries(schools)) {
+      if (school === '極境' && !bases[v.slot][index].summit) continue
       const candidates = rs.filter((r) =>
-        school === '星蝕' ? r.group === 'orbit' : keys.includes(r.key) || (!!r.pair && keys.includes(r.pair)),
+        school === '極境'
+          ? r.group.startsWith('summit-')
+          : school === '星蝕'
+            ? r.group === 'orbit'
+            : keys.includes(r.key) || (!!r.pair && keys.includes(r.pair)),
       )
       add(
         school,
         school + ' · ' + candidates.length + ' 詞',
         candidates.map((o) => o.name).join('、') || '無合格詞',
-        school === '星蝕' ? 5 : 2,
+        school === '極境' ? 4 : school === '星蝕' ? 5 : 2,
         4,
         () => reline(v, [...lines, rollAffix(weighted(candidates), v.level)]),
         !candidates.length ? '部位、物等、互斥群或槽位不符' : '',

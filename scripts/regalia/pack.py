@@ -6,11 +6,17 @@ sys.path.insert(0, "scripts/kiln")
 from finish import light, palette, np, Image, root, maximum_filter
 from design import rows, Path
 
+summit = "summit" in sys.argv
+if summit:
+    from summit import collection
 
-proof = "proof" in sys.argv
-sheets = [
-    Image.open("public/" + n + ".png").convert("RGBA") for n in ("relics-v7", "treasury", "oaths")
-] + [Image.new("RGBA", (768, 768))]
+    rows = list(collection())
+proof = "proof" in sys.argv or summit
+sheets = [Image.open("public/" + n + ".png").convert("RGBA") for n in ("relics-v7", "treasury", "oaths")] + [
+    Image.new("RGBA", (768, 768))
+]
+if summit:
+    sheets[3] = Image.open("public/ancients.png").convert("RGBA")
 swatches = ["ffab36", "ff4127", "6deaff", "ac70ff", "43f394", "618fff", "ffedbc", "ff6198"]
 
 
@@ -115,6 +121,22 @@ for id, d, im, u, v in sorted(parts, key=lambda t: -t[2].height):
     h = max(h, y + im.height + 1)
 assert h <= page.height
 print(len(data), h)
+if summit:
+    assert len(data) == 14 or "pilot" in sys.argv, "Use an isolated pilot directory for partial bakes"
+    # Keep every original pivot unchanged, including older costumes.
+    mounts = json.loads(Path("public/mounted.json").read_text())
+    mounts = {k: v for k, v in mounts.items() if not 1760 <= int(k) < 1774}
+    offset = max(v[i + 1] + v[i + 3] for v in mounts.values() for i in range(0, len(v), 6)) + 1
+    merged = Image.new("RGBA", (1024, offset + h))
+    merged.paste(Image.open("public/mounted.webp").crop((0, 0, 1024, offset)))
+    merged.paste(page.crop((0, 0, 1024, h)), (0, offset))
+    for v in data.values():
+        for j in range(1, len(v), 6):
+            v[j] += offset
+    merged.save("public/mounted.webp", lossless=True)
+    Path("public/mounted.json").write_text(json.dumps({**mounts, **data}, separators=(",", ":")))
+    sheets[3].save("public/ancients.png")
+    proof = True
 destination = root if proof else Path("public")
 page.crop((0, 0, 1024, h)).save(destination / "mounted.webp", lossless=True)
 (destination / "mounted.json").write_text(json.dumps(data, separators=(",", ":")))

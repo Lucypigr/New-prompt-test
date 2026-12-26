@@ -39,7 +39,7 @@ export async function unlockGM(input: string) {
 }
 
 export const frames = bases.flatMap((row, slot) =>
-  row.map((base, index) => ({ slot, index, base, min: profile(slot, index).min })),
+  row.filter((b) => !b.summit).map((base, index) => ({ slot, index, base, min: profile(slot, index).min })),
 )
 export type Frame = (typeof frames)[number]
 export const uniques = [

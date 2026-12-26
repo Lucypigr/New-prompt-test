@@ -67,7 +67,7 @@ grant(g, { gemLevel: 25, quality: 20 })
 grant(g, { equipment: true })
 assert.equal(g.bag.length, pre)
 assert.equal(db.getItem(slotKey(1)), alt)
-assert.equal(frames.length, bases.flat().length)
+assert.equal(frames.length, bases.flat().filter((b) => !b.summit).length)
 assert.equal(uniques.length, archive.length + legends.length)
 const spec = { level: 30, rarity: 2, roll: 'high' }
 const all = gemIds.map((id) => issuedGem(g, id))

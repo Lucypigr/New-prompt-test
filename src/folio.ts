@@ -166,6 +166,7 @@ export function numbers({ build: b, stats: st, low }: Example) {
     summon = skills[k].source === '召喚物'
   const hit = directDamage(b, st)
   put('單擊基準', hit)
+  if (st.skillRank && !maintained(k)) put('成長等級（含裝備）', (b.rank ?? 1) + st.skillRank)
   if (k === 74) put('盾刃防禦加成', (st.defense ?? 0) * 0.45)
   if (rootSkill(k) === 62) put('蓄星上限', starLimit(k, s, polish(b)))
   if (k === 63) put('五刃每擊', hit * 2.2)
@@ -201,6 +202,8 @@ export function numbers({ build: b, stats: st, low }: Example) {
   if (s.includes(130) || s.includes(123)) put('折返', s.includes(130) ? '2 次 · 60% / 36%' : '1 次 · 84%')
   if (s.includes(112) || s.includes(118) || s.includes(114))
     put('追擊／回響', hit * (s.includes(114) ? 0.44 : s.includes(112) ? 0.46 : 0.58))
+  if (st.cores?.includes('apex-vesper') && !summon && skills[k].tags.includes('近戰'))
+    put('暴擊落雷 · 每次施放一次', hit * 0.85)
   const near = contactScale(st, k, 45, summon),
     far = contactScale(st, k, 120, summon)
   if (near !== 1 || far !== 1) {

@@ -9,6 +9,9 @@ import {
   rechargeSpeed,
   nextHand,
   contactScale,
+  missiles,
+  summonLimit,
+  spawnCount,
   flowRate,
   autoOf,
   cycle,
@@ -220,6 +223,24 @@ function previewPlace(
         directDamage(v, st) * ailmentRate(element(v)) * ailmentScale(st)
       const stats =
         diff('單擊', hit(left, before), hit(right, after)) +
+        (skills[a.skill].tags.includes('投射')
+          ? diff('投射數', missiles(b.skill, left.supports, before), missiles(a.skill, right.supports, after))
+          : '') +
+        (skills[a.skill].source === '召喚物'
+          ? diff('召喚上限', summonLimit(left.supports, before), summonLimit(right.supports, after)) +
+            diff(
+              '每次召喚',
+              spawnCount(b.skill, left.supports, before),
+              spawnCount(a.skill, right.supports, after),
+            )
+          : '') +
+        (before.cores?.includes('apex-ouro') || after.cores?.includes('apex-ouro')
+          ? diff(
+              '近距直擊',
+              hit(left, before) * contactScale(before, b.skill, 45, skills[b.skill].source === '召喚物'),
+              hit(right, after) * contactScale(after, a.skill, 45, skills[a.skill].source === '召喚物'),
+            )
+          : '') +
         diff('冷卻秒', cycle(left, before), cycle(right, after)) +
         diff('異常／秒', burn(left, before), burn(right, after)) +
         ([6, 8, 17, 25, 47, 48, 49, 64, 65, 66, 73].includes(a.skill)
@@ -978,7 +999,7 @@ export class Gear extends Inventory {
     const totals = `<div class="meters">${meter('hp', '生命')}${meter('mp', '能量')}</div><div class="profile">${img(w.icon)}<div><strong>${w.name}</strong>　${w.style}<br><span class="metrics"><span>傷害 ${w.hit}</span><span>射程 ${w.reach}</span><span>間隔 ${w.seconds} 秒</span><span>回能 ${w.gain}</span></span></div></div>
       ${a.off ? '<p>雙持輪擊 · 普攻速度 +10%　副手 ' + attackInfo(nextHand(a, true)).name + ' · 傷害 ' + attackInfo(nextHand(a, true)).hit + ' · 間隔 ' + attackInfo(nextHand(a, true)).seconds + ' 秒</p>' : ''}
       <p>物理減傷 ${value('armor', a.armor)} · 被動閃避 ${value('armor', evadeChance(a))}（近戰／衝鋒／飛行物）<br>能量護盾 ${a.shield} · 停傷 ${+rechargeDelay(a).toFixed(2)} 秒後恢復 ${+rechargeSpeed(a).toFixed(1)}／秒</p>
-      <p>自然回能 ${+flowRate(a).toFixed(2)}／秒　普攻回能 ${w.gain}</p><div class="numbers">${group('防禦與回復', ['defense', 'armor', 'evasion', 'shield', 'plateRate', 'evadeRate', 'shieldRate', 'recharge', 'delayCut', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['command', 'hymn', 'relayTempo', 'fracture', 'duet', 'chillWard', 'edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
+      <p>自然回能 ${+flowRate(a).toFixed(2)}／秒　普攻回能 ${w.gain}</p><div class="numbers">${group('防禦與回復', ['defense', 'armor', 'evasion', 'shield', 'plateRate', 'evadeRate', 'shieldRate', 'recharge', 'delayCut', 'regen', 'leech'])}${group('攻擊與速度', ['damage', 'crit', 'speed', 'haste'])}${group('傷害來源', ['strike', 'magic', 'minion', 'affliction'])}${group('技能', ['attackSpeed', 'minionCrit', 'area', 'projectiles'])}${group('武器與流派', ['skillRank', 'command', 'hymn', 'relayTempo', 'fracture', 'duet', 'chillWard', 'edge', 'flow', 'gain', 'roll', 'basic', 'shot', 'close', 'field', 'spirit', 'arc', 'trap', 'stride', 'hex', 'ritual', 'breaker', 'impact'].filter((k) => a[k as Key]) as Key[])}${group('元素與毒素增傷', ['fire', 'cold', 'shock', 'poison'])}</div>`
     const base = calculate(this.level, [])
     const entries = (Object.keys(labels) as Key[])
       .filter((k) => base[k])

@@ -1,3 +1,4 @@
+import { originText, summitBases, peakRules } from './summit'
 import { layers, chants, depths, polish } from './deep'
 import { trades } from './myths'
 import { effects as skyEffects, orbits, inlays, sky, signature, type Sky } from './astral'
@@ -82,6 +83,7 @@ export const labels = {
   shock: '閃電',
   poison: '毒素',
   area: '範圍',
+  skillRank: '技能成長等級',
   projectiles: '投射數',
 }
 export type Key = keyof typeof labels
@@ -148,7 +150,19 @@ export const shapes = [
 ]
 export const shape = (it: Item) => shapes[it.slot] ?? [1, 1]
 export const flat = (k: Key) =>
-  ['hp', 'mp', 'defense', 'evasion', 'shield', 'edge', 'gain', 'flow', 'projectiles', 'regen'].includes(k)
+  [
+    'hp',
+    'mp',
+    'defense',
+    'evasion',
+    'shield',
+    'edge',
+    'gain',
+    'flow',
+    'skillRank',
+    'projectiles',
+    'regen',
+  ].includes(k)
 export const integer = (k: Key) => flat(k) && k !== 'regen' && k !== 'flow'
 export const value = (k: Key, v: number) =>
   +(v * (flat(k) ? 1 : 100)).toFixed(flat(k) ? 3 : 2) + (flat(k) ? '' : '%')
@@ -174,6 +188,7 @@ export const gem = (n: number): Item => {
   }
 }
 type Base = {
+  summit?: boolean
   code?: string
   name: string
   mod: Mod
@@ -224,6 +239,7 @@ export const bases: Base[][] = [
   ],
 ]
 additions.forEach((row, i) => bases[i].push(...row))
+for (const b of summitBases) bases[b.slot].push(b)
 const all = [0, 1, 2, 3, 4, 5, 6],
   focus = [0, 1, 3, 5, 6],
   guard = [1, 2, 3, 4, 6]
@@ -380,6 +396,29 @@ export const artId = (it: Item) =>
 
 export function profile(slot: number, index: number) {
   const base = bases[slot][index]
+  if (base.summit)
+    return {
+      min: 30,
+      required: 20,
+      edge: slot === 0 ? 5 : 0,
+      defense: slot === 1 ? 9 : slot === 2 ? 31 : 0,
+      evasion: 0,
+      shield: slot === 1 ? 19 : 0,
+      tag:
+        slot === 0
+          ? base.attack === 'staff'
+            ? '秘器'
+            : base.attack === 'bow'
+              ? '弦器'
+              : '近兵'
+          : slot === 1
+            ? '輕裝'
+            : slot === 2
+              ? '重裝'
+              : slot === 5
+                ? '指環'
+                : '墜飾',
+    }
   const grade = base.code ? index - (slot === 0 ? 11 : 1) : 0
   const min = [1, 4, 8, 12, 16, 21][grade]
   const defense =
@@ -430,11 +469,15 @@ export function edgeOf(it: Item) {
 }
 export const needLevel = (it: Item) =>
   it.inherited || it.legacy || it.starter || it.slot < 0 ? 1 : profile(it.slot, baseIndex(it)).required
-export const orbitRules = [...rules, ...orbits]
-export const eligible = (slot: number, index: number, level: number, kind?: Sky) =>
-  (kind === 'eclipse' ? orbitRules : rules).filter(
-    (r) => r.slots.includes(slot) && level >= r.min && (!r.tag || profile(slot, index).tag === r.tag),
-  )
+const eclipseRules = [...rules, ...orbits]
+const summitRules = [...rules, ...peakRules]
+export const orbitRules = [...eclipseRules, ...peakRules]
+export function eligible(slot: number, index: number, level: number, kind?: Sky) {
+  const summit = bases[slot][index].summit
+  const table = kind === 'eclipse' ? (summit ? orbitRules : eclipseRules) : summit ? summitRules : rules
+  const tag = profile(slot, index).tag
+  return table.filter((r) => r.slots.includes(slot) && level >= r.min && (!r.tag || tag === r.tag))
+}
 export function pool(it: Pick<Item, 'slot' | 'level' | 'rarity' | 'affixes' | 'sky'>, index: number) {
   return eligible(it.slot, index, it.level, it.sky).filter(
     (r) =>
@@ -524,6 +567,7 @@ export const inlayText = (slot: number, index: number) => {
 export const modText = (mods: Mod[]) => mods.map((m) => labels[m[0]] + signed(...m)).join(' · ')
 export function astralInfo(it: Item) {
   const extra = [
+    originText(it),
     it.temper ? '淬質 ' + it.temper + '/4 · ' + modText([polish(it, it.temper)]) : '',
     it.chant !== undefined ? '附魔「' + chants[it.chant].name + '」 ' + modText(chants[it.chant].mods) : '',
     it.abyss !== undefined
@@ -621,12 +665,13 @@ export function generate(
     ? bases[slot].find((b) => b.code === code)!
     : spec?.base
       ? bases[slot].find((b) => b.name === spec.base)!
-      : choose(bases[slot].filter((_, i) => profile(slot, i).min <= rolled))
+      : choose(bases[slot].filter((b, i) => !b.summit && profile(slot, i).min <= rolled))
   // Named boss rewards have their own base floor. Normal rolls and shop stock are prefiltered.
   if (!base) throw Error('未知底材')
   const index = bases[slot].indexOf(base),
     floor = profile(slot, index).min
   if (!mark && spec?.level !== undefined && rolled < floor) throw Error('物等不足')
+  if (base.summit && rarity === 3 && !mark) throw Error('極境傳奇需指定誓印')
   const level = Math.max(rolled, floor)
   const kind = spec?.sky
   if (kind && (level < 12 || mark || rarity === 3 || !rarity))
@@ -649,7 +694,9 @@ export function generate(
     let choices = pool({ slot, level, affixes, rarity, sky: kind }, index)
     if (!choices.length) break
     const matching = choices.filter((a) => elements.includes(a.key))
-    if (!kind && !i && q >= 2 && matching.length) choices = matching
+    const peak = base.summit && !i ? choices.filter((r) => peakRules.includes(r)) : []
+    if (!i && peak.length && kind !== 'eclipse' && rarity !== 3) choices = peak
+    else if (!kind && !i && q >= 2 && matching.length) choices = matching
     if (!i && kind === 'frozen') {
       // Bias the permanent line toward a high unlocked tier without exceeding item level.
       const r = weighted(choices, random)
@@ -876,6 +923,7 @@ export function calculate(
     shock: 0,
     poison: 0,
     area: 1,
+    skillRank: 0,
     projectiles: 0,
     gift,
   }
@@ -946,12 +994,24 @@ export function calculate(
   st.defense = Math.round(st.defense * (1 + st.plateRate))
   st.evasion = Math.round(st.evasion * (1 + st.evadeRate))
   st.shield = Math.round(st.shield * (1 + st.shieldRate))
+  if (st.cores?.includes('apex-quill')) st.projectiles += 2
   if (st.cores)
     for (const id of st.cores) {
       const d = byId.get(id)?.design
       if (d?.trade !== undefined && (d.trade !== 11 || (equipped[5] && equipped[7]))) trades[d.trade][1](st)
       if (d?.gate !== undefined) (st.oaths ??= []).push([d.index, d.gate, d.act!])
     }
+  st.skillRank = Math.min(3, st.skillRank)
+  if (st.cores?.includes('apex-bastion')) {
+    const transfer = Math.floor(st.defense / 2)
+    st.defense -= transfer
+    st.shield += transfer
+    st.delayCut += 0.2
+  }
+  if (st.cores?.includes('apex-censer')) {
+    st.hymn = Math.min(0.4, st.hymn + 0.24)
+    st.magic += Math.floor(st.hymn * 10 + 1e-6) * 0.08
+  }
   st.duet = Math.min(0.4, st.duet)
   st.command = Math.min(0.35, st.command)
   st.relayTempo = Math.min(0.22, st.relayTempo)

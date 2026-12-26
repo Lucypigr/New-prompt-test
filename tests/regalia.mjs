@@ -71,7 +71,7 @@ async function open(port) {
   await page.waitForFunction(() => window.inspectRoom && document.querySelector('#loading').hidden)
   return page
 }
-try {
+async function run() {
   const page = await open(5185)
   const shot = async (n) => page.screenshot({ path: out + '/' + n + '.png' })
   const png = (n, b) => writeFileSync(out + '/' + n + '.png', Buffer.from(b, 'base64'))
@@ -105,6 +105,12 @@ try {
       window.all = all
       return all.map(artId)
     }, n)
+  if (process.env.SUMMIT) {
+    const { inspect } = await import('./summit-play.mjs')
+    await inspect(page, shot, out, tall)
+    assert.deepEqual(errors, [])
+    return
+  }
   const ids = await setup(page, 0)
   assert.equal(new Set(ids).size, 272)
   const report = await page.evaluate(async (ids) => {
@@ -356,6 +362,9 @@ try {
   assert.equal(await page.locator('#looks b').count(), 20)
   assert.equal(await page.locator('#fx em').count(), 8)
   assert.deepEqual(errors, [])
+}
+try {
+  await run()
 } finally {
   console.log(errors)
   await browser.close()

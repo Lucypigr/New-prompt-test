@@ -16,7 +16,8 @@ import { play } from './folio'
 import { previewStats } from './inventory'
 import { legends, imbue, single, type Item } from './items'
 import { rootLink } from './zenith'
-import { archive, pact, description } from './regalia'
+import { dreams } from './summit'
+import { archive, trophies, pact, description } from './regalia'
 import type { Inventory } from './inventory'
 import './dealer.css'
 
@@ -76,7 +77,7 @@ export function market(g: Inventory, leave: (gems: boolean) => void, marketName 
     it.legend !== undefined
       ? legends[it.legend].desc + ' · 常見 · 一般怪 0.9%／精英 5.2%／首領 29% 為傳奇，依底材決定'
       : description(it)
-  const book = archive.map((s) => ({
+  const book = [...archive, ...trophies, ...dreams].map((s) => ({
     id: s.id,
     item: generate(4, 2, s.slot, [], { seal: s.id, random: () => 0.5 }),
     stage: 0,

@@ -1,3 +1,4 @@
+import { originText } from './summit'
 import { province } from './frontier'
 import { source as furnaceSource } from './deep'
 import { effects as skyEffects, immutable, mark, orbits, skies, hunts, inlays } from './astral'
@@ -90,10 +91,11 @@ const explain: Record<Key, string> = {
   shock: '最終閃電屬性增傷，與感電承傷分開。',
   poison: '最終毒素增傷，持續毒傷由基準衍生。',
   area: '範圍倍率，影響作用半徑，並非傷害。',
+  skillRank: '非常駐主動技能以額外等級計算成長傷害與敏捷型技能冷卻，最多 +3。寶石本身等級不變。',
   projectiles: '額外投射數上限 3，限有採用投射數的技能。',
 }
 const categories: Record<string, string> = {
-  技能: 'field shot close stride trap arc ritual breaker hex spirit',
+  技能: 'skillRank field shot close stride trap arc ritual breaker hex spirit',
   攻擊: 'duet fracture strike attackSpeed crit leech edge basic close breaker impact gain',
   法術: 'magic haste mp arc flow trap',
   召喚: 'command minion minionCrit spirit hex',
@@ -245,7 +247,7 @@ export function inspect(
       const active = r.tiers.filter((t) => !lv || t.min <= lv).at(-1)
       const next = r.tiers.find((t) => t.min > lv)
       const held = it?.affixes.find((a) => !a.old && a.name === r.name)
-      return `<h3>${r.group === 'orbit' ? '◐ 星蝕限定 · ' : ''}${r.name}　<b>${labels[r.key]}</b> <button class="attrLink" data-attr="${r.key}">來源 ›</button></h3>${r.slots.map((i) => slots[i]).join(' · ')} ${r.tag ?? ''}　${r.side}綴 ${r.weight} 權重
+      return `<h3>${r.group === 'orbit' ? '◐ 星蝕限定 · ' : r.group.startsWith('summit-') ? '極境限定 · ' : ''}${r.name}　<b>${labels[r.key]}</b> <button class="attrLink" data-attr="${r.key}">來源 ›</button></h3>${r.slots.map((i) => slots[i]).join(' · ')} ${r.tag ?? ''}　${r.side}綴 ${r.weight} 權重
  <p>${r.key === 'edge' || r.key === 'defense' ? '局部' : '全域'} · ${explain[r.key]}${r.pair ? ' 複合 · 同值另加' + labels[r.pair] + '，共佔一格。' + explain[r.pair] : ''}</p>${lv ? `<b>物等 ${lv} · ${active ? '最高可出 T' + active.tier + ' (' + value(r.key, active.lo) + '–' + value(r.key, active.hi) + ')' : '未開放'}${next ? ' ／ 下一階物等 ' + next.min : ' ／ 已開放 T1'}</b>` : 'T1 為最高階，高物等仍可出低階。'}
  <table><thead><tr><th>階級</th><th>物等</th><th>範圍</th><th>權重</th></tr></thead><tbody>${[...r.tiers]
    .reverse()
@@ -254,8 +256,8 @@ export function inspect(
        `<tr class="${held?.tier === t.tier ? 'owned' : lv && t.min > lv ? 'locked' : ''}"><td>T${t.tier}${held?.tier === t.tier ? ' ◆' : ''}</td><td>${t.min}</td><td>${value(r.key, t.lo)}–${value(r.key, t.hi)}</td><td>${t.weight}</td></tr>`,
    )
    .join('')}</tbody></table>
- <small>階級旁 ◆ 代表此件持有。自然掉落先抽詞綴再抽階級，權重不等於掉率。${r.group === 'orbit' ? '限星蝕底材，不可指定刻印。優先刷螢瘴濕地、禁忌書庫、熔火戰墟。' : '村落工藝指定階內中值，每件限一條。' + r.tiers.map((t) => 'T' + t.tier + ' ' + sourceFor(t)).join(' ／ ')}</small>
- <h4>取得線索 · 點下方階級查詢</h4><div class="tracks">${r.tiers.map((t) => `<button data-track="${Math.max(baseMin, t.min)}">T${t.tier}</button>`).join('')}</div><p class="route">${routeTo(Math.max(baseMin, active?.min ?? r.min)).join('<br>')}</p>
+ <small>階級旁 ◆ 代表此件持有。自然掉落先抽詞綴再抽階級，權重不等於掉率。${r.group.startsWith('summit-') ? '限極境底材 · T15 起首領掉落，T20 物等 35。工藝台可定向極境或轉移。' : r.group === 'orbit' ? '限星蝕底材，不可指定刻印。優先刷螢瘴濕地、禁忌書庫、熔火戰墟。' : '村落工藝指定階內中值，每件限一條。' + r.tiers.map((t) => 'T' + t.tier + ' ' + sourceFor(t)).join(' ／ ')}</small>
+ ${r.group.startsWith('summit-') ? '' : `<h4>取得線索 · 點下方階級查詢</h4><div class="tracks">${r.tiers.map((t) => `<button data-track="${Math.max(baseMin, t.min)}">T${t.tier}</button>`).join('')}</div><p class="route">${routeTo(Math.max(baseMin, active?.min ?? r.min)).join('<br>')}</p>`}
  <small>同組互斥 · ${
    orbitRules
      .filter((x) => x.group === r.group && x !== r && x.slots.some((s) => r.slots.includes(s)))
@@ -367,7 +369,7 @@ export function inspect(
                         .map(([k, n]) => labels[k] + signed(k, n))
                         .join(' ')
                     : ''
-                }</p><p>✦ 星鑄變體 · ${inlayText(s, i)}（物等 ${Math.max(p.min, 12)} 起）</p><button data-base="${s},${i}">查可出詞綴</button><h4>可能取得 · 非保證</h4>${routeTo(p.min).join('<br>')}<p>潮市　${stages.map((s, i) => s + ' ' + marketLevels[i]).join(' ／ ')}</p>`,
+                }</p><p>✦ 星鑄變體 · ${inlayText(s, i)}（物等 ${Math.max(p.min, 12)} 起）</p><button data-base="${s},${i}">查可出詞綴</button><h4>可能取得 · 非保證</h4>${b.summit ? originText({ code: b.code } as Item) : routeTo(p.min).join('<br>') + '<p>潮市　' + stages.map((s, i) => s + ' ' + marketLevels[i]).join(' ／ ') + '</p>'}`,
             })
           }),
         )
@@ -427,6 +429,7 @@ export function inspect(
         } else {
           list = orbitRules.filter(
             (r) =>
+              (!r.group.startsWith('summit-') || index < 0 || bases[slot]?.[index]?.summit) &&
               (slot < 0 || r.slots.includes(slot)) &&
               (index < 0 || !r.tag || profile(slot, index).tag === r.tag) &&
               (!level || level >= Math.max(min, r.min)) &&
@@ -436,7 +439,7 @@ export function inspect(
                 r.key === 'damage' ||
                 (!!r.pair && Object.values(categories)[build].split(' ').includes(r.pair))) &&
               (
-                (r.group === 'orbit' ? '星蝕' : '') +
+                (r.group === 'orbit' ? '星蝕' : r.group.startsWith('summit-') ? '極境' : '') +
                 r.name +
                 labels[r.key] +
                 (r.pair ? labels[r.pair] : '') +
@@ -446,7 +449,13 @@ export function inspect(
           )
           rows = list.map((r) => ({
             id: r.name,
-            label: (r.group === 'orbit' ? '◐ ' : '') + r.side + ' · ' + r.name + ' ' + labels[r.key],
+            label:
+              (r.group === 'orbit' ? '◐ ' : r.group.startsWith('summit-') ? '極境 ' : '') +
+              r.side +
+              ' · ' +
+              r.name +
+              ' ' +
+              labels[r.key],
             html: () => card(r, lv, min),
           }))
         }

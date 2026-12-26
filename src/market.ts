@@ -32,10 +32,12 @@ export function stock(g: Inventory) {
       out.push({ item, cost: seal ? 42 : [2, 6, 16, 32][stage], stage, id })
     }
     bases[0].forEach((_, i) => {
-      if (profile(0, i).min <= level) put(0, i)
+      if (!bases[0][i].summit && profile(0, i).min <= level) put(0, i)
     })
     for (let j = 1; j < 7; j++) {
-      const indices = bases[j].map((_, i) => i).filter((i) => profile(j, i).min <= level)
+      const indices = bases[j]
+        .map((_, i) => i)
+        .filter((i) => !bases[j][i].summit && profile(j, i).min <= level)
       const start = Math.floor(rand() * indices.length)
       for (let i = 0; i <= stage; i++) put(j, indices[(start + i) % indices.length])
     }

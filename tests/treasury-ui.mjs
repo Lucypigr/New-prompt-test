@@ -43,9 +43,9 @@ try {
   assert.ok(await p.isDisabled('#purchase'))
   await tap('[data-mode="3"]')
   await shot('index')
-  assert.equal(await p.locator('#dealer [data-lot]').count(), 213)
+  assert.equal(await p.locator('#dealer [data-lot]').count(), 222)
   await tap('[data-library="1"]')
-  assert.equal(await p.locator('#dealer [data-lot]').count(), 59)
+  assert.equal(await p.locator('#dealer [data-lot]').count(), 66)
   await shot('library')
   await tap('#leaveShop')
   await p.evaluate(async () => {

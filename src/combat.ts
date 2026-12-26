@@ -74,6 +74,7 @@ export type Stats = {
   shock: number
   poison: number
   area: number
+  skillRank: number
   projectiles: number
 }
 import { ascended, rootSkill, rootLink, polish, shine, tempo, resonance } from './zenith'
@@ -218,8 +219,8 @@ export function critical(k: number, st: Stats) {
   if (st.rules?.includes('riftblade') && /位移|瞬移/.test(skills[k]?.tags ?? '')) return 1
   return sourceOf(k) === '召喚物' ? (st.minionCrit ?? 0.07) : st.crit
 }
-export function growth(b: Build) {
-  const level = (b.rank ?? 1) - 1
+export function growth(b: Build, st?: Stats) {
+  const level = (b.rank ?? 1) - 1 + (maintained(b.skill) ? 0 : (st?.skillRank ?? 0))
   const skill = skills[b.skill]
   const swift = skill?.tags.includes('引導') || skill?.tags.includes('位移')
   const ranks = b.supports.reduce((n, i) => n + ((b.ranks?.[i] ?? 1) - 1), 0)
@@ -238,16 +239,19 @@ export const flowRate = (st: Stats) =>
           (st.bonus?.flow ?? 0) +
           (st.auras?.filter((b) => b.skill === 86).reduce((n, b) => n + value(b, st.hymn), 0) ?? 0),
       ) * (st.rules?.includes('relay') ? 0.4 : 1)
-export const summonLimit = (s: number[], st: Stats) =>
-  s.includes(131)
-    ? 9
-    : (s.includes(115) ? 1 : 0) +
-      (s.includes(72) ? 6 : 3) +
-      Number(!!st.rules?.includes('host')) +
-      2 * Number(!!st.rules?.includes('legion'))
+export function summonLimit(s: number[], st: Stats) {
+  if (s.includes(131)) return 9
+  const base =
+    Number(s.includes(115)) +
+    (s.includes(72) ? 6 : 3) +
+    Number(!!st.rules?.includes('host')) +
+    2 * Number(!!st.rules?.includes('legion'))
+  return base + Number(base < 9 && !!st.cores?.includes('apex-tiara'))
+}
 export const summonCount = (s: number[], st: Stats) =>
   (s.includes(131) ? 4 : s.includes(72) ? 3 : s.includes(15) || s.includes(115) ? 2 : 1) +
-  Number(!!st.rules?.includes('legion'))
+  Number(!!st.rules?.includes('legion')) +
+  Number(!!st.cores?.includes('apex-tiara') && !s.includes(131))
 export const spawnCount = (k: number, s: number[], st: Stats) =>
   k === 98 || k === 112
     ? 1
@@ -286,7 +290,7 @@ export function cycle(b: Build, st: Stats) {
 export const cooldown = (b: Build, st: Stats) =>
   relayRate(b, st) *
   tempo(b) *
-  growth(b).speed *
+  growth(b, st).speed *
   (b.supports.includes(125) ? 0.68 : 1) *
   (b.supports.includes(69) ? 1.25 : 1) *
   (skills[b.skill].cd / skillSpeed(b.skill, st)) *
@@ -339,7 +343,9 @@ export const missiles = (k: number, s: number[], st: Stats) =>
   (s.includes(70) ? 10 : 1)
 export const elementalBonus = (e: number, st: Stats) => [st.fire, st.cold, st.shock, 0, st.poison][e] || 0
 export const ailmentScale = (st: Stats) =>
-  (1 + (st.affliction ?? 0) + (st.bonus?.rot ?? 0)) * (st.rules?.includes('plague') ? 3 : 1)
+  (st.cores?.includes('apex-ouro') ? 1.8 : 1) *
+  (1 + (st.affliction ?? 0) + (st.bonus?.rot ?? 0)) *
+  (st.rules?.includes('plague') ? 3 : 1)
 export function coreScale(b: Build, st: Stats) {
   const has = (r: string) => st.rules?.includes(r),
     t = skills[b.skill].tags,
@@ -349,6 +355,9 @@ export function coreScale(b: Build, st: Stats) {
     auto = autoOf(b) !== undefined,
     e = element(b)
   let x = source === '攻擊' ? attackScale(st) : 1
+  if (st.cores?.includes('apex-orrery')) x *= auto ? 1.65 : source === '法術' ? 0.78 : 1
+  if (st.cores?.includes('apex-tiara') && summon) x *= 0.9
+  if (st.cores?.includes('apex-quill') && t.includes('投射')) x *= 0.82
   if (has('legion')) x *= summon ? 1.65 : 0.45
   if (has('prism')) x *= arc ? 2.35 : source === '法術' ? 0.55 : 1
   if (has('fuse') && !t.includes('陷阱')) x *= 0.6
@@ -372,6 +381,7 @@ export function contactScale(
 ) {
   const has = (r: string) => st.rules?.includes(r)
   let x = has('bank') && distance > 90 ? 1.4 : 1
+  if (st.cores?.includes('apex-ouro')) x *= 0.75
   if (summon) return x * (choir && has('choir') ? 2.4 : 1)
   if (has('plague')) x *= 0.55
   if (has('horizon') && (basic ? ranged(basic) : skills[k]?.tags.includes('投射')))
@@ -405,7 +415,7 @@ export function multipliers(b: Build, st: Stats) {
     skill: scale * coreScale(b, st),
     element: 1 + bonus,
     links:
-      growth(b).power *
+      growth(b, st).power *
       (maintained(b.skill) ? 1 + b.supports.reduce((n, i) => n + ((b.ranks?.[i] ?? 1) - 1) * 0.003, 0) : 1) *
       (b.supports.includes(110) ? 0.69 : 1) *
       (b.supports.includes(84) ? 1.65 : 1) *
@@ -1764,6 +1774,8 @@ export class Combat {
             ),
           )
         const tags = skills[k]?.tags ?? ''
+        if (core('apex-vesper') && crit && !summon && !z.basic && tags.includes('近戰') && once(-9061))
+          echo(2, 0.85, 54)
         // Oaths share a cast token across projectiles, repeats and minions.
         // Secondary hits never receive this token or a trigger driver.
         if (st.oaths && k !== 999) {

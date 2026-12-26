@@ -24,7 +24,9 @@ const {
   skills,
   compatible,
   key,
-} = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
+} = await import(
+  'data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64')
+)
 let seed = 627
 Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 class Store extends Map {
@@ -64,7 +66,7 @@ for (const it of [null, unique(3)]) {
   console.log('venom hp', c.hero.hp)
   assert.equal(c.hero.hp, it ? 54 : 50)
 }
-assert.equal(bases[0].length, 17)
+assert.equal(bases[0].length, 20)
 for (const base of bases[0]) {
   const k = base.attack
   for (let angle = 0; angle < 8; angle++) {

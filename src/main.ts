@@ -1070,6 +1070,9 @@ function finish() {
     if (region >= 0) {
       paid = gear.complete(ticket)
       if (paid && voyage) {
+        gear.summitDrops
+          .splice(0)
+          .forEach((item, j) => room.items.push({ x: cx + (j ? -28 : 28), y: cy + 61, item }))
         const trophy = trophies[(chart?.legend ?? -1) - 3]
         if (trophy)
           room.items.push({

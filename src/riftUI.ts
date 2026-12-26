@@ -1,3 +1,4 @@
+import { rewardText } from './summit'
 import { seals } from './forge'
 import {
   paths,
@@ -190,6 +191,7 @@ export function panel(g: Inventory, close: (index: number, chart?: Chart) => voi
       (f.drops ? '×' + f.drops + '，再擲 ' : '') +
       f.chance +
       '%</div>' +
+      rewardText(m, g.atlas) +
       (m.tier >= 15 ? '<p class="amber">致命王技 · 撤離倒數光圈，或在命中前閃避。</p>' : '') +
       '<h3>' +
       (m.stored ? '倉庫保管' : myth ? '傳奇詞綴' : m.locked ? '收藏保護' : '航圖改造') +

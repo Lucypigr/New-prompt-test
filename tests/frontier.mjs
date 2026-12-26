@@ -75,6 +75,65 @@ export async function tour(p, out) {
     return regions.length
   })
   const charts = !!process.env.CHARTS
+  if (process.env.PEAK)
+    await p.evaluate(
+      async ([name, pity, top]) => {
+        window.evadeZones = true
+        const { generate } = await import('/src/items.ts')
+        const { dreams } = await import('/src/summit.ts')
+        const { issue } = await import('/src/charts.ts')
+        const g = game.gear,
+          a = g.atlas
+        // Pre-qualified endgame save. All encounters and subsequent chart rolls use the live loop.
+        a.clears = 14
+        a.next = 18
+        a.best[0] = 14
+        a.nodes = [5, 6, 7, 8, 9]
+        a.trail = [0, 3]
+        a.charts = []
+        if (top) {
+          a.clears = 19
+          a.next = 22
+          a.best[0] = 19
+          issue(a, 49, 20, 3)
+        } else issue(a, 78, 15, 0, 3)
+        if (pity) {
+          a.drought = Array(7).fill(0)
+          a.drought[1] = 15
+          a.clears = 16
+        }
+        if (name === 'quill' || name === 'control') {
+          const plate = generate(6, 2, 2, [], { seal: 'apex-bastion', level: 35 })
+          plate.sockets = g.equipped[2].sockets
+          g.equipped[2] = plate
+          const { gem } = await import('/src/items.ts')
+          const { activeIds, supportIds } = await import('/src/codex.ts')
+          for (const [i, [skill, ...links]] of [[37, 110, 5]].entries()) {
+            const it = g.equipped[i]
+            it.sockets = [activeIds[skill], ...links.map((n) => supportIds[n])].map((n, j) => ({
+              group: 0,
+              type: !j ? '主' : n >= 500 && n < 524 ? '聖' : '輔',
+              gem: { ...gem(n), level: 25, quality: 20 },
+            }))
+            g.keys[i] = it.sockets[0].gem.id
+          }
+        }
+        if (name !== 'control') {
+          const mark = dreams.find((x) => x.base === name),
+            slot = mark.slot
+          const it = generate(6, 2, slot, [], { seal: mark.id, level: 35 })
+          it.sockets = g.equipped[slot].sockets
+          g.equipped[slot] = it
+        }
+        g.ledger[zones[0].id] = { wins: a.clears, ranks: [0, 0, 0, 0] }
+        g.refresh()
+        g.verify()
+        g.save()
+        if (new window.Inventory(localStorage, g.slot).failed) throw Error('fixture reload')
+        if (g.failed) throw Error('invalid endgame fixture')
+      },
+      [process.env.PEAK, !!process.env.PITY, process.env.FROM === '19'],
+    )
   const cmd = (key) => p.tap('[data-sea="' + key + '"]')
   const shot = async (name) => {
     await p.waitForTimeout(150)
@@ -109,6 +168,10 @@ export async function tour(p, out) {
         if (step === 6) await shot('tree')
         await cmd('tab:1')
         await cmd('pick:' + map.id)
+      }
+      if (process.env.PEAK) {
+        await p.locator('details.project summary').tap()
+        await p.locator('details.project').evaluate((el) => el.scrollIntoView({ block: 'center' }))
       }
       await shot('map' + step)
       map = await p.evaluate((id) => game.gear.atlas.charts.find((x) => x.id === id), map.id)
@@ -203,6 +266,15 @@ export async function tour(p, out) {
           const z = zones[game.region],
             item = r.items.find((o) => z.gems.includes(o.item.gem))
           if (!item) throw Error('Missing prize ' + z.name)
+          for (const entry of [...r.items])
+            if (
+              entry.item.code &&
+              ['vesper', 'orrery', 'quill', 'tiara', 'bastion', 'ouro', 'censer'].includes(entry.item.code)
+            ) {
+              if (!g.take(entry.item)) throw Error('summit pickup')
+              r.items.splice(r.items.indexOf(entry), 1)
+              ;(res.summit ??= []).push([entry.item.name, entry.item.level, entry.item.sky])
+            }
           const trophy = r.items.find((o) => ['forge-vow', 'dusk-star'].includes(o.item.seal))
           if (trophy) {
             res.trophy = trophy.item.seal
@@ -286,12 +358,22 @@ export async function tour(p, out) {
         assert.deepEqual(restored, [false, info.wins, info.stones])
         if (charts) {
           const a = await p.evaluate(() => new window.Inventory(localStorage, game.gear.slot).atlas)
-          assert.equal(a.clears, step + 1)
+          assert.equal(a.clears, step + 1 + (process.env.PITY ? 2 : 0))
           assert(!a.charts.some((c) => c.id === map.id))
           assert(a.charts.some((c) => c.tier === Math.min(20, step + 2)))
           if (map.legend >= 3) assert.equal(info.trophy, ['forge-vow', 'dusk-star'][map.legend - 3])
           row.supply = a.charts.length
           row.skills = a.nodes
+          if (process.env.PEAK)
+            row.setup = await p.evaluate(() => ({
+              gear: game.gear.equipped.map((o) => o?.name),
+              skills: game.gear.builds.map((o) => o.skill),
+              damage: m.damage,
+              peakShots: m.peakShots,
+              ghosts: m.peakGhosts,
+              life: game.combat.hero.hp,
+              drought: game.gear.atlas.drought,
+            }))
           assert.equal(a.nodes.length, Math.min(step, 5))
           row.crowns = a.crowns
         }

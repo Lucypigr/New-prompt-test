@@ -14,6 +14,8 @@ import {
   quality,
   type Chart,
 } from './charts'
+import { rollSummit, summitBases } from './summit'
+import { legends as chartLegends } from './charts'
 import { rollSeal } from './forge'
 import { offsets, road } from './campaign'
 import {
@@ -267,7 +269,12 @@ export class Inventory {
     return this.amendAtlas(
       () => {
         const c = this.atlas.charts[i]
-        if (action === 'raise') c.tier = unlockedTier(this.atlas)
+        if (action.startsWith('recall')) {
+          c.legend = Number(action.slice(-1))
+          const m = chartLegends[c.legend]
+          c.zone = m.zone
+          c.mods = m.mods.slice()
+        } else if (action === 'raise') c.tier = unlockedTier(this.atlas)
         else if (action === 'wash') c.mods = drawMods(c.mods.length, Math.random, c.mods)
         else if (action === 'strip') c.mods = []
         else c.mods.push(...drawMods(job.count, Math.random, c.mods))
@@ -299,11 +306,23 @@ export class Inventory {
     const c = issue(this.atlas, Math.floor(Math.random() * regions.length), 1, Math.random() < 0.3 ? 1 : 0)!
     return this.settle(() => (this.atlas = prev)) ? '航圖入冊 · ' + title(c) : ''
   }
+  summitDrops: Item[] = []
   private chartReward(index: number) {
     const c = this.activeChart
     if (!c) {
       const m = issue(this.atlas, index, 1)
       return m ? '入冊 T1 ' + title(m) : '圖匣已滿'
+    }
+    const peak = rollSummit(c, this.atlas)
+    if (peak) {
+      this.atlas.drought = peak.drought
+      this.wallet[peak.currency] += peak.coins
+      const { level, base, dream, sky } = peak
+      if (base)
+        this.summitDrops.push(
+          generate(6, 2, base.slot, this.builds, { code: base.code, level, sky, rarity: 2 }),
+        )
+      if (dream) this.summitDrops.push(generate(6, 2, dream.slot, this.builds, { seal: dream.id, level }))
     }
     const { next, spare, f } = sail(this.atlas, c)
     this.embers += f.embers
@@ -312,6 +331,7 @@ export class Inventory {
     const bonus = this.atlas.nodes.includes(9) && quality(c) >= 2
     if (bonus) this.wallet[4]++
     return (
+      (peak?.coins ? seals[peak.currency][0] + ' +' + peak.coins + ' · ' : '') +
       '入冊 ' +
       [next, spare]
         .filter(Boolean)
@@ -359,6 +379,7 @@ export class Inventory {
     }
     this.save()
     if (this.failed) {
+      this.summitDrops = []
       this.ledger = before
       this.atlas = prev
       this.chartReceipt = ''
@@ -371,6 +392,7 @@ export class Inventory {
     return !this.ticket && branch >= 0 && this.updateBook(index, branch)
   }
   expedition(index: number) {
+    this.summitDrops = []
     this.boons = []
     if (this.ticket || this.activeChart?.zone !== index) this.activeChart = undefined
     this.chartReceipt = ''
@@ -1423,6 +1445,7 @@ export class Inventory {
       if (it.code && base) it.base = base.name
       if (it.slot >= 0 && !it.legacy) check(base || it.base === '守夜' + oldBases[it.slot])
       check(base?.code === it.code)
+      if (base?.summit) check(!it.legacy && !it.inherited && it.level >= 30 && (it.rarity !== 3 || !!mark))
       if ((it.legend ?? 0) >= 3) check(!it.legacy && it.slot === 0 && base?.unique === it.legend)
       if (base && !it.legacy) {
         check(it.inherited === true || it.starter || it.level >= profile(it.slot, baseIndex(it)).min)
@@ -1671,7 +1694,7 @@ export class Inventory {
     if (this.readOnly || this.failed) return false
     const prior = it.pos
     if (pos < 0) {
-      if (!trophies.includes(pact(it)!)) return false
+      if (!trophies.includes(pact(it)!) && !summitBases.some((b) => b.code === it.code)) return false
       for (let page = 0; page < this.pages.length; page++) {
         const board = grid()
         for (const o of this.reserve) if (pageOf(o) === page) board.put(o, cellOf(o))
@@ -1937,7 +1960,14 @@ export class Inventory {
   }
   tidy() {
     this.bag = this.bag.filter(
-      (it) => it.slot < 0 || it.legacy || it.sky || it.rarity > 1 || it.relic || !canDrop(it),
+      (it) =>
+        it.slot < 0 ||
+        it.legacy ||
+        it.sky ||
+        summitBases.some((b) => b.code === it.code) ||
+        it.rarity > 1 ||
+        it.relic ||
+        !canDrop(it),
     )
     return this.commit()
   }

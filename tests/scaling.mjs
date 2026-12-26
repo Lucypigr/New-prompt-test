@@ -173,10 +173,7 @@ for (const [i, o] of origins.entries()) {
   const start = sample()
   for (let n = 0; n < 14; n++) g.gain(g.next)
   const end = sample()
-  assert.ok(
-    end[0] > start[0] && end.slice(1).every((d) => d === 0),
-    o.name,
-  )
+  assert.ok(end[0] > start[0] && end.slice(1).every((d) => d === 0), o.name)
   const load = new Inventory(db, i + 1)
   assert.deepEqual(load.stats, g.stats)
   assert.deepEqual(load.builds, g.builds)
@@ -187,7 +184,7 @@ const items = [],
   forge = new Set()
 for (const [slot, list] of bases.entries())
   for (const t of list) {
-    const it = generate(4, 0, slot, [], { base: t.name, rarity: 0, level: 25 })
+    const it = generate(4, 0, slot, [], { base: t.name, rarity: 0, level: t.summit ? 30 : 25 })
     const st = calculate(
       1,
       Array.from({ length: 7 }, (_, i) => (slot === i ? it : null)),
