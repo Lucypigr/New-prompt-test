@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[手機裝備圖示精修與橫直向實景對照](docs/icon-fit.md) · [新版裝備圖鑑](https://lucypigr.github.io/New-prompt-test/oaths.html)
+
 [開發代理指引](AGENTS.md) · [永久美術規範與素材生產流程](docs/art-standard.md)
 
 [五種異兆與星途專精](docs/portents.md) · [五事件實戰錄影](docs/portents/five.mp4) · [終局出征與獎勵](docs/portents/charts.json)

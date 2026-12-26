@@ -2,6 +2,10 @@
 
 [開發代理指引](../AGENTS.md) · [永久美術規範與素材生產流程](../docs/art-standard.md)
 
+## 手機裝備圖示 · ca44cc6
+
+[實景前後對照、圖集重建與效能紀錄](icon-fit.md)。介面使用 public/iconPages.json 和四張 gear-*.webp。新增武器要同步產生方形與直立視角。保留戰鬥用的舊圖集。真機 Safari 仍待驗證。
+
 ## 五種異兆 · 遊戲 d8f909f
 
 [玩法、量測與截圖](portents.md) · [實戰](portents/five.mp4) · [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/52000546293)
