@@ -7,6 +7,7 @@ const b = await chromium.launch({
   executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
   args: ['--no-sandbox'],
 })
+const kiln = !!process.env.KILN
 const results = []
 try {
   for (const [width, height] of process.env.SMALL
@@ -31,8 +32,15 @@ try {
             `
      const rawStart=start;let entered=0,loadMs=0;start=function(){if(!entered)entered=performance.now();rawStart();if(!camp)loadMs=performance.now()-entered};window.lab={get loadMs(){return loadMs},station,prepare(){
        gear.level=40;gear.depth=depth=4;
-       ${old && !process.env.COMPARE_ROAD ? '' : 'gear.wonStages=25;selected=25;'}
+       ${kiln || (old && !process.env.COMPARE_ROAD) ? '' : 'gear.wonStages=25;selected=25;'}
        gear.refresh()
+     },async kiln(){
+       entered=performance.now()
+       await loadLand(9)
+       region=9
+       let n=150
+       Math.random=()=>(n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296
+       start()
      },launch(){start()},get camp(){return camp},drive(i){held.set(333,i)}}
    `,
         })
@@ -48,7 +56,8 @@ try {
       )
       await p.waitForFunction(() => window.lab && window.game && document.querySelector('#loading').hidden)
       await p.evaluate(() => lab.prepare())
-      if (!old || process.env.COMPARE_ROAD) {
+      if (kiln) await p.evaluate(() => lab.kiln())
+      else if (!old || process.env.COMPARE_ROAD) {
         await p.evaluate(() => lab.station(4))
         await p.tap('[data-stage="25"]')
         await p.screenshot({ path: out + '/map' + width + '.png' })
@@ -56,15 +65,16 @@ try {
       } else await p.evaluate(() => lab.launch())
       await p.waitForFunction(() => !lab.camp)
       const rooms = await p.evaluate(() => game.rooms.length)
-      assert.equal(rooms, old && !process.env.COMPARE_ROAD ? 9 : 20)
+      if (kiln) assert.ok(rooms >= 10 && rooms <= 16)
+      else assert.equal(rooms, old && !process.env.COMPARE_ROAD ? 9 : 20)
       if (width === 568) {
         await p.close()
         continue
       }
-      const load = await p.evaluate(async () => {
+      const load = await p.evaluate(async (kiln) => {
         const urls = performance
           .getEntriesByType('resource')
-          .filter((e) => e.name.includes('/campaign/moon.webp'))
+          .filter((e) => e.name.includes(kiln ? '/lands/kiln.webp' : '/campaign/moon.webp'))
         const g = game.gear,
           c = game.combat
         g.builds = [
@@ -81,7 +91,13 @@ try {
           while (c.enemies.length < 40) {
             const j = c.enemies.length,
               a = j * 2.39996
-            c.spawn(j % 6, 312 + 145 * Math.cos(a), 194 + 80 * Math.sin(a), 4, j % 8 === 0)
+            c.spawn(
+              kiln ? [5, 2, 1][j % 3] : j % 6,
+              312 + 145 * Math.cos(a),
+              194 + 80 * Math.sin(a),
+              4,
+              j % 8 === 0,
+            )
             if (j === c.enemies.length) break
           }
           for (const e of c.enemies) e.hp = e.maxHp = 100000
@@ -97,7 +113,7 @@ try {
           bytes: urls[0]?.encodedBodySize ?? 0,
           warm: performance.now() - t,
         }
-      })
+      }, kiln)
       const metrics = await p.evaluate(async () => {
         const delta = [],
           c = game.combat

@@ -357,6 +357,18 @@ export function scenery(
         c.fillRect(x, y - 3, 1, 7)
       }
   }
+  if (room.region === 9 && !room.artwork) {
+    for (const x of [67, 259, 365, 557]) glow(c, x, 68, 31, '#ff5318', 0.29 + 0.08 * Math.sin(t * 6 + x))
+    for (const cut of room.cuts || []) {
+      for (let j = 0; j < 6; j++) {
+        const phase = (j * 0.37 + t * 0.49 + cut.x * 0.17) % 1
+        const x = cut.x + 15 + ((j * 17) % 46) + Math.sin(t * 3 + j) * 3
+        const y = cut.y + cut.h * 0.75 - phase * 54
+        c.fillStyle = phase < 0.35 ? '#ffcf71' : phase < 0.7 ? '#ff8436' : '#e94c2499'
+        c.fillRect(Math.round(x), Math.round(y), 1, phase < 0.6 ? 2 : 1)
+      }
+    }
+  }
   if (room.region !== undefined) weather(c, room.region, t)
   else
     for (const [x, y] of [

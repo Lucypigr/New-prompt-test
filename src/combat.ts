@@ -4347,7 +4347,7 @@ export class Combat {
           c.rotate(angle)
           c.globalAlpha = 0.21
           c.fillRect(0, -w, len, w * 2)
-          if (this.chapter) {
+          if (this.chapter || this.region === 9) {
             c.globalAlpha = 0.7
             c.strokeStyle = '#27091c'
             c.lineWidth = 3
@@ -4389,7 +4389,7 @@ export class Combat {
           } else c.arc(0, 0, radius, 0, tau)
         }
         region(R)
-        if (this.chapter) {
+        if (this.chapter || this.region === 9) {
           c.globalAlpha = 0.68
           c.lineWidth = 3
           c.strokeStyle = '#290720'
@@ -4488,7 +4488,7 @@ export class Combat {
           y =
             e.y +
             dy -
-            (this.chapter
+            (this.chapter || this.region === 9
               ? e.kind === 6
                 ? 74
                 : e.elite

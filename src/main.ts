@@ -163,6 +163,13 @@ function drawDanger() {
     c.beginPath()
     c.arc(0, 0, 35, 0, Math.PI * 2)
     c.fill()
+    if (region === 9) {
+      c.lineWidth = 3
+      c.strokeStyle = '#23091b'
+      c.stroke()
+      c.lineWidth = 1
+      c.strokeStyle = '#fff1a9'
+    }
     c.stroke()
     c.strokeStyle = zone().hue
     c.beginPath()
@@ -884,7 +891,7 @@ function enter(id: number, from: number) {
   if (room.sanctum) say(land(region).event + ' · 清場後前往中央')
   if (room.site)
     say(room.site === 'trial' ? '血色試煉 · 可選挑戰換取遺物' : realm(depth).site + ' · 清場後可祈福')
-  if (id === 8 && !stage) say(zone().boss + ' · ' + zone().tip)
+  if (id === 8 && !stage && region !== 9) say(zone().boss + ' · ' + zone().tip)
 }
 function spawnWave() {
   wave++
@@ -2160,7 +2167,19 @@ function draw(blend: number) {
     scenery(c, room, clock, depth, !room.cleared, camp)
     if (camp) drawTraining(c)
   }
-  illuminate(c, combat, camp && !training ? village.index : -1, room, depth, cameraX, cameraY, w, v, blend)
+  illuminate(
+    c,
+    combat,
+    camp && !training ? village.index : -1,
+    room,
+    depth,
+    cameraX,
+    cameraY,
+    w,
+    v,
+    blend,
+    clock,
+  )
   if (!camp && room.cleared && !won) {
     const d = path()
     if (d >= 0) {

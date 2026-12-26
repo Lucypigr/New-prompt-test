@@ -44,6 +44,17 @@ try {
   await p.waitForSelector('#loading', { state: 'hidden' })
   await p.waitForTimeout(1400)
   assert.ok((await p.locator('body').innerText()).includes('夢海盡頭'))
+  await p.reload()
+  await p.waitForSelector('#loading', { state: 'hidden' })
+  await rifts(p)
+  await p.tap('[data-rift="9"]')
+  await p.tap('#embark')
+  await p.waitForFunction(() =>
+    performance.getEntriesByType('resource').some((e) => e.name.includes('/lands/kiln.webp?forge=')),
+  )
+  await p.waitForSelector('#loading', { state: 'hidden' })
+  await p.waitForTimeout(1400)
+  assert.ok((await p.locator('body').innerText()).includes('黑曜鑄脈'))
   assert.deepEqual(errors, [])
   console.log('Atlas, lazy load and final rift touch entry verified')
 } finally {

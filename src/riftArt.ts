@@ -15,9 +15,11 @@ export async function loadLand(i: number, key?: string) {
   const path = key ? 'campaign/' + key : 'lands/' + z.id
   if (loaded === path) return
   const tile = new Image()
-  tile.src = './' + path + '.webp' + (key ? '?court=3' : '')
+  const kiln = path === 'lands/kiln'
+  tile.src = './' + path + '.webp' + (key ? '?court=3' : kiln ? '?forge=1' : '')
   await tile.decode()
-  if (tile.width !== (key ? 1200 : 624) || tile.height !== 1296) throw Error('Incomplete map')
+  if (tile.width !== (key ? 1200 : kiln ? 1120 : 624) || tile.height !== (kiln ? 1664 : 1296))
+    throw Error('Incomplete map')
   loaded = path
   current = tile
 }
@@ -61,6 +63,8 @@ export function weather(c: CanvasRenderingContext2D, i: number, t: number) {
   c.restore()
 }
 export function scatter(c: CanvasRenderingContext2D, i: number, p: Prop) {
+  if (current && loaded === 'lands/kiln' && i === 9)
+    return c.drawImage(current, 908 + p.k * 48, 0, 48, 48, p.x - 24, p.y - 39, 48, 48)
   if (current && land(i)) return c.drawImage(current, 384 + p.k * 80, 736, 80, 80, p.x - 40, p.y - 66, 80, 80)
   c.drawImage(sheets[2], p.k * 80, i * 80, 80, 80, p.x - 40, p.y - 66, 80, 80)
 }
@@ -68,6 +72,28 @@ export function floorArt(c: CanvasRenderingContext2D, r: Room) {
   const i = r.region!
   if (land(i) && current) {
     c.drawImage(current, 0, 0, 624, 416, 0, 0, 624, 416)
+    if (loaded === 'lands/kiln' && i === 9) {
+      // Keep both cast rims intact while varying the depth of each obstacle.
+      for (const { x, y, w, h } of r.cuts || []) {
+        const u = 624 + 74 * ((r.group + Number(x > 312) + Number(y > 195)) % 3)
+        c.fillStyle = '#0c071a88'
+        c.fillRect(x - 2, y - 1, w + 4, h + 5)
+        c.drawImage(current, u, 184, w, h - 8, x, y, w, h - 8)
+        c.drawImage(current, u, 248, w, 8, x, y + h - 8, w, 8)
+        if (r.id === 3 || r.group % 3 === 1 || r.sanctum) {
+          const lock = r.id === 3 || r.sanctum ? 1 : 0
+          c.drawImage(current, 908 + lock * 74, 64, 74, 50, x, y + Math.floor((h - 50) / 2), 74, 50)
+        }
+      }
+      c.save()
+      c.globalAlpha = 0.65
+      if (r.id === 8) c.drawImage(current, 624, 0, 284, 184, 170, 102, 284, 184)
+      else if (r.site || r.sanctum) c.drawImage(current, 624, 0, 284, 184, 256, 158, 112, 72)
+      c.restore()
+      shadeBase(c, r, 1)
+      for (const p of r.props) scatter(c, i, p)
+      return
+    }
     if (quality) {
       c.save()
       c.globalCompositeOperation = 'hard-light'
@@ -142,6 +168,46 @@ export function foe(
   flash: boolean,
   elite = false,
 ) {
+  if (current && loaded === 'lands/kiln' && i === 9) {
+    const rig = types[i].indexOf(k),
+      boss = k === 6
+    const phase = (count: number) => Math.min(count - 1, Math.floor(Math.max(0, p || 0) * count))
+    const f =
+      state === 'dead'
+        ? 22 + phase(5)
+        : state === 'wind'
+          ? 12 + phase(4)
+          : state === 'attack'
+            ? 16 + phase(4)
+            : state === 'hurt'
+              ? 20 + phase(2)
+              : flash
+                ? 20
+                : state === 'run'
+                  ? 4 + (Math.floor(t * 13) % 8)
+                  : Math.floor(t * 4) % 4
+    const n = (rig + (elite ? 3 : 0)) * 27 + f
+    const size = boss ? 96 : 80,
+      ox = boss ? 40 : rig === 1 ? 28 : 36,
+      oy = boss ? 68 : 55
+    const sx = boss ? (f % 11) * 96 : (n % 14) * 80,
+      sy = boss ? 1376 + Math.floor(f / 11) * 96 : 416 + Math.floor(n / 14) * 80
+    const mirror = Math.cos(a) < 0
+    c.save()
+    c.imageSmoothingEnabled = false
+    c.translate(Math.round(x), Math.round(y))
+    if (mirror) c.scale(-1, 1)
+    c.translate(size / 2 - ox, 0)
+    c.drawImage(current, sx, sy, size, size, -size / 2, -oy, size, size)
+    relight(c, current, sx, sy, size, oy, x, y, mirror)
+    if (flash) {
+      c.globalCompositeOperation = 'lighter'
+      c.globalAlpha *= 0.54
+      c.drawImage(current, sx, sy, size, size, -size / 2, -oy, size, size)
+    }
+    c.restore()
+    return
+  }
   if (current?.width === 1200 && loaded.startsWith('campaign/') && land(i)) {
     const rig = types[i].indexOf(k)
     const phase = Math.max(0, Math.min(2, Math.floor((p || 0) * 3)))

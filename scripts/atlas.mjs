@@ -25,10 +25,10 @@ const maps = regions
     const roster = names
       .map(
         (name, j) =>
-          `<figure><i style="--y:-${z ? 416 + j * 80 : (i * 4 + j) * 80}px"></i><figcaption>${name}</figcaption></figure>`,
+          `<figure><i style="--y:-${r.id === 'kiln' ? j * 80 : z ? 416 + j * 80 : (i * 4 + j) * 80}px"></i><figcaption>${name}</figcaption></figure>`,
       )
       .join('')
-    return `<article id="${r.id}" style="--t:${r.hue};--art:url(${z ? 'lands/' + r.id + '.webp' : 'denizens.png'})">
+    return `<article id="${r.id}" style="--t:${r.hue};--art:url(${r.id === 'kiln' ? 'lands/kiln-cast.webp' : z ? 'lands/' + r.id + '.webp' : 'denizens.png'})">
  <header><small>${String(i + 1).padStart(2, '0')}　／　${z ? z.theme + ' · ' + layouts[z.layout] : '初代 · 九室'}　／　難度 ${r.level}</small><h2>${r.name}</h2>${r.intro}</header>
  <div class="shots">${['pack', 'boss'].map((k, j) => `<a href="voyages/${i}-${k}.jpg"><img width="844" height="390" loading="lazy" alt="${r.name}${j ? '首領' : '遭遇'}戰" src="voyages/${i}-${k}.jpg"></a>`).join('')}</div>
  <section><div class="roster">${roster}</div><div><b>${r.boss}</b>　${r.tip}<p>${z ? '奇遇 · ' + z.event + '　' : ''}寶石 · ${r.prize}</p><small>種子 ${t.seed}　探索 ${new Set(t.rooms).size}/${t.total} 室　擊殺 ${t.kills}　拾取「${t.prize}」</small></div></section></article>`
