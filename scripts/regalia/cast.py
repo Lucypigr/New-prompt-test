@@ -610,6 +610,23 @@ def build():
     [weapon, helm, cuirass, extremity, extremity, jewel, jewel, jewel][slot]()
 
 
+def icon(key, upright):
+    """Fit projected mesh bounds before casting. No stretch or alpha cropping."""
+    from foundry import verts
+    w, h = (80, 192) if upright else (96, 96)
+    angle = (0.03 if m in (7, 11) else 0.13) if upright else [0.64, 0.06, -0.08, 0.38, -0.28, 0.28, 0][slot]
+    yaw = -0.82 if upright and m in (7, 11) else (-0.47 if slot else -0.13)
+    tilt = 0.15 if slot == 0 else 0.34
+    group(tr(ry=angle, rz=yaw), build)
+    xs = [v[0] for v in verts]
+    ys = [v[2] * cos(tilt) - v[1] * sin(tilt) for v in verts]
+    scale = min((w - 10) / (max(xs) - min(xs)), (h - 12) / (max(ys) - min(ys)))
+    x0 = (min(xs) + max(xs)) / 2
+    y0 = (min(ys) + max(ys)) / 2
+    verts[:] = [((x-x0)*scale, y*scale, z*scale) for x,y,z in verts]
+    bake(key + ("u" if upright else "s"), w, h, h/2 + y0*scale, tilt=tilt, ss=2)
+
+
 def make(r):
     global m, idx, sign, rare, cut, rim, metal, suit, slot
     slot, idx, sign, rare, cut = [r[k] for k in ("slot", "index", "crest", "rare", "cut")]
@@ -618,6 +635,12 @@ def make(r):
     rim = 1 if rare or idx % 2 else 4
     metal = (8 if idx % 2 else 0) if suit < 0 else 8
     key = "rg" + str(r["id"])
+    if "icons" in args:
+        if suit < 0 and slot < 7:
+            icon(key, False)
+            if slot == 0:
+                icon(key, True)
+        return
     if suit < 0:
         group(
             tr(
@@ -759,7 +782,14 @@ def trains(s):
             bake("rg" + str(1920 + s) + "v" + str(3 * d + phase), 72, 72, 36, tilt=0.21, ss=3)
 
 
-if "summit" in args:
+if "icons" in args:
+    from summit import collection, ornament
+
+    for row in collection():
+        summit_id = row["id"] - 1760
+        make(row)
+    summit_id = None
+elif "summit" in args:
     from summit import collection, ornament
 
     for row in collection():
@@ -768,10 +798,11 @@ if "summit" in args:
             make(row)
     rows = []
     args[0] = "8"
-if args[0] == "0":
+if args[0] == "0" and "icons" not in args:
     anchors()
 for s in [0, 1, 2, 3, 4, 5, 11][int(args[0]) :: int(args[1])]:
-    trains(s)
+    if "icons" not in args:
+        trains(s)
 
 for r in rows[int(args[0]) :: int(args[1])]:
     if "marks" in args and r["slot"] != 7:

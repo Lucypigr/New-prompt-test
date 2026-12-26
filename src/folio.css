@@ -106,14 +106,6 @@
   height: 100%;
   aspect-ratio: auto;
 }
-#vault .gear .pack .grid button[data-tile] > .art {
-  width: min(100cqh, 100cqw);
-  height: min(100cqh, 100cqw);
-}
-#vault .gear .pack .grid button[data-slot-kind='0'] > .art {
-  width: min(96cqh, 163cqw);
-  height: min(96cqh, 163cqw);
-}
 #vault .gear .float nav button {
   padding-inline: 0.3em;
 }
@@ -270,19 +262,10 @@
 #vault .gear .paper .geq button.landing {
   box-shadow: inset 0 0 0 2px #91fff8;
 }
-#vault .gear .pack .grid button[data-tile] > .art {
-  transform: none;
-}
-#vault .gear .pack .grid button[data-slot-kind='0'] > .art {
-  transform: translateY(-3%);
-}
 #vault .gear .pack .grid :is([data-slot-kind='3'], [data-slot-kind='5']) .chain {
   left: 60%;
   right: auto;
   translate: none;
-}
-#vault .gear .pack .grid :is([data-slot-kind='3'], [data-slot-kind='5']) > .art {
-  left: 39%;
 }
 #vault .showcase .info {
   scrollbar-width: thin;
@@ -381,4 +364,46 @@
 }
 #vault .bookSummary b {
   color: #ffd285;
+}
+
+/* Fit the actual tile, which changes shape between the two inventory layouts.
+   Use the same geometry for captured drag previews. */
+#vault [data-tile][data-slot-kind] > .art {
+  --fit: min(91cqw, 89cqh);
+  width: var(--fit);
+  height: var(--fit);
+  transform: none;
+}
+#vault [data-tile][data-slot-kind]:has(.chain span) > .art {
+  --fit: min(92cqw, calc(96cqh - 8px));
+  top: calc(50% - 4px);
+}
+#vault [data-tile][data-width='1']:has(.chain span:nth-of-type(4)) > .art {
+  --fit: min(calc(98cqw - 8px), 90cqh);
+  left: var(--socket-center, calc(50% - 4px));
+  top: 50%;
+}
+#vault [data-tile]:is([data-slot-kind='3'], [data-slot-kind='5']):has(.chain span) > .art {
+  --fit: min(62cqw, 91cqh);
+  left: 35%;
+  top: 50%;
+}
+#vault .gear .paper .geq button[data-slot]:has(.chain span) > .art {
+  --size: min(57cqw, calc(100cqh - min(8cqw, 10px)));
+  width: var(--size);
+  height: var(--size);
+  translate: 0 max(-4cqw, -5px);
+}
+:root[data-tall] #vault .gear .paper .geq button[data-slot]:has(.chain span) > .art {
+  --size: min(90cqw, calc(100cqh - min(11cqw, 13px)));
+  translate: 0 max(-5.5cqw, -6.5px);
+}
+@container (max-aspect-ratio: 2/3) {
+  #vault [data-tile][data-slot-kind='0'][data-width='1'] > .art[data-plate] {
+    background: var(--upright, var(--portrait));
+    width: min(94cqw, 37cqh);
+    height: min(225.6cqw, 88.8cqh);
+    --socket-center: 50%;
+    top: 48%;
+  }
 }

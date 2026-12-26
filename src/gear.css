@@ -533,23 +533,6 @@
 #vault .geq button:disabled {
   min-height: 3.5em;
 }
-#vault .grid [data-slot-kind='0'] > .art,
-#vault .ghost[data-slot-kind='0'] > .art {
-  width: min(231cqw, 86cqh);
-  height: min(231cqw, 86cqh);
-  transform: translateY(-5%);
-}
-#vault .grid [data-slot-kind='4'] > .art,
-#vault .grid [data-slot-kind='6'] > .art {
-  width: 105cqw;
-  height: 105cqw;
-  transform: translateY(-9%);
-}
-#vault .grid [data-slot-kind='3'] > .art {
-  width: 104cqh;
-  height: 104cqh;
-  transform: translate(-16%, -6%);
-}
 #vault .grid [data-slot-kind='3'] .chain {
   width: auto;
   right: 0;
@@ -558,10 +541,6 @@
   width: auto;
   right: 0;
   bottom: 0;
-}
-#vault .grid [data-slot-kind='2'] > .art {
-  width: 100cqw;
-  height: 100cqw;
 }
 #vault .detail {
   background: linear-gradient(#20384a44, transparent);
@@ -709,9 +688,6 @@
 }
 #vault .geq .chain span:not(:has(.art)) {
   overflow: hidden;
-}
-#vault .grid [data-slot-kind='0'] > .art {
-  left: 50%;
 }
 #vault .grid .chain:has(.art) span:has(.art) {
   background: #80f2ed;

@@ -18,7 +18,7 @@
   max-height: none;
   box-sizing: border-box;
   overflow: hidden;
-  font: clamp(13px, 1.9vmin, 17px)/1.35 system-ui;
+  font: clamp(13px, 1.9vmin, 17px) / 1.35 system-ui;
   padding: clamp(5px, 1vmin, 12px);
   touch-action: manipulation;
 }
@@ -335,5 +335,20 @@
   }
   #stronghold nav b {
     font-size: 11px;
+  }
+}
+
+#stronghold .lattice .relic {
+  container-type: size;
+}
+#stronghold .lattice .relic > .art {
+  width: min(91cqw, 91cqh);
+  height: min(91cqw, 91cqh);
+}
+@container (max-aspect-ratio: 2/5) {
+  #stronghold .lattice .relic > .art[data-plate] {
+    width: min(94cqw, 37cqh);
+    height: min(225.6cqw, 88.8cqh);
+    background: var(--upright, var(--portrait));
   }
 }

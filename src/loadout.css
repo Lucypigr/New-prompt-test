@@ -278,3 +278,8 @@
     letter-spacing: 0;
   }
 }
+
+/* The Blender interface camera leaves transparent gutters inside each cell. */
+.art[data-plate] {
+  background: var(--portrait);
+}

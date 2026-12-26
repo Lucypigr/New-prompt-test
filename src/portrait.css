@@ -264,8 +264,8 @@
     grid-template-rows: minmax(0, 1fr);
   }
   & #vault .gear .paper .geq button[data-slot] > .art {
-    width: min(90cqw, 100cqh);
-    height: min(90cqw, 100cqh);
+    width: var(--size, min(88cqw, 90cqh));
+    height: var(--size, min(88cqw, 90cqh));
   }
   & #vault .gear .paper .geq button:enabled b {
     display: none;
@@ -339,10 +339,6 @@
     grid-area: 2/1;
     width: min(100%, calc((100cqh - 6em) * 1.28));
     max-height: 100%;
-  }
-  & #vault .gear .grid button[data-slot-kind='0'] > .art {
-    width: min(226cqw, 95cqh);
-    height: min(226cqw, 95cqh);
   }
   & #vault .gear .float {
     inset: auto 0 0;
@@ -559,10 +555,6 @@
     grid-area: auto;
     color: #c9d3dd;
     left: 0;
-  }
-  & #vault .gear .paper .geq button[data-slot='0']:enabled > .art {
-    width: min(140cqw, 96cqh);
-    height: min(140cqw, 96cqh);
   }
   & #vault .gear .paper .stage canvas {
     bottom: 50%;

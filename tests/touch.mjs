@@ -25,7 +25,7 @@ try {
     const im = new Image()
     im.src = getComputedStyle(el).backgroundImage.split('"')[1]
     await im.decode()
-    if (im.naturalWidth !== 768 || getComputedStyle(el).imageRendering !== 'pixelated')
+    if (im.naturalWidth !== 1536 || im.naturalHeight !== 576 || getComputedStyle(el).imageRendering !== 'pixelated')
       throw Error('Merchant artwork')
   })
   await snap('dealer')
@@ -37,7 +37,7 @@ try {
   assert.match(await p.locator('#dealer .details').innerText(), /折返/)
   assert.match(
     await p.locator('#dealer .product .art').evaluate((el) => getComputedStyle(el).backgroundImage),
-    /oaths.png/,
+    /gear-1\.webp/,
   )
   await p.tap('#leaveShop')
   await p.tap('#fate')

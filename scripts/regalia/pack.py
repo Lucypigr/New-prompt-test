@@ -55,6 +55,47 @@ def resize(im, size, ink=False):
     return Image.fromarray(rgb)
 
 
+def icon_pages():
+    """Render interface pages from the separate Blender camera. Keep legacy world atlases intact."""
+    from summit import collection
+    from math import ceil
+
+    equipment = [r for r in rows if "costume" not in r and r["slot"] < 7] + list(collection())
+    pilot = "proof" in sys.argv
+    if pilot:
+        equipment = [r for r in equipment if (root / f"rg{r['id']}s.npy").exists()]
+    pages = [
+        [r for r in equipment if r["id"] < 1280],
+        [r for r in equipment if 1280 <= r["id"] < 1536],
+        [r for r in equipment if r["id"] >= 1536],
+        [r for r in equipment if r["slot"] == 0],
+    ]
+    manifest = []
+    for i, group in enumerate(pages):
+        tall = i == 3
+        w, h, cols = (80, 192, 12) if tall else (96, 96, 16)
+        if pilot:
+            cols = min(len(group), 8)
+        page = Image.new("RGBA", (w * cols, h * ceil(len(group) / cols)))
+        manifest.append([r["id"] for r in group])
+        for j, r in enumerate(group):
+            im = light("rg%d%s" % (r["id"], "u" if tall else "s"), ss=2, actor=False, **material(r))
+            x,y,u,v = im.getbbox()
+            assert min(x,y,w-u,h-v) >= 3 and max(abs(x+u-w),abs(y+v-h)) <= 4, (r["id"], im.getbbox())
+            im = resize(im, (w,h), True)
+            page.paste(im, (j % cols * w, j // cols * h))
+        page.save((root if pilot else Path("public")) / f"gear-{i}.webp", lossless=True, method=6)
+    print("icon pages", [len(ids) for ids in manifest])
+    if not pilot:
+        assert len(set(sum(manifest[:3], []))) == len(equipment)
+        Path("public/iconPages.json").write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
+
+
+if "icons" in sys.argv:
+    icon_pages()
+    sys.exit()
+
+
 parts = []
 thumbs = []
 marks = Image.new("RGBA", (512, 32))

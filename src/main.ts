@@ -262,7 +262,7 @@ document.documentElement.style.setProperty('--atlas', 'url("' + atlas.src + '")'
 $('sword').querySelector('img')!.outerHTML = artwork(56)
 $('dash').querySelector('img')!.outerHTML = artwork(57)
 $('gems').querySelector('img')!.outerHTML = artwork(7)
-$('bag').querySelector('img')!.outerHTML = artwork(24)
+$('bag').querySelector('img')!.outerHTML = artwork(24, null, true)
 const config = loadout(gear, skillButtons, clear)
 const orders = document.createElement('div')
 orders.id = 'orders'
@@ -2284,7 +2284,7 @@ function hud() {
     basic.dataset.weapon = key
     const w = attackInfo(hand)
     basic.dataset.label = w.name.split('·')[1].trim()[0]
-    basic.querySelector('.art')!.outerHTML = artwork(weapon ? artId(weapon) : w.icon, weapon)
+    basic.querySelector('.art')!.outerHTML = artwork(weapon ? artId(weapon) : w.icon, weapon, true)
     basic.title = w.name + ' · ' + w.style + ' · 命中回能 ' + w.gain
     basic.setAttribute('aria-label', basic.title)
   }

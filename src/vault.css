@@ -350,11 +350,6 @@
 #vault .gems .info {
   padding-top: 0.25em;
 }
-#vault .gear .grid button[data-slot-kind='0'] > .art {
-  height: auto;
-  aspect-ratio: 1;
-  max-height: none;
-}
 @media (max-aspect-ratio: 19/10) {
   #vault .gear {
     --paper: 41%;
@@ -473,10 +468,6 @@
   overscroll-behavior: contain;
 }
 
-#vault .paper .geq button[data-slot='0']:enabled > .art {
-  width: min(176cqw, 72cqh);
-  max-width: none;
-}
 #vault .paper .geq button[data-slot='0']:enabled {
   grid-template-rows: minmax(0, 1fr) auto;
   padding-bottom: 0.26em;

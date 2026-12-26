@@ -182,6 +182,7 @@
     <script type="module">
       const $ = (s) => document.querySelector(s),
         data = await fetch('./regalia.json').then((r) => r.json())
+      const pages = await fetch('./iconPages.json').then((r) => r.json())
       const slots = '武器 頭盔 護甲 手套 鞋 戒指 護符'.split(' ')
       slots.forEach((s, i) => $('select').add(new Option(s, i)))
       let tab = 0
@@ -201,26 +202,17 @@
         $('#count').textContent = matches.length + ' / ' + group.length
         $('main').innerHTML = matches
           .map((r) => {
-            const n = r.id,
-              cell = n % 256,
-              file =
-                n >= 1900
-                  ? 'marks'
-                  : n >= 1536
-                    ? 'ancients'
-                    : n >= 1280
-                      ? 'oaths'
-                      : n >= 256
-                        ? 'treasury'
-                        : 'relics-v7'
-            const pos =
-              n >= 1900
+            const n = r.id
+            const page = n >= 1536 ? 2 : n >= 1280 ? 1 : 0
+            const index = pages[page].indexOf(n)
+            const height = Math.ceil(pages[page].length / 16)
+            const pos = n >= 1900
                 ? ((n - 1900) * 100) / 15 + '% 0/1600% 100%'
-                : ((cell % 16) * 100) / 15 + '% ' + (Math.floor(cell / 16) * 100) / 15 + '%/1600% 1600%'
+                : ((index % 16) * 100) / 15 + '% ' + (Math.floor(index / 16) * 100) / (height-1) + '%/1600% '+height*100+'%'
             return (
               '<article><i style="background:url(./' +
-              file +
-              '.png) ' +
+              (n >= 1900 ? 'marks.png' : 'gear-'+page+'.webp') +
+              ') no-repeat ' +
               pos +
               '"></i>' +
               r.name +
