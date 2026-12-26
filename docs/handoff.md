@@ -2,6 +2,14 @@
 
 [開發代理指引](../AGENTS.md) · [永久美術規範與素材生產流程](../docs/art-standard.md)
 
+## 百境與 T20 · 遊戲 045672d
+
+[實戰、掉圖與量測](deeps.md) · [戰鬥錄影](deeps/hunts.mp4) · [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51983715698)
+
+從 b03e860 延續。保留 0–29，追加 30–99。src/frontier.ts 依序拼接原 22 筆與新 70 筆，前八境在 src/rifts.ts。Blender 管線見 scripts/deeps，重建舊預覽後須補 gallery 70。不要改變序列化索引。src/charts.ts 處理升階、五張傳奇與勢力計數，src/inventory.ts 處理舊 v2、消耗及收納。專屬獎品不進一般掉落池。
+
+測試先跑 node tests/rifts.mjs 與 node docs/deeps/audit.mjs。滿袋領獎與舊檔測試在 tests/biomes.mjs。群怪 P95 改善，首領與長幀未穩定，優先實測 iPhone Safari、完整程序記憶體與不同流派斷圖率。額外費用 NT$0。
+
 ## 異境航圖與星途 · 遊戲 3e5f248
 
 [規則、實戰與效能](charts.md) · [錄影](charts/expeditions.mp4) · [Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51976088898)

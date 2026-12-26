@@ -2,9 +2,9 @@
 
 [開發代理指引](AGENTS.md) · [永久美術規範與素材生產流程](docs/art-standard.md)
 
-[終局航圖與星途](docs/charts.md) · [T1 與三場傳奇實戰](docs/charts/expeditions.mp4)
+[百境、T20、兩條追獵與效能紀錄](docs/deeps.md) · [追獵與 T20 實戰](docs/deeps/hunts.mp4) · [初版航圖與星途](docs/charts.md) · [T1 與三場傳奇實戰](docs/charts/expeditions.mp4)
 
-村落傳送門選「異境 → 圖匣」，可改造、收藏或開啟航圖。通關續圖最高 T8，陣亡會失去已開啟的圖。缺圖可免費勘探 30 個地區。星途有六條路線，共 30 個節點。
+村落傳送門選「異境 → 圖匣」，可改造、收藏或開啟航圖。通關續圖最高 T20，陣亡會失去已開啟的圖。缺圖可免費勘探 100 個地區。星途有六條路線，共 30 個節點。
 
 [寶石威力與配裝指南](docs/gem-guide.md) · [手機觸控操作錄影](https://lucypigr.github.io/New-prompt-test/gem-guide.mp4)
 
@@ -14,9 +14,9 @@
 
 進入村莊後點「背包 → 時裝」，可分開試穿衣裝、設定擊殺效果，或在「現裝」查看兩手與飾品。
 
-[30 座異境與怪物圖鑑](https://lucypigr.github.io/New-prompt-test/atlas.html) · [實戰錄影](https://lucypigr.github.io/New-prompt-test/voyages.mp4) · [生成規則、通關與效能紀錄](docs/frontier.md)
+[100 座異境與怪物圖鑑](https://lucypigr.github.io/New-prompt-test/atlas.html) · [實戰錄影](https://lucypigr.github.io/New-prompt-test/voyages.mp4) · [原 30 境生成與通關紀錄](docs/frontier.md)
 
-在村落傳送門選「異境」。保留初代八座，另有 22 座種子地圖，包含林間岔路、街區、曲廊、分流、橋帶與環道。
+在村落傳送門選「異境」。保留初代八座與第二批 22 座，本次新增 70 座，包含林間岔路、街區、曲廊、分流、橋帶與環道。
 
 [裝備系統 2.3｜工藝圖鑑與侵蝕機率](https://lucypigr.github.io/New-prompt-test/furnace.html) · [加工前後實戰](https://lucypigr.github.io/New-prompt-test/furnace.mp4) · [實物案例與驗收](docs/furnace.md)。營地選「村誌 → 刻印工藝台 → 高階工藝」。合成銷毀副材，深淵侵蝕永久封存。
 
