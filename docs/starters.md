@@ -1,5 +1,7 @@
 # 新角色首組技能
 
+> 此頁保存舊版紀錄。最新初始寶石、黃裝權重、戰役產量與背包驗收請見[新版紀錄](loot.md)。
+
 [遊戲](https://lucypigr.github.io/New-prompt-test/) · [程式變更](https://github.com/Lucypigr/New-prompt-test/compare/bc4a556...68e8018) · [GitHub Actions](https://github.com/Lucypigr/New-prompt-test/actions/runs/51824377318)
 
 ## 第一次冒險

@@ -1,5 +1,13 @@
 # 永墜深淵 · 交接
 
+## 新角色、黃裝與詞綴直讀
+
+e210d6b → 1a061a7 → 896e116 → 2232226。[驗收、章節產量、手機實機待測項目](loot.md) · [Pages 與公開站](https://github.com/Lucypigr/New-prompt-test/actions/runs/51895690581)
+
+新角色首次寫入才檢查相容寶石兩顆及僅 Q 綁定。守夜人走預設組合。原角選職不重發或刪除，v1 舊進度僅由原始槽遷移。tests/trade-live.mjs 會在獨立瀏覽器情境呼叫 tests/first-kit.mjs，覆蓋所有新職、舊角色和背包。公開站驗證不可預先灌入舊檔再測新建。
+
+基礎掉落由 src/items.ts 的 dropRarity 決定，按一般、精英、首領分別為 9%、27%、50% 黃裝，異境改格另計。保留原 socketRoll 與 makeSockets。背包主詞綴直接展開，只有換裝比較保留折疊。後續請用 tests/loot-audit.mjs 和完整戰役的 baseDrops 測量，勿將舊版七房估算當成新版 26 關產量。
+
 ## 主線場景與敵人重製
 
 bcd1387 → 6252843 → 52e1e2d。[美術規範、全關對照、兩段實戰與量測](court.md) · [Pages 驗證](https://github.com/Lucypigr/New-prompt-test/actions/runs/51849425289)

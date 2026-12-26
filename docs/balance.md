@@ -1,5 +1,7 @@
 # 永墜深淵｜掉落、工藝與成長
 
+> 此頁保存舊版紀錄。最新初始寶石、黃裝權重、戰役產量與背包驗收請見[新版紀錄](loot.md)。
+
 [遊戲](https://lucypigr.github.io/New-prompt-test/) · [81da0ff → de59674](https://github.com/Lucypigr/New-prompt-test/compare/81da0ff...de59674) · [Pages 與公開站驗收](https://github.com/Lucypigr/New-prompt-test/actions/runs/51819738203)
 
 ## 從第一把武器到六連
