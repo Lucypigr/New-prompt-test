@@ -2,6 +2,12 @@
 
 [開發代理指引](../AGENTS.md) · [永久美術規範與素材生產流程](../docs/art-standard.md)
 
+## 末班船還有一席 · 671c7e7
+
+[操作、五種視窗、前後對照與驗收](story.md) · [設定與伏筆](story-bible.md) · [戰鬥節錄](story/bosses.mp4)
+
+主線沿用 campaignWins。src/tale.ts 以關卡 key 管理分支、對話與回報，src/logbook.ts 負責顯示。新增章節要一併調整 offsets、航誌末頁、禮物表和舊檔邊界。既有 key、選項 ID 及工藝石索引不可重排。舊 v2 沒有 tale 時，以已通關數作為免重交界線。支線及抉擇寫回同一角色，通關後的追獵仍讀原 atlas。改動後重跑 tests/story.mjs，完整瀏覽器與存檔重現指令見驗收。真人劇情評讀與實體 iPhone Safari 待驗。
+
 ## 裝備詞綴優先 · 379d36c
 
 [橫直向畫面與檢查](affixes.md)。背包、倉庫和商店共用比較卡，先對齊兩件裝備的詞綴，再顯示孔洞、失效提醒和技能傷害。tests/first-kit.mjs 檢查第一行詞綴在可視範圍內。

@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[四章任務與航誌](docs/story.md) · [四章首領戰](docs/story/bosses.mp4) · [Story Bible](docs/story-bible.md)
+
 [裝備詞綴優先顯示 · 手機畫面](docs/affixes.md)
 
 [一鍵裝備比較、試穿數值與實景對照](docs/compare.md)
