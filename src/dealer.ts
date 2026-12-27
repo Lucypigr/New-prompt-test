@@ -6,10 +6,11 @@ import { inspect } from './lexicon'
 import { pairText, needLevel, profile, baseIndex } from './items'
 import { marketLevels, thresholds, stages as tiers } from './mines'
 import { stock, order, makeGem } from './market'
-import { bases, labels, signed, slots, artId, colors, rares, gem, nameOf, generate } from './items'
+import { bases, labels, signed, slots, artId, colors, rares, gem, generate } from './items'
 import { activeIds, supportIds, activeIndex, supportIndex } from './codex'
 import { skills, supports, compatible } from './combat'
-import { compare, weaponText } from './gear'
+import { comparison } from './compare'
+import { weaponText } from './gear'
 import { img } from './art'
 import { actor } from './actors'
 import { play } from './folio'
@@ -25,6 +26,7 @@ export function market(g: Inventory, leave: (gems: boolean) => void, marketName 
   const el = document.createElement('section')
   el.id = 'dealer'
   document.body.append(el)
+  let against = -1
   const wares = stock(g)
   const gems = [activeIds, supportIds].map((ids) =>
     ids.filter((n) => gate(n) <= g.stage).map((n) => ({ id: 'gem' + n, item: gem(n), stage: 0, cost: 3 })),
@@ -83,7 +85,7 @@ export function market(g: Inventory, leave: (gems: boolean) => void, marketName 
     stage: 0,
     cost: 0,
   }))
-  for (const [i, l] of legends.entries()) {
+  for (const i of legends.keys()) {
     const base = bases[0].find((b) => b.unique === i) ?? bases[0][0]
     book.push({
       id: 'old' + i,
@@ -165,7 +167,64 @@ export function market(g: Inventory, leave: (gems: boolean) => void, marketName 
             : '每次通關換貨 · ' +
               (g.stage < 3 ? '下階需' + requirement + ' ≥ ' + thresholds[g.stage + 1] : '已解鎖全階')
           : '晶石工坊直購 · 全職業共用配方'
-    const sidebar = `${it ? `<div class="product">${img(artId(it), it)}<strong style="color:${sky(it)?.color ?? colors[it.rarity]}">${badge(it) + it.name}</strong></div><div class="details">${it.slot >= 0 ? '<button id="dealerGuide">詞綴圖鑑</button> 需 Lv.' + needLevel(it) + (profile(it.slot, baseIndex(it)).defense ? ' · ' + protection(profile(it.slot, baseIndex(it))) : '') : ''}${astralInfo(it)}${weaponText(it)}${info ? info.tags + ' · ' + info.desc + (mode === 2 ? '<p>目前相容 · ' + (compatibleNames.join('、') || '無') + '</p>' : '') : mode === 3 ? (library ? '固定 · ' + labels[it.mods[0][0]] + signed(...it.mods[0]) + '<p>孔數上限 ' + bases[it.slot].find((b) => b.name === it.base)!.cap + '</p>' : detail(it) + '<p>固有 ' + it.mods.map(([k, n]) => labels[k] + signed(k, n)).join(' · ') + '</p><button id="tryOath">技能試演</button><div id="oathStage"></div><details><summary>換裝比較</summary>' + compare(it, g.equipped, g.keys, g.level, g.gift, g.talents, undefined, g.wishes) + '</details>') : rares[it.rarity] + ' · 物等 ' + it.level + ' · ' + (it.sockets.length ? it.sockets.map((s, i) => (i ? (s.group === it.sockets[i - 1].group ? '─' : '　') : '') + s.type).join('') : '無孔') + '<p>' + it.mods.map(([k, n], i) => (it.affixes[i - 1] ? mark(it, it.affixes[i - 1]) + it.affixes[i - 1].name + ' T' + it.affixes[i - 1].tier + ' ' : '') + labels[k] + signed(k, n) + (it.affixes[i - 1] ? pairText(it.affixes[i - 1]) : '')).join(' · ') + '</p><strong>換裝比較</strong><div>' + compare(it, g.equipped, g.keys, g.level, g.gift, g.talents, undefined, g.wishes) + '</div>'}</div>` : ''}
+    function stockInfo(item: Item) {
+      const mods = item.mods.map(([k, n], i) => {
+        const a = item.affixes[i - 1]
+        return (
+          (a ? mark(item, a) + a.name + ' T' + a.tier + ' ' : '') +
+          labels[k] +
+          signed(k, n) +
+          (a ? pairText(a) : '')
+        )
+      })
+      return (
+        '<div class="shopLevel">' +
+        rares[item.rarity] +
+        ' · 物等 ' +
+        item.level +
+        ' · 需 Lv.' +
+        needLevel(item) +
+        '</div>' +
+        comparison(g, item, against, '<p>' + mods.join(' · ') + '</p>')
+      )
+    }
+    function productInfo(item: Item) {
+      if (info)
+        return (
+          info.tags +
+          ' · ' +
+          info.desc +
+          (mode === 2 ? '<p>目前相容 · ' + (compatibleNames.join('、') || '無') + '</p>' : '')
+        )
+      const base = profile(item.slot, baseIndex(item))
+      const reference =
+        '<button id="dealerGuide">詞綴圖鑑</button> ' +
+        (mode === 3 ? '需 Lv.' + needLevel(item) : '') +
+        protection(base) +
+        astralInfo(item) +
+        weaponText(item)
+      if (mode === 0) return stockInfo(item) + reference
+      if (library)
+        return (
+          reference +
+          '固定 · ' +
+          labels[item.mods[0][0]] +
+          signed(...item.mods[0]) +
+          '<p>孔數上限 ' +
+          bases[item.slot].find((b) => b.name === item.base)!.cap +
+          '</p>'
+        )
+      return (
+        reference +
+        detail(item) +
+        '<p>固有 ' +
+        item.mods.map(([k, n]) => labels[k] + signed(k, n)).join(' · ') +
+        '</p><button id="tryOath">技能試演</button><div id="oathStage"></div><details><summary>換裝比較</summary>' +
+        comparison(g, item, against) +
+        '</details>'
+      )
+    }
+    const sidebar = `${it ? `<div class="product">${img(artId(it), it)}<strong style="color:${sky(it)?.color ?? colors[it.rarity]}">${badge(it) + it.name}</strong></div><div class="details">${productInfo(it)}</div>` : ''}
  <output>${note}</output><nav>${sale ? '<button id="purchase" class="lit" ' + (locked || sold || lot.cost > g.funds ? 'disabled' : '') + '>' + price + (lot.cost > g.funds && !locked && !sold ? ' · 不足' : '') + '</button>' : ''}${confirm ? '<button id="cancelLot">取消</button>' : mode === 1 || mode === 2 ? '<button id="workshop">工坊</button>' : ''}</nav>`
     if (keepList) {
       el.querySelector('aside')!.innerHTML = sidebar
@@ -218,6 +277,19 @@ export function market(g: Inventory, leave: (gems: boolean) => void, marketName 
       b.onclick = () => {
         if (!b.isConnected) return
         const d = b.dataset
+        if (d.vs !== undefined) {
+          against = +d.vs
+          const panel = el.querySelector('.details')!
+          const scroll = panel.scrollTop
+          render('', true)
+          if (mode === 3) {
+            const fold = el.querySelector<HTMLDetailsElement>('.details > details:has(.versus)')
+            if (fold) fold.open = true
+            el.querySelector('.details')!.scrollTop = scroll
+          }
+          return
+        }
+        against = -1
         if (b.id === 'tryOath') {
           const stage = el.querySelector<HTMLElement>('#oathStage')!
           const set = g.equipped.slice()

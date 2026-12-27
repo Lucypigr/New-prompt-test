@@ -1,0 +1,203 @@
+/* Keep the comparison scoped to the three existing inventory surfaces. */
+:is(#vault, #dealer, #stronghold) .versus {
+  font:
+    500 clamp(12px, 3.52dvh, 15px) / 1.38 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #d9e1df;
+  text-align: left;
+  min-width: 0;
+  container-type: inline-size;
+}
+:is(#vault, #dealer, #stronghold) .vsTarget {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #dec295;
+  border-top: 1px solid #82673585;
+  padding-top: 2px;
+}
+:is(#vault, #dealer, #stronghold) .vsTarget > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  justify-content: end;
+  min-width: 0;
+  color: #cbd7dc;
+}
+:is(#vault, #dealer, #stronghold) .vsTarget .art {
+  width: 1.85em;
+  height: 1.85em;
+  flex: none;
+}
+:is(#vault, #dealer, #stronghold) .vsTarget button {
+  min-height: 30px;
+  padding: 3px 7px;
+  font-size: 1em;
+  color: #b3c6ce;
+  background: #0e1c2e;
+  border: 1px solid #486075;
+}
+:is(#vault, #dealer, #stronghold) .vsTarget [aria-pressed='true'] {
+  background: #423625;
+  border-color: #d7ba79;
+  color: #ffdc98;
+}
+:is(#vault, #dealer, #stronghold) .vsSockets {
+  display: flex;
+  gap: 7px;
+  justify-content: flex-end;
+  color: #a0b4c6;
+  font-size: 0.94em;
+}
+:is(#vault, #dealer, #stronghold) .vsSockets span:last-child {
+  color: #e6c898;
+}
+:is(#vault, #dealer, #stronghold) .vsWarn {
+  color: #ff9a8b;
+  background: #66241f55;
+  padding: 2px 5px;
+  border-left: 2px solid #eb826f;
+  margin: 2px 0;
+}
+:is(#vault, #dealer, #stronghold) .versus :is(.metric, .modPair) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+  text-align: right;
+  padding: 1.5px 2px;
+  overflow-wrap: anywhere;
+}
+:is(#vault, #dealer, #stronghold) .versus .modPair {
+  grid-template-columns: 1fr 1.45fr 1.45fr;
+  padding: 4px 0;
+}
+.versus :is(.metric, .modPair) > :first-child {
+  text-align: left;
+}
+.versus .metric:not(.legend) > :nth-child(2) {
+  color: #99afbd;
+}
+.versus .metric:nth-child(even) {
+  background: #97c8ef0b;
+}
+.versus .metric.same {
+  color: #99afbd;
+}
+:is(#vault, #dealer, #stronghold) .metric.up > :nth-child(n + 3) {
+  color: #65e8ac;
+}
+:is(#vault, #dealer, #stronghold) .metric.down > :nth-child(n + 3) {
+  color: #ff9184;
+}
+:is(#vault, #dealer, #stronghold) .versus .legend {
+  color: #dbc398;
+  border-bottom: 1px solid #7a644366;
+  font-size: 0.94em;
+}
+.versus .trait {
+  color: #ffbd73;
+  padding: 4px 0;
+}
+.versus .vsNote {
+  padding: 3px 0;
+  color: #acc2ce;
+}
+.versus summary {
+  cursor: pointer;
+  color: #e0c289;
+  padding: 6px 0;
+}
+#vault .gear .float.quick h3 button {
+  min-width: 0;
+  padding: 2px 5px;
+  order: 2;
+  min-height: 30px;
+  flex: 1;
+}
+#vault .gear .float.quick h3 button[data-cmd^='browse'] {
+  order: 0;
+  font: 20px/1 system-ui;
+}
+#vault .gear .float.quick h3 button[data-cmd='dismiss'] {
+  order: 4;
+}
+#vault .gear .float.quick .info .identity {
+  padding: 0 0 3px;
+  line-height: 1.25;
+}
+#vault .gear .float.quick .info .identity .art {
+  height: 2.6em;
+  width: 2.6em;
+}
+/* Use the opposite column so the selected grid never shrinks. */
+#stronghold main:has(.checks) {
+  position: relative;
+}
+#stronghold .inspect.checks {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc((100% - 8px) / 2.39);
+  z-index: 2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 6px;
+  background: linear-gradient(155deg, #14273a, #071322);
+  box-shadow: inset 0 0 0 1px #aa8952;
+}
+#stronghold .inspect.checks.fromBag {
+  left: 0;
+  right: auto;
+  width: calc((100% - 8px) * 1.39 / 2.39);
+}
+#stronghold .inspect.checks .meta {
+  max-height: none;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#stronghold .checks .meta > .art {
+  display: inline-block;
+  width: 2em;
+  height: 2em;
+  vertical-align: middle;
+}
+#stronghold .inspect.checks nav {
+  display: flex;
+  gap: 4px;
+}
+#stronghold .inspect.checks [data-op='clear'] {
+  display: block;
+  margin-left: auto;
+}
+#stronghold .inspect.checks select {
+  min-width: 0;
+}
+@media (max-aspect-ratio: 1/1) {
+  #stronghold .satchel:has(.checks) #whBag {
+    grid-column: 1/-1;
+  }
+  #stronghold .inspect.checks,
+  #stronghold .inspect.checks.fromBag {
+    grid-column: auto;
+    grid-row: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: calc((100% - 8px) / 2.5);
+    top: auto;
+    bottom: 0;
+  }
+  #stronghold .inspect.checks.fromBag {
+    bottom: auto;
+    top: 0;
+    height: calc((100% - 8px) * 1.5 / 2.5);
+  }
+}
+@container (max-width:300px) {
+  .versus .metric {
+    font-size: 12px;
+  }
+}

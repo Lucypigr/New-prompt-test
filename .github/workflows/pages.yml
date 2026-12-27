@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: node tests/combat.mjs
       - run: node tests/aegis.mjs
+      - run: node tests/compare.mjs
       - run: node tests/astral.mjs
       - run: node tests/oaths.mjs
       - run: node tests/furnace.mjs

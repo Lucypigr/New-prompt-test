@@ -1,3 +1,5 @@
+import { comparison, targets } from './compare'
+import './compare.css'
 import { mountLens } from './lensPanel'
 import { categoryOf, readings, show, why, type Sample } from './lens'
 import { sky, badge, mark } from './astral'
@@ -9,12 +11,8 @@ import {
   rechargeSpeed,
   nextHand,
   contactScale,
-  missiles,
-  summonLimit,
-  spawnCount,
   flowRate,
   autoOf,
-  cycle,
   threshold,
   bloodCost,
 } from './combat'
@@ -33,19 +31,7 @@ import type { dressed } from './wardrobe'
 import { attackInfo, weapons } from './weapons'
 import { isActive, activeIndex, supportIndex, activeIds, gemIds, stoneArt } from './codex'
 import { img, effect, packed } from './art'
-import {
-  attackInterval,
-  ailmentScale,
-  ailmentRate,
-  element,
-  cost,
-  skills,
-  supports,
-  compatible,
-  mismatch,
-  directDamage,
-  type Build,
-} from './combat'
+import { skills, supports, compatible, mismatch, directDamage, type Build } from './combat'
 import { realm } from './realms'
 import {
   imbue,
@@ -56,7 +42,6 @@ import {
   bases,
   colors,
   rares,
-  slots,
   places,
   fitsPlace,
   slotAt,
@@ -67,7 +52,6 @@ import {
   signed,
   value,
   linked,
-  resolve,
   calculate,
   legends,
   type Item,
@@ -81,8 +65,6 @@ import './lens.css'
 import type { actor } from './actors'
 import { examples, play, showcase } from './folio'
 export type { Item } from './items'
-const fold = (name: string, content: string) =>
-  content ? '<details><summary>' + name + '</summary>' + content + '</details>' : ''
 const esc = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const btn = (cmd: string, txt: string, on = false, disabled = false, extra = '') =>
@@ -117,8 +99,6 @@ const linkNames = (b: Build) =>
           (i, j) => (b.free && j >= b.supports.length - b.free ? '內建 ' : '') + supports[i].name,
         ),
       ].join('・')
-const summary = (b: Build, st: Inventory['stats']) =>
-  b.skill < 0 ? '空格' : linkNames(b) + '  ◇' + cost(b, false, st) + (b.source ? ' · 來自' + b.source : '')
 const token = (n: number) => '<i class="coin" style="background-position:' + (n * 100) / 15 + '% center"></i>'
 const sections = ['升降稀有度', '詞綴與數值', '孔型與連線']
 function chain(it: Item, focus = -1, interactive = false) {
@@ -157,179 +137,6 @@ export function weaponText(it: Item) {
       .map(([k, n]) => ' · ' + labels[k] + signed(k, n))
       .join('') +
     '</div>'
-  )
-}
-export function compare(
-  it: Item,
-  equipped: (Item | null)[],
-  keys: string[],
-  level: number,
-  gift: number,
-  talents: Inventory['talents'],
-  apply: (b: Build) => Build = (b) => b,
-  wishes: string[] = [],
-) {
-  const targets = it.slot === 0 ? [0, 8] : it.slot === 5 ? [5, 7] : [it.slot]
-  return targets
-    .map((place) => {
-      const name = '<h4>' + places[place] + '</h4>'
-      if (!fitsPlace(equipped, it, place))
-        return name + (place === 8 ? '雙持限長劍、匕首、戰斧與短杖' : '請先卸下副手')
-      return (
-        (targets.length > 1 ? name : '') +
-        previewPlace(place, it, equipped, keys, level, gift, talents, apply, wishes)
-      )
-    })
-    .join('')
-}
-function previewPlace(
-  place: number,
-  it: Item,
-  equipped: (Item | null)[],
-  keys: string[],
-  level: number,
-  gift: number,
-  talents: Inventory['talents'],
-  apply: (b: Build) => Build,
-  wishes: string[],
-) {
-  const set = equipped.map((o, i) => (i === place ? it : o))
-  const before = previewStats(level, equipped, gift, talents, wishes),
-    after = previewStats(level, set, gift, talents, wishes)
-  const prev = resolve(equipped, keys),
-    next = resolve(set, keys)
-  const delta = (name: string, n: number, str: string) =>
-    Math.abs(n) < 0.00001 ? '' : `<span class="${n < 0 ? 'loss' : 'gain'}">${name} ${str}</span> `
-  const stats = (Object.keys(labels) as Key[])
-    .map((k) => delta(labels[k], after[k] - before[k], signed(k, after[k] - before[k])))
-    .join('')
-  const changes = prev
-    .map((b, i) => {
-      const a = next[i]
-      if (a.skill < 0 && b.skill < 0) return ''
-      const left = apply(b),
-        right = apply(a)
-      const change =
-        summary(left, before) !== summary(right, after)
-          ? '<div>' + hot[i] + ' <s>' + summary(left, before) + '</s> → ' + summary(right, after) + '</div>'
-          : ''
-      const hit = (build: Build, st: typeof before) => +directDamage(build, st).toFixed(2)
-      if (a.skill !== b.skill) return change + (a.skill < 0 ? '' : '單擊 ' + hit(right, after))
-      const diff = (name: string, x: number, y: number) =>
-        +x.toFixed(3) === +y.toFixed(3)
-          ? ''
-          : '<div>' + name + ' ' + +x.toFixed(3) + ' → ' + +y.toFixed(3) + '</div>'
-      const burn = (v: Build, st: typeof before) =>
-        directDamage(v, st) * ailmentRate(element(v)) * ailmentScale(st)
-      const stats =
-        diff('單擊', hit(left, before), hit(right, after)) +
-        (skills[a.skill].tags.includes('投射')
-          ? diff('投射數', missiles(b.skill, left.supports, before), missiles(a.skill, right.supports, after))
-          : '') +
-        (skills[a.skill].source === '召喚物'
-          ? diff('召喚上限', summonLimit(left.supports, before), summonLimit(right.supports, after)) +
-            diff(
-              '每次召喚',
-              spawnCount(b.skill, left.supports, before),
-              spawnCount(a.skill, right.supports, after),
-            )
-          : '') +
-        (before.cores?.includes('apex-ouro') || after.cores?.includes('apex-ouro')
-          ? diff(
-              '近距直擊',
-              hit(left, before) * contactScale(before, b.skill, 45, skills[b.skill].source === '召喚物'),
-              hit(right, after) * contactScale(after, a.skill, 45, skills[a.skill].source === '召喚物'),
-            )
-          : '') +
-        diff('冷卻秒', cycle(left, before), cycle(right, after)) +
-        diff('異常／秒', burn(left, before), burn(right, after)) +
-        ([6, 8, 17, 25, 47, 48, 49, 64, 65, 66, 73].includes(a.skill)
-          ? diff(
-              '間隔秒',
-              attackInterval(b.skill, left.supports, before),
-              attackInterval(a.skill, right.supports, after),
-            )
-          : '')
-      return (
-        change +
-        (stats ? '<div class="skillDiff">' + hot[i] + ' ' + skills[b.skill].name + stats + '</div>' : '')
-      )
-    })
-    .join('')
-  const lost = equipped[place]
-  const prior = attackInfo(nextHand(before, place === 8)),
-    future = attackInfo(nextHand(after, place === 8))
-  const unbound = it.sockets
-    .map((s, i) =>
-      s.gem && isActive(s.gem.gem) && !keys.includes(s.gem.id)
-        ? '<div>可指派 ' + summary(imbue(linked(it, i), it.slot === 0 ? it : set[0], set), after) + '</div>'
-        : '',
-    )
-    .join('')
-  return (
-    (it.seal ? '<p class="gold">' + description(it) + '</p>' : '') +
-    (lost?.seal ? '<p>失去 ' + description(lost) + '</p>' : '') +
-    (it.slot === 0 || prior.hit !== future.hit || prior.seconds !== future.seconds
-      ? '<div>' +
-        (place === 8 && !before.off ? '空' : prior.name) +
-        ' → ' +
-        future.name +
-        ' · ' +
-        future.style +
-        '</div><div>射程 ' +
-        (place === 8 && !before.off ? 0 : prior.reach) +
-        ' → ' +
-        future.reach +
-        '　普攻 ' +
-        (place === 8 && !before.off ? 0 : prior.hit) +
-        ' → ' +
-        future.hit +
-        '　回能 ' +
-        (place === 8 && !before.off ? 0 : prior.gain) +
-        ' → ' +
-        future.gain +
-        '　間隔 ' +
-        (place === 8 && !before.off ? 0 : prior.seconds) +
-        ' → ' +
-        future.seconds +
-        ' 秒' +
-        '</div>'
-      : '') +
-    (before.evasion !== after.evasion
-      ? '<div>被動閃避 ' +
-        value('armor', evadeChance(before)) +
-        ' → ' +
-        value('armor', evadeChance(after)) +
-        '</div>'
-      : '') +
-    (before.shield !== after.shield ||
-    before.recharge !== after.recharge ||
-    before.delayCut !== after.delayCut
-      ? '<div>護盾恢復 ' +
-        +rechargeSpeed(after).toFixed(1) +
-        '／秒 · 延遲 ' +
-        +rechargeDelay(after).toFixed(2) +
-        ' 秒</div>'
-      : '') +
-    (changes + stats + unbound || '數值及快捷鍵不變') +
-    (lost
-      ? '<h4>原裝備 · ' +
-        badge(lost) +
-        esc(lost.name) +
-        '</h4>' +
-        chain(lost) +
-        lost.sockets
-          .map((s, i) =>
-            s.gem && isActive(s.gem.gem)
-              ? '<div class="loss">卸下 ' +
-                summary(imbue(linked(lost, i), lost.slot === 0 ? lost : equipped[0], equipped), before) +
-                '</div>'
-              : '',
-          )
-          .join('') +
-        (lost.legend !== undefined ? legends[lost.legend].desc : '') +
-        (lost.relic ? realm(lost.relic).trait : '')
-      : '')
   )
 }
 import { maintained } from './eclipse'
@@ -395,6 +202,7 @@ export class Gear extends Inventory {
   }
 
   private selected?: Item
+  private against = -1
   private socket = 0
   private stone?: Item
   private filter = 0
@@ -713,9 +521,30 @@ export class Gear extends Inventory {
       case 'mode':
         this.mode = n
         return this.displayTrial(true)
+      case 'vs':
+        this.against = n
+        break
+      case 'browse': {
+        if (!it) break
+        const worn = this.equipped.indexOf(it)
+        const list = this.bag.filter(
+          (o) =>
+            o.slot >= 0 &&
+            (worn >= 0 ? o.slot === it.slot && (worn !== 8 || single(o)) : this.filter !== 3 || o.locked),
+        )
+        if (!list.length) break
+        if (worn >= 0) {
+          this.against = worn
+          this.filter = 1
+        }
+        this.selected = list[(list.indexOf(it) + n + list.length) % list.length]
+        this.socket = 0
+        this.stone = undefined
+        break
+      }
       case 'compare': {
         const info = this.panel.querySelector<HTMLElement>('.float .info')
-        const comparison = info?.querySelector<HTMLDetailsElement>('details:last-of-type')
+        const comparison = info?.querySelector<HTMLDetailsElement>('.versus > details')
         if (!comparison || !info) break
         comparison.open = true
         info.scrollTop += comparison.getBoundingClientRect().top - info.getBoundingClientRect().top
@@ -808,6 +637,7 @@ export class Gear extends Inventory {
         this.stone = undefined
         break
       case 'item':
+        this.against = -1
         this.selected = this.bag[n]
         this.socket = 0
         this.stone = undefined
@@ -915,7 +745,15 @@ export class Gear extends Inventory {
       }
       this.chosen = -1
     }
-    this.render()
+    // A comparison never changes the pack, paper doll or their animation.
+    const browseOnly =
+      ['item', 'vs', 'browse'].includes(action) &&
+      this.tab === 'gear' &&
+      this.selected &&
+      !this.movingItem &&
+      this.panel.querySelector('.gear .quick') &&
+      !this.panel.querySelector('aside')
+    this.render(!!browseOnly)
   }
   private equippedList() {
     return (
@@ -1285,22 +1123,15 @@ export class Gear extends Inventory {
           ? '<p>雙持普攻輪擊，速度 +10%。技能取主手攻擊力，武器內建輔助僅套用一把（副手孔用副手，其餘用主手）。</p>'
           : it.slot === 0 && this.equipped[8]
             ? '<p>雙手武器 · 請先卸下副手</p>'
-            : '') +
-        (!worn
-          ? fold(
-              '換裝比較',
-              compare(
-                it,
-                this.equipped,
-                this.keys,
-                this.level,
-                this.gift,
-                this.talents,
-                this.context?.().apply,
-                this.wishes,
-              ),
-            )
-          : '')
+            : '')
+    const target = targets(this, it).includes(this.against) ? this.against : locationOf(this.equipped, it)
+    const quick = !stone && !worn
+    const browse = quick
+      ? btn('browse:-1', '‹', false, false, 'aria-label="上一件裝備"') +
+        btn('browse:1', '›', false, false, 'aria-label="下一件裝備"')
+      : worn && this.bag.some((o) => o.slot === it.slot && (this.equipped.indexOf(it) !== 8 || single(o)))
+        ? btn('browse:1', '比較背包')
+        : ''
     const actions =
       (stone
         ? btn('match', '找孔鑲嵌', true)
@@ -1308,21 +1139,21 @@ export class Gear extends Inventory {
           btn(
             worn ? 'remove' : 'equip',
             worn ? '卸裝' : it.slot === 5 ? '戒Ⅰ' : single(it) ? '主手' : '穿戴',
-            true,
+            worn || target === it.slot,
             !worn && (this.level < needLevel(it) || !fitsPlace(this.equipped, it, it.slot)),
           ) +
           (!worn && (single(it) || it.slot === 5)
             ? btn(
                 it.slot === 5 ? 'equip:7' : 'equip:8',
                 it.slot === 5 ? '戒Ⅱ' : '副手',
-                false,
+                target === 7 || target === 8,
                 this.level < needLevel(it) || (it.slot === 0 && !single(this.equipped[0])),
               )
             : '')) +
       (!stone && !it.legacy && !it.starter ? btn('forge', '打造') : '') +
       btn('lock', it.locked ? '解鎖' : '保護') +
       (!worn ? btn('drop', this.warning === 'drop' ? '確認丟棄' : '丟棄', false, !canDrop(it)) : '')
-    return `<section class="detail float ${worn ? 'worn' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${stone ? esc(it.base) : (worn ? places[this.equipped.indexOf(it)] : slots[it.slot]) + (worn ? ' · 已穿戴' : btn('compare', '換裝比較'))}${stone ? '' : btn('help:item', '圖鑑', false, false, 'aria-label="詞綴圖鑑"')}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it), it)}<div><strong>${badge(it) + esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · 物等 ' + it.level + ' · 需 Lv.' + needLevel(it)} · ${shape(it).join('×')}</small></div></div>${attrs}</div><nav>${actions}</nav></section>`
+    return `<section class="detail float ${worn ? 'worn' : quick ? 'quick' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${browse}${stone ? esc(it.base) : worn ? places[this.equipped.indexOf(it)] + ' · 已穿戴' : btn('compare', '詞綴')}${stone ? '' : btn('help:item', '圖鑑', false, false, 'aria-label="詞綴圖鑑"')}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it), it)}<div><strong>${badge(it) + esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · 物等 ' + it.level + ' · 需 Lv.' + needLevel(it)} · ${shape(it).join('×')}</small></div></div>${quick ? comparison(this, it, target, attrs) : attrs}</div><nav>${actions}</nav></section>`
   }
   private smith(it: Item) {
     const n = this.die
@@ -1748,22 +1579,28 @@ export class Gear extends Inventory {
       stage
     )
   }
-  private render() {
+  private render(browseOnly = false) {
     this.stop?.()
     this.stop = this.physical = undefined
     const p = this.panel
     const scroll = p.querySelector('.tools')?.scrollTop
     this.largeShelf = undefined
     const old = p.querySelector('.glist')?.scrollTop ?? 0
-    const content =
-      this.tab === 'forge' && this.selected
-        ? this.smith(this.selected)
-        : this.tab === 'character'
-          ? this.character()
-          : this.tab === 'gear'
-            ? this.inventory()
-            : this.gems()
-    p.innerHTML = `<article><header>${btn('gear', '背包', this.tab === 'gear')}${btn('character', '角色資訊', this.tab === 'character')}${btn('gems', '寶石', this.tab === 'gems')}${btn('vials', '藥囊')}${this.atCamp ? btn('silk', '時裝', false, false, 'id="silkGate"') : ''}${this.tab === 'gems' ? btn('aura', '常駐／戰備 ' + this.allot().percent + '%') : '<b>' + (this.failed ? '存檔異常 · 暫停寫入' : 'Lv. ' + this.level + '　' + this.xp + ' / ' + this.next) + '</b>'}${btn('close', '返回 ×')}</header><div class="gcols ${this.tab}">${content}</div></article>`
+    if (browseOnly) {
+      p.querySelector('.gear [data-tile].glit')?.classList.remove('glit')
+      p.querySelector('[data-tile="' + this.bag.indexOf(this.selected!) + '"]')?.classList.add('glit')
+      p.querySelector('.gear .quick')!.outerHTML = this.detail()
+    } else {
+      const content =
+        this.tab === 'forge' && this.selected
+          ? this.smith(this.selected)
+          : this.tab === 'character'
+            ? this.character()
+            : this.tab === 'gear'
+              ? this.inventory()
+              : this.gems()
+      p.innerHTML = `<article><header>${btn('gear', '背包', this.tab === 'gear')}${btn('character', '角色資訊', this.tab === 'character')}${btn('gems', '寶石', this.tab === 'gems')}${btn('vials', '藥囊')}${this.atCamp ? btn('silk', '時裝', false, false, 'id="silkGate"') : ''}${this.tab === 'gems' ? btn('aura', '常駐／戰備 ' + this.allot().percent + '%') : '<b>' + (this.failed ? '存檔異常 · 暫停寫入' : 'Lv. ' + this.level + '　' + this.xp + ' / ' + this.next) + '</b>'}${btn('close', '返回 ×')}</header><div class="gcols ${this.tab}">${content}</div></article>`
+    }
     for (const el of p.querySelectorAll<HTMLElement>('.info,.readout,.glist')) {
       const hint = () =>
         el.classList.toggle('moreBelow', el.scrollTop + el.clientHeight < el.scrollHeight - 5)
@@ -1776,7 +1613,7 @@ export class Gear extends Inventory {
       if (scroll !== undefined) tools.scrollTop = scroll
       else tools.querySelector('.glit')?.scrollIntoView({ block: 'nearest' })
     }
-    this.preview()
+    if (!browseOnly) this.preview()
     if (this.tab === 'gems') this.displayTrial()
     const card = p.querySelector<HTMLElement>('.gear .float')
     const source = p.querySelector('.gear [data-tile].glit,.gear [data-slot].glit')
@@ -1799,7 +1636,10 @@ export class Gear extends Inventory {
         card.style.left = l > r ? '0' : 'auto'
         card.style.right = l > r ? 'auto' : '0'
         card.style.width =
-          Math.min(b.width * (card.querySelector('.affix') ? 0.5 : 0.44), Math.max(l, r) - 3) + 'px'
+          Math.min(
+            b.width * (card.matches('.quick') || card.querySelector('.affix') ? 0.5 : 0.44),
+            Math.max(l, r) - 3,
+          ) + 'px'
       }
       position()
       const resize = new ResizeObserver(position)

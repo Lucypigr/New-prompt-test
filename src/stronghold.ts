@@ -1,3 +1,4 @@
+import { comparison } from './compare'
 import './stronghold.css'
 import { img, packed } from './art'
 import { crystal } from './crystal'
@@ -108,6 +109,7 @@ export function stronghold(g: Inventory, done: () => void) {
       })
       .join('')}</div>`
   }
+  let against = -1
   function inventory() {
     const o = selected,
       inBag = o && g.bag.includes(o)
@@ -135,7 +137,7 @@ export function stronghold(g: Inventory, done: () => void) {
  }</div>
  </section><section class="satchel"><nav><strong>行囊</strong>${g.bag.reduce((n, o) => n + area(o), 0)}/56 ${button('quick', quick ? '快存取 ✓' : '快存取', quick)}</nav>
  <div id="whBag">${pack(g.bag, 8, 7)}</div>
- ${o ? `<div class="inspect"><div class="meta"><b style="color:${rarity[o.rarity]}">${esc(o.name)}</b> · ${summary(o)}<small>${esc(modText(o.mods))} ${o.gem !== undefined ? '品質 ' + (o.quality ?? 0) + '%' : o.sockets.map((s, i) => (i && s.group === o.sockets[i - 1].group ? '━' : ' ') + s.type + (s.gem ? '〔' + esc(s.gem.name) + '〕' : '')).join('')}</small></div><nav>${inBag ? button('store', '存入本頁', true) : button('take', '提領', true) + '<select id="whTo" aria-label="移動目的頁">' + options(pageOf(o) === page ? (page + 1) % g.pages.length : page) + '</select>' + button('move', '移頁')}${button('clear', '×')}</nav></div>` : ''}</section>`
+ ${o ? `<div class="inspect ${o.slot >= 0 ? (inBag ? 'checks fromBag' : 'checks') : ''}"><div class="meta">${o.slot >= 0 ? icon(o) : ''}<b style="color:${rarity[o.rarity]}">${esc(o.name)}</b> · ${summary(o)}${o.slot >= 0 ? comparison(g, o, against) : ''}<small>${esc(modText(o.mods))} ${o.gem !== undefined ? '品質 ' + (o.quality ?? 0) + '%' : o.sockets.map((s, i) => (i && s.group === o.sockets[i - 1].group ? '━' : ' ') + s.type + (s.gem ? '〔' + esc(s.gem.name) + '〕' : '')).join('')}</small></div><nav>${inBag ? button('store', '存入本頁', true) : button('take', '提領', true) + '<select id="whTo" aria-label="移動目的頁">' + options(pageOf(o) === page ? (page + 1) % g.pages.length : page) + '</select>' + button('move', '移頁')}${button('clear', '×')}</nav></div>` : ''}</section>`
   }
   function money() {
     const pocket = g.carried,
@@ -213,7 +215,12 @@ export function stronghold(g: Inventory, done: () => void) {
     if (!b || !b.isConnected || b.disabled) return
     note = ''
     const k = b.dataset.op || ''
+    if (b.dataset.vs !== undefined) {
+      against = +b.dataset.vs
+      return draw()
+    }
     if (b.dataset.item !== undefined) {
+      against = -1
       const o = visible[+b.dataset.item]
       if (quick) return exchange(o, g.bag.includes(o))
       selected = selected === o ? undefined : o

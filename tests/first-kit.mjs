@@ -134,6 +134,12 @@ export async function checkKits(browser, url) {
         }),
       )
       assert(accessible, 'detail controls obscured at ' + width)
+      assert(await p.locator('.float .metric:not(.legend)').first().isVisible())
+      assert.equal(await p.locator('.float details').evaluate((el) => el.open), false)
+      assert.equal(await p.locator('.float .info').evaluate((el) => el.scrollTop), 0)
+      if (!i && process.env.OUT) await p.screenshot({ path: process.env.OUT + '/rolls-' + width + '.png' })
+      await cmd('compare')
+      assert(await p.locator('.float details').evaluate((el) => el.open))
       const lines = p.locator('.float .affix')
       assert.equal(await lines.count(), item.affixes.length)
       for (const [j, a] of item.affixes.entries()) {
@@ -149,22 +155,9 @@ export async function checkKits(browser, url) {
           assert(t.includes(part), part)
       }
       if (i === 1) assert(await p.locator('.float .gold').count())
-      const layout = await p
-        .locator('.float .info')
-        .evaluate((el) => [
-          el.scrollWidth - el.clientWidth,
-          el.scrollTop,
-          el.querySelectorAll('details .affix').length,
-        ])
-      assert(
-        layout.every((x) => x <= 0),
-        JSON.stringify({ width, i, layout }),
-      )
-      if (!i) {
-        if (process.env.OUT) await p.screenshot({ path: process.env.OUT + '/rolls-' + width + '.png' })
-        await cmd('compare')
-        assert(await p.locator('.float details').evaluate((el) => el.open))
-      }
+      const overflow = await p.locator('.float .info').evaluate((el) => el.scrollWidth - el.clientWidth)
+      assert(overflow <= 0, JSON.stringify({ width, i, overflow }))
+      assert.equal(await p.locator('.float details .affix').count(), item.affixes.length)
       await cmd('dismiss')
     }
     if (width === 667) {
