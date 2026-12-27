@@ -1,3 +1,5 @@
+import { accept, remember, scripts, side, reported, retry, response, keepers } from './tale'
+import { logbook } from './logbook'
 import { Rite } from './rites'
 import { encounter, names as riteNames, thresholds } from './portents'
 import { forecast, inks, title as chartTitle, type Chart } from './charts'
@@ -474,9 +476,48 @@ function record(result: string) {
     traits.map((i) => omens[i][0]).join('、')
   gear.save()
 }
+function story() {
+  if (config.active) config.finish()
+  const exit = () => {
+    paused = false
+    show('dialog', false)
+    clear()
+  }
+  const active = stage
+  const live = !active
+    ? ''
+    : won
+      ? '已擊敗 ' + active.boss + (reported(gear, active) ? '' : ' · 回村交付')
+      : room.id === 8
+        ? '擊敗 ' + active.boss
+        : mission() +
+          ' · ' +
+          (!room.cleared
+            ? '先清場'
+            : room.beacon && !room.secured
+              ? '中央收集'
+              : (unlocked() ? '往王座 ' : '循金光 ') + (['北', '東', '南', '西'][path()] ?? ''))
+  logbook(
+    gear,
+    active,
+    live,
+    (title) => menu(title, '', [['略過／返回', exit]]),
+    exit,
+    (i) => {
+      if (i < 0) return openRifts()
+      selected = i
+      depth = road[i].chapter
+      station(4)
+    },
+    active && side[active.key]
+      ? (['北', '東', '南', '西'][nextExit(rooms, room, false, false, side[active.key][0])] ??
+          (room.trial ? '試煉中' : room.site === side[active.key][0] ? '此處' : '重遊再找'))
+      : '',
+  )
+}
 function guide() {
   const town = towns[village.index]
-  menu(town.name, town.keeper + '　' + town.line, [
+  menu(town.name, town.keeper + '　' + (response(gear, village.index) || town.line), [
     ...['晶石工坊', '永久倉庫', '試煉木樁', '冒險紀錄', '戰役與異境', town.goods + '商人', '刻印工藝台'].map(
       (title, i): [string, () => void] => [title, () => station(i)],
     ),
@@ -489,6 +530,7 @@ function guide() {
     ],
     ['裝備回收商', () => station(7)],
     ['通貨兌換商', () => station(8)],
+    ['任務航誌', story],
     ['返回', () => {}],
   ])
   $('options').firstElementChild!.id = 'guideStone'
@@ -870,6 +912,7 @@ function start() {
   }
   rite = undefined
   stage = next
+  if (stage) accept(gear, stage)
   gear.atCamp = false
   if (region < 0) gear.village = (depth - 1) % 4
   if (camp && !gear.failed) gear.save()
@@ -972,6 +1015,12 @@ function enter(id: number, from: number) {
   if (room.sanctum) say(land(region).event + ' · 清場後前往中央')
   if (room.site)
     say(room.site === 'trial' ? '血色試煉 · 可選挑戰換取遺物' : realm(depth).site + ' · 清場後可祈福')
+  if (stage && id === 8 && !reported(gear, stage)) {
+    say(scripts[stage.key][2])
+    notice = 3.8
+  }
+  if (stage && room.site && side[stage.key]?.[0] === room.site && !gear.tale.traces.includes(stage.key))
+    say('支線 · ' + side[stage.key][1] + ' · 清場後前往中央')
   if (id === 8 && !stage && region < 0) say(zone().boss + ' · ' + zone().tip)
 }
 function spawnWave() {
@@ -1141,6 +1190,7 @@ function finish() {
     )
     sound('level')
   } else if (room.trial) {
+    if (stage && side[stage.key]?.[0] === 'trial') remember(gear, stage, 'traces')
     if (region < 0 && gear.rubbings < 3) {
       gear.rubbings++
       gear.save()
@@ -1380,6 +1430,7 @@ function pause() {
           ]),
       ],
       ...(gmSlot === gear.slot ? [['GM Mode', developer] as [string, () => void]] : []),
+      ['任務航誌', story],
       ['回村', base],
     ],
   )
@@ -1495,6 +1546,7 @@ function visit() {
             hazardWait = 3
             say('試煉開始 · 擊敗精英')
           } else {
+            if (stage && side[stage.key]?.[0] === 'shrine') remember(gear, stage, 'traces')
             gear.gift = ((depth - 1) % 4) + 1
             heal(35, 45)
             say(r.gift)
@@ -1598,7 +1650,10 @@ function contextual() {
           (gear.failed
             ? '儲存失敗，請重新載入'
             : stage
-              ? '下一站 · ' + (road[stage.index + 1]?.name ?? '深層遠征')
+              ? (reported(gear, stage) ? '' : scripts[stage.key][3]) +
+                '\n下一站 · ' +
+                (road[stage.index + 1]?.name ?? '深層遠征') +
+                (reported(gear, stage) ? '' : ' · 回村點航誌領賞')
               : '新深度與裝備已儲存。'),
         [
           [
@@ -1686,6 +1741,7 @@ function update(dt: number) {
   buffer -= dt
   if (combat.accepted) buffer = 0
   if (h.hp <= 0) {
+    if (!dead && stage) remember(gear, stage, 'returns')
     record('陣亡')
     if (!dead && region >= 0) expire()
     dead += dt
@@ -1699,6 +1755,9 @@ function update(dt: number) {
           '　·　淨化 ' +
           cleared() +
           ' 座廳室' +
+          (stage
+            ? '\n' + keepers[stage.chapter - 1] + ' · ' + retry[stage.chapter - 1] + ' ' + stage.tip
+            : '') +
           (rite?.fighting ? '\n' + rite.title + '失敗 · 未領報酬已消散。' : '') +
           '\n保留經驗、裝備與餘燼。本層印記、賜福與契約重置。',
         [
@@ -2021,6 +2080,9 @@ $('starsButton').onclick = () => {
   if (!paused && !gear.opened && !dead) starsPage()
 }
 $('pause').onclick = pause
+$('title').onclick = () => {
+  if (camp && !training && !paused && !dead && !gear.opened) story()
+}
 $('bag').onclick = () => open('gear')
 $('gems').onclick = () => open('gems')
 window.onblur = () => {
@@ -2168,7 +2230,14 @@ function hud() {
   const title = camp
     ? training
       ? '試煉場'
-      : towns[village.index].name + '<small>第 ' + (village.index + 1) + ' 章</small>'
+      : towns[village.index].name +
+        '<small>第 ' +
+        (village.index + 1) +
+        ' 章</small><span>✦ 航誌 · ' +
+        (gear.campaignWins > gear.tale.legacy + gear.tale.paid.length
+          ? '回報'
+          : (road[gear.campaignWins]?.name ?? '異境')) +
+        '</span>'
     : region >= 0
       ? (chart ? chartTitle(chart) : zone().name) +
         '<small>' +
@@ -2185,6 +2254,7 @@ function hud() {
         '</small>'
   if (camp) show('bossHp', false)
   if (title !== lastTitle) {
+    $('title').toggleAttribute('data-book', camp && !training)
     $('title').innerHTML = title
     lastTitle = title
   }

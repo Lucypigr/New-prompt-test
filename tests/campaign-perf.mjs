@@ -62,7 +62,7 @@ try {
       else if (!old || process.env.COMPARE_ROAD) {
         await p.evaluate(() => lab.station(4))
         await p.tap('[data-stage="25"]')
-        await p.screenshot({ path: out + '/map' + width + '.png' })
+        await p.screenshot({ path: out + (old ? '/prior-map' : '/map') + width + '.png' })
         await p.tap('#enter')
       } else await p.evaluate(() => lab.launch())
       await p.waitForFunction(() => !lab.camp)

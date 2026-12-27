@@ -1,3 +1,4 @@
+import { memory, readMemory } from './tale'
 import {
   freshAtlas,
   validAtlas,
@@ -805,6 +806,7 @@ export class Inventory {
       if (count) this.wallet[stone] = before[3]
     })
   }
+  tale = memory()
   private wonStages = 0
   get campaignWins() {
     return Math.max(this.wonStages, offsets[Math.min(4, this.depth - 1)])
@@ -1087,6 +1089,7 @@ export class Inventory {
             Number.isSafeInteger(this.rubbings) &&
             this.rubbings >= 0,
         )
+        this.tale = readMemory(data.tale, this.campaignWins)
         if (data.origin !== undefined) {
           this.origin = origins.findIndex((o) => o.id === data.origin)
           check(this.origin >= 0 && Array.isArray(data.path) && valid(this.origin, data.path, this.level))
@@ -1562,6 +1565,7 @@ export class Inventory {
           version: 2,
           wishes: this.wishes,
           souls: this.souls,
+          tale: this.tale,
           road: {
             village: this.village,
             ...(this.learned ? { learned: this.learned } : {}),

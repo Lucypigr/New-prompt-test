@@ -160,12 +160,13 @@ export function expedition(s: Stage, random: () => number) {
   )
   return { rooms, risks }
 }
-export function nextExit(rooms: Room[], current: Room, ready: boolean, seek: boolean) {
+export function nextExit(rooms: Room[], current: Room, ready: boolean, seek: boolean, site?: Room['site']) {
   const queue = [{ n: current.id, d: -1 }],
     seen = new Set([current.id])
   for (const { n, d } of queue) {
     const r = rooms[n]
-    if (ready ? n === 8 : seek ? r.beacon && !r.secured : !r.cleared && n !== 8) return d
+    if (site ? r.site === site : ready ? n === 8 : seek ? r.beacon && !r.secured : !r.cleared && n !== 8)
+      return d
     r.exits.forEach((a, i) => {
       if (a >= 0 && !seen.has(a) && (a !== 8 || ready)) {
         seen.add(a)

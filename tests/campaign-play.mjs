@@ -30,7 +30,7 @@ await p.route('**/src/main.ts*', async (r) => {
    return item
  }
  window.lab={get rite(){return rite},station,update,path,base,interact,enter,unlocked,mission,draw,hud,doors,clear,
- get stage(){return stage},get kills(){return kills}, get camp(){return camp},
+ sidePath(){return nextExit(rooms,room,false,false,side[stage.key][0])},get stage(){return stage},get kills(){return kills}, get camp(){return camp},
  drive(x,y,i,d){stickX=x;stickY=y;held.set('test',i);dash=d},
  render(){display.frame(16,false);draw(0);hud()}}
  `,
@@ -51,8 +51,30 @@ const shot = async (n) => {
   await p.evaluate(() => lab.render())
   await p.screenshot({ path: out + '/' + n + '.png' })
 }
+const story = !!process.env.STORY
+const log = (id) => p.tap('[data-log="' + id + '"]')
 const go = async (i, hard = false) => {
-  await p.evaluate(() => lab.station(4))
+  if (story && !hard) {
+    await shot('town' + i)
+    await p.tap('#title')
+    await shot('brief' + i)
+    if (!i) {
+      for (const [width, height] of [
+        [390, 844],
+        [568, 320],
+        [667, 320],
+        [844, 390],
+      ]) {
+        await p.setViewportSize({ width, height })
+        await p.waitForTimeout(240)
+        await shot('journal' + width)
+      }
+      await p.tap('#options button:first-child')
+      await p.evaluate(() => lab.render())
+      await p.tap('#title')
+    }
+    await log('accept')
+  } else await p.evaluate(() => lab.station(4))
   await p.tap('[data-chapter="' + (i < 5 ? 1 : i < 11 ? 2 : i < 18 ? 3 : 4) + '"]')
   await p.tap('[data-stage="' + i + '"]')
   if (!hard) await shot('route' + i)
@@ -88,7 +110,7 @@ try {
     await p.reload()
     await ready()
   }
-  for (let i = Number(process.env.RESUME || 0); i < 26; i++) {
+  for (let i = Number(process.env.RESUME || 0); i < Number(process.env.LIMIT || 26); i++) {
     const t = Date.now()
     await go(i)
     const ms = Date.now() - t
@@ -97,6 +119,14 @@ try {
       n: game.rooms.length,
       start: game.gear.level,
     }))
+    if (story && process.env.SIDE) {
+      await shot('depart' + i)
+      await p.tap('#pause')
+      await p.getByRole('button', { name: '任務航誌' }).tap()
+      await shot('live' + i)
+      await p.tap('#options button:first-child')
+      assert(await p.evaluate(() => !game.paused))
+    }
     await die(true)
     assert.equal(await p.evaluate(() => lab.stage.index), i)
     await p.evaluate(() => {
@@ -245,7 +275,20 @@ try {
           assert(await p.evaluate(() => game.room.cleared && lab.rite.done && !game.gear.failed))
         }
       }
-      const won = await p.evaluate(() => {
+      const explore =
+        !!process.env.SIDE &&
+        [0, 5, 12, 18].includes(i) &&
+        (await p.evaluate(() => !game.gear.tale.traces.includes(lab.stage.key)))
+      if (explore && r.id === ([0, 12].includes(i) ? 2 : 5)) {
+        await p.evaluate(() => {
+          Object.assign(game.combat.hero, { x: 312, y: 194 })
+          for (let n = 0; n < 15 && !game.paused; n++) lab.interact()
+        })
+        await shot('site' + i)
+        await p.tap('#options button:first-child')
+        if (await p.evaluate(() => !game.room.cleared)) continue
+      }
+      const won = await p.evaluate((explore) => {
         const g = game.gear,
           c = game.combat,
           r = game.room
@@ -269,7 +312,7 @@ try {
           lab.interact()
           if (!r.secured) throw Error('uncollected')
         }
-        const d = lab.path()
+        const d = explore && !g.tale.traces.includes(lab.stage.key) ? lab.sidePath() : lab.path()
         if (d < 0) throw Error('no path')
         const [x, y] = [
           [312, 66],
@@ -281,7 +324,7 @@ try {
         lab.update(1 / 60)
         if (game.room === r) throw Error('door blocked')
         return false
-      })
+      }, explore)
       if (won) break
     }
     if (process.env.FORFEIT) {
@@ -318,6 +361,33 @@ try {
       result.depth,
       result.village,
     ])
+    if (story) {
+      await p.tap('#title')
+      await shot('report' + i)
+      if (process.env.SIDE && [0, 5, 12, 18].includes(i)) {
+        await log('help')
+        await shot('help' + i)
+        assert(await p.evaluate(() => game.gear.tale.helped.length > 0))
+      }
+      await log('report')
+      if (await p.locator('[data-log=boat],[data-log=trail],[data-log=open],[data-log=watch]').count()) {
+        await shot('choice' + i)
+        await log(
+          process.env.ALT
+            ? { 0: 'medicine', 9: 'channel', 16: 'split', 25: 'break' }[i]
+            : { 0: 'boat', 9: 'trail', 16: 'open', 25: 'watch' }[i],
+        )
+      }
+      await shot('gift' + i)
+      await log((await p.locator('[data-log=gift0]').count()) ? 'gift0' : 'coin')
+      if (await p.locator('[data-log=coin]').count()) await log('coin')
+      await shot('result' + i)
+      assert.equal(await p.evaluate(() => game.gear.tale.paid.length), i + 1)
+      await p.tap('#options button:first-child')
+      await p.reload()
+      await ready()
+      assert.equal(await p.evaluate(() => game.gear.tale.paid.length), i + 1)
+    }
     const mask = (1 << [4, 7, 13, 19, 23].filter((n) => n <= i).length) - 1
     assert.deepEqual(await p.evaluate(() => [game.gear.learned, game.gear.offerings]), [mask, mask])
     writeFileSync(out + '/save' + i + '.json', JSON.stringify(await p.evaluate(() => ({ ...localStorage }))))
@@ -335,6 +405,15 @@ try {
     console.log(JSON.stringify(row))
     rows.push(row)
     writeFileSync(out + '/stats.json', JSON.stringify(rows, null, 2))
+  }
+  if (story && rows.at(-1)?.i === 25) {
+    await p.reload()
+    await ready()
+    await p.tap('#title')
+    assert.equal(await p.evaluate(() => game.gear.tale.decisions.moon), process.env.ALT ? 'break' : 'watch')
+    await log('atlas')
+    await p.waitForSelector('#riftBack')
+    await shot('epilogue')
   }
   assert.deepEqual(errors, [])
 } finally {

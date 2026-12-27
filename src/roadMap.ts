@@ -1,3 +1,4 @@
+import { scripts } from './tale'
 import { names as portents, thresholds } from './portents'
 import { road, offsets, type Stage } from './campaign'
 import { realm } from './realms'
@@ -25,6 +26,7 @@ export function roadMap(
     card.innerHTML = stage
       ? `<div class="vista" style="background-position:0 ${stage.index * 4}%"></div>
     <b>${stage.name}</b>　Lv.${stage.level} · ${stage.size} 室
+    ${!locked && scripts[stage.key] ? '<div style="color:#ffd998">' + scripts[stage.key][1] + '</div>' : ''}
     <strong>${stage.final ? '章末' : '首領'} · ${stage.boss}</strong>${stage.tip}
     <div>${stage.mission}淨化 ${stage.need} 室${!locked && thresholds.includes(stage.index) ? ' · ✦ ' + portents[thresholds.indexOf(stage.index)] : ''}</div>
     <small>${locked ? '先通關 ' + road[stage.index - 1].name : stage.index < unlocked ? '已通關 · 可重遊' : '當前目標'} · 殘酷追加精英與餘燼</small>`

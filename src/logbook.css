@@ -1,0 +1,132 @@
+#title[data-book] {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#title[data-book] span {
+  display: block;
+  font-size: 0.92rem;
+  background: #071221bc;
+  padding: 2px 5px;
+  color: #ffe4a5;
+  letter-spacing: 0.04em;
+}
+#dialog article:has(#logbook) {
+  width: min(92vw, 800px);
+  max-width: 94vw;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  background: linear-gradient(145deg, #152739, #080f1c 82%);
+  & :is(footer, article > small) {
+    display: none;
+  }
+  & h1 {
+    margin: 0 0 6px;
+    font-size: clamp(15px, 3vh, 21px);
+  }
+  & p {
+    margin: 0;
+    white-space: normal;
+    line-height: 1.47;
+    font-size: clamp(13px, 3.6dvh, 16px);
+  }
+  & nav,
+  #options {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  & button {
+    min-height: 33px;
+    padding: 5px 9px;
+    font-size: inherit;
+    touch-action: manipulation;
+  }
+  & #options {
+    margin-top: 5px;
+  }
+  & #options button {
+    padding-inline: 2rem;
+  }
+}
+#logbook {
+  text-align: left;
+  display: grid;
+  grid-template-columns: 41% 1fr;
+  gap: 14px;
+  & > div {
+    overflow: auto;
+    max-height: min(58dvh, 460px);
+    touch-action: pan-y;
+    scrollbar-width: thin;
+  }
+  & .horizon {
+    background: url(/campaign/route.webp?realms=1) no-repeat;
+    background-size: 100% 2600%;
+    height: clamp(42px, 15dvh, 108px);
+    image-rendering: pixelated;
+  }
+  & h3 {
+    font-size: 1.08em;
+    color: #f5ce83;
+    margin: 3px 0;
+  }
+  & b,
+  summary {
+    color: #7cdbc9;
+    cursor: pointer;
+  }
+  & .aim {
+    color: #ffe3b1;
+  }
+  & .aside,
+  .clue,
+  .warning {
+    border-left: 2px solid #aa8859;
+    padding-left: 6px;
+    margin-block: 6px;
+  }
+  & .warning {
+    color: #ffbb86;
+  }
+  & .report button {
+    width: 100%;
+    text-align: left;
+    color: #ffdb91;
+    margin-block: 3px;
+  }
+  & small {
+    display: block;
+    font-size: 0.93em;
+    font-weight: 400;
+    color: #ccdedf;
+  }
+}
+@media (orientation: portrait) {
+  #logbook {
+    display: block;
+  }
+  #logbook .dispatch {
+    max-height: 28dvh;
+  }
+  #logbook .report {
+    max-height: 38dvh;
+  }
+  #logbook .horizon {
+    height: 9dvh;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 410px) {
+  #dialog article:has(#logbook) {
+    padding-block: 5px;
+  }
+  #logbook > div {
+    max-height: calc(94dvh - 135px);
+  }
+  #dialog article:has(#logbook) h1 {
+    margin-bottom: 2px;
+  }
+}
