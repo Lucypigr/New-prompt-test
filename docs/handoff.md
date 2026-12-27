@@ -2,6 +2,10 @@
 
 [開發代理指引](../AGENTS.md) · [永久美術規範與素材生產流程](../docs/art-standard.md)
 
+## 裝備詞綴優先 · 379d36c
+
+[橫直向畫面與檢查](affixes.md)。背包、倉庫和商店共用比較卡，先對齊兩件裝備的詞綴，再顯示孔洞、失效提醒和技能傷害。tests/first-kit.mjs 檢查第一行詞綴在可視範圍內。
+
 ## 一鍵換裝比較 · b1a03aa
 
 [操作、對照和測試](compare.md)。背包、倉庫與商店共用 src/compare.ts。連續切換只重建比較卡。新增屬性或變更技能公式時同步核對 tests/compare.mjs 的實裝結果與 tests/compare-ui.mjs 的五種視窗，注意雙持和預留。實機 Safari 仍待測。

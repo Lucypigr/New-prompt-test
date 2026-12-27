@@ -1,5 +1,7 @@
 # 換裝比較與連續刷寶
 
+目前版本已改成[裝備詞綴優先](affixes.md)。以下為前一版的設計與量測。
+
 [遊戲](https://lucypigr.github.io/New-prompt-test/) · [變更 b1a03aa](https://github.com/Lucypigr/New-prompt-test/commit/b1a03aa) · [建置、WebKit 與上線驗證](https://github.com/Lucypigr/New-prompt-test/actions/runs/52057370306)
 
 ## 少一次點擊

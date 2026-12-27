@@ -1,5 +1,7 @@
 # ABYSSFALL《永墜深淵》
 
+[裝備詞綴優先顯示 · 手機畫面](docs/affixes.md)
+
 [一鍵裝備比較、試穿數值與實景對照](docs/compare.md)
 
 [手機裝備圖示精修與橫直向實景對照](docs/icon-fit.md) · [新版裝備圖鑑](https://lucypigr.github.io/New-prompt-test/oaths.html)
