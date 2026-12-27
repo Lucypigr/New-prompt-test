@@ -127,7 +127,7 @@ function affixRows(old: Item | null, it: Item) {
   }
   const a = collect(old),
     b = collect(it)
-  const ids = Array.from(new Set([...a.keys(), ...b.keys()]))
+  const ids = Array.from(new Set([...b.keys(), ...a.keys()]))
   ids.sort((x, y) => Number(a.has(y) && b.has(y)) - Number(a.has(x) && b.has(x)))
   return ids
     .map((id) => {

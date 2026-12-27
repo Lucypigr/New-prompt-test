@@ -205,3 +205,21 @@
     font-size: 12px;
   }
 }
+
+/* The portrait card can only occupy the space above the selected tile. */
+@media (orientation: portrait) and (max-height: 650px) {
+  :root[data-tall] #vault .gear .float.quick {
+    padding: 5px;
+  }
+  #vault .gear .float.quick .versus {
+    font-size: 12.5px;
+    line-height: 1.24;
+  }
+  #vault .gear .float.quick .modPair {
+    padding-block: 1px;
+  }
+  #vault .gear .float.quick .vsTarget .art {
+    width: 1.6em;
+    height: 1.6em;
+  }
+}
