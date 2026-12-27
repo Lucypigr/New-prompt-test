@@ -108,7 +108,7 @@ const special = (it: Item | null) =>
         .join(' · ')
 function affixRows(old: Item | null, it: Item) {
   const collect = (item: Item | null) => {
-    const entries = new Map<string, [string, string]>()
+    const entries = new Map<string, [string, string, number]>()
     if (!item) return entries
     for (const [i, [k, n]] of [...item.mods, ...specialization(item)].entries()) {
       const mod = item.affixes[i - 1]
@@ -121,7 +121,7 @@ function affixRows(old: Item | null, it: Item) {
             : ''
       let id = k as string
       while (entries.has(id)) id += '+'
-      entries.set(id, [labels[k], (tag ? esc(tag) + ' ' : '') + signed(k, n) + (mod ? pairText(mod) : '')])
+      entries.set(id, [labels[k], (tag ? esc(tag) + ' ' : '') + signed(k, n) + (mod ? pairText(mod) : ''), n])
     }
     return entries
   }
@@ -130,16 +130,13 @@ function affixRows(old: Item | null, it: Item) {
   const ids = Array.from(new Set([...a.keys(), ...b.keys()]))
   ids.sort((x, y) => Number(a.has(y) && b.has(y)) - Number(a.has(x) && b.has(x)))
   return ids
-    .map(
-      (id) =>
-        '<div class="modPair"><span>' +
-        (a.get(id) ?? b.get(id))![0] +
-        '</span><span>' +
-        (a.get(id)?.[1] ?? '—') +
-        '</span><span>' +
-        (b.get(id)?.[1] ?? '—') +
-        '</span></div>',
-    )
+    .map((id) => {
+      const left = a.get(id),
+        right = b.get(id)
+      const diff = (right?.[2] ?? 0) - (left?.[2] ?? 0)
+      const tone = diff > 0 ? 'up' : diff < 0 ? 'down' : 'same'
+      return `<div class="modPair ${tone}"><span>${(left ?? right)![0]}</span><span>${left?.[1] ?? '—'}</span><span>${right?.[1] ?? '—'}</span></div>`
+    })
     .join('')
 }
 export function comparison(g: Owner, it: Item, preferred = -1, details = '') {
@@ -299,6 +296,7 @@ export function comparison(g: Owner, it: Item, preferred = -1, details = '') {
   const traits = removed
     .map((o) => (special(o) ? '<div class="trait">' + esc(o.name) + ' · ' + special(o) + '</div>' : ''))
     .join('')
+  const affixes = affixRows(old, it)
   const title = old ? img(artId(old), old) + esc(old.name) + ' · 物等 ' + old.level : '空欄'
   return (
     '<div class="versus" data-target="' +
@@ -308,6 +306,10 @@ export function comparison(g: Owner, it: Item, preferred = -1, details = '') {
     '<span>' +
     title +
     '</span></div>' +
+    '<div class="modPair legend"><span>裝備詞綴</span><span>原裝備</span><span>候選</span></div>' +
+    (affixes || '<div class="vsNote">無裝備詞綴</div>') +
+    (special(it) ? '<div class="trait">' + special(it) + '</div>' : '') +
+    traits +
     (it.sockets.length || old?.sockets.length
       ? '<div class="vsSockets"><span>' +
         (old ? links(old) : '—') +
@@ -318,11 +320,7 @@ export function comparison(g: Owner, it: Item, preferred = -1, details = '') {
     (warnings.length ? '<div class="vsWarn">' + [...new Set(warnings)].join('　') + '</div>' : '') +
     '<div class="metric legend"><span>能力</span><span>目前</span><span>換裝後</span><b>增減</b></div>' +
     rows.slice(0, 6).map(line).join('') +
-    (special(it) ? '<div class="trait">' + special(it) + '</div>' : '') +
-    '<details><summary>完整詞綴與能力</summary>' +
-    '<div class="modPair legend"><span>屬性</span><span>原裝備</span><span>候選</span></div>' +
-    affixRows(old, it) +
-    traits +
+    '<details><summary>詞綴範圍與其他能力</summary>' +
     details +
     '<div class="metric legend"><span>其他能力</span><span>目前</span><span>換裝後</span><b>增減</b></div>' +
     rows.slice(6).map(line).join('') +

@@ -134,6 +134,16 @@ export async function checkKits(browser, url) {
         }),
       )
       assert(accessible, 'detail controls obscured at ' + width)
+      const order = await p.locator('.float .versus').evaluate((panel) => {
+        const first = panel.querySelector('.modPair:not(.legend)')
+        const last = [...panel.querySelectorAll('.modPair')].at(-1)
+        const next = panel.querySelector('.vsSockets,.vsWarn,.metric')
+        return (
+          first.getBoundingClientRect().bottom <= panel.closest('.info').getBoundingClientRect().bottom &&
+          last.getBoundingClientRect().bottom <= next.getBoundingClientRect().top
+        )
+      })
+      assert(order, 'Affixes must be visible first at ' + width)
       assert(await p.locator('.float .metric:not(.legend)').first().isVisible())
       assert.equal(await p.locator('.float details').evaluate((el) => el.open), false)
       assert.equal(await p.locator('.float .info').evaluate((el) => el.scrollTop), 0)

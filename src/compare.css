@@ -72,24 +72,24 @@
 }
 :is(#vault, #dealer, #stronghold) .versus .modPair {
   grid-template-columns: 1fr 1.45fr 1.45fr;
-  padding: 4px 0;
+  padding: 2px 0;
 }
 .versus :is(.metric, .modPair) > :first-child {
   text-align: left;
 }
-.versus .metric:not(.legend) > :nth-child(2) {
+.versus :is(.metric, .modPair):not(.legend) > :nth-child(2) {
   color: #99afbd;
 }
-.versus .metric:nth-child(even) {
+.versus :is(.metric, .modPair):nth-child(even) {
   background: #97c8ef0b;
 }
 .versus .metric.same {
   color: #99afbd;
 }
-:is(#vault, #dealer, #stronghold) .metric.up > :nth-child(n + 3) {
+:is(#vault, #dealer, #stronghold) :is(.metric, .modPair).up > :nth-child(n + 3) {
   color: #65e8ac;
 }
-:is(#vault, #dealer, #stronghold) .metric.down > :nth-child(n + 3) {
+:is(#vault, #dealer, #stronghold) :is(.metric, .modPair).down > :nth-child(n + 3) {
   color: #ff9184;
 }
 :is(#vault, #dealer, #stronghold) .versus .legend {
@@ -100,6 +100,10 @@
 .versus .trait {
   color: #ffbd73;
   padding: 4px 0;
+}
+.versus .modPair + .vsSockets {
+  border-top: 1px solid #7a644366;
+  padding-top: 4px;
 }
 .versus .vsNote {
   padding: 3px 0;

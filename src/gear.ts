@@ -1153,7 +1153,7 @@ export class Gear extends Inventory {
       (!stone && !it.legacy && !it.starter ? btn('forge', '打造') : '') +
       btn('lock', it.locked ? '解鎖' : '保護') +
       (!worn ? btn('drop', this.warning === 'drop' ? '確認丟棄' : '丟棄', false, !canDrop(it)) : '')
-    return `<section class="detail float ${worn ? 'worn' : quick ? 'quick' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${browse}${stone ? esc(it.base) : worn ? places[this.equipped.indexOf(it)] + ' · 已穿戴' : btn('compare', '詞綴')}${stone ? '' : btn('help:item', '圖鑑', false, false, 'aria-label="詞綴圖鑑"')}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it), it)}<div><strong>${badge(it) + esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · 物等 ' + it.level + ' · 需 Lv.' + needLevel(it)} · ${shape(it).join('×')}</small></div></div>${quick ? comparison(this, it, target, attrs) : attrs}</div><nav>${actions}</nav></section>`
+    return `<section class="detail float ${worn ? 'worn' : quick ? 'quick' : ''}"><h3>${btn('dismiss', '×')}${worn ? '' : btn('relocate', '移位')}${browse}${stone ? esc(it.base) : worn ? places[this.equipped.indexOf(it)] + ' · 已穿戴' : btn('compare', '詳情')}${stone ? '' : btn('help:item', '圖鑑', false, false, 'aria-label="詞綴圖鑑"')}</h3><div class="info"><div class="identity" style="--tone:${tone(it)}">${img(artId(it), it)}<div><strong>${badge(it) + esc(it.name)}</strong><small>${stone ? esc(it.base) : rares[it.rarity] + ' · 物等 ' + it.level + ' · 需 Lv.' + needLevel(it)} · ${shape(it).join('×')}</small></div></div>${quick ? comparison(this, it, target, attrs) : attrs}</div><nav>${actions}</nav></section>`
   }
   private smith(it: Item) {
     const n = this.die
