@@ -2,6 +2,10 @@
 
 [開發代理指引](../AGENTS.md) · [永久美術規範與素材生產流程](../docs/art-standard.md)
 
+## 一鍵換裝比較 · b1a03aa
+
+[操作、對照和測試](compare.md)。背包、倉庫與商店共用 src/compare.ts。連續切換只重建比較卡。新增屬性或變更技能公式時同步核對 tests/compare.mjs 的實裝結果與 tests/compare-ui.mjs 的五種視窗，注意雙持和預留。實機 Safari 仍待測。
+
 ## 手機裝備圖示 · ca44cc6
 
 [實景前後對照、圖集重建與效能紀錄](icon-fit.md)。介面使用 public/iconPages.json 和四張 gear-*.webp。新增武器要同步產生方形與直立視角。保留戰鬥用的舊圖集。真機 Safari 仍待驗證。
